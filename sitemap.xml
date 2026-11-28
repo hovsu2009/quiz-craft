@@ -2,22 +2,32 @@
 <urlset xmlns="http://sitemaps.org">
   <url>
     <loc>https://hovsu2009.github.io/quiz-craft/</loc>
+    <lastmod>2026-11-29</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://hovsu2009.github.io/quiz-craft/guide.html</loc>
+    <lastmod>2026-11-29</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://hovsu2009.github.io/quiz-craft/about.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://github.io</loc>
+    <lastmod>2026-11-29</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://hovsu2009.github.io/quiz-craft/terms.html</loc>
+    <lastmod>2026-11-29</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://hovsu2009.github.io/quiz-craft/support.html</loc>
+    <lastmod>2026-11-29</lastmod>
     <priority>0.5</priority>
   </url>
 </urlset>
