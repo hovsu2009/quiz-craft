@@ -7,8 +7,8 @@
 <meta content="Quiz Craft" name="application-name"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Quiz Craft — Tạo Đề Trắc Nghiệm AI & Thi Trực Tuyến Miễn Phí</title>
-<meta name="description" content="Biến tài liệu PDF, Word thành đề trắc nghiệm, đúng sai, trả lời ngắn chỉ trong vài giây với AI. Xuất file bài tập độc lập, chống gian lận và thống kê điểm tự động."/>
-<meta name="keywords" content="Quiz Craft, Hồ Sử, hovsu2009, tạo đề trắc nghiệm, làm bài tập trực tuyến, tạo quiz AI, xuất đề HTML"/>
+<meta name="description" content="Nền tảng tạo đề trắc nghiệm, đúng sai, trả lời ngắn bằng AI và làm bài tập trực tuyến miễn phí. Xuất file bài tập độc lập, chống gian lận và thống kê điểm tự động."/>
+<meta name="keywords" content="Quiz Craft, tạo đề trắc nghiệm, làm bài tập trực tuyến, tạo quiz AI, xuất đề HTML"/>
 <meta name="robots" content="index, follow"/><meta name="google-site-verification" content="ZipYKFCZhoyRjl6PeOo8YM9nocJ9Q4DmyZ03XsoFYpY" />
 <link rel="canonical" href="https://hovsu2009.github.io/quiz-craft/"/>
 <meta property="og:site_name" content="Quiz Craft"/>
@@ -23,7 +23,7 @@
     "@type": "WebSite",
     "name": "Quiz Craft",
     "alternateName": ["QuizCraft", "Quiz Craft Online"],
-    "url": "https://github.io"
+    "url": "https://hovsu2009.github.io/quiz-craft/"
   },
   {
     "@context": "https://schema.org",
@@ -2347,7 +2347,7 @@ NGUYÊN TẮC CUỐI CÙNG:
     <span class="qc-captcha-check"></span>
     <span class="qc-captcha-text">Tôi không phải là người máy</span>
   </div>
-  <div class="qc-captcha-brand"><b>QuizGuard</b>Bảo mật hành vi</div>
+  <div class="qc-captcha-brand"><b>QuizGuard</b><a href="security.html" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:var(--primary);text-decoration:underline">Tại sao lại có cái này?</a></div>
 </div>
 <button class="button" hidden="" id="sendOtpBtn" type="button">Gửi mã OTP</button>
 <p class="auth-error" hidden="" id="authError"></p>
@@ -2395,7 +2395,14 @@ NGUYÊN TẮC CUỐI CÙNG:
       <button aria-label="Hiện mật khẩu" class="password-eye-button acc-pass-eye" data-target="accConfirmPassInput" title="Hiện mật khẩu" type="button">👁</button>
     </div>
 
-    <div class="cf-turnstile" data-sitekey="0x4AAAAAAGXM7N6AX-7WSdP4" data-theme="auto" style="margin-top:12px"></div>
+    <input type="text" name="qc_website_url" class="qc-hp-field" tabindex="-1" autocomplete="off"/>
+    <div class="qc-captcha-box" role="checkbox" aria-checked="false" tabindex="0">
+      <div class="qc-captcha-left">
+        <span class="qc-captcha-check"></span>
+        <span class="qc-captcha-text">Tôi không phải là người máy</span>
+      </div>
+      <div class="qc-captcha-brand"><b>QuizGuard</b><a href="security.html" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:var(--primary);text-decoration:underline">Tại sao lại có cái này?</a></div>
+    </div>
     <label for="accChangePassOtpInput">Mã xác nhận Gmail (OTP)</label>
     <div style="display: flex; gap: 8px; margin-top: 7px;">
       <input disabled="" id="accChangePassOtpInput" inputmode="numeric" maxlength="6" placeholder="Bấm Gửi mã OTP trước" style="margin-top: 0; flex: 1; opacity: 0.45; cursor: not-allowed; transition: opacity .2s;" type="text"/>
@@ -3106,16 +3113,11 @@ async function deleteCurrentProject(){
   const onKey=event=>{if(event.key==='Escape'){close();}};
   document.addEventListener('keydown',onKey);
   closeButton.addEventListener('click',()=>{
-  if(!selectPanel.hidden){
-    if(selectedIds().size>0)nextButton.click();
-    else close();
-  }else if(!confirmPanel.hidden){
-    stopCountdown();
-    confirmButton.disabled=false;
-    confirmButton.style.opacity='1';
-    confirmButton.click();
-  }
-});
+    close();
+    if(confirmButton.textContent==='Đang xóa...'){
+      toast('Đang xóa các dự án ở chế độ nền, vui lòng chờ thông báo hoàn tất...');
+    }
+  });
 cancelButton.addEventListener('click',close);backdrop.addEventListener('click',close);
   nextButton.addEventListener('click',()=>{
     const ids=selectedIds();if(!ids.size)return;
@@ -5899,7 +5901,91 @@ function forceStudentReauth(){studentPendingReauth=true;studentAccountSession=nu
 "function openReview(){if(!submitted||reveal!=='submit')return;reviewMode=true;examLayout.hidden=false;studentResultScreen.hidden=true;document.body.classList.remove('result-mode');if(backToResultsBtn)backToResultsBtn.hidden=false;cards.forEach(function(f,i){f.querySelectorAll('input,textarea,button.confirm-answer').forEach(function(x){x.disabled=true;});showFeedback(i,true);});current=0;mode='single';setMode('single');updateNav();window.scrollTo(0,0);}"+
 "function returnToResults(){reviewMode=false;examLayout.hidden=true;studentResultScreen.hidden=false;document.body.classList.add('result-mode');if(backToResultsBtn)backToResultsBtn.hidden=true;if(navHelp)navHelp.hidden=false;if(reviewLegend)reviewLegend.hidden=true;window.scrollTo(0,0);}"+
 "function retake(){if(!settings.allowRetake)return;stopAllQuestionMedia();if(settings.shuffle){try{localStorage.removeItem(qcShuffleKey);}catch(e){}qcApplyShuffleOrder(null);}attemptId=createAttemptId();submitted=false;reviewMode=false;flagged.clear();locked.clear();current=0;timer=settings.duration*60;elapsedSeconds=0;cards.forEach(function(f){f.querySelectorAll('input').forEach(function(x){x.checked=false;x.disabled=false;if(x.type==='text')x.value='';});f.querySelectorAll('textarea').forEach(function(x){x.value='';x.disabled=false;});var fb=f.querySelector('.feedback');if(fb){fb.hidden=true;fb.innerHTML='';fb.classList.remove('wrong');}f.querySelectorAll('.choice').forEach(function(x){x.classList.remove('correct','incorrect');});f.querySelectorAll('.tf-st').forEach(function(x){x.classList.remove('correct-st','wrong-st');var note=x.querySelector('.tf-st-note');if(note){note.textContent='';note.className='tf-st-note';}});var star=f.querySelector('[data-star]');if(star){star.textContent='☆';star.classList.remove('is-starred');star.setAttribute('aria-pressed','false');}});if(resultEl)resultEl.hidden=true;if(studentResultScreen)studentResultScreen.hidden=true;if(examLayout)examLayout.hidden=false;if(backToResultsBtn)backToResultsBtn.hidden=true;document.body.classList.remove('result-mode');if(submitBtn){submitBtn.disabled=false;submitBtn.textContent='Nộp bài';}if(submitAllBtn)submitAllBtn.disabled=false;showTimer();mode='single';setMode('single');updateNav();if(clock)clearInterval(clock);clock=null;saveProgress();startClock();window.scrollTo(0,0);}"+
-String.raw`var qcAfkTimer=0,qcAfkEscaped=false,qcAfkRushTimer=0,qcAfkChatTimer=0,qcAfkTimers=[],qcAfkRelation='couple',qcAfkLastAction=-1,qcAfkBusyAction=false,qcAfkSeatMap=[];function clearAfkTimers(){while(qcAfkTimers.length)clearTimeout(qcAfkTimers.pop());clearInterval(qcAfkChatTimer);}function clearAfkSky(){var sky=document.getElementById('qcAfkSky');if(sky){sky.classList.remove('is-active');setTimeout(function(){if(sky&&!sky.classList.contains('is-active'))sky.remove();},900);}document.querySelectorAll('.qc-throw-item,.qc-cam-flash,.qc-wisp,.qc-giant-comet,.qc-thrown-hat,.qc-boom-flash,.qc-ring-soot').forEach(function(n){n.remove();});if(studentScoreWrap){studentScoreWrap.style.zIndex='';var face=studentScoreWrap.querySelector('.qc-ring-face');if(face)face.remove();}}function buildAfkSky(){if(document.getElementById('qcAfkSky'))return;var sky=document.createElement('div');sky.id='qcAfkSky';sky.className='qc-afk-sky';sky.setAttribute('aria-hidden','true');var moon=document.createElement('div');moon.className='qc-afk-moon';sky.append(moon);for(var m=0;m<4;m++){var meteor=document.createElement('span');meteor.className='qc-afk-meteor';meteor.style.setProperty('--m-left',(30+m*22)+'%');meteor.style.setProperty('--m-del',(m*1.4)+'s');sky.append(meteor);}for(var f=0;f<20;f++){var fly=document.createElement('span');fly.className='qc-afk-firefly';fly.style.left=(5+Math.random()*90)+'%';fly.style.top=(8+Math.random()*84)+'%';fly.style.setProperty('--ff-x',((Math.random()*60)-30)+'px');fly.style.setProperty('--ff-y',((Math.random()*60)-30)+'px');fly.style.setProperty('--ff-dur',(3.5+Math.random()*3.5)+'s');fly.style.setProperty('--ff-del',(Math.random()*2)+'s');sky.append(fly);}document.body.append(sky);if(studentScoreWrap)studentScoreWrap.style.zIndex='55';requestAnimationFrame(function(){sky.classList.add('is-active');});}function setDigitBubble(digits,idx,text){digits.forEach(function(d){var old=d.querySelector('.qc-afk-tag');if(old)old.remove();});if(!text)return;var target=digits.item(idx%digits.length);if(target){var tag=document.createElement('span');tag.className='qc-afk-tag';tag.textContent=text;target.append(tag);}}function setRingBubble(face,text){if(!face)return;var old=face.querySelector('.qc-ring-bubble');if(old)old.remove();if(text){var b=document.createElement('div');b.className='qc-ring-bubble';b.textContent=text;face.append(b);}}function santaHatSvg(){return '<svg class=\"qc-ring-hat\" viewBox=\"0 0 120 90\"><path d=\"M22 68 C26 24, 66 8, 102 34 C84 36, 74 48, 72 68 Z\" fill=\"#dc2626\"/><circle cx=\"104\" cy=\"36\" r=\"11\" fill=\"#f8fafc\"/><rect x=\"14\" y=\"62\" width=\"66\" height=\"16\" rx=\"8\" fill=\"#f8fafc\"/></svg>';}function faceTurnToward(digits,speakerIdx,listenerIdx){digits.forEach(function(d){d.classList.remove('face-left','face-right');});var sp=digits.item(speakerIdx%digits.length),li=digits.item(listenerIdx%digits.length);if(!sp||!li||sp===li)return;var sr=sp.getBoundingClientRect(),lr=li.getBoundingClientRect();if(lr.left>=sr.left){sp.classList.add('face-right');li.classList.add('face-left');}else{sp.classList.add('face-left');li.classList.add('face-right');}}function triggerAfkEscape(){if(!submitted||!studentScoreWrap||studentResultScreen.hidden||qcAfkEscaped)return;qcAfkEscaped=true;qcAfkBusyAction=false;qcAfkLastAction=-1;var topOh=studentScoreWrap.querySelector('.qc-oh-bubble');if(topOh)topOh.remove();clearTimeout(qcAfkRushTimer);clearAfkTimers();buildAfkSky();if(studentResultScreen)studentResultScreen.classList.add('is-afk-mode');var relations=['couple','siblings','rivals','cozy'];qcAfkRelation=relations.at(Math.floor(Math.random()*relations.length));var txt=studentScore.textContent.trim();studentScore.innerHTML=txt.split('').map(function(ch,i){var f='12347,'.indexOf(ch)>=0?'left':('56'.indexOf(ch)>=0?'right':'any');return '<span class=\"qc-afk-digit\" data-idx=\"'+i+'\" data-face=\"'+f+'\"><span class=\"qc-digit-glyph\">'+ch+'</span></span>';}).join('');var digits=studentScore.querySelectorAll('.qc-afk-digit');if(!digits.length)return;var branches=[[[0,'Ê đi chơi không? 👀'],[2,'OK luôn! Đi đâu? 😎'],[3,'Lỡ nó biết thì sao? 😰'],[0,'Nó treo máy rồi, lo gì! 🤫']],[[2,'Đứng trong vòng chán quá 🥱'],[0,'Xuống mấy ô dưới ngồi hóng gió đi! 🍃'],[3,'Chốt đơn! Nhảy xuống thôi 🍃'],[2,'Nhẹ chân kẻo rung màn hình! 👣']],[[0,'Trời tối rồi kìa... 🌙'],[3,'Có đom đóm bay nữa đẹp ghê ✨'],[2,'Xuống hàng dưới ngồi ngắm sao đi! 🌠'],[0,'Đi thôi đi thôi! 🚀']],[[3,'Làm bài căng thẳng quá ha 😅'],[0,'Tụi mình nghỉ giải lao tí đi 🧋'],[2,'Ý kiến hay, xuống ghế ngồi thôi! 😎'],[3,'Okela, nhảy xuống! 🎈']]];var branch=branches.at(Math.floor(Math.random()*branches.length));digits.forEach(function(d,i){var dx=(i-(digits.length-1)/2)*15;var dy=(i%2===0?-8:8);d.style.transform='translate('+dx+'px,'+dy+'px)';});var step=0;function runBranch(){if(!qcAfkEscaped)return;if(step<branch.length){var pair=branch.at(step);var nextPair=branch.at((step+1)%branch.length);faceTurnToward(digits,pair.at(0),nextPair.at(0));setDigitBubble(digits,pair.at(0),pair.at(1));step++;qcAfkTimers.push(setTimeout(runBranch,3600));}else{setDigitBubble(digits,0,'Nhảy xuống nào! 🤸‍♂️');qcAfkTimers.push(setTimeout(moveDigitsToStatBoxes,1400));}}qcAfkTimers.push(setTimeout(runBranch,600));}function applySeatLayout(digits,baseRect,boxRects){var totalD=digits.length,totalB=boxRects.length,midB=Math.floor(totalB/2);qcAfkSeatMap=[];var baseCenterX=baseRect.left+baseRect.width/2,baseBottomY=baseRect.bottom;var naturalShift=digits.map(function(_,i){return (i-(totalD-1)/2)*24;});digits.forEach(function(d,i){var bIdx=0,slotOffset=0;if(qcAfkRelation==='cozy'){bIdx=midB;slotOffset=(i-(totalD-1)/2)*34;}else if(qcAfkRelation==='rivals'){bIdx=i%2===0?0:(totalB-1);slotOffset=(Math.floor(i/2)-0.5)*34;}else{bIdx=Math.min(totalB-1,Math.floor(i/2)*2);slotOffset=(i%2===0?-20:20);}var bRect=boxRects.at(bIdx);var tx=(bRect.left+bRect.width/2+slotOffset)-(baseCenterX+naturalShift.at(i));var ty=(bRect.top+6)-baseBottomY;qcAfkSeatMap.push({tx:tx,ty:ty,bIdx:bIdx});d.classList.add('is-jumping');d.style.transform='translate('+tx+'px,'+ty+'px)';});}function moveDigitsToStatBoxes(){if(!qcAfkEscaped)return;var digits=[].slice.call(studentScore.querySelectorAll('.qc-afk-digit'));var boxes=[].slice.call(document.querySelectorAll('#studentResultStats .student-result-stat'));if(!boxes.length||!digits.length)return;var baseRect=studentScore.getBoundingClientRect();var boxRects=boxes.map(function(b){return b.getBoundingClientRect();});applySeatLayout(digits,baseRect,boxRects);var nodeList=studentScore.querySelectorAll('.qc-afk-digit');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;digits.forEach(function(d){d.classList.remove('is-jumping');if(qcAfkRelation==='rivals')d.classList.add(Number(d.dataset.idx)%2===0?'face-left':'face-right');});startStargazingChat(nodeList);scheduleNextInteraction(nodeList);},1600));startRingSleepSequence();}function startStargazingChat(digits){var linesByRel={couple:[[0,'Sao băng đẹp nhỉ ✨'],[1,'Đẹp nhưng không bằng cậu đâu 💕'],[0,'Ước gì tụi mình mãi cạnh nhau 🌠'],[1,'Ngồi sát lại chút cho đỡ lạnh nè 🥰']],siblings:[[0,'Sao băng đẹp nhỉ ✨'],[1,'Ước gì lần sau được 10 điểm 🌠'],[0,'Đom đóm bay sát mặt luôn kìa 🍃'],[1,'Khỏi phải đứng làm điểm nữa 🌙']],rivals:[[0,'Hứ, đừng có ngồi gần tui! 😤'],[2,'Ai thèm ngồi gần cậu đâu 🙄'],[0,'Sao băng đẹp ghê, không thèm chấp ✨'],[2,'Xì, lo ngắm trời đi 😒']],cozy:[[0,'Ngồi chung ô giữa ấm ghê 🔥'],[2,'Sao băng đẹp nhỉ ✨'],[3,'Đúng là anh em một nhà 🏠'],[0,'Chill hết nấc luôn 🌙']]};var lines=linesByRel[qcAfkRelation]||linesByRel.siblings;var idx=0;function nextStarLine(){if(!qcAfkEscaped||qcAfkBusyAction)return;var item=lines.at(idx%lines.length);var nextItem=lines.at((idx+1)%lines.length);if(qcAfkRelation!=='rivals')faceTurnToward(digits,item.at(0),nextItem.at(0));if(qcAfkRelation==='couple'&&idx%2===0){var sp=digits.item(item.at(0)%digits.length);if(sp){var h=document.createElement('span');h.className='qc-love-heart';h.textContent='💖';sp.append(h);setTimeout(function(){h.remove();},2400);}}setDigitBubble(digits,item.at(0),item.at(1));idx++;qcAfkTimers.push(setTimeout(function(){if(qcAfkEscaped&&!qcAfkBusyAction)setDigitBubble(digits,0,'');},4500));}qcAfkTimers.push(setTimeout(nextStarLine,1500));qcAfkChatTimer=setInterval(nextStarLine,8500);}function startRingSleepSequence(){if(!qcAfkEscaped||!studentScoreWrap)return;var face=document.createElement('div');face.className='qc-ring-face';face.innerHTML='<div class=\"qc-ring-eyes\"><span class=\"qc-ring-eye\"></span><span class=\"qc-ring-eye\"></span></div><div class=\"qc-ring-mouth\"></div>';studentScoreWrap.append(face);setRingBubble(face,'Ủa bỏ đi hết rồi à... 👀');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setRingBubble(face,'Sao băng đẹp phết nhờ ✨');},3400));qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;face.classList.add('is-yawning');setRingBubble(face,'Oáp... buồn ngủ quá 🥱');},6800));qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;face.classList.remove('is-yawning');face.classList.add('is-sleeping');setRingBubble(face,'');face.insertAdjacentHTML('beforeend',santaHatSvg()+'<div class=\"qc-ring-zzz-wrap\"><span>Z</span><span>Z</span><span>Z</span></div>');},9200));}function clearFaceEffects(face){
+String.raw`var qcAfkTimer=0,qcAfkEscaped=false,qcAfkRushTimer=0,qcAfkChatTimer=0,qcAfkTimers=[],qcAfkRelation='couple',qcAfkLastAction=-1,qcAfkBusyAction=false,qcAfkSeatMap=[];function clearAfkTimers(){while(qcAfkTimers.length)clearTimeout(qcAfkTimers.pop());clearInterval(qcAfkChatTimer);}function clearAfkSky(){var sky=document.getElementById('qcAfkSky');if(sky){sky.classList.remove('is-active');setTimeout(function(){if(sky&&!sky.classList.contains('is-active'))sky.remove();},900);}document.querySelectorAll('.qc-throw-item,.qc-cam-flash,.qc-wisp,.qc-giant-comet,.qc-thrown-hat,.qc-boom-flash,.qc-ring-soot').forEach(function(n){n.remove();});if(studentScoreWrap){studentScoreWrap.style.zIndex='';var face=studentScoreWrap.querySelector('.qc-ring-face');if(face)face.remove();}}function buildAfkSky(){if(document.getElementById('qcAfkSky'))return;var sky=document.createElement('div');sky.id='qcAfkSky';sky.className='qc-afk-sky';sky.setAttribute('aria-hidden','true');var moon=document.createElement('div');moon.className='qc-afk-moon';sky.append(moon);for(var m=0;m<4;m++){var meteor=document.createElement('span');meteor.className='qc-afk-meteor';meteor.style.setProperty('--m-left',(30+m*22)+'%');meteor.style.setProperty('--m-del',(m*1.4)+'s');sky.append(meteor);}for(var f=0;f<20;f++){var fly=document.createElement('span');fly.className='qc-afk-firefly';fly.style.left=(5+Math.random()*90)+'%';fly.style.top=(8+Math.random()*84)+'%';fly.style.setProperty('--ff-x',((Math.random()*60)-30)+'px');fly.style.setProperty('--ff-y',((Math.random()*60)-30)+'px');fly.style.setProperty('--ff-dur',(3.5+Math.random()*3.5)+'s');fly.style.setProperty('--ff-del',(Math.random()*2)+'s');sky.append(fly);}document.body.append(sky);if(studentScoreWrap)studentScoreWrap.style.zIndex='55';requestAnimationFrame(function(){sky.classList.add('is-active');});}function setDigitBubble(digits,idx,text){digits.forEach(function(d){var old=d.querySelector('.qc-afk-tag');if(old)old.remove();});if(!text)return;var target=digits.item(idx%digits.length);if(target){var tag=document.createElement('span');tag.className='qc-afk-tag';tag.textContent=text;target.append(tag);}}function setRingBubble(face,text){if(!face)return;var old=face.querySelector('.qc-ring-bubble');if(old)old.remove();if(text){var b=document.createElement('div');b.className='qc-ring-bubble';b.textContent=text;face.append(b);}}function santaHatSvg(){return '<svg class=\"qc-ring-hat\" viewBox=\"0 0 120 90\"><path d=\"M22 68 C26 24, 66 8, 102 34 C84 36, 74 48, 72 68 Z\" fill=\"#dc2626\"/><circle cx=\"104\" cy=\"36\" r=\"11\" fill=\"#f8fafc\"/><rect x=\"14\" y=\"62\" width=\"66\" height=\"16\" rx=\"8\" fill=\"#f8fafc\"/></svg>';}function faceTurnToward(digits,speakerIdx,listenerIdx){digits.forEach(function(d){d.classList.remove('face-left','face-right');});var sp=digits.item(speakerIdx%digits.length),li=digits.item(listenerIdx%digits.length);if(!sp||!li||sp===li)return;var sr=sp.getBoundingClientRect(),lr=li.getBoundingClientRect();if(lr.left>=sr.left){sp.classList.add('face-right');li.classList.add('face-left');}else{sp.classList.add('face-left');li.classList.add('face-right');}}function triggerAfkEscape(){if(!submitted||!studentScoreWrap||studentResultScreen.hidden||qcAfkEscaped)return;qcAfkEscaped=true;qcAfkBusyAction=false;qcAfkLastAction=-1;var topOh=studentScoreWrap.querySelector('.qc-oh-bubble');if(topOh)topOh.remove();clearTimeout(qcAfkRushTimer);clearAfkTimers();buildAfkSky();if(studentResultScreen)studentResultScreen.classList.add('is-afk-mode');var relations=['couple','siblings','rivals','cozy'];qcAfkRelation=relations.at(Math.floor(Math.random()*relations.length));var txt=studentScore.textContent.trim();studentScore.innerHTML=txt.split('').map(function(ch,i){var f='12347,'.indexOf(ch)>=0?'left':('56'.indexOf(ch)>=0?'right':'any');return '<span class=\"qc-afk-digit\" data-idx=\"'+i+'\" data-face=\"'+f+'\"><span class=\"qc-digit-glyph\">'+ch+'</span></span>';}).join('');var digits=studentScore.querySelectorAll('.qc-afk-digit');if(!digits.length)return;var branches=[[[0,'Ê đi chơi không? 👀'],[1,'OK luôn! Đi đâu? 😎'],[2,'Lỡ chủ nhân biết thì sao? 😰'],[3,'Treo máy rồi, lo gì! 🤫']],[[2,'Đứng trong vòng chán quá 🥱'],[3,'Xuống mấy ô dưới ngồi hóng gió đi! 🍃'],[0,'Chốt đơn! Nhảy xuống thôi 🍃'],[1,'Nhẹ chân kẻo rung màn hình! 👣']],[[0,'Trời tối rồi kìa... 🌙'],[1,'Có đom đóm bay nữa đẹp ghê ✨'],[2,'Xuống hàng dưới ngồi ngắm sao đi! 🌠'],[3,'Đi thôi đi thôi! 🚀']],[[2,'Làm bài căng thẳng quá ha 😅'],[3,'Tụi mình nghỉ giải lao tí đi 🧋'],[0,'Ý kiến hay, xuống ghế ngồi thôi! 😎'],[1,'Okela, nhảy xuống! 🎈']]];var branch=branches.at(Math.floor(Math.random()*branches.length));digits.forEach(function(d,i){var dx=(i-(digits.length-1)/2)*15;var dy=(i%2===0?-8:8);d.style.transform='translate('+dx+'px,'+dy+'px)';});var step=0;function runBranch(){if(!qcAfkEscaped)return;if(step<branch.length){var pair=branch.at(step);var nextPair=branch.at((step+1)%branch.length);faceTurnToward(digits,pair.at(0),nextPair.at(0));setDigitBubble(digits,pair.at(0),pair.at(1));step++;qcAfkTimers.push(setTimeout(runBranch,3600));}else{setDigitBubble(digits,0,'Nhảy xuống nào! 🤸‍♂️');qcAfkTimers.push(setTimeout(moveDigitsToStatBoxes,1400));}}qcAfkTimers.push(setTimeout(runBranch,600));}function applySeatLayout(digits,baseRect,boxRects){
+  var totalD=digits.length,totalB=boxRects.length,midB=Math.floor(totalB/2);
+  qcAfkSeatMap=[];
+  var baseCenterX=baseRect.left+baseRect.width/2,baseBottomY=baseRect.bottom;
+  var naturalShift=digits.map(function(_,i){return (i-(totalD-1)/2)*24;});
+  // 1. Giữ dấu phẩy luôn đi kèm số đứng trước nó
+  var units=[];
+  for(var i=0;i<totalD;i++){
+    if(digits[i].textContent.trim()===','&&units.length){units[units.length-1].push(i);}
+    else{units.push([i]);}
+  }
+  // 2. Chia đều các cụm vào từng ghế (mỗi ghế tối đa 2 ký tự, không tách rời cặp số + dấu phẩy)
+  var seats=[];
+  units.forEach(function(u){
+    var last=seats[seats.length-1];
+    if(last&&last.length+u.length<=2){seats[seats.length-1]=last.concat(u);}
+    else{seats.push(u.slice());}
+  });
+  seats.forEach(function(seat,sIdx){
+    var bIdx=0;
+    if(qcAfkRelation==='cozy'){bIdx=midB;}
+    else if(qcAfkRelation==='rivals'){bIdx=sIdx%2===0?0:(totalB-1);}
+    else{bIdx=Math.min(totalB-1,sIdx*2);}
+    var bRect=boxRects.at(bIdx);
+    seat.forEach(function(dIdx,pos){
+      var isComma=digits[dIdx].textContent.trim()===',';
+      var slotOffset=0;
+      if(qcAfkRelation==='cozy'){
+        slotOffset=(dIdx-(totalD-1)/2)*34-(isComma?10:0);
+      }else if(seat.length===2){
+        slotOffset=pos===0?-20:(isComma?0:20);
+      }else if(seat.length>=3){
+        slotOffset=(pos-1)*24-(isComma?8:0);
+      }
+      var tx=(bRect.left+bRect.width/2+slotOffset)-(baseCenterX+naturalShift.at(dIdx));
+      var ty=(bRect.top+6)-baseBottomY;
+      qcAfkSeatMap[dIdx]={tx:tx,ty:ty,bIdx:bIdx,slotOffset:slotOffset};
+      digits[dIdx].classList.add('is-jumping');
+      digits[dIdx].style.transform='translate('+tx+'px,'+ty+'px)';
+    });
+  });
+}function moveDigitsToStatBoxes(){if(!qcAfkEscaped)return;var digits=[].slice.call(studentScore.querySelectorAll('.qc-afk-digit'));var boxes=[].slice.call(document.querySelectorAll('#studentResultStats .student-result-stat'));if(!boxes.length||!digits.length)return;var baseRect=studentScore.getBoundingClientRect();var boxRects=boxes.map(function(b){return b.getBoundingClientRect();});applySeatLayout(digits,baseRect,boxRects);var nodeList=studentScore.querySelectorAll('.qc-afk-digit');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;digits.forEach(function(d){d.classList.remove('is-jumping');if(qcAfkRelation==='rivals')d.classList.add(Number(d.dataset.idx)%2===0?'face-left':'face-right');});startStargazingChat(nodeList);scheduleNextInteraction(nodeList);},1600));startRingSleepSequence();}function getSeatMate(digits,idx){
+  var me=qcAfkSeatMap[idx];
+  if(me){
+    for(var i=0;i<qcAfkSeatMap.length;i++){
+      if(i!==idx&&qcAfkSeatMap[i]&&qcAfkSeatMap[i].bIdx===me.bIdx)return i;
+    }
+  }
+  return (idx+1)%digits.length;
+}
+function startStargazingChat(digits){
+  var pairChats=[
+    ['Sao băng đẹp nhỉ ✨','Đẹp thật, sáng rực cả góc trời luôn 🌠'],
+    ['Chủ nhân đi pha mì rồi hay sao á 🍜','Kệ đi, miễn đừng bấm Làm lại là được 🤫'],
+    ['Đom đóm bay sát mặt luôn kìa 🍃','Suỵt, đừng cử động kẻo nó bay mất 🪲'],
+    ['Nhìn mặt vòng tròn ngủ chảy dãi kìa 🤤','Suỵt nói nhỏ thôi, nó tỉnh dậy thổi bay giờ 💨'],
+    ['Đói bụng quá, có gì ăn không? 🍔','Ngồi im ngắm sao cho đỡ đói đi bạn ơi 🧋'],
+    ['Ước gì lần sau được 10 điểm tròn 🔟','Lúc đó tụi mình được đứng cạnh nhau suốt luôn 🏆'],
+    ['Ghế này ngồi êm phết nhờ 🛋️','Êm hơn đứng làm điểm trên kia nhiều 😎'],
+    ['Trời đêm nay mát mẻ ghê 🌙','Chill hết nấc luôn, như đi cắm trại ấy ⛺'],
+    ['Cậu thấy sao chổi bên kia không? ☄️','Thấy rồi! Ước một điều lẹ lên nào 🙏'],
+    ['Nãy giờ treo máy chắc 15 phút rồi á ⏳','Chắc đi vệ sinh hoặc lướt TikTok rồi 📱']
+  ];
+  var pairIdx=Math.floor(Math.random()*pairChats.length),turn=0,speaker=0,listener=1;
+  function nextStarLine(){
+    if(!qcAfkEscaped||qcAfkBusyAction)return;
+    if(turn===0){
+      speaker=Math.floor(Math.random()*digits.length);
+      listener=getSeatMate(digits,speaker);
+    }
+    var currentSpeaker=turn===0?speaker:listener;
+    var currentListener=turn===0?listener:speaker;
+    var chat=pairChats[pairIdx%pairChats.length];
+    if(qcAfkRelation!=='rivals')faceTurnToward(digits,currentSpeaker,currentListener);
+    if(qcAfkRelation==='couple'&&turn===0){
+      var sp=digits.item(currentSpeaker);
+      if(sp){var h=document.createElement('span');h.className='qc-love-heart';h.textContent='💖';sp.append(h);setTimeout(function(){h.remove();},2400);}
+    }
+    setDigitBubble(digits,currentSpeaker,chat[turn]);
+    if(turn===0){turn=1;}else{turn=0;pairIdx++;}
+    qcAfkTimers.push(setTimeout(function(){if(qcAfkEscaped&&!qcAfkBusyAction)setDigitBubble(digits,0,'');},4200));
+  }
+  qcAfkTimers.push(setTimeout(nextStarLine,1400));
+  qcAfkChatTimer=setInterval(nextStarLine,5500);
+}function startRingSleepSequence(){if(!qcAfkEscaped||!studentScoreWrap)return;var face=document.createElement('div');face.className='qc-ring-face';face.innerHTML='<div class=\"qc-ring-eyes\"><span class=\"qc-ring-eye\"></span><span class=\"qc-ring-eye\"></span></div><div class=\"qc-ring-mouth\"></div>';studentScoreWrap.append(face);setRingBubble(face,'Ủa bỏ đi hết rồi à... 👀');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setRingBubble(face,'Sao băng đẹp phết nhờ ✨');},3400));qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;face.classList.add('is-yawning');setRingBubble(face,'Oáp... buồn ngủ quá 🥱');},6800));qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;face.classList.remove('is-yawning');face.classList.add('is-sleeping');setRingBubble(face,'');face.insertAdjacentHTML('beforeend',santaHatSvg()+'<div class=\"qc-ring-zzz-wrap\"><span>Z</span><span>Z</span><span>Z</span></div>');},9200));}function clearFaceEffects(face){
   if(!face)return;
   face.classList.remove('is-angry','is-blowing','is-happy','is-scared','is-crying','is-yawning','look-down');
   ['.qc-ring-zzz-wrap','.qc-ring-anger','.qc-ring-sweat','.qc-ring-tear'].forEach(function(s){
@@ -5950,7 +6036,7 @@ function ringBackToSleep(face,customText){
     else{item.remove();if(qcAfkEscaped&&onHit)onHit(endX,endY);}
   }
   requestAnimationFrame(fly);
-}function runActionRock(digits,actorIdx){var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');if(!face)return;var mateIdx=(actorIdx+1)%digits.length;faceTurnToward(digits,actorIdx,mateIdx);setDigitBubble(digits,actorIdx,'Ê thấy vòng tròn đang ngủ không? 😏');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,mateIdx,'Tặng nó một bất ngờ đi! 🪨');},3500));qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,actorIdx,'Xem tui ném nè! 🎯');throwItemToRing(digits.item(actorIdx),'rock',function(){studentScoreWrap.classList.remove('is-hit-shake');void studentScoreWrap.offsetWidth;studentScoreWrap.classList.add('is-hit-shake');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;studentScoreWrap.classList.remove('is-hit-shake');clearFaceEffects(face);face.classList.add('is-angry','look-down');face.insertAdjacentHTML('beforeend','<div class=\"qc-ring-anger\">💢</div>');setRingBubble(face,'Đứa nào vừa ném đá tao?! 😡');},700));qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;clearFaceEffects(face);face.classList.add('is-blowing');setRingBubble(face,'Hít hà... PHÙÙÙ!! 💨');studentScoreWrap.insertAdjacentHTML('beforeend','<div class=\"qc-wind-gust\"></div>');var baseR=studentScore.getBoundingClientRect();digits.forEach(function(d,i){d.classList.add('is-blown');var dir=(i%2===0?-1:1);var outX=dir*(window.innerWidth/2+260+i*50);var downY=(window.innerHeight-baseR.top)+120;d.style.transform='translate('+outX+'px,'+downY+'px) rotate('+(dir*540)+'deg)';});setDigitBubble(digits,actorIdx,'Á á bị thổi văng xuống đất rồi!! 🌪️');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;var wg=studentScoreWrap.querySelector('.qc-wind-gust');if(wg)wg.remove();ringBackToSleep(face);qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,mateIdx,'Ui da đau lưng quá... lết từ từ về ghế thôi... 🐌💦');digits.forEach(function(d,i){d.classList.remove('is-blown');d.classList.add('is-crawling');var seat=qcAfkSeatMap.at(i);if(seat)d.style.transform='translate('+seat.tx+'px,'+seat.ty+'px) rotate(0deg)';});qcAfkTimers.push(setTimeout(function(){digits.forEach(function(d){d.classList.remove('is-crawling');});setDigitBubble(digits,actorIdx,'Cuối cùng cũng bò về tới nơi... 😮‍💨');},4700));},4200));},2600));},3600));});},6800));}function runActionGift(digits,actorIdx){var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');if(!face)return;var mateIdx=(actorIdx+1)%digits.length;faceTurnToward(digits,actorIdx,mateIdx);setDigitBubble(digits,actorIdx,'Vòng tròn đứng canh điểm vất vả quá 🥺');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,mateIdx,'Tặng nó hộp quà bất ngờ đi! 🎁');},3200));qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,actorIdx,'Gửi tặng cậu nè! 🎀');throwItemToRing(digits.item(actorIdx),'gift',function(){face.classList.remove('is-sleeping');var zzz=face.querySelector('.qc-ring-zzz-wrap');if(zzz)zzz.remove();face.classList.add('look-down');setRingBubble(face,'Ủa... quà gì đây ta? 👀');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;face.classList.remove('look-down');face.classList.add('is-happy');setRingBubble(face,'Cảm ơn tụi bây nha, dễ thương quá! 🥰');qcAfkTimers.push(setTimeout(function(){ringBackToSleep(face);},2600));},2000));});},6400));}function runActionSelfie(digits,actorIdx){
+}function runActionRock(digits,actorIdx){var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');if(!face)return;var mateIdx=getSeatMate(digits,actorIdx);faceTurnToward(digits,actorIdx,mateIdx);setDigitBubble(digits,actorIdx,'Ê thấy vòng tròn đang ngủ không? 😏');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,mateIdx,'Tặng nó một bất ngờ đi! 🪨');},3500));qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,actorIdx,'Xem tui ném nè! 🎯');throwItemToRing(digits.item(actorIdx),'rock',function(){studentScoreWrap.classList.remove('is-hit-shake');void studentScoreWrap.offsetWidth;studentScoreWrap.classList.add('is-hit-shake');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;studentScoreWrap.classList.remove('is-hit-shake');clearFaceEffects(face);face.classList.add('is-angry','look-down');face.insertAdjacentHTML('beforeend','<div class=\"qc-ring-anger\">💢</div>');setRingBubble(face,'Đứa nào vừa ném đá tao?! 😡');},700));qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;clearFaceEffects(face);face.classList.add('is-blowing');setRingBubble(face,'Hít hà... PHÙÙÙ!! 💨');studentScoreWrap.insertAdjacentHTML('beforeend','<div class=\"qc-wind-gust\"></div>');var baseR=studentScore.getBoundingClientRect();digits.forEach(function(d,i){d.classList.add('is-blown');var dir=(i%2===0?-1:1);var outX=dir*(window.innerWidth/2+260+i*50);var downY=(window.innerHeight-baseR.top)+120;d.style.transform='translate('+outX+'px,'+downY+'px) rotate('+(dir*540)+'deg)';});setDigitBubble(digits,actorIdx,'Á á bị thổi văng xuống đất rồi!! 🌪️');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;var wg=studentScoreWrap.querySelector('.qc-wind-gust');if(wg)wg.remove();ringBackToSleep(face);qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,mateIdx,'Ui da đau lưng quá... lết từ từ về ghế thôi... 🐌💦');digits.forEach(function(d,i){d.classList.remove('is-blown');d.classList.add('is-crawling');var seat=qcAfkSeatMap.at(i);if(seat)d.style.transform='translate('+seat.tx+'px,'+seat.ty+'px) rotate(0deg)';});qcAfkTimers.push(setTimeout(function(){digits.forEach(function(d){d.classList.remove('is-crawling');});setDigitBubble(digits,actorIdx,'Cuối cùng cũng bò về tới nơi... 😮‍💨');},4700));},4200));},2600));},3600));});},6800));}function runActionGift(digits,actorIdx){var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');if(!face)return;var mateIdx=getSeatMate(digits,actorIdx);faceTurnToward(digits,actorIdx,mateIdx);setDigitBubble(digits,actorIdx,'Vòng tròn đứng canh điểm vất vả quá 🥺');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,mateIdx,'Tặng nó hộp quà bất ngờ đi! 🎁');},3200));qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,actorIdx,'Gửi tặng cậu nè! 🎀');throwItemToRing(digits.item(actorIdx),'gift',function(){face.classList.remove('is-sleeping');var zzz=face.querySelector('.qc-ring-zzz-wrap');if(zzz)zzz.remove();face.classList.add('look-down');setRingBubble(face,'Ủa... quà gì đây ta? 👀');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;face.classList.remove('look-down');face.classList.add('is-happy');setRingBubble(face,'Cảm ơn tụi bây nha, dễ thương quá! 🥰');qcAfkTimers.push(setTimeout(function(){ringBackToSleep(face);},2600));},2000));});},6400));}function runActionSelfie(digits,actorIdx){
   var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');
   if(!face)return;
   setDigitBubble(digits,actorIdx,'Sao băng đẹp quá, chụp tấm hình kỷ niệm nào! 📸');
@@ -5972,10 +6058,10 @@ function ringBackToSleep(face,customText){
       qcAfkTimers.push(setTimeout(function(){ringBackToSleep(face);},2200));
     },2500));
   },3000));
-}function runActionCommaKick(digits){var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');if(!face)return;var commaIdx=-1;digits.forEach(function(d,i){if(d.textContent.trim()===',')commaIdx=i;});if(commaIdx<0)commaIdx=Math.min(1,digits.length-1);var kickerIdx=commaIdx===0?1:0;var commaDigit=digits.item(commaIdx),kickerDigit=digits.item(kickerIdx);faceTurnToward(digits,kickerIdx,commaIdx);setDigitBubble(digits,kickerIdx,'Nhìn dấu phẩy lùn tịt kìa, sút thử phát! 👟');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;var rr=studentScoreWrap.getBoundingClientRect(),or=commaDigit.getBoundingClientRect();var naturalX=(commaIdx-(digits.length-1)/2)*24;var topTx=(rr.left+rr.width/2)-(studentScore.getBoundingClientRect().left+studentScore.getBoundingClientRect().width/2+naturalX);var topTy=(rr.top-12)-studentScore.getBoundingClientRect().bottom;commaDigit.classList.add('is-blown');commaDigit.style.transform='translate('+topTx+'px,'+topTy+'px) rotate(720deg)';setDigitBubble(digits,commaIdx,'Á á! Sao mày đá tao?! 💢');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,kickerIdx,'Xin lỗi nha, tại bạn thấp quá 🗿');},2600));qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;face.classList.remove('is-sleeping');var zzz=face.querySelector('.qc-ring-zzz-wrap');if(zzz)zzz.remove();setRingBubble(face,'Ủa... sao dấu phẩy lại ở trên đầu tui đây?! 👀');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;face.classList.add('is-blowing');setRingBubble(face,'Phù nhẹ cái cho về chỗ cũ nè 💨');commaDigit.classList.remove('is-blown');var seat=qcAfkSeatMap.at(commaIdx);if(seat)commaDigit.style.transform='translate('+seat.tx+'px,'+seat.ty+'px) rotate(0deg)';setDigitBubble(digits,commaIdx,'Hạ cánh an toàn rồi! 🪂');qcAfkTimers.push(setTimeout(function(){ringBackToSleep(face);},1600));},2600));},5200));},2600));}function runActionCatchStar(digits,actorIdx){var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');if(!face)return;var mateIdx=(actorIdx+1)%digits.length;setDigitBubble(digits,actorIdx,'Mau lấy xô ra hứng sao băng rơi kìa! 🪣✨');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,actorIdx,'Trúng mánh rồi! Sáng rực luôn 🌟');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,mateIdx,'Tặng vòng tròn làm đèn ngủ đi! 💡');throwItemToRing(digits.item(actorIdx),'gift',function(){face.classList.remove('is-sleeping');var zzz=face.querySelector('.qc-ring-zzz-wrap');if(zzz)zzz.remove();face.classList.add('is-happy');setRingBubble(face,'Đèn sao băng ấm áp quá, cảm ơn nha! ✨🥰');qcAfkTimers.push(setTimeout(function(){ringBackToSleep(face);},2600));});},2800));},2800));}function runActionGhostStory(digits,actorIdx){
+}function runActionCommaKick(digits){var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');if(!face)return;var commaIdx=-1;digits.forEach(function(d,i){if(d.textContent.trim()===',')commaIdx=i;});if(commaIdx<0)commaIdx=Math.min(1,digits.length-1);var kickerIdx=commaIdx>0?commaIdx-1:0;var commaDigit=digits.item(commaIdx);faceTurnToward(digits,kickerIdx,commaIdx);setDigitBubble(digits,kickerIdx,'Nhìn dấu phẩy lùn tịt kìa, sút thử phát! 👟');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;var rr=studentScoreWrap.getBoundingClientRect();var naturalX=(commaIdx-(digits.length-1)/2)*24;var topTx=(rr.left+rr.width/2)-(studentScore.getBoundingClientRect().left+studentScore.getBoundingClientRect().width/2+naturalX);var topTy=(rr.top-12)-studentScore.getBoundingClientRect().bottom;commaDigit.classList.add('is-blown');commaDigit.style.transform='translate('+topTx+'px,'+topTy+'px) rotate(720deg)';setDigitBubble(digits,commaIdx,'Á á! Sao mày đá tao?! 💢');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,kickerIdx,'Xin lỗi nha, tại bạn thấp quá 🗿');},2600));qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;face.classList.remove('is-sleeping');var zzz=face.querySelector('.qc-ring-zzz-wrap');if(zzz)zzz.remove();setRingBubble(face,'Ủa... sao dấu phẩy lại ở trên đầu tui đây?! 👀');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;face.classList.add('is-blowing');setRingBubble(face,'Phù nhẹ cái cho về chỗ cũ nè 💨');commaDigit.classList.remove('is-blown');var seat=qcAfkSeatMap.at(commaIdx);if(seat)commaDigit.style.transform='translate('+seat.tx+'px,'+seat.ty+'px) rotate(0deg)';setDigitBubble(digits,commaIdx,'Hạ cánh an toàn rồi! 🪂');qcAfkTimers.push(setTimeout(function(){ringBackToSleep(face);},1600));},2600));},5200));},2600));}function runActionCatchStar(digits,actorIdx){var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');if(!face)return;var mateIdx=getSeatMate(digits,actorIdx);setDigitBubble(digits,actorIdx,'Mau lấy xô ra hứng sao băng rơi kìa! 🪣✨');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,actorIdx,'Trúng mánh rồi! Sáng rực luôn 🌟');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,mateIdx,'Tặng vòng tròn làm đèn ngủ đi! 💡');throwItemToRing(digits.item(actorIdx),'gift',function(){face.classList.remove('is-sleeping');var zzz=face.querySelector('.qc-ring-zzz-wrap');if(zzz)zzz.remove();face.classList.add('is-happy');setRingBubble(face,'Đèn sao băng ấm áp quá, cảm ơn nha! ✨🥰');qcAfkTimers.push(setTimeout(function(){ringBackToSleep(face);},2600));});},2800));},2800));}function runActionGhostStory(digits,actorIdx){
   var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');
   if(!face)return;
-  var mateIdx=(actorIdx+1)%digits.length;
+  var mateIdx=getSeatMate(digits,actorIdx);
   faceTurnToward(digits,actorIdx,mateIdx);
   setDigitBubble(digits,actorIdx,'Nghe đồn đêm khuya hay có lửa ma trơi... 👻🔥');
   qcAfkTimers.push(setTimeout(function(){
@@ -6086,7 +6172,7 @@ function ringBackToSleep(face,customText){
       },1000));
     },16800));
   },7200));
-}function runActionHackScore(digits,actorIdx){var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');if(!face)return;var mateIdx=(actorIdx+1)%digits.length;faceTurnToward(digits,actorIdx,mateIdx);setDigitBubble(digits,actorIdx,'Nó treo máy lâu thế này, hay mình tự sửa điểm thành 10,00 đi? 😈');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,mateIdx,'Ý kiến thiên tài! Đẩy thêm số 0 vào nào! 🛠️');var lastD=digits.item(digits.length-1),lr=lastD.getBoundingClientRect();var fakeZero=document.createElement('div');fakeZero.className='qc-fake-zero';fakeZero.textContent='0';fakeZero.style.left=(window.innerWidth+30)+'px';fakeZero.style.top=(lr.top-6)+'px';document.body.append(fakeZero);requestAnimationFrame(function(){fakeZero.style.transform='translate('+(lr.right+8-(window.innerWidth+30))+'px,0px)';});qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped){fakeZero.remove();return;}setRingBubble(face,'Khò... rột... chẹp chẹp... 😴');setDigitBubble(digits,actorIdx,'Á! Nó cựa mình! Sút số 0 giả đi lẹ! 😱');fakeZero.style.transform='translate(140px,-180px) rotate(540deg)';fakeZero.style.opacity='0';qcAfkTimers.push(setTimeout(function(){fakeZero.remove();setRingBubble(face,'');setDigitBubble(digits,mateIdx,'Suýt nữa thì lộ, ngồi im giả vờ ngoan nào 😇');qcAfkBusyAction=false;},1300));},2600));},3200));}function runActionSeesaw(digits){var commaIdx=-1;digits.forEach(function(d,i){if(d.textContent.trim()===',')commaIdx=i;});if(commaIdx<0)commaIdx=Math.min(1,digits.length-1);var leftIdx=commaIdx===0?1:0,rightIdx=digits.length>2?digits.length-1:leftIdx;var cDigit=digits.item(commaIdx),lDigit=digits.item(leftIdx),rDigit=digits.item(rightIdx);var cSeat=qcAfkSeatMap.at(commaIdx);if(!cSeat)return;setDigitBubble(digits,leftIdx,'Biến dấu phẩy thành cầu bập bênh chơi đê! 🎢');lDigit.style.transform='translate('+(cSeat.tx-28)+'px,'+cSeat.ty+'px)';rDigit.style.transform='translate('+(cSeat.tx+28)+'px,'+cSeat.ty+'px)';qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;lDigit.classList.add('is-seesaw');qcAfkTimers.push(setTimeout(function(){rDigit.classList.add('is-seesaw');},275));setDigitBubble(digits,commaIdx,'Ê tụi bây nhẹ chân thôi, gãy lưng tui bây giờ! 😵');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;lDigit.classList.remove('is-seesaw');rDigit.classList.remove('is-seesaw');setDigitBubble(digits,commaIdx,'Hất tung luôn nè!! 💥');lDigit.classList.add('is-blown');rDigit.classList.add('is-blown');lDigit.style.transform='translate('+(cSeat.tx-85)+'px,'+(cSeat.ty-75)+'px) rotate(-45deg)';rDigit.style.transform='translate('+(cSeat.tx+85)+'px,'+(cSeat.ty-75)+'px) rotate(45deg)';qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;lDigit.classList.remove('is-blown');rDigit.classList.remove('is-blown');var ls=qcAfkSeatMap.at(leftIdx),rs=qcAfkSeatMap.at(rightIdx);if(ls)lDigit.style.transform='translate('+ls.tx+'px,'+ls.ty+'px) rotate(0deg)';if(rs)rDigit.style.transform='translate('+rs.tx+'px,'+rs.ty+'px) rotate(0deg)';setDigitBubble(digits,rightIdx,'Huhu đau mông quá 🤕');qcAfkBusyAction=false;},1400));},3200));},1200));}function runActionStealHat(digits,actorIdx){
+}function runActionHackScore(digits,actorIdx){var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');if(!face)return;var mateIdx=getSeatMate(digits,actorIdx);faceTurnToward(digits,actorIdx,mateIdx);setDigitBubble(digits,actorIdx,'Nó treo máy lâu thế này, hay mình tự sửa điểm thành 10,00 đi? 😈');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,mateIdx,'Ý kiến thiên tài! Đẩy thêm số 0 vào nào! 🛠️');var lastD=digits.item(digits.length-1),lr=lastD.getBoundingClientRect();var fakeZero=document.createElement('div');fakeZero.className='qc-fake-zero';fakeZero.textContent='0';fakeZero.style.left=(window.innerWidth+30)+'px';fakeZero.style.top=(lr.top-6)+'px';document.body.append(fakeZero);requestAnimationFrame(function(){fakeZero.style.transform='translate('+(lr.right+8-(window.innerWidth+30))+'px,0px)';});qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped){fakeZero.remove();return;}setRingBubble(face,'Khò... rột... chẹp chẹp... 😴');setDigitBubble(digits,actorIdx,'Á! Nó cựa mình! Sút số 0 giả đi lẹ! 😱');fakeZero.style.transform='translate(140px,-180px) rotate(540deg)';fakeZero.style.opacity='0';qcAfkTimers.push(setTimeout(function(){fakeZero.remove();setRingBubble(face,'');setDigitBubble(digits,mateIdx,'Suýt nữa thì lộ, ngồi im giả vờ ngoan nào 😇');qcAfkBusyAction=false;},1300));},2600));},3200));}function runActionSeesaw(digits){var commaIdx=-1;digits.forEach(function(d,i){if(d.textContent.trim()===',')commaIdx=i;});if(commaIdx<0)commaIdx=Math.min(1,digits.length-1);var leftIdx=commaIdx===0?1:0,rightIdx=digits.length>2?digits.length-1:leftIdx;var cDigit=digits.item(commaIdx),lDigit=digits.item(leftIdx),rDigit=digits.item(rightIdx);var cSeat=qcAfkSeatMap.at(commaIdx);if(!cSeat)return;setDigitBubble(digits,leftIdx,'Biến dấu phẩy thành cầu bập bênh chơi đê! 🎢');lDigit.style.transform='translate('+(cSeat.tx-28)+'px,'+cSeat.ty+'px)';rDigit.style.transform='translate('+(cSeat.tx+28)+'px,'+cSeat.ty+'px)';qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;lDigit.classList.add('is-seesaw');qcAfkTimers.push(setTimeout(function(){rDigit.classList.add('is-seesaw');},275));setDigitBubble(digits,commaIdx,'Ê tụi bây nhẹ chân thôi, gãy lưng tui bây giờ! 😵');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;lDigit.classList.remove('is-seesaw');rDigit.classList.remove('is-seesaw');setDigitBubble(digits,commaIdx,'Hất tung luôn nè!! 💥');lDigit.classList.add('is-blown');rDigit.classList.add('is-blown');lDigit.style.transform='translate('+(cSeat.tx-85)+'px,'+(cSeat.ty-75)+'px) rotate(-45deg)';rDigit.style.transform='translate('+(cSeat.tx+85)+'px,'+(cSeat.ty-75)+'px) rotate(45deg)';qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;lDigit.classList.remove('is-blown');rDigit.classList.remove('is-blown');var ls=qcAfkSeatMap.at(leftIdx),rs=qcAfkSeatMap.at(rightIdx);if(ls)lDigit.style.transform='translate('+ls.tx+'px,'+ls.ty+'px) rotate(0deg)';if(rs)rDigit.style.transform='translate('+rs.tx+'px,'+rs.ty+'px) rotate(0deg)';setDigitBubble(digits,rightIdx,'Huhu đau mông quá 🤕');qcAfkBusyAction=false;},1400));},3200));},1200));}function runActionStealHat(digits,actorIdx){
   var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');
   if(!face){qcAfkBusyAction=false;return;}
   var bigHat=face.querySelector('.qc-ring-hat');
@@ -6147,10 +6233,10 @@ function ringBackToSleep(face,customText){
       },2200));
     },2200));
   },1450));
-}function runActionStarBalloon(digits,actorIdx){var mateIdx=(actorIdx+1)%digits.length;var actor=digits.item(actorIdx),seat=qcAfkSeatMap.at(actorIdx);if(!seat)return;setDigitBubble(digits,actorIdx,'Có sao băng bay thấp kìa, túm đuôi làm bóng bay thử! 🎈🌠');actor.classList.add('is-balloon');actor.style.transform='translate('+(seat.tx+20)+'px,'+(seat.ty-190)+'px) rotate(-14deg)';qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,mateIdx,'Ê coi chừng bay luôn lên mặt trăng bây giờ! 🌕😱');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,actorIdx,'Buông tay thôi, hạ cánh!! 🪂');actor.classList.remove('is-balloon');actor.classList.add('is-rushing');actor.style.transform='translate('+seat.tx+'px,'+seat.ty+'px) rotate(0deg)';qcAfkTimers.push(setTimeout(function(){actor.classList.remove('is-rushing');qcAfkBusyAction=false;},700));},2600));},2400));}function runActionSlipperFight(digits){var d0=digits.item(0),d2=digits.item(Math.min(2,digits.length-1));if(!d0||!d2||d0===d2){qcAfkBusyAction=false;return;}setDigitBubble(digits,0,'Nhìn mặt cậu thấy ghét quá, ăn chiếc dép nè! 🩴💢');var r0=d0.getBoundingClientRect(),r2=d2.getBoundingClientRect();var slip=document.createElement('div');slip.className='qc-throw-item';slip.textContent='🩴';slip.style.left=r0.left+'px';slip.style.top=r0.top+'px';document.body.append(slip);requestAnimationFrame(function(){slip.style.transition='transform .8s linear';slip.style.transform='translate('+(r2.left-r0.left)+'px,'+(r2.top-r0.top-26)+'px) rotate(720deg)';});qcAfkTimers.push(setTimeout(function(){slip.remove();if(!qcAfkEscaped)return;setDigitBubble(digits,Math.min(2,digits.length-1),'Hụt rồi nhé! Ơ... dép bay trúng bé đom đóm kìa! 🪲💥');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,0,'Ối xin lỗi bé đom đóm nha, tụi mình đình chiến! 🥺🙏');qcAfkBusyAction=false;},2800));},900));}function runActionGiantComet(digits,actorIdx){
+}function runActionStarBalloon(digits,actorIdx){var mateIdx=getSeatMate(digits,actorIdx);var actor=digits.item(actorIdx),seat=qcAfkSeatMap.at(actorIdx);if(!seat)return;setDigitBubble(digits,actorIdx,'Có sao băng bay thấp kìa, túm đuôi làm bóng bay thử! 🎈🌠');actor.classList.add('is-balloon');actor.style.transform='translate('+(seat.tx+20)+'px,'+(seat.ty-190)+'px) rotate(-14deg)';qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,mateIdx,'Ê coi chừng bay luôn lên mặt trăng bây giờ! 🌕😱');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,actorIdx,'Buông tay thôi, hạ cánh!! 🪂');actor.classList.remove('is-balloon');actor.classList.add('is-rushing');actor.style.transform='translate('+seat.tx+'px,'+seat.ty+'px) rotate(0deg)';qcAfkTimers.push(setTimeout(function(){actor.classList.remove('is-rushing');qcAfkBusyAction=false;},700));},2600));},2400));}function runActionSlipperFight(digits){var d0=digits.item(0),d2=digits.item(Math.min(2,digits.length-1));if(!d0||!d2||d0===d2){qcAfkBusyAction=false;return;}setDigitBubble(digits,0,'Nhìn mặt cậu thấy ghét quá, ăn chiếc dép nè! 🩴💢');var r0=d0.getBoundingClientRect(),r2=d2.getBoundingClientRect();var slip=document.createElement('div');slip.className='qc-throw-item';slip.textContent='🩴';slip.style.left=r0.left+'px';slip.style.top=r0.top+'px';document.body.append(slip);requestAnimationFrame(function(){slip.style.transition='transform .8s linear';slip.style.transform='translate('+(r2.left-r0.left)+'px,'+(r2.top-r0.top-26)+'px) rotate(720deg)';});qcAfkTimers.push(setTimeout(function(){slip.remove();if(!qcAfkEscaped)return;setDigitBubble(digits,Math.min(2,digits.length-1),'Hụt rồi nhé! Ơ... dép bay trúng bé đom đóm kìa! 🪲💥');qcAfkTimers.push(setTimeout(function(){if(!qcAfkEscaped)return;setDigitBubble(digits,0,'Ối xin lỗi bé đom đóm nha, tụi mình đình chiến! 🥺🙏');qcAfkBusyAction=false;},2800));},900));}function runActionGiantComet(digits,actorIdx){
   var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');
   if(!face)return;
-  var mateIdx=(actorIdx+1)%digits.length;
+  var mateIdx=getSeatMate(digits,actorIdx);
   var comet=document.createElement('div');
   comet.className='qc-giant-comet';
   comet.innerHTML='<div class=\"qc-giant-comet-tail\"></div><div class=\"qc-giant-comet-head\"></div>';
@@ -6201,7 +6287,7 @@ function playBoomSound(){if(!soundOn)return;try{var C=window.AudioContext||windo
 function runActionBomb(digits,actorIdx){
   var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');
   if(!face)return;
-  var mateIdx=(actorIdx+1)%digits.length;
+  var mateIdx=getSeatMate(digits,actorIdx);
   faceTurnToward(digits,actorIdx,mateIdx);
   setDigitBubble(digits,actorIdx,'Ê coi tui mới nhặt được quả bom mini nè! 💣😈');
   qcAfkTimers.push(setTimeout(function(){
@@ -6248,7 +6334,7 @@ function runActionBomb(digits,actorIdx){
 function runActionFireworks(digits,actorIdx){
   var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');
   if(!face)return;
-  var mateIdx=(actorIdx+1)%digits.length;
+  var mateIdx=getSeatMate(digits,actorIdx);
   setDigitBubble(digits,actorIdx,'Đêm đẹp quá, đốt pháo hoa ăn mừng điểm số nào! 🧨🎆');
   qcAfkTimers.push(setTimeout(function(){
     if(!qcAfkEscaped)return;
@@ -6275,13 +6361,223 @@ function runActionFireworks(digits,actorIdx){
     },5200));
   },2800));
 }
-function scheduleNextInteraction(digits){
-  if(!qcAfkEscaped)return;
-  var delay=25000+Math.floor(Math.random()*5000);
+function runActionGoAway(digits,actorIdx){
+  var mateIdx=getSeatMate(digits,actorIdx);
+  var mate=digits.item(mateIdx),seat=qcAfkSeatMap.at(mateIdx);
+  if(!mate||!seat){qcAfkBusyAction=false;return;}
+  faceTurnToward(digits,actorIdx,mateIdx);
+  setDigitBubble(digits,actorIdx,'Đi chỗ khác chơi đi 😒');
   qcAfkTimers.push(setTimeout(function(){
     if(!qcAfkEscaped)return;
-    var available=Array.of(0,1,2,3,4,5,6,7,8,9,11,12,13,14);
-    if(qcAfkRelation==='rivals')available=Array.of(1,2,3,4,5,6,8,9,10,11,12,13,14);
+    setDigitBubble(digits,mateIdx,'Được thôi 🗿');
+    mate.classList.add('is-jumping');
+    var dir=mateIdx%2===0?-1:1;
+    mate.style.transform='translate('+(seat.tx+dir*160)+'px,'+seat.ty+'px)';
+  },2400));
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    mate.classList.remove('is-jumping');
+    setDigitBubble(digits,mateIdx,'Chỗ kia chán phèo, quay lại ngồi tiếp vậy 🚶‍♂️');
+    mate.classList.add('is-crawling');
+    mate.style.transform='translate('+seat.tx+'px,'+seat.ty+'px)';
+  },6200));
+  qcAfkTimers.push(setTimeout(function(){
+    mate.classList.remove('is-crawling');
+    setDigitBubble(digits,actorIdx,'Ủa tưởng đi luôn rồi chứ?! 🤨');
+    qcAfkTimers.push(setTimeout(function(){setDigitBubble(digits,0,'');qcAfkBusyAction=false;},2400));
+  },10800));
+}
+function runActionMathFlex(digits,actorIdx){
+  var mateIdx=getSeatMate(digits,actorIdx);
+  faceTurnToward(digits,actorIdx,mateIdx);
+  setDigitBubble(digits,actorIdx,'Đố cậu 1 + 1 bằng mấy? 🧠');
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    setDigitBubble(digits,mateIdx,'Bằng 11 chứ gì, dễ ợt! 😎');
+  },2800));
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    setDigitBubble(digits,actorIdx,'Hèn gì điểm của tụi mình mới ra nông nỗi này... 🤦‍♂️');
+    qcAfkTimers.push(setTimeout(function(){setDigitBubble(digits,0,'');qcAfkBusyAction=false;},3000));
+  },5800));
+}
+function runActionPushUp(digits,actorIdx){
+  var actor=digits.item(actorIdx);
+  if(!actor){qcAfkBusyAction=false;return;}
+  setDigitBubble(digits,actorIdx,'Ngồi lâu mỏi lưng quá, hít đất 10 cái nào! 💪😤');
+  actor.classList.add('is-seesaw');
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    actor.classList.remove('is-seesaw');
+    setDigitBubble(digits,actorIdx,'Hộc... hộc... 1 cái là đủ rồi 🥵💦');
+    qcAfkTimers.push(setTimeout(function(){setDigitBubble(digits,0,'');qcAfkBusyAction=false;},2600));
+  },3400));
+}
+function runActionHideAndSeek(digits,actorIdx){
+  var mateIdx=getSeatMate(digits,actorIdx);
+  var actor=digits.item(actorIdx);
+  if(!actor){qcAfkBusyAction=false;return;}
+  faceTurnToward(digits,actorIdx,mateIdx);
+  setDigitBubble(digits,actorIdx,'Chơi trốn tìm không? Đếm tới 3 nha! 🙈');
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    actor.style.opacity='0.12';
+    setDigitBubble(digits,mateIdx,'Ủa tàng hình luôn rồi à?! Tìm kiểu gì 😵‍💫');
+  },2600));
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    actor.style.opacity='1';
+    setDigitBubble(digits,actorIdx,'Hù! Tui ở ngay đây nè 👻😝');
+    qcAfkTimers.push(setTimeout(function(){setDigitBubble(digits,0,'');qcAfkBusyAction=false;},2500));
+  },5800));
+}
+function runActionMosquito(digits,actorIdx){
+  var mateIdx=getSeatMate(digits,actorIdx);
+  var mate=digits.item(mateIdx),seat=qcAfkSeatMap.at(mateIdx);
+  if(!mate||!seat){qcAfkBusyAction=false;return;}
+  faceTurnToward(digits,actorIdx,mateIdx);
+  setDigitBubble(digits,actorIdx,'Suỵt! Có con muỗi đang đậu trên đầu cậu kìa! 🦟');
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    setDigitBubble(digits,actorIdx,'Đứng im để tui đập cho! BỐP!! 👋💥');
+    mate.classList.add('is-blown');
+    mate.style.transform='translate('+seat.tx+'px,'+(seat.ty+22)+'px) rotate(90deg) scaleY(0.6)';
+    setDigitBubble(digits,mateIdx,'Á á! Muỗi bay mất rồi, đầu tui bẹp dí luôn rồi!! 😵‍💫💫');
+  },2800));
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    mate.classList.remove('is-blown');
+    mate.style.transform='translate('+seat.tx+'px,'+seat.ty+'px) rotate(0deg) scaleY(1)';
+    setDigitBubble(digits,actorIdx,'Hehe xin lỗi, trượt tay tí thôi mà 🤭');
+    qcAfkTimers.push(setTimeout(function(){setDigitBubble(digits,0,'');qcAfkBusyAction=false;},2400));
+  },6200));
+}
+function runActionDiscoParty(digits,actorIdx){
+  var face=studentScoreWrap&&studentScoreWrap.querySelector('.qc-ring-face');
+  var sky=document.getElementById('qcAfkSky');
+  setDigitBubble(digits,actorIdx,'Buồn ngủ quá, lên nhạc quẩy một bài đi anh em! 🎧🕺');
+  digits.forEach(function(d){d.classList.add('is-seesaw');});
+  if(face){clearFaceEffects(face);face.classList.add('is-happy');setRingBubble(face,'Quẩy lên!! 🪩🎶');}
+  var discoColors=['radial-gradient(circle,rgba(236,72,153,.45),rgba(2,6,23,.95) 75%)','radial-gradient(circle,rgba(56,189,248,.45),rgba(2,6,23,.95) 75%)','radial-gradient(circle,rgba(250,204,21,.45),rgba(2,6,23,.95) 75%)'];
+  var step=0,discoIv=setInterval(function(){if(sky)sky.style.background=discoColors[step++%discoColors.length];},450);
+  qcAfkTimers.push(setTimeout(function(){
+    clearInterval(discoIv);
+    if(sky)sky.style.background='';
+    digits.forEach(function(d){d.classList.remove('is-seesaw');});
+    if(!qcAfkEscaped)return;
+    setDigitBubble(digits,actorIdx,'Hết nhạc rồi, giải tán ai về chỗ nấy! 😮‍💨');
+    if(face)ringBackToSleep(face);
+    else qcAfkBusyAction=false;
+  },5500));
+}
+function runActionHandstand(digits,actorIdx){
+  var mateIdx=getSeatMate(digits,actorIdx);
+  var actor=digits.item(actorIdx),seat=qcAfkSeatMap.at(actorIdx);
+  if(!actor||!seat){qcAfkBusyAction=false;return;}
+  faceTurnToward(digits,actorIdx,mateIdx);
+  setDigitBubble(digits,actorIdx,'Xem tui trồng cây chuối khoe cơ bắp nè! 🤸‍♂️🔥');
+  actor.style.transform='translate('+seat.tx+'px,'+(seat.ty-14)+'px) rotate(180deg)';
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    setDigitBubble(digits,mateIdx,'Ghê vậy sao! Đỉnh của chóp luôn 👏😎');
+  },2500));
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    actor.style.transform='translate('+seat.tx+'px,'+seat.ty+'px) rotate(0deg)';
+    setDigitBubble(digits,actorIdx,'Ui da máu dồn lên não chóng mặt quá... 😵');
+    qcAfkTimers.push(setTimeout(function(){setDigitBubble(digits,0,'');qcAfkBusyAction=false;},2400));
+  },5500));
+}
+function runActionPopQuizStudent(digits,actorIdx){
+  var mateIdx=getSeatMate(digits,actorIdx);
+  faceTurnToward(digits,actorIdx,mateIdx);
+  setDigitBubble(digits,actorIdx,'Hôm nay tui làm giám khảo! Đố cậu thủ đô nước Pháp là gì? 🧐📋');
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    setDigitBubble(digits,mateIdx,'Là... chữ P chứ gì! Quá đơn giản! 🤓☝️');
+  },3200));
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    setDigitBubble(digits,actorIdx,'10 điểm về chỗ! Thông minh giống chủ nhân ghê! 🏆😂');
+    qcAfkTimers.push(setTimeout(function(){setDigitBubble(digits,0,'');qcAfkBusyAction=false;},2800));
+  },6400));
+}
+function runActionSlipOffChair(digits,actorIdx){
+  var mateIdx=getSeatMate(digits,actorIdx);
+  var actor=digits.item(actorIdx),seat=qcAfkSeatMap.at(actorIdx);
+  if(!actor||!seat){qcAfkBusyAction=false;return;}
+  setDigitBubble(digits,actorIdx,'Ngồi vắt chân chéo cho ngầu coi... 😎');
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    actor.classList.add('is-blown');
+    actor.style.transform='translate('+(seat.tx+28)+'px,'+(seat.ty+48)+'px) rotate(85deg)';
+    setDigitBubble(digits,actorIdx,'Á Á TRƯỢT CHÂN RỚT GHẾ RỒI!! 😭💥');
+  },2400));
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    actor.classList.remove('is-blown');
+    actor.classList.add('is-crawling');
+    actor.style.transform='translate('+seat.tx+'px,'+seat.ty+'px) rotate(0deg)';
+    setDigitBubble(digits,mateIdx,'Bớt làm màu lại giùm cái đi bạn ơi 🤣');
+  },5200));
+  qcAfkTimers.push(setTimeout(function(){
+    actor.classList.remove('is-crawling');
+    setDigitBubble(digits,0,'');qcAfkBusyAction=false;
+  },9800));
+}
+function runActionRockPaperScissors(digits,actorIdx){
+  var mateIdx=getSeatMate(digits,actorIdx);
+  faceTurnToward(digits,actorIdx,mateIdx);
+  setDigitBubble(digits,actorIdx,'Oẳn tù tì xem ai phải đi rửa bát tối nay nào! ✌️✊🖐️');
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    setDigitBubble(digits,mateIdx,'Ra cái Búa nè! ✊ Thắng chắc rồi!');
+  },2600));
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    setDigitBubble(digits,actorIdx,'Tui ra cái Bao! 🖐️ Chúc bạn rửa bát vui vẻ nha 🧼😂');
+  },5200));
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    setDigitBubble(digits,mateIdx,'Ăn gian! Rõ ràng cậu ra chậm hơn 1 giây! 😤💢');
+    qcAfkTimers.push(setTimeout(function(){setDigitBubble(digits,0,'');qcAfkBusyAction=false;},2800));
+  },7800));
+}
+function runActionHoldBreath(digits,actorIdx){
+  var mateIdx=getSeatMate(digits,actorIdx);
+  faceTurnToward(digits,actorIdx,mateIdx);
+  setDigitBubble(digits,actorIdx,'Thi xem ai nín thở lâu hơn không? Bắt đầu! 😤');
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    setDigitBubble(digits,mateIdx,'1... 2... 3... Phù! Chịu hết nổi rồi! 😮‍💨💦');
+  },3200));
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    setDigitBubble(digits,actorIdx,'Haha yếu xìu! Tui... khụ khụ... cũng suýt ngất... 😵‍💫');
+    qcAfkTimers.push(setTimeout(function(){setDigitBubble(digits,0,'');qcAfkBusyAction=false;},2800));
+  },6000));
+}
+function runActionWhisperSecret(digits,actorIdx){
+  var mateIdx=getSeatMate(digits,actorIdx);
+  faceTurnToward(digits,actorIdx,mateIdx);
+  setDigitBubble(digits,actorIdx,'Lại gần đây tui kể bí mật động trời này cho nghe 🤫👂');
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    setDigitBubble(digits,mateIdx,'Gì thế? Kể lẹ đi tò mò quá! 👀');
+  },2600));
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    setDigitBubble(digits,actorIdx,'Thật ra... tui cũng không biết câu cuối làm kiểu gì 😆');
+    qcAfkTimers.push(setTimeout(function(){setDigitBubble(digits,0,'');qcAfkBusyAction=false;},2800));
+  },5400));
+}
+function scheduleNextInteraction(digits){
+  if(!qcAfkEscaped)return;
+  var delay=17000+Math.floor(Math.random()*5000);
+  qcAfkTimers.push(setTimeout(function(){
+    if(!qcAfkEscaped)return;
+    var available=Array.of(0,1,2,3,4,5,6,7,8,9,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26);
+    if(qcAfkRelation==='rivals')available=Array.of(1,2,3,4,5,6,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26);
     var choices=available.filter(function(a){return a!==qcAfkLastAction;});
     var pick=choices.at(Math.floor(Math.random()*choices.length));
     qcAfkLastAction=pick;qcAfkBusyAction=true;
@@ -6300,10 +6596,23 @@ function scheduleNextInteraction(digits){
     else if(pick===11)runActionGiantComet(digits,actorIdx);
     else if(pick===12)runActionRingWakeUp(digits,actorIdx);
     else if(pick===13)runActionBomb(digits,actorIdx);
-    else runActionFireworks(digits,actorIdx);
+    else if(pick===14)runActionFireworks(digits,actorIdx);
+    else if(pick===15)runActionGoAway(digits,actorIdx);
+    else if(pick===16)runActionMathFlex(digits,actorIdx);
+    else if(pick===17)runActionPushUp(digits,actorIdx);
+    else if(pick===18)runActionHideAndSeek(digits,actorIdx);
+    else if(pick===19)runActionMosquito(digits,actorIdx);
+    else if(pick===20)runActionDiscoParty(digits,actorIdx);
+    else if(pick===21)runActionHandstand(digits,actorIdx);
+    else if(pick===22)runActionPopQuizStudent(digits,actorIdx);
+    else if(pick===23)runActionSlipOffChair(digits,actorIdx);
+    else if(pick===24)runActionRockPaperScissors(digits,actorIdx);
+    else if(pick===25)runActionHoldBreath(digits,actorIdx);
+    else runActionWhisperSecret(digits,actorIdx);
     scheduleNextInteraction(digits);
   },delay));
-}function recallAfkDigits(){if(!qcAfkEscaped||!studentScore)return;qcAfkEscaped=false;qcAfkBusyAction=false;clearAfkTimers();clearAfkSky();if(studentResultScreen)studentResultScreen.classList.remove('is-afk-mode');document.querySelectorAll('.qc-fake-zero,.qc-mini-hat').forEach(function(n){n.remove();});var digits=studentScore.querySelectorAll('.qc-afk-digit');setDigitBubble(digits,0,'Á! Nó quay lại rồi! 🏃‍♂️💨');digits.forEach(function(d){d.classList.remove('is-jumping','is-blown','is-seesaw','is-balloon','face-left','face-right');d.classList.add('is-rushing');d.style.transform='translate(0px,0px) rotate(0deg)';});clearTimeout(qcAfkRushTimer);qcAfkRushTimer=setTimeout(function(){digits.forEach(function(d){var old=d.querySelector('.qc-afk-tag');if(old)old.remove();d.classList.remove('is-rushing');});},600);}function armScoreAfk(){clearTimeout(qcAfkTimer);if(qcAfkEscaped)recallAfkDigits();if(!submitted||!studentScoreWrap||studentResultScreen.hidden)return;qcAfkTimer=setTimeout(triggerAfkEscape,10000);}['pointerdown','touchstart','touchmove','touchend','keydown','mousemove','scroll','wheel'].forEach(function(ev){document.addEventListener(ev,function(){if(submitted&&!studentResultScreen.hidden)armScoreAfk();},{passive:true});});if(reviewAnswersBtn)reviewAnswersBtn.addEventListener('click',openReview);if(backToResultsBtn)backToResultsBtn.addEventListener('click',returnToResults);if(retakeStudentBtn)retakeStudentBtn.addEventListener('click',retake);`+
+}
+function recallAfkDigits(caught){if(!qcAfkEscaped||!studentScore)return;qcAfkEscaped=false;qcAfkBusyAction=false;clearAfkTimers();clearAfkSky();var sky=document.getElementById('qcAfkSky');if(sky)sky.style.background='';if(studentResultScreen)studentResultScreen.classList.remove('is-afk-mode');document.querySelectorAll('.qc-fake-zero,.qc-mini-hat').forEach(function(n){n.remove();});var digits=studentScore.querySelectorAll('.qc-afk-digit');setDigitBubble(digits,0,caught?'Bị tóm tại trận rồi!! 🚨😱':'Á! Nó quay lại rồi! 🏃‍♂️💨');digits.forEach(function(d){d.style.opacity='1';d.classList.remove('is-jumping','is-blown','is-seesaw','is-balloon','face-left','face-right');d.classList.add('is-rushing');d.style.transform='translate(0px,0px) rotate(0deg)';});clearTimeout(qcAfkRushTimer);qcAfkRushTimer=setTimeout(function(){digits.forEach(function(d){var old=d.querySelector('.qc-afk-tag');if(old)old.remove();d.classList.remove('is-rushing');});},600);}function armScoreAfk(){clearTimeout(qcAfkTimer);if(qcAfkEscaped)recallAfkDigits();if(!submitted||!studentScoreWrap||studentResultScreen.hidden)return;qcAfkTimer=setTimeout(triggerAfkEscape,10000);}['pointerdown','touchstart','touchmove','touchend','keydown','mousemove','scroll','wheel'].forEach(function(ev){document.addEventListener(ev,function(e){if(submitted&&!studentResultScreen.hidden){if(qcAfkEscaped&&e.target&&e.target.closest&&e.target.closest('.qc-afk-digit')){clearTimeout(qcAfkTimer);recallAfkDigits(true);qcAfkTimer=setTimeout(triggerAfkEscape,10000);return;}armScoreAfk();}},{passive:true});});if(reviewAnswersBtn)reviewAnswersBtn.addEventListener('click',openReview);if(backToResultsBtn)backToResultsBtn.addEventListener('click',returnToResults);if(retakeStudentBtn)retakeStudentBtn.addEventListener('click',retake);`+
 "function finish(){if(submitted)return;stopAllQuestionMedia();submitted=true;cards.forEach(function(f,i){if(reveal!=='none')showFeedback(i,true);f.querySelectorAll('input,textarea,button.confirm-answer').forEach(function(x){x.disabled=true;});});renderStudentResults();if(resultEl)resultEl.hidden=true;if(submitBtn){submitBtn.disabled=true;submitBtn.textContent='Đã nộp bài';}if(submitAllBtn)submitAllBtn.disabled=true;if(clock)clearInterval(clock);clock=null;saveProgress();}"+
 "function showIncompleteSubmitModal(missingCount){return new Promise(function(resolve){var old=document.getElementById('qcIncompleteSubmitModal');if(old)old.remove();var overlay=document.createElement('div');overlay.id='qcIncompleteSubmitModal';overlay.style.cssText='position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.75);backdrop-filter:blur(6px);font:14px/1.5 Inter,system-ui,sans-serif';var card=document.createElement('section');card.style.cssText='width:min(100%,420px);padding:26px;border:1px solid #ef4444;border-radius:20px;background:#151a27;color:#f8fafc;box-shadow:0 24px 70px rgba(0,0,0,.5);text-align:center';var title=document.createElement('h2');title.textContent='Bạn chưa trả lời hết câu hỏi !';title.style.cssText='margin:0 0 10px;color:#fca5a5;font:800 21px Inter,system-ui,sans-serif';var msg=document.createElement('p');msg.textContent='Còn '+missingCount+' câu chưa hoàn thành. Xác nhận nộp bài ?';msg.style.cssText='margin:0 0 22px;color:#cbd5e1;font-size:14px';var actions=document.createElement('div');actions.style.cssText='display:flex;gap:10px;justify-content:center';var cancelBtn=document.createElement('button');cancelBtn.type='button';cancelBtn.textContent='Quay lại làm tiếp';cancelBtn.style.cssText='flex:1;min-height:44px;border:1px solid #475569;border-radius:11px;background:transparent;color:#e2e8f0;font-weight:750;cursor:pointer';var okBtn=document.createElement('button');okBtn.type='button';okBtn.disabled=true;okBtn.textContent='Xác nhận (5s)';okBtn.style.cssText='flex:1;min-height:44px;border:1px solid #ef4444;border-radius:11px;background:#dc2626;color:#fff;font-weight:850;opacity:.45;cursor:not-allowed;transition:opacity .2s';var sec=5,tId=setInterval(function(){sec--;if(sec>0)okBtn.textContent='Xác nhận ('+sec+'s)';else{clearInterval(tId);okBtn.disabled=false;okBtn.style.opacity='1';okBtn.style.cursor='pointer';okBtn.textContent='Xác nhận';okBtn.focus();}},1000);function close(val){clearInterval(tId);overlay.remove();resolve(val);}cancelBtn.addEventListener('click',function(){close(false);});okBtn.addEventListener('click',function(){if(!okBtn.disabled)close(true);});overlay.addEventListener('click',function(e){if(e.target===overlay)close(false);});actions.append(cancelBtn,okBtn);card.append(title,msg,actions);overlay.append(card);document.body.append(overlay);});}"+
 "async function attemptSubmit(){var missing=cards.map(function(_,i){return answered(i)?null:i+1;}).filter(Boolean);if(missing.length&&!await showIncompleteSubmitModal(missing.length))return;finish();}"+
@@ -6901,8 +7210,7 @@ function openAccountSettingsModal(){
   updateAccOtpBtn();
   $('accDeleteConfirmBox').hidden=true;$('accDeletePhraseInput').value='';
   const delBtn=$('accConfirmDeleteBtn');delBtn.disabled=true;delBtn.style.opacity='0.45';delBtn.style.cursor='not-allowed';
-  if(window.turnstile){modal.querySelectorAll('.cf-turnstile').forEach(w=>{if(!w.dataset.rendered){w.dataset.rendered='1';window.turnstile.render(w);}else{try{window.turnstile.reset(w);}catch(e){}}});}
-  if(window.turnstile){modal.querySelectorAll('.cf-turnstile').forEach(w=>{if(!w.dataset.rendered){w.dataset.rendered='1';window.turnstile.render(w);}else{try{window.turnstile.reset(w);}catch(e){}}});}
+  if(typeof window.__qcResetHumanCaptcha==='function')window.__qcResetHumanCaptcha();
   modal.hidden=false;
 }
 function bindAccountSettingsEvents(){
@@ -6935,12 +7243,14 @@ function bindAccountSettingsEvents(){
   });
   $('accSendPassOtpBtn')?.addEventListener('click',async()=>{
     const s=window.quizCraftSession;if(!s||!s.email)return toast('Không tìm thấy Gmail của tài khoản.');
+    if(!window.__qcHumanToken)return toast('Vui lòng tích chọn "Tôi không phải là người máy" trước khi gửi mã OTP.');
     if(Date.now()<getAccOtpCooldown())return;
     const btn=$('accSendPassOtpBtn');btn.disabled=true;btn.textContent='Đang gửi...';
     try{
       const res=await appsScriptJsonpDirect({action:'requestOtp',email:s.email,purpose:'change_password'});
       if(!res||!res.ok)throw new Error(res?.error||'Không gửi được mã OTP.');
       accPassOtpId=res.otpId;
+      if(window.__qcResetHumanCaptcha)window.__qcResetHumanCaptcha();
       setAccOtpInputState(true);
       setAccOtpCooldown(Date.now()+120000);
       clearInterval(accOtpTimer);

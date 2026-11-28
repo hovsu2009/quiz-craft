@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Giải thích cách QuizGuard xác minh tương tác người dùng và vì sao Quiz Craft cần bước xác minh này.">
+<meta name="theme-color" content="#101915">
+<meta name="author" content="Hồ Sử (hovsu2009)">
+<title>Bảo mật & xác minh người dùng · Quiz Craft</title>
+<link href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d7a67'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Georgia,serif' font-weight='700' fill='white' text-anchor='middle'%3EQ%3C/text%3E%3C/svg%3E" rel="icon"/>
+<link rel="canonical" href="https://hovsu2009.github.io/quiz-craft/security.html">
+<style>
+:root{color-scheme:light;--ink:#18302e;--muted:#667974;--paper:#f6faf8;--surface:#fff;--line:#e2ece7;--primary:#1d7a67;--primary-dark:#145b4f;--accent:#e0a93e;--soft:#edf6f2;--shadow:0 20px 55px rgba(33,61,55,.10);--small-shadow:0 8px 24px rgba(33,61,55,.07);--radius:22px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}body{margin:0;min-height:100vh;color:var(--ink);background:linear-gradient(125deg,#f7fbf9,#edf8f2,#fff8eb,#eef5ff);background-size:250% 250%;animation:drift 24s ease-in-out infinite;-webkit-font-smoothing:antialiased}a{color:var(--primary);text-decoration:none}a:hover{text-decoration:underline}button{font:inherit}@keyframes drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(8,15,19,.88);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.09);color:#fff}.topbar-inner{width:min(1180px,calc(100% - 36px));height:72px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:11px;color:white;font-weight:850;letter-spacing:-.03em}.brand:hover{text-decoration:none}.brand-mark{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#36a78a,#155b4d);color:#fff;font-size:19px;box-shadow:0 8px 20px #1d7a6744}.brand small{display:block;color:#a6c4ba;font-size:10px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;margin-top:1px}.nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.nav a{color:#d6e4df;font-size:13px;font-weight:700;padding:9px 12px;border-radius:11px;transition:background .2s,color .2s,transform .2s}.nav a:hover,.nav a[aria-current=page]{text-decoration:none;background:rgba(255,255,255,.12);color:white}.nav a:active{transform:scale(.97)}
+.wrap{width:min(1180px,calc(100% - 36px));margin:0 auto;padding:46px 0 64px}.hero{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.8);border-radius:30px;padding:clamp(28px,5vw,58px);background:linear-gradient(125deg,rgba(255,255,255,.94),rgba(240,249,244,.92) 60%,rgba(255,248,232,.94));box-shadow:var(--shadow)}.hero:before{content:"";position:absolute;width:270px;height:270px;border-radius:50%;right:-75px;top:-130px;background:radial-gradient(circle,#bfe8d5aa,transparent 68%);pointer-events:none}.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:999px;background:#e6f4ed;color:#17634f;font-size:11px;font-weight:850;letter-spacing:.09em;text-transform:uppercase}.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#269a70;box-shadow:0 0 0 4px #269a701e}.hero h1{position:relative;max-width:850px;margin:18px 0 12px;font-size:clamp(34px,5.5vw,58px);line-height:1.05;letter-spacing:-.055em}.hero p{position:relative;max-width:760px;margin:0;color:var(--muted);font-size:clamp(15px,1.7vw,18px);line-height:1.75}.hero-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:24px}.meta-chip{padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:#ffffffb8;color:#536c64;font-size:12px;font-weight:700}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:22px;align-items:start;margin-top:24px}.side{position:sticky;top:94px;border:1px solid var(--line);border-radius:20px;background:#ffffffd9;box-shadow:var(--small-shadow);padding:17px}.side-label{margin:2px 8px 11px;color:#82918b;font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}.side a{display:block;padding:9px 10px;border-radius:10px;color:#52665f;font-size:12px;font-weight:700;line-height:1.35;transition:.18s}.side a:hover{background:var(--soft);color:var(--primary-dark);text-decoration:none;transform:translateX(2px)}.content{min-width:0;border:1px solid rgba(255,255,255,.95);border-radius:24px;background:rgba(255,255,255,.91);box-shadow:var(--shadow);padding:clamp(22px,4vw,42px)}.intro{padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:26px;color:var(--muted);font-size:15px;line-height:1.8}.section{scroll-margin-top:100px;margin:28px 0}.section:first-of-type{margin-top:0}.section h2{display:flex;align-items:center;gap:11px;margin:0 0 12px;font-size:clamp(20px,2.5vw,25px);letter-spacing:-.035em}.num{flex:0 0 31px;width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:#e8f5ee;color:#1d7a67;font-size:12px;font-weight:900}.section h3{margin:20px 0 8px;font-size:16px;letter-spacing:-.015em}.section p,.section li{color:#52665f;font-size:14px;line-height:1.82}.section p{margin:8px 0}.section ul,.section ol{padding-left:21px;margin:9px 0}.section li{padding:3px 0}.note{margin:16px 0;padding:15px 17px;border:1px solid #dceee4;border-left:4px solid #2b9871;border-radius:13px;background:#f2faf5;color:#416157;font-size:13px;line-height:1.75}.warn{border-color:#f1e5c9;border-left-color:#d59a2b;background:#fff9ec;color:#735c2c}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:15px 0}.mini-card{padding:16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#fff,#f8fbf9)}.mini-card strong{display:block;margin-bottom:6px;color:#24483e;font-size:14px}.mini-card p{margin:0;font-size:13px}.pill{display:inline-flex;align-items:center;margin:3px 4px 3px 0;padding:5px 9px;border-radius:999px;background:#edf6f2;color:#366957;font-size:11px;font-weight:800}.step{display:grid;grid-template-columns:36px minmax(0,1fr);gap:13px;margin:13px 0;padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff}.step-no{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#1d7a67;color:#fff;font-size:13px;font-weight:900}.step h3{margin:1px 0 5px}.step p{margin:0}.faq details{border:1px solid var(--line);border-radius:13px;background:#fff;margin:9px 0;padding:13px 15px}.faq summary{cursor:pointer;color:#294a40;font-size:13px;font-weight:800}.faq details p{margin:10px 0 2px}.contact-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}.contact-link{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#315d50;font-size:13px;font-weight:750;transition:.18s}.contact-link:hover{transform:translateY(-2px);box-shadow:var(--small-shadow);text-decoration:none}.footer{width:min(1180px,calc(100% - 36px));margin:0 auto;padding:22px 0 30px;border-top:1px solid #dce7e1;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:#71817b;font-size:12px}.footer-links{display:flex;gap:16px;flex-wrap:wrap}.footer a{color:#527066;font-weight:700}.toplink{position:fixed;right:20px;bottom:20px;width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:#ffffffed;color:var(--primary);box-shadow:var(--small-shadow);font-weight:900;opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s}.toplink.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.side{position:static;display:flex;gap:5px;overflow-x:auto;white-space:nowrap;align-items:center}.side-label{display:none}.side a{flex:0 0 auto}.wrap{padding-top:25px}.hero{border-radius:23px}.content{border-radius:19px}}
+@media(max-width:560px){.topbar-inner{width:calc(100% - 24px);height:auto;min-height:66px;align-items:flex-start;padding:12px 0;flex-direction:column;gap:8px}.nav{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}.nav a{white-space:nowrap;padding:8px 10px}.wrap{width:calc(100% - 22px);padding-bottom:40px}.hero{padding:25px 21px}.hero h1{font-size:36px}.content{padding:20px 17px}.grid2{grid-template-columns:1fr}.footer{width:calc(100% - 24px);font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media print{body{background:#fff;animation:none}.topbar,.side,.toplink,.footer-links{display:none!important}.wrap{width:100%;padding:0}.hero,.content{box-shadow:none;border:1px solid #ddd}.layout{display:block}.footer{width:100%}}
+</style>
+<style id="quiz-craft-dark-theme">
+:root{
+  color-scheme:dark;
+  --ink:#e7f1ec;
+  --muted:#9aada5;
+  --paper:#111715;
+  --surface:#1a211e;
+  --line:#35433c;
+  --primary:#79d8b8;
+  --primary-dark:#a0ead0;
+  --accent:#e6b95c;
+  --soft:#202e28;
+  --shadow:0 22px 60px rgba(0,0,0,.34);
+  --small-shadow:0 10px 28px rgba(0,0,0,.28);
+}
+html{background:#101513;color-scheme:dark}
+body{
+  color:var(--ink);
+  background:
+    radial-gradient(ellipse at 12% 4%,rgba(37,112,88,.18),transparent 38%),
+    radial-gradient(ellipse at 88% 24%,rgba(34,85,107,.16),transparent 36%),
+    linear-gradient(145deg,#101513 0%,#151d19 52%,#111917 100%);
+  background-attachment:fixed;
+}
+a{color:var(--primary)}
+a:hover{color:#b0f1d9}
+.topbar{background:rgba(10,16,14,.88);border-bottom-color:rgba(128,190,164,.16);box-shadow:0 8px 28px rgba(0,0,0,.16)}
+.nav a{color:#c3d5cc}
+.nav a:hover,.nav a[aria-current=page]{background:rgba(111,208,172,.14);color:#eafff4}
+.hero{
+  border-color:rgba(135,190,163,.19);
+  background:linear-gradient(130deg,rgba(30,43,36,.96),rgba(24,39,34,.94) 58%,rgba(38,43,31,.91));
+  box-shadow:0 24px 70px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.035);
+  transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease;
+}
+.hero:before{background:radial-gradient(circle,rgba(70,177,133,.2),transparent 68%)}
+.hero p,.intro{color:#a9bbb2}
+.eyebrow{background:rgba(48,139,103,.2);color:#9be6c5;border:1px solid rgba(99,197,150,.18)}
+.eyebrow:before{background:#60d5a0;box-shadow:0 0 0 4px rgba(96,213,160,.13)}
+.meta-chip{background:rgba(13,22,18,.48);border-color:#3a4c42;color:#bfd2c8}
+.layout{align-items:start}
+.side,.content{
+  background:rgba(24,32,28,.94);
+  border-color:#34433b;
+  box-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.side-label{color:#829c90}
+.side a{color:#b5c8be}
+.side a:hover{background:#263a30;color:#a8f0d0}
+.content{background:linear-gradient(145deg,rgba(26,35,30,.97),rgba(22,30,27,.97))}
+.intro{border-bottom-color:#34443b}
+.section h2{color:#e4f0e9}
+.section h3{color:#dcebe3}
+.section p,.section li{color:#b1c1b8}
+.num{background:rgba(48,139,103,.2);color:#8de1bc;border:1px solid rgba(104,190,149,.12)}
+.note{background:rgba(34,76,57,.28);border-color:#315c46;border-left-color:#62c999;color:#b9ddc9}
+.warn,.big-note{background:rgba(102,75,29,.2);border-color:#66502b;border-left-color:#d6a94f;color:#e4cf9d}
+.mini-card,.support-card,.step,.faq details,.qr-panel{
+  background:linear-gradient(145deg,#202a25,#1a231f);
+  border-color:#39483f;
+  box-shadow:0 8px 24px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.025);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background .22s ease;
+}
+.mini-card strong,.support-card h3,.faq summary{color:#dff1e7}
+.mini-card p,.support-card p,.step p,.faq details p{color:#adbbb4}
+.support-icon{background:rgba(67,145,108,.2);color:#9ce3c1}
+.copy-link-button{appearance:none;-webkit-appearance:none;font:inherit;cursor:pointer}
+.copy-link-button:active{transform:translateY(0) scale(.98)}
+.support-cta,.contact-link,.qr-button{
+  background:#202d26;
+  color:#a8e9cc;
+  border-color:#3d5949;
+  box-shadow:0 4px 13px rgba(0,0,0,.12);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease,color .2s ease;
+}
+.support-cta:hover,.contact-link:hover,.qr-button:hover{
+  color:#eafff4;
+  background:#294236;
+  border-color:#65b88f;
+  box-shadow:0 12px 28px rgba(0,0,0,.3),0 0 0 1px rgba(101,184,143,.09);
+  transform:translateY(-3px);
+  text-decoration:none;
+}
+.qr-panel h3{color:#e0eee6}
+.qr-panel p{color:#9eb2a7}
+.qr-preview{background:#151d19;border-color:#465a4d;box-shadow:inset 0 2px 12px rgba(0,0,0,.2)}
+.qr-preview img{background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.qr-button.secondary{background:#202d26;color:#b2ead0}
+.qr-button.primary{background:linear-gradient(135deg,#238866,#176b56);border-color:#3ca47d;color:#fff}
+.qr-button.primary:hover{background:linear-gradient(135deg,#2b9a75,#1e7d62)}
+.footer{border-top-color:#34433b;color:#8fa198}
+.footer a{color:#a9d9c2}
+.toplink{background:#202b25;border-color:#405247;color:#9ce7c3;box-shadow:0 10px 26px rgba(0,0,0,.32)}
+.toplink:hover{background:#2a4034;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.hero:hover{transform:translateY(-2px);border-color:rgba(117,213,170,.35);box-shadow:0 30px 78px rgba(0,0,0,.4),0 0 0 1px rgba(117,213,170,.045)}
+.side,.content{transition:border-color .25s ease,box-shadow .25s ease}
+.side:hover,.content:hover{border-color:#42574a;box-shadow:0 22px 58px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.025)}
+.support-card:hover,.mini-card:hover,.step:hover,.faq details:hover,.qr-panel:hover{transform:translateY(-3px);border-color:#527660;box-shadow:0 16px 34px rgba(0,0,0,.27),0 0 0 1px rgba(107,194,147,.06)}
+.nav a,.side a,.contact-link,.support-cta,.qr-button,.toplink,.meta-chip{transition:all .2s ease}
+:focus-visible{outline:2px solid #79d8b8;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.hero,.side,.content,.support-card,.mini-card,.step,.faq details,.qr-panel,.support-cta,.contact-link,.qr-button{transition:none!important}.hero:hover,.support-card:hover,.mini-card:hover,.step:hover,.faq details:hover,.qr-panel:hover{transform:none}}
+@media print{body{background:#fff;color:#111}.hero,.side,.content,.support-card,.qr-panel{background:#fff;color:#111;box-shadow:none}.hero p,.intro,.section p,.section li{color:#333}}
+</style>
+<style id="security-page-polish">
+.hero,.content,.side,.mini-card,.step,.note,.security-callout{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.hero:hover{transform:translateY(-2px)}
+.security-callout{display:flex;align-items:flex-start;gap:14px;margin:18px 0;padding:18px 19px;border:1px solid #315c46;border-left:4px solid #62c999;border-radius:16px;background:rgba(34,76,57,.28);color:#c5e6d4;box-shadow:0 9px 25px rgba(0,0,0,.14)}
+.security-callout .symbol{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:rgba(75,170,125,.18);color:#9ce3c1;font-size:19px}
+.security-callout strong{display:block;margin:1px 0 5px;color:#e2f5e9;font-size:14px}
+.security-callout p{margin:0;color:#b5c9bd;font-size:13px;line-height:1.75}
+.security-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:16px 0}
+.security-grid .mini-card{min-height:130px}
+.security-grid .mini-card .card-icon{display:grid;place-items:center;width:34px;height:34px;margin-bottom:10px;border-radius:11px;background:rgba(67,145,108,.2);color:#9ce3c1;font-size:17px}
+.security-grid .mini-card p{margin:0}
+.security-steps{display:grid;gap:11px;margin:16px 0}
+.security-steps .step{margin:0}
+.security-steps .step-no{box-shadow:0 7px 18px rgba(29,122,103,.2)}
+.security-tag{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #3d5949;border-radius:999px;background:#202d26;color:#a8e9cc;font-size:11px;font-weight:800}
+.security-tag:before{content:"";width:7px;height:7px;border-radius:50%;background:#62c999;box-shadow:0 0 0 4px rgba(98,201,153,.12)}
+.section p strong,.section li strong{color:#dff1e7}
+.footer{gap:16px}
+@keyframes securityFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.hero .eyebrow{animation:securityFloat 4s ease-in-out infinite}
+@media(max-width:560px){.security-grid{grid-template-columns:1fr}.security-callout{padding:15px}.security-callout .symbol{width:34px;height:34px;flex-basis:34px}}
+@media(prefers-reduced-motion:reduce){.hero,.content,.side,.mini-card,.step,.note,.security-callout{transition:none!important}.hero .eyebrow{animation:none!important}.hero:hover{transform:none}}
+@media print{.security-callout,.security-grid .mini-card{background:#fff;color:#222;box-shadow:none;border:1px solid #ddd}.security-callout p,.security-callout strong,.section p strong,.section li strong{color:#222}}
+</style>
+</head>
+<body id="top">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html" aria-label="Quiz Craft - Trang chủ">
+      <span class="brand-mark">Q</span>
+      <span>Quiz Craft<small>Học tập · Sáng tạo · Chinh phục</small></span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng">
+      <a href="index.html">Trang chủ</a>
+      <a href="terms.html">Điều khoản</a>
+      <a href="guide.html">Hướng dẫn</a>
+      <a href="about.html">Giới thiệu</a>
+      <a href="support.html" rel="noopener noreferrer">Ủng hộ</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow">QuizGuard · Bảo vệ tài khoản</span>
+    <h1>Vì sao cần xác minh người dùng?</h1>
+    <p>Trước một số thao tác liên quan đến tài khoản và mã OTP, Quiz Craft cần kiểm tra tương tác cơ bản để hạn chế các yêu cầu tự động, gửi mã liên tục hoặc hành vi gây quá tải hệ thống.</p>
+    <div class="hero-meta">
+      <span class="meta-chip">Thành phần xác minh: QuizGuard</span>
+      <span class="meta-chip">Giải thích minh bạch cách hoạt động</span>
+    </div>
+  </section>
+
+  <div class="layout">
+    <aside class="side">
+      <div class="side-label">Nội dung</div>
+      <a href="#ly-do">Vì sao có bước này?</a>
+      <a href="#hoat-dong">QuizGuard hoạt động ra sao?</a>
+      <a href="#thoi-diem">Khi nào cần xác minh?</a>
+      <a href="#du-lieu">Thông tin được xử lý</a>
+      <a href="#gioi-han">Giới hạn bảo vệ</a>
+      <a href="#loi">Nếu không xác minh được</a>
+    </aside>
+
+    <article class="content">
+      <p class="intro">QuizGuard là bước kiểm tra tương tác được tích hợp trực tiếp trong Quiz Craft. Mục đích của nó là bổ sung một lớp lọc cơ bản trước một số thao tác nhạy cảm; đây không phải bài kiểm tra danh tính và cũng không phải lời cam kết rằng mọi bot đều sẽ bị chặn.</p>
+
+      <section class="section" id="ly-do">
+        <h2><span class="num">01</span>Vì sao có bước xác minh này?</h2>
+        <p>Các biểu mẫu đăng ký, khôi phục hoặc thay đổi mật khẩu có thể gửi mã xác nhận đến email. Nếu một chương trình tự động liên tục gửi yêu cầu, hệ thống có thể bị spam, người dùng có thể nhận nhiều email không mong muốn và tài nguyên gửi mã bị lãng phí.</p>
+        <p>Vì vậy, Quiz Craft thêm bước xác minh trước một số thao tác để kiểm tra xem yêu cầu có dấu hiệu đến từ một tương tác người dùng thông thường hay không.</p>
+        <div class="security-grid">
+          <div class="mini-card">
+            <div class="card-icon">✉</div>
+            <strong>Hạn chế spam OTP</strong>
+            <p>Giảm các yêu cầu gửi mã xác nhận lặp đi lặp lại từ thao tác tự động đơn giản.</p>
+          </div>
+          <div class="mini-card">
+            <div class="card-icon">◈</div>
+            <strong>Hỗ trợ bảo vệ tài khoản</strong>
+            <p>Bổ sung một bước kiểm tra trước các luồng thao tác liên quan đến tài khoản.</p>
+          </div>
+        </div>
+        <div class="security-callout">
+          <span class="symbol">i</span>
+          <div><strong>Không phải để thu thập thông tin cá nhân</strong><p>Bạn không cần chụp giấy tờ, cung cấp ảnh khuôn mặt hay giải câu đố chọn hình. Bước này chỉ yêu cầu thao tác xác minh ngay trên trang.</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="hoat-dong">
+        <h2><span class="num">02</span>QuizGuard hoạt động ra sao?</h2>
+        <p>QuizGuard đánh giá tính tự nhiên của phiên thao tác trực tiếp trên trình duyệt mà không làm gián đoạn trải nghiệm học tập hay yêu cầu bạn giải các câu đố chọn hình phức tạp.</p>
+        <div class="security-steps">
+          <div class="step"><span class="step-no">1</span><div><h3>Phân tích ngữ cảnh phiên làm việc</h3><p>Hệ thống đánh giá mức độ tương tác tự nhiên của người dùng trong quá trình sử dụng trang.</p></div></div>
+          <div class="step"><span class="step-no">2</span><div><h3>Sàng lọc truy cập bất thường</h3><p>QuizGuard tự động nhận diện các dấu hiệu gửi yêu cầu hàng loạt hoặc tự động hóa từ trình duyệt.</p></div></div>
+          <div class="step"><span class="step-no">3</span><div><h3>Cấp phiên xác nhận tạm thời</h3><p>Khi phiên thao tác hợp lệ, ô xác minh hoàn tất ngay lập tức để bạn tiếp tục gửi mã OTP hoặc cập nhật bảo mật.</p></div></div>
+        </div>
+        <p><span class="security-tag">QuizGuard · Tích hợp trong Quiz Craft</span></p>
+        <p>Đây là lớp bảo vệ được phát triển riêng cho hệ sinh thái Quiz Craft nhằm tối ưu tốc độ và sự tiện lợi cho giáo viên cùng học sinh.</p>
+      </section>
+
+      <section class="section" id="thoi-diem">
+        <h2><span class="num">03</span>Khi nào cần xác minh?</h2>
+        <p>Bước xác minh được đặt tại những biểu mẫu cần hạn chế yêu cầu tự động, chẳng hạn thao tác gửi mã OTP trong khu vực tài khoản và thay đổi mật khẩu. Tùy luồng sử dụng, bạn có thể cần xác minh lại sau khi mở lại hoặc làm mới biểu mẫu.</p>
+        <div class="note">Việc xác minh chỉ hỗ trợ kiểm tra tương tác trước thao tác tương ứng. Nó không thay thế mật khẩu, mã OTP gửi qua email hoặc các bước xác thực tài khoản khác.</div>
+      </section>
+
+      <section class="section" id="du-lieu">
+        <h2><span class="num">04</span>Thông tin nào được xử lý?</h2>
+        <p>Trong phần mã hiện tại, trang đếm các sự kiện tương tác cơ bản và thời gian kể từ khi bước xác minh được khởi tạo. Các giá trị này được dùng để tạo mã trạng thái tạm thời ở phía trình duyệt.</p>
+        <p>Ô xác minh không yêu cầu bạn nhập thêm họ tên, số điện thoại, giấy tờ tùy thân hoặc thông tin thanh toán. Cơ chế này cũng không yêu cầu bạn tải ảnh lên để giải CAPTCHA.</p>
+        <div class="note warn">Lưu ý: Khi thực hiện một thao tác trực tuyến, dữ liệu cần thiết của chính thao tác đó vẫn có thể được gửi đến hệ thống Quiz Craft để xử lý. Trang này chỉ giải thích phần xác minh QuizGuard, không thay thế chính sách dữ liệu của toàn bộ dịch vụ.</div>
+      </section>
+
+      <section class="section" id="gioi-han">
+        <h2><span class="num">05</span>Giới hạn của lớp bảo vệ</h2>
+        <p>QuizGuard hiện là bộ lọc tương tác đơn giản chạy trong trình duyệt. Vì vậy, nó có thể nhận diện một số dấu hiệu tự động cơ bản nhưng không thể chứng minh chắc chắn một người thật đang thao tác và cũng không thể ngăn chặn mọi chương trình tự động.</p>
+        <p>Đây không phải giải pháp bảo mật độc lập. Việc bảo vệ tài khoản vẫn cần mật khẩu an toàn, mã OTP, giới hạn tần suất yêu cầu và kiểm tra phù hợp ở phía máy chủ.</p>
+        <div class="note warn">Không có CAPTCHA nào trong phiên bản này bảo đảm chống gian lận hoặc tấn công tuyệt đối. Nếu gặp lỗi xác minh, điều đó cũng không đồng nghĩa bạn là bot; đôi khi thao tác hoặc môi trường trình duyệt không tạo đủ tín hiệu mà bộ lọc hiện tại mong đợi.</div>
+      </section>
+
+      <section class="section" id="loi">
+        <h2><span class="num">06</span>Nếu không xác minh được thì sao?</h2>
+        <p>Nếu ô xác minh báo thao tác bất thường, hãy chờ trang ổn định rồi thử lại bằng thao tác bình thường. Đảm bảo JavaScript được bật và trình duyệt không chặn toàn bộ tương tác của trang.</p>
+        <p>Nếu lỗi vẫn tiếp diễn, bạn có thể quay lại <a href="index.html">Quiz Craft</a> hoặc liên hệ qua email <a href="mailto:hosu2k9@gmail.com">hosu2k9@gmail.com</a>. Không gửi mật khẩu hay mã OTP trong nội dung liên hệ.</p>
+      </section>
+
+      <div class="note">QuizGuard được thiết kế như một lớp kiểm tra hỗ trợ nhằm giúp các thao tác tài khoản an toàn và ổn định hơn. Cảm ơn bạn đã hợp tác xác minh trước khi tiếp tục.</div>
+    </article>
+  </div>
+</main>
+
+<footer class="footer">
+  <span>© 2026 Quiz Craft · Nền tảng tạo và làm bài tập trực tuyến</span>
+  <span class="footer-links">
+    <a href="index.html">Trang chủ</a>
+    <a href="terms.html">Điều khoản</a>
+    <a href="guide.html">Hướng dẫn</a>
+    <a href="about.html">Giới thiệu</a>
+    <a href="support.html" rel="noopener noreferrer">Ủng hộ</a>
+    <a href="mailto:hosu2k9@gmail.com">Liên hệ</a>
+  </span>
+</footer>
+<a class="toplink" href="#top" aria-label="Lên đầu trang">↑</a>
+<script>
+(()=>{
+  const button=document.querySelector('.toplink');
+  if(!button)return;
+  const update=()=>button.classList.toggle('show',window.scrollY>420);
+  window.addEventListener('scroll',update,{passive:true});
+  update();
+})();
+</script>
+</body>
+</html>
