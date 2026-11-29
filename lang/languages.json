@@ -1,0 +1,7 @@
+[
+  { "code": "vi_VN", "name": "Tiếng Việt (Việt Nam)", "flag": "🇻🇳" },
+  { "code": "en_US", "name": "English (US)", "flag": "🇺🇸" },
+  { "code": "zh_CN", "name": "简体中文 (中国)", "flag": "🇨🇳" },
+  { "code": "ja_JP", "name": "日本語 (日本)", "flag": "🇯🇵" },
+  { "code": "ko_KR", "name": "한국어 (대한민국)", "flag": "🇰🇷" }
+]
