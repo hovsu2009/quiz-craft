@@ -237,8 +237,9 @@ student.exitConfirm = 페이지를 벗어나면 시험 응시에 영향을 줄 �
 student.antiCheatTitle = 답안 작성이 일시 잠금되었습니다
 student.antiCheatMsg = 화면 이탈 또는 다른 앱 전환이 감지되었습니다. 카운트다운이 끝날 때까지 기다려 주세요.
 # 언어 표시 이름
-lang.vi_VN = 베트남어
-lang.en_US = 영어
-lang.zh_CN = 중국어
-lang.ja_JP = 일본어
-lang.ko_KR = 한국어
+lang.vi_VN = 베트남어 (VN)
+lang.en_US = 영어 (US)
+lang.zh_CN = 중국어 (CN)
+lang.ja_JP = 일본어 (JP)
+lang.ko_KR = 한국어 (KR)
+
