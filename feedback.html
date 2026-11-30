@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bảng Góp Ý & Đánh Giá — Quiz Craft</title>
+  <style>
+    :root {
+      --surface: rgba(21, 26, 39, 0.86);
+      --card: #131926;
+      --line: rgba(125, 211, 252, 0.18);
+      --line-hover: rgba(125, 211, 252, 0.5);
+      --ink: #f2f5fa;
+      --muted: #94a3b8;
+      --primary: #7dd3fc;
+      --accent: #34d399;
+      --star: #facc15;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(52, 211, 153, 0.11), transparent 38%),
+        linear-gradient(135deg, #03050a, #0f172a 50%, #1e293b);
+      color: var(--ink);
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 16px 64px;
+    }
+    .wrap { max-width: 940px; margin: 0 auto; }
+    .nav-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; color: #fff; text-decoration: none; }
+    .brand-mark {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      border-radius: 12px; background: linear-gradient(145deg, #36a78a, #155b4d);
+      font: 800 20px Georgia, serif; box-shadow: 0 8px 22px rgba(54, 167, 138, 0.35);
+      animation: floatLogo 4s ease-in-out infinite;
+    }
+    @keyframes floatLogo { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-3px) rotate(2deg); } }
+    .brand strong { display: block; font-size: 16px; }
+    .brand small { display: block; color: #94a3b8; font-size: 10px; letter-spacing: 0.08em; }
+    .back-link {
+      color: var(--primary); text-decoration: none; font-weight: 750; font-size: 13px;
+      padding: 9px 16px; border: 1px solid var(--line); border-radius: 12px;
+      background: var(--surface); transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .back-link:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: 0 8px 24px rgba(56, 189, 248, 0.22); }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .auth-pill-btn { min-height: 38px; padding: 0 15px; border-radius: 12px; font-size: 13px; font-weight: 800; border: 1px solid rgba(52, 211, 153, 0.45); background: linear-gradient(135deg, #2dd4bf, #0d9488); color: #041512; box-shadow: 0 6px 18px rgba(20, 184, 166, 0.3); cursor: pointer; }
+    .auth-pill-btn.is-logged { background: var(--surface); color: var(--accent); border-color: rgba(52, 211, 153, 0.45); box-shadow: none; }
+    .card.is-mine { border-color: rgba(52, 211, 153, 0.4); }
+    .qc-login-form { display: grid; gap: 12px; }
+    .qc-login-form label { display: grid; gap: 6px; font-size: 12.5px; font-weight: 750; color: #e2e8f0; }
+    .qc-login-form input { width: 100%; min-width: 0; background: #0b0f19; }
+    .qc-login-err { color: #fca5a5; font-size: 12.5px; margin: 0; }
+    .hero-panel {
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 22px;
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--line); border-radius: 24px;
+      padding: 26px; margin-bottom: 22px; box-shadow: 0 20px 55px rgba(0, 0, 0, 0.38);
+      animation: fadeSlideUp 0.45s ease both;
+    }
+    .eyebrow { margin: 0 0 8px; color: var(--accent); font-size: 11px; font-weight: 850; letter-spacing: 0.14em; text-transform: uppercase; }
+    .hero-panel h1 { margin: 0 0 8px; font-size: clamp(24px, 3.6vw, 31px); font-weight: 800; }
+    .hero-panel p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+    .score-summary { display: flex; align-items: center; gap: 20px; padding: 16px 20px; border-radius: 18px; background: rgba(11, 15, 25, 0.65); border: 1px solid rgba(255, 255, 255, 0.06); }
+    .big-score { text-align: center; min-width: 96px; }
+    .big-score strong { display: block; font-size: 40px; font-weight: 900; line-height: 1; color: var(--star); text-shadow: 0 0 24px rgba(250, 204, 21, 0.32); }
+    .big-score .stars-row { color: var(--star); font-size: 13px; margin: 6px 0 4px; letter-spacing: 1px; }
+    .big-score span { color: var(--muted); font-size: 11.5px; }
+    .dist-bars { flex: 1; display: grid; gap: 6px; }
+    .dist-row { display: grid; grid-template-columns: 34px 1fr 28px; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .dist-track { height: 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .dist-fill { display: block; height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #f59e0b, #facc15); transition: width 0.75s cubic-bezier(0.2, 0.9, 0.3, 1); }
+    .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; animation: fadeSlideUp 0.55s ease both; }
+    input, select, button { min-height: 44px; padding: 0 15px; border-radius: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; transition: all 0.2s ease; }
+    input { flex: 1; min-width: 220px; }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.16); }
+    select:hover, button:hover { border-color: var(--line-hover); transform: translateY(-1px); }
+    button { cursor: pointer; font-weight: 800; color: #06131c; background: linear-gradient(135deg, #7dd3fc, #38bdf8); border-color: transparent; box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25); }
+    button:hover { box-shadow: 0 10px 24px rgba(56, 189, 248, 0.42); filter: brightness(1.06); }
+    .cards-grid { display: grid; gap: 14px; }
+    .card {
+      position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--line);
+      border-radius: 18px; padding: 20px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+      animation: cardPopIn 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) both; animation-delay: var(--delay, 0ms);
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(120deg, transparent 30%, rgba(125, 211, 252, 0.07) 50%, transparent 70%); transform: translateX(-100%); transition: transform 0.65s ease; }
+    .card:hover::before { transform: translateX(100%); }
+    .card:hover { border-color: var(--line-hover); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38), 0 0 22px rgba(56, 189, 248, 0.14); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .user-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .avatar { width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center; font-weight: 850; font-size: 14px; color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
+    .user-name { display: block; font-size: 14.5px; font-weight: 750; color: #f8fafc; }
+    .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .stars-pill { padding: 5px 11px; border-radius: 99px; background: rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.25); color: var(--star); font-size: 14px; letter-spacing: 2px; white-space: nowrap; }
+    .msg { margin: 0; padding: 12px 14px; border-radius: 12px; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.04); line-height: 1.6; color: #e2e8f0; font-size: 13.8px; white-space: pre-wrap; word-break: break-word; }
+    .card-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .owner-badge { font-size: 11.5px; color: var(--accent); font-weight: 700; }
+    .owner-btns { display: flex; gap: 8px; align-items: center; }
+    .react-btns { display: flex; gap: 6px; align-items: center; }
+    .react-btn { min-height: 32px; padding: 0 11px; border-radius: 99px; font-size: 12px; font-weight: 750; border: 1px solid var(--line); background: rgba(15, 23, 42, 0.72); color: var(--muted); box-shadow: none; display: inline-flex; align-items: center; gap: 5px; transform: none !important; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+    .react-btn:hover { border-color: var(--primary); color: var(--ink); }
+    .react-btn.is-liked { background: rgba(52, 211, 153, 0.16); border-color: var(--accent); color: var(--accent); }
+    .react-btn.is-disliked { background: rgba(248, 113, 113, 0.16); border-color: #f87171; color: #fca5a5; }
+    .react-btn .react-icon { display: inline-block; transform-origin: 50% 60%; }
+    .react-btn.is-popping .react-icon { animation: reactPop 0.42s cubic-bezier(0.2, 1.65, 0.4, 1) both; }
+    @keyframes reactPop {
+      0% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.48) rotate(-18deg); }
+      70% { transform: scale(0.92) rotate(8deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .btn-mini { min-height: 32px; padding: 0 12px; border-radius: 9px; font-size: 12px; font-weight: 750; border: 1px solid var(--line); background: rgba(15, 23, 42, 0.8); color: var(--primary); box-shadow: none; }
+    .btn-mini.danger { color: #fca5a5; border-color: rgba(248, 113, 113, 0.35); }
+    .btn-mini.danger:hover { background: rgba(220, 38, 38, 0.25); border-color: #f87171; }
+    .edit-box { margin-top: 10px; display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: rgba(15, 23, 42, 0.75); border: 1px solid var(--line-hover); }
+    .edit-stars { display: flex; gap: 4px; }
+    .edit-star { min-height: 32px; padding: 0 8px; border-radius: 8px; background: transparent; border: 1px solid var(--line); color: var(--muted); font-size: 16px; box-shadow: none; }
+    .edit-star.active { color: var(--star); border-color: rgba(250, 204, 21, 0.45); background: rgba(250, 204, 21, 0.1); }
+    .edit-textarea { width: 100%; min-height: 76px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #0b0f19; color: var(--ink); font: inherit; font-size: 13.5px; resize: vertical; }
+    .state-box { text-align: center; padding: 48px 20px; border-radius: 20px; background: var(--surface); border: 1px dashed var(--line); color: var(--muted); }
+    [hidden] { display: none !important; }
+    .qc-modal-backdrop { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 18px; background: rgba(3, 7, 18, 0.78); backdrop-filter: blur(8px); animation: fadeIn 0.2s ease both; }
+    .qc-modal-card { width: min(100%, 420px); padding: 24px; border-radius: 20px; background: linear-gradient(155deg, #171f31, #0f1624); border: 1px solid var(--line-hover); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65); animation: cardPopIn 0.25s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+    .qc-modal-card h3 { margin: 0 0 10px; font-size: 18px; font-weight: 800; color: #f8fafc; }
+    .qc-modal-card p { margin: 0 0 20px; color: var(--muted); font-size: 13.8px; line-height: 1.6; white-space: pre-wrap; }
+    .qc-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .qc-modal-btn-ghost { background: rgba(15, 23, 42, 0.85); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+    .qc-modal-btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35); }
+    .qc-toast { position: fixed; right: 20px; bottom: 20px; z-index: 10000; max-width: 340px; padding: 13px 16px; border-radius: 14px; background: #0f172a; border: 1px solid var(--line-hover); color: #f8fafc; font-size: 13px; font-weight: 650; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5); animation: fadeSlideUp 0.25s ease both; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .spinner { width: 28px; height: 28px; margin: 0 auto 12px; border: 3px solid rgba(125, 211, 252, 0.2); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    .note { color: var(--muted); font-size: 12px; margin-top: 28px; text-align: center; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes cardPopIn { from { opacity: 0; transform: translateY(16px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @media (max-width: 760px) { .hero-panel { grid-template-columns: 1fr; padding: 20px; } .score-summary { flex-direction: column; align-items: stretch; } .big-score { display: flex; align-items: center; justify-content: space-between; text-align: left; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="nav-bar">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark">Q</span>
+        <span><strong>Quiz Craft</strong><small>HỌC TẬP · SÁNG TẠO · CHINH PHỤC</small></span>
+      </a>
+      <div class="nav-right">
+        <button id="fbAuthBtn" class="auth-pill-btn" type="button">Đăng nhập</button>
+        <a class="back-link" href="./index.html">← Quay lại soạn đề</a>
+      </div>
+    </div>
+
+    <section class="hero-panel">
+      <div>
+        <p class="eyebrow">Cộng đồng phản hồi</p>
+        <h1>Đánh giá & Góp ý người dùng</h1>
+        <p>Tổng hợp đánh giá thực tế từ giáo viên và học sinh sử dụng Quiz Craft. Dữ liệu hiển thị ở chế độ chỉ xem và tự động dọn dẹp các góp ý cũ hơn 1 năm.</p>
+      </div>
+      <div class="score-summary">
+        <div class="big-score">
+          <div>
+            <strong id="avgStar">0.0</strong>
+            <div class="stars-row">★★★★★</div>
+          </div>
+          <span><b id="totalCount" style="color:#fff">0</b> lượt đánh giá</span>
+        </div>
+        <div class="dist-bars" id="distBars"></div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="Tìm theo tên người gửi hoặc nội dung góp ý..." />
+      <select id="ownerFilter" aria-label="Lọc bài viết">
+        <option value="all">Tất cả bài viết</option>
+        <option value="mine">Bài do tôi góp ý</option>
+      </select>
+      <select id="starFilter" aria-label="Lọc theo số sao">
+        <option value="all">Tất cả số sao</option>
+        <option value="5">5 sao ★★★★★</option>
+        <option value="4">4 sao ★★★★</option>
+        <option value="3">3 sao ★★★</option>
+        <option value="2">2 sao ★★</option>
+        <option value="1">1 sao ★</option>
+      </select>
+      <select id="sortOrder" aria-label="Sắp xếp">
+        <option value="newest">Mới nhất trước</option>
+        <option value="oldest">Cũ nhất trước</option>
+        <option value="highest">Sao cao đến thấp</option>
+        <option value="lowest">Sao thấp đến cao</option>
+      </select>
+      <button id="exportCsvBtn" type="button">⬇ Xuất CSV</button>
+    </div>
+
+    <div id="list" class="cards-grid">
+      <div class="state-box"><div class="spinner"></div>Đang đồng bộ dữ liệu đánh giá...</div>
+    </div>
+
+    <p class="note">Dữ liệu đồng bộ trực tiếp từ hệ thống Quiz Craft · Bài góp ý chỉ cho phép chính chủ chỉnh sửa trong 24 giờ đầu.</p>
+  </div>
+  <div id="loginModal" class="qc-modal-backdrop" hidden>
+    <div class="qc-modal-card" role="dialog" aria-modal="true">
+      <h3>Đăng nhập Quiz Craft</h3>
+      <p style="margin-bottom:14px">Đăng nhập bằng tài khoản Quiz Craft để lọc hoặc chỉnh sửa góp ý của bạn trong vòng 24 giờ.</p>
+      <form id="fbLoginForm" class="qc-login-form" autocomplete="on">
+        <label>Email<input id="fbEmailInput" name="username" type="email" required placeholder="example@gmail.com" autocomplete="username" /></label>
+        <label>Mật khẩu<input id="fbPassInput" name="password" type="password" required minlength="8" placeholder="Nhập mật khẩu" autocomplete="current-password" /></label>
+        <p id="fbLoginErr" class="qc-login-err" hidden></p>
+        <div class="qc-modal-actions" style="flex-wrap:wrap">
+          <button type="button" id="fbLoginCancel" class="qc-modal-btn-ghost" style="flex:1">Tiếp tục (Khách)</button>
+          <button type="submit" id="fbLoginSubmit" style="flex:1">Đăng nhập</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script>
+    const SB_URL = 'https://' + 'hxcyjzjzkjxkaodrxlvm' + '.supabase.co';
+    const SB_KEY = 'sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC';
+    const SESSION_KEY = 'quiz-craft-session-v1';
+    const STUDENT_SESSION_KEY = 'quiz-craft-auth-session-v1';
+    let allItems = [];
+    let currentUser = null;
+
+    function readIdbItem(key) {
+      return new Promise(resolve => {
+        if (!('indexedDB' in window)) return resolve(null);
+        try {
+          const req = indexedDB.open('quiz-craft-browser-storage-v2', 1);
+          req.onsuccess = () => {
+            try {
+              const db = req.result;
+              if (!db.objectStoreNames.contains('items')) return resolve(null);
+              const getReq = db.transaction('items', 'readonly').objectStore('items').get(key);
+              getReq.onsuccess = () => resolve(getReq.result || null);
+              getReq.onerror = () => resolve(null);
+            } catch (e) { resolve(null); }
+          };
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    async function loadCurrentUser() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY)
+          || localStorage.getItem(STUDENT_SESSION_KEY)
+          || await readIdbItem(SESSION_KEY)
+          || await readIdbItem(STUDENT_SESSION_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && (parsed.uuid || parsed.email)) {
+          currentUser = parsed;
+          try { localStorage.setItem(SESSION_KEY, JSON.stringify(parsed)); } catch (e) {}
+          return;
+        }
+      } catch (e) {}
+      currentUser = null;
+    }
+
+    function updateAuthUI() {
+      const btn = document.getElementById('fbAuthBtn');
+      if (!btn) return;
+      if (currentUser) {
+        btn.textContent = '👤 ' + (currentUser.name || currentUser.email) + ' (Đăng xuất)';
+        btn.classList.add('is-logged');
+      } else {
+        btn.textContent = 'Đăng nhập';
+        btn.classList.remove('is-logged');
+      }
+    }
+
+    function currentUserUid() {
+      if (!currentUser) return '';
+      return String(currentUser.uuid || currentUser.email || '').trim().toLowerCase();
+    }
+
+    function isMyPost(item, myLocalPosts) {
+      // Bắt buộc phải đang đăng nhập mới hiện quyền Sửa / Xóa
+      if (!currentUser) return false;
+      const uid = String(item.user_id || '').trim().toLowerCase();
+      const myUid = currentUserUid();
+      const myEmail = String(currentUser.email || '').trim().toLowerCase();
+      if (uid) {
+        return Boolean(myUid && (uid === myUid || (myEmail && uid === myEmail)));
+      }
+      // Với bài cũ chưa có user_id: chỉ khớp khi đang đăng nhập và có ID bài lưu trên máy hoặc trùng email/tên
+      if (item.id != null && myLocalPosts[String(item.id)]) return true;
+      const myName = String(currentUser.name || '').trim().toLowerCase();
+      const sender = String(item.nguoi_gui || '').trim().toLowerCase();
+      return Boolean((myEmail && sender === myEmail) || (myName && sender === myName));
+    }
+
+    function showToast(msg) {
+      document.querySelectorAll('.qc-toast').forEach(el => el.remove());
+      const t = document.createElement('div');
+      t.className = 'qc-toast';
+      t.textContent = msg;
+      document.body.append(t);
+      setTimeout(() => t.remove(), 3200);
+    }
+
+    function showDialog({ title = 'Thông báo', message = '', confirmText = 'Đồng ý', cancelText = '', danger = false } = {}) {
+      return new Promise(resolve => {
+        const backdrop = document.createElement('div');
+        backdrop.className = 'qc-modal-backdrop';
+        backdrop.innerHTML = `
+          <div class="qc-modal-card" role="dialog" aria-modal="true">
+            <h3>${escapeHtml(title)}</h3>
+            <p>${escapeHtml(message)}</p>
+            <div class="qc-modal-actions">
+              ${cancelText ? `<button type="button" class="qc-modal-btn-ghost" data-cancel>${escapeHtml(cancelText)}</button>` : ''}
+              <button type="button" class="${danger ? 'qc-modal-btn-danger' : ''}" data-ok>${escapeHtml(confirmText)}</button>
+            </div>
+          </div>
+        `;
+        const close = (val) => {
+          document.removeEventListener('keydown', onKey);
+          backdrop.remove();
+          resolve(val);
+        };
+        const onKey = (e) => {
+          if (e.key === 'Escape') close(false);
+          if (e.key === 'Enter') close(true);
+        };
+        document.addEventListener('keydown', onKey);
+        backdrop.addEventListener('click', e => { if (e.target === backdrop) close(false); });
+        backdrop.querySelector('[data-cancel]')?.addEventListener('click', () => close(false));
+        backdrop.querySelector('[data-ok]').addEventListener('click', () => close(true));
+        document.body.append(backdrop);
+        backdrop.querySelector('[data-ok]').focus();
+      });
+    }
+
+    function maskSender(raw) {
+      const s = String(raw || 'Người dùng ẩn danh').trim();
+      const at = s.indexOf('@');
+      if (at > 2) return s.slice(0, 3) + '***' + s.slice(at);
+      return s;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function avatarStyle(name) {
+      const palette = [
+        'linear-gradient(135deg, #0ea5e9, #2563eb)',
+        'linear-gradient(135deg, #10b981, #059669)',
+        'linear-gradient(135deg, #8b5cf6, #6d28d9)',
+        'linear-gradient(135deg, #f59e0b, #d97706)',
+        'linear-gradient(135deg, #ec4899, #db2777)'
+      ];
+      let hash = 0;
+      for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) | 0;
+      const parts = name.replace(/\*/g, '').trim().split(/\s+/).filter(Boolean);
+      const initials = (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : name.slice(0, 2)).toUpperCase();
+      return { bg: palette[Math.abs(hash) % palette.length], text: initials || 'QC' };
+    }
+
+    function renderDistribution() {
+      const host = document.getElementById('distBars');
+      host.replaceChildren();
+      const total = allItems.length || 1;
+      for (let s = 5; s >= 1; s--) {
+        const count = allItems.filter(x => Number(x.so_sao) === s).length;
+        const pct = allItems.length ? Math.round((count / total) * 100) : 0;
+        const row = document.createElement('div');
+        row.className = 'dist-row';
+        row.innerHTML = `
+          <span>${s} ★</span>
+          <div class="dist-track"><i class="dist-fill" style="width:${pct}%"></i></div>
+          <strong style="text-align:right;color:#e2e8f0">${count}</strong>
+        `;
+        host.append(row);
+      }
+    }
+
+    async function loadFeedback() {
+      const listEl = document.getElementById('list');
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/gop_y?select=*&order=thoi_gian.desc`, {
+          headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` }
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        allItems = await res.json();
+        render();
+      } catch (e) {
+        listEl.innerHTML = `<div class="state-box">Không tải được dữ liệu góp ý lúc này (${escapeHtml(e.message)}).</div>`;
+      }
+    }
+
+    function getFilteredItems() {
+      const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+      const star = document.getElementById('starFilter').value;
+      const ownerMode = document.getElementById('ownerFilter').value;
+      const sort = document.getElementById('sortOrder').value;
+      let myPosts = {};
+      try { myPosts = JSON.parse(localStorage.getItem('qc-my-feedback-posts-v1') || '{}') || {}; } catch (e) {}
+
+      const list = allItems.filter(item => {
+        const matchStar = star === 'all' || String(item.so_sao) === star;
+        const matchOwner = ownerMode !== 'mine' || isMyPost(item, myPosts);
+        const text = `${maskSender(item.nguoi_gui)} ${item.noi_dung}`.toLowerCase();
+        return matchStar && matchOwner && (!kw || text.includes(kw));
+      });
+
+      list.sort((a, b) => {
+        if (sort === 'oldest') return new Date(a.thoi_gian) - new Date(b.thoi_gian);
+        if (sort === 'highest') return b.so_sao - a.so_sao || new Date(b.thoi_gian) - new Date(a.thoi_gian);
+        if (sort === 'lowest') return a.so_sao - b.so_sao || new Date(b.thoi_gian) - new Date(a.thoi_gian);
+        return new Date(b.thoi_gian) - new Date(a.thoi_gian);
+      });
+      return list;
+    }
+
+    function render() {
+      const filtered = getFilteredItems();
+      document.getElementById('totalCount').textContent = allItems.length;
+      const avg = allItems.length ? (allItems.reduce((s, x) => s + Number(x.so_sao || 0), 0) / allItems.length) : 0;
+      document.getElementById('avgStar').textContent = avg.toFixed(1);
+      renderDistribution();
+
+      const listEl = document.getElementById('list');
+      listEl.replaceChildren();
+
+      if (!filtered.length) {
+        const ownerMode = document.getElementById('ownerFilter').value;
+        listEl.innerHTML = `<div class="state-box">${ownerMode === 'mine' && !currentUser
+          ? 'Bạn chưa đăng nhập hoặc chưa có góp ý nào trên thiết bị này.'
+          : 'Chưa có góp ý nào phù hợp với bộ lọc hiện tại.'}</div>`;
+        return;
+      }
+
+      const DAY_MS = 24 * 60 * 60 * 1000;
+      let myPosts = {};
+      try { myPosts = JSON.parse(localStorage.getItem('qc-my-feedback-posts-v1') || '{}') || {}; } catch (e) {}
+
+      filtered.forEach((item, idx) => {
+        const mine = isMyPost(item, myPosts);
+        const card = document.createElement('article');
+        card.className = 'card' + (mine ? ' is-mine' : '');
+        card.style.setProperty('--delay', `${Math.min(idx * 45, 450)}ms`);
+
+        const sender = maskSender(item.nguoi_gui);
+        const av = avatarStyle(sender);
+        const createdMs = item.thoi_gian ? new Date(item.thoi_gian).getTime() : 0;
+        const time = createdMs ? new Date(createdMs).toLocaleString('vi-VN') : '';
+        const stars = '★'.repeat(item.so_sao) + '☆'.repeat(5 - item.so_sao);
+
+        const elapsed = createdMs ? (Date.now() - createdMs) : Infinity;
+        const canModify = Boolean(mine && elapsed >= 0 && elapsed < DAY_MS);
+        const remainHours = canModify ? Math.max(1, Math.ceil((DAY_MS - elapsed) / (60 * 60 * 1000))) : 0;
+
+        let myReacts = {};
+        try { myReacts = JSON.parse(localStorage.getItem('qc-feedback-reacts-v1') || '{}') || {}; } catch (e) {}
+        const userReact = myReacts[String(item.id)] || '';
+        const likeCount = Math.max(0, Number(item.likes) || 0);
+        const dislikeCount = Math.max(0, Number(item.dislikes) || 0);
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="user-info">
+              <div class="avatar" style="background:${av.bg}">${escapeHtml(av.text)}</div>
+              <div>
+                <strong class="user-name">${escapeHtml(sender)}</strong>
+                <div class="meta">🕒 ${time}</div>
+              </div>
+            </div>
+            <span class="stars-pill">${stars}</span>
+          </div>
+          <p class="msg">${escapeHtml(item.noi_dung)}</p>
+          <div class="card-actions">
+            <div class="react-btns">
+              <button type="button" class="react-btn ${userReact === 'like' ? 'is-liked' : ''}" data-react="like" title="Thích"><i class="react-icon" style="font-style:normal">👍</i> <span>${likeCount}</span></button>
+              <button type="button" class="react-btn ${userReact === 'dislike' ? 'is-disliked' : ''}" data-react="dislike" title="Không thích"><i class="react-icon" style="font-style:normal">👎</i> <span>${dislikeCount}</span></button>
+            </div>
+            ${mine ? `
+              <div class="owner-btns">
+                <span class="owner-badge">${canModify ? `Bài của bạn · Còn ~${remainHours}h để sửa` : 'Bài của bạn · Đã quá 24h'}</span>
+                ${canModify ? `
+                  <button type="button" class="btn-mini" data-edit-post="${item.id}">Sửa</button>
+                ` : ''}
+
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        const likeBtnEl = card.querySelector('[data-react="like"]');
+        const dislikeBtnEl = card.querySelector('[data-react="dislike"]');
+        const syncReactBtns = (activeType) => {
+          if (likeBtnEl) {
+            likeBtnEl.classList.toggle('is-liked', activeType === 'like');
+            likeBtnEl.querySelector('span').textContent = Math.max(0, Number(item.likes) || 0);
+          }
+          if (dislikeBtnEl) {
+            dislikeBtnEl.classList.toggle('is-disliked', activeType === 'dislike');
+            dislikeBtnEl.querySelector('span').textContent = Math.max(0, Number(item.dislikes) || 0);
+          }
+        };
+
+        card.querySelectorAll('[data-react]').forEach(rBtn => {
+          rBtn.addEventListener('click', async () => {
+            const type = rBtn.dataset.react;
+            let storeReacts = {};
+            try { storeReacts = JSON.parse(localStorage.getItem('qc-feedback-reacts-v1') || '{}') || {}; } catch (e) {}
+            const prev = storeReacts[String(item.id)] || '';
+            let likeDelta = 0, dislikeDelta = 0, next = '';
+            if (prev === type) {
+              if (type === 'like') likeDelta = -1; else dislikeDelta = -1;
+              delete storeReacts[String(item.id)];
+            } else {
+              if (prev === 'like') likeDelta -= 1;
+              if (prev === 'dislike') dislikeDelta -= 1;
+              if (type === 'like') likeDelta += 1; else dislikeDelta += 1;
+              next = type;
+              storeReacts[String(item.id)] = type;
+            }
+            localStorage.setItem('qc-feedback-reacts-v1', JSON.stringify(storeReacts));
+            item.likes = Math.max(0, (Number(item.likes) || 0) + likeDelta);
+            item.dislikes = Math.max(0, (Number(item.dislikes) || 0) + dislikeDelta);
+            syncReactBtns(next);
+            rBtn.classList.remove('is-popping');
+            void rBtn.offsetWidth;
+            rBtn.classList.add('is-popping');
+            try {
+              const rRes = await fetch(`${SB_URL}/rest/v1/rpc/qc_react_feedback`, {
+                method: 'POST',
+                headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ p_id: String(item.id), p_like_delta: likeDelta, p_dislike_delta: dislikeDelta })
+              });
+              const rData = await rRes.json();
+              if (rRes.ok && rData && rData.ok) {
+                item.likes = rData.likes;
+                item.dislikes = rData.dislikes;
+                syncReactBtns(next);
+              }
+            } catch (e) {}
+          });
+        });
+
+        if (canModify) {
+          card.querySelector('[data-edit-post]')?.addEventListener('click', async () => {
+            if (Date.now() - createdMs >= DAY_MS) {
+              await showDialog({ title: 'Đã hết thời gian', message: 'Đã quá 24 giờ kể từ lúc đăng, bạn không thể chỉnh sửa bài này nữa.', confirmText: 'Đã hiểu' });
+              render();
+              return;
+            }
+            if (card.querySelector('.edit-box')) return;
+            const msgEl = card.querySelector('.msg');
+            const actionsEl = card.querySelector('.card-actions');
+            msgEl.hidden = true;
+            actionsEl.hidden = true;
+
+            let newStar = Number(item.so_sao) || 5;
+            const editBox = document.createElement('div');
+            editBox.className = 'edit-box';
+            editBox.innerHTML = `
+              <div class="edit-stars">
+                ${[1,2,3,4,5].map(s => `<button type="button" class="edit-star ${s <= newStar ? 'active' : ''}" data-s="${s}">★</button>`).join('')}
+              </div>
+              <textarea class="edit-textarea" maxlength="300">${escapeHtml(item.noi_dung)}</textarea>
+              <div class="owner-btns" style="justify-content:flex-end">
+                <button type="button" class="btn-mini" data-cancel-edit>Hủy</button>
+                <button type="button" class="btn-mini" style="background:var(--primary);color:#06131c" data-save-edit>Lưu thay đổi</button>
+              </div>
+            `;
+            const starBtns = editBox.querySelectorAll('.edit-star');
+            starBtns.forEach(sb => sb.addEventListener('click', () => {
+              newStar = Number(sb.dataset.s);
+              starBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.s) <= newStar));
+            }));
+            editBox.querySelector('[data-cancel-edit]').addEventListener('click', () => {
+              editBox.remove(); msgEl.hidden = false; actionsEl.hidden = false;
+            });
+            editBox.querySelector('[data-save-edit]').addEventListener('click', async (ev) => {
+              if (Date.now() - createdMs >= DAY_MS) {
+                await showDialog({ title: 'Đã hết thời gian', message: 'Đã quá 24 giờ, không thể lưu chỉnh sửa nữa.', confirmText: 'Đã hiểu' });
+                render();
+                return;
+              }
+              const clean = editBox.querySelector('.edit-textarea').value.replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/g, ' ').trim();
+              if (!clean) {
+                await showDialog({ title: 'Thiếu nội dung', message: 'Nội dung góp ý không được để trống.', confirmText: 'Đã hiểu' });
+                return;
+              }
+              const saveBtn = ev.currentTarget;
+              saveBtn.disabled = true; saveBtn.textContent = 'Đang lưu...';
+              try {
+                const patchRes = await fetch(`${SB_URL}/rest/v1/rpc/qc_edit_feedback`, {
+                  method: 'POST',
+                  headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ p_id: String(item.id), p_user_id: currentUserUid(), p_star: newStar, p_content: clean })
+                });
+                const patchData = await patchRes.json();
+                if (!patchRes.ok || !patchData || !patchData.ok) throw new Error(patchData?.error || 'Không thể cập nhật.');
+                item.so_sao = newStar;
+                item.noi_dung = clean;
+                render();
+                showToast('Đã cập nhật góp ý thành công.');
+              } catch (err) {
+                saveBtn.disabled = false; saveBtn.textContent = 'Lưu thay đổi';
+                await showDialog({ title: 'Không thể cập nhật', message: err.message || 'Không thể cập nhật góp ý.', confirmText: 'Đóng' });
+              }
+            });
+            card.append(editBox);
+          });
+        }
+
+        listEl.append(card);
+      });
+    }
+
+    document.getElementById('exportCsvBtn').addEventListener('click', async () => {
+      const rows = getFilteredItems();
+      if (!rows.length) {
+        await showDialog({ title: 'Chưa có dữ liệu', message: 'Không có dữ liệu góp ý nào phù hợp để xuất file CSV.', confirmText: 'Đã hiểu' });
+        return;
+      }
+      const header = ['Thời gian', 'Người gửi', 'Số sao', 'Nội dung'];
+      const csvLines = [header.join(',')].concat(rows.map(r => [
+        `"${new Date(r.thoi_gian).toLocaleString('vi-VN')}"`,
+        `"${maskSender(r.nguoi_gui).replace(/"/g, '""')}"`,
+        r.so_sao,
+        `"${String(r.noi_dung || '').replace(/"/g, '""')}"`
+      ].join(',')));
+
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'quiz-craft-gop-y.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    const loginModal = document.getElementById('loginModal');
+    const loginErr = document.getElementById('fbLoginErr');
+
+    document.getElementById('fbAuthBtn').addEventListener('click', async () => {
+      if (currentUser) {
+        const ok = await showDialog({ title: 'Đăng xuất?', message: 'Bạn muốn đăng xuất khỏi tài khoản trên trang góp ý?', confirmText: 'Đăng xuất', cancelText: 'Hủy' });
+        if (!ok) return;
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(STUDENT_SESSION_KEY);
+        try {
+          const req = indexedDB.open('quiz-craft-browser-storage-v2', 1);
+          req.onsuccess = () => {
+            const tx = req.result.transaction('items', 'readwrite');
+            tx.objectStore('items').delete(SESSION_KEY);
+            tx.objectStore('items').delete(STUDENT_SESSION_KEY);
+          };
+        } catch (e) {}
+        currentUser = null;
+        updateAuthUI();
+        render();
+        showToast('Đã đăng xuất.');
+      } else {
+        loginErr.hidden = true;
+        document.getElementById('fbLoginForm').reset();
+        const savedEmail = localStorage.getItem('quiz-craft-last-teacher-email-v1') || localStorage.getItem('quiz-craft-last-student-email-v1') || '';
+        if (savedEmail) document.getElementById('fbEmailInput').value = savedEmail;
+        loginModal.hidden = false;
+        (savedEmail ? document.getElementById('fbPassInput') : document.getElementById('fbEmailInput')).focus();
+      }
+    });
+
+    document.getElementById('fbLoginCancel').addEventListener('click', () => { loginModal.hidden = true; });
+    loginModal.addEventListener('click', e => { if (e.target === loginModal) loginModal.hidden = true; });
+
+    document.getElementById('fbLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('fbEmailInput').value.trim().toLowerCase();
+      const pass = document.getElementById('fbPassInput').value;
+      const submitBtn = document.getElementById('fbLoginSubmit');
+      loginErr.hidden = true;
+      submitBtn.disabled = true; submitBtn.textContent = 'Đang đăng nhập...';
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/rpc/qc_login_account`, {
+          method: 'POST',
+          headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_email: email, p_pass: pass })
+        });
+        const data = await res.json();
+        if (!res.ok || !data || !data.ok) throw new Error(data?.error || 'Email hoặc mật khẩu chưa đúng.');
+        const u = data.user;
+        const session = { uuid: u.uuid, email: u.gmail, name: u.ten_hien_thi || u.gmail, role: u.vai_tro || 'GIAOVIEN', teacherId: u.id_gv || '', sessionToken: 'SB-SESS-' + u.uuid };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        try { localStorage.setItem('quiz-craft-last-teacher-email-v1', email); } catch (e) {}
+        currentUser = session;
+        updateAuthUI();
+        loginModal.hidden = true;
+        render();
+        showToast('Đăng nhập thành công!');
+      } catch (err) {
+        loginErr.textContent = err.message || 'Không thể đăng nhập.';
+        loginErr.hidden = false;
+      } finally {
+        submitBtn.disabled = false; submitBtn.textContent = 'Đăng nhập';
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', render);
+    document.getElementById('ownerFilter').addEventListener('change', render);
+    document.getElementById('starFilter').addEventListener('change', render);
+    document.getElementById('sortOrder').addEventListener('change', render);
+    (async () => {
+      await loadCurrentUser();
+      updateAuthUI();
+      if (!currentUser) {
+        const savedEmail = localStorage.getItem('quiz-craft-last-teacher-email-v1') || localStorage.getItem('quiz-craft-last-student-email-v1') || '';
+        if (savedEmail) document.getElementById('fbEmailInput').value = savedEmail;
+        loginModal.hidden = false;
+      }
+      loadFeedback();
+    })();
+  </script>
+</body>
+</html>
