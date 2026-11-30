@@ -63,3 +63,9 @@ Base URL: https://github.io
 
 Website chính thức:https://hovsu2009.github.io/quiz-craft/
 
+## Cập nhật công cụ biên tập & tổ chức đề nâng cao
+- **Nhập JSON Nối tiếp hoặc Thay thế:** Khi nhập JSON vào bộ đề đang có sẵn nội dung, hệ thống hiển thị hộp thoại hỏi muốn **Nối tiếp** (tự động đánh số thứ tự câu liên tục theo từng dạng câu) hay **Thay thế** toàn bộ.
+- **Kéo thả sắp xếp thông minh:** Hỗ trợ kéo thả trực tiếp để đổi vị trí các câu hỏi cùng loại trong ngân hàng câu hỏi (khi không bật bộ lọc) và kéo thả đảo thứ tự đáp án A–D hoặc phát biểu a–d (tự động cập nhật chữ cái và giữ nguyên đáp án đúng đi theo nội dung).
+- **Menu 3 chấm (`⋮`), Chuột phải & Chế độ Chọn nhiều:** Bấm nút 3 chấm hoặc chuột phải trực tiếp lên thẻ câu hỏi để Nhân bản, Đảo đáp án ngẫu nhiên (áp dụng cho Trắc nghiệm và Đúng/Sai), Tách sang dự án mới độc lập, hoặc bật chế độ Chọn nhiều (bấm trực tiếp vào cả thẻ câu hỏi, giữ phím `Shift` để chọn theo dải hoặc bấm **Chọn tất cả** kể cả khi đang bật bộ lọc) kèm thanh thao tác hàng loạt (Nhân bản, Đảo câu cùng loại & đảo đáp án, Tách dự án, Xóa nhanh).
+- **Bộ lọc phát hiện trùng lặp & Hoàn tác / Làm lại:** Tích hợp bộ lọc **Các câu giống nhau** và **Các câu có đáp án giống nhau** để xử lý câu bị nhân bản nhầm; hỗ trợ Hoàn tác (`↩️` / `Ctrl + Z`) và Làm lại (`↪️` / `Ctrl + Y` / `Ctrl + Shift + Z`) cho mọi thao tác chỉnh sửa bộ đề.
+- **Nhập từ dự án khác:** Mở trình duyệt câu hỏi từ các dự án khác được phân chia sẵn thành từng thư mục theo dạng câu (Trắc nghiệm, Đúng/Sai, Trả lời ngắn, Tự luận) có thể thu gọn/mở rộng để chọn ghép 1 hoặc nhiều câu vào cuối đề hiện tại.
