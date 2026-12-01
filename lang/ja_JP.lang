@@ -409,3 +409,4 @@ antiCheatGuide.title4Free = 違反4回目（自由モード）— 解答リセ�
 antiCheatGuide.desc4Free = 「メールログインを必須にする」がOFFのため、現在の解答はすべて消去され、入口画面に戻って氏名とクラスを再入力して最初からやり直します。
 antiCheatGuide.stepIndicator = ステップ {current} / 4
 antiCheatGuide.doneBtn = 完了 ✓
+footer.copyright = © 2026 Quiz Craft · 著作権は Hồ Viết Sử (hovsu2009) に帰属します · 公開日：2026年11月29日<br>いかなる形式であってもソースコードの無断複製・盗用・なりすましを固く禁じます。違反を発見された場合は <a href="mailto:hosu2k9@gmail.com">hosu2k9@gmail.com</a> までご連絡ください。Quiz Craft をご利用いただきありがとうございます。皆様の充実した問題作成と指導をお祈りいたします！🌟
