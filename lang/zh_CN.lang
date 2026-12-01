@@ -409,3 +409,4 @@ antiCheatGuide.title4Free = 第4次违规（自由模式）— 重置试卷并�
 antiCheatGuide.desc4Free = 由于您未开启“强制学生使用邮箱登录”，系统将清空当前所有作答记录，返回入口页面要求重新输入姓名和班级以重考。
 antiCheatGuide.stepIndicator = 步骤 {current} / 4
 antiCheatGuide.doneBtn = 完成 ✓
+footer.copyright = © 2026 Quiz Craft · 版权归 Hồ Viết Sử (hovsu2009) 所有 · 发布日期：2026年11月29日<br>严禁以任何形式复制、盗用源代码或冒名顶替；如发现侵权行为，请发送邮件至 <a href="mailto:hosu2k9@gmail.com">hosu2k9@gmail.com</a> 举报。衷心感谢各位老师和用户对 Quiz Craft 的信任，祝大家出题与教学顺利高效！🌟
