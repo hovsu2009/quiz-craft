@@ -1,8 +1,123 @@
+# 🎓 Quiz Craft
 
-Dự án **Quiz Craft** (bao gồm mã nguồn, giao diện, cấu trúc dữ liệu và tài liệu đi kèm) thuộc quyền sở hữu trí tuệ của **Hồ Viết Sử (hovsu2009)**.
-- **Nghiêm cấm:** Sao chép, chỉnh sửa, phân phối lại, đóng gói lại dưới tên khác hoặc sử dụng mã nguồn cho mục đích thương mại khi chưa có sự đồng ý bằng văn bản của tác giả.
-Mọi hành vi vi phạm bản quyền sẽ được báo cáo trực tiếp tới GitHub (DMCA) và các nền tảng lưu trữ liên quan.
+**HỌC TẬP · SÁNG TẠO · CHINH PHỤC**
 
-The **Quiz Craft** project (including source code, user interface, data structures, and accompanying documentation) is the intellectual property of **Hồ Viết Sử (hovsu2009)**.
-- **Prohibited:** Copying, modifying, redistributing, repackaging under a different name, or using the source code for commercial purposes without the author's written consent.
-Any copyright infringement will be reported directly to GitHub (via DMCA) and other relevant hosting platforms.
+Quiz Craft là nền tảng web hỗ trợ giáo viên và người biên soạn tạo ngân hàng câu hỏi, thiết kế bài tập, xuất đề thi và theo dõi kết quả học tập.
+
+Dự án được khởi xướng và phát triển bởi **Hồ Viết Sử (HOVSU2009)** với định hướng xây dựng một công cụ giáo dục dễ tiếp cận, linh hoạt và không biến khả năng chi trả thành rào cản học tập.
+
+🌐 **Website:** https://hovsu2009.github.io/quiz-craft/
+
+---
+
+## ✨ Tính năng chính
+
+### 📝 Biên soạn câu hỏi
+
+- Tạo và quản lý nhiều dự án câu hỏi.
+- Hỗ trợ bốn dạng câu hỏi:
+  - Trắc nghiệm.
+  - Đúng / Sai.
+  - Trả lời ngắn.
+  - Tự luận.
+- Thêm hình ảnh, âm thanh, video và phần giải thích theo khả năng hỗ trợ của từng dạng câu.
+- Phân loại, lọc, sắp xếp và quản lý ngân hàng câu hỏi.
+
+### 🤖 Nhập câu hỏi có AI hỗ trợ
+
+- Cung cấp prompt mẫu để sử dụng với ChatGPT hoặc Gemini.
+- Nhập câu hỏi từ dữ liệu JSON.
+- Kiểm tra và xem trước dữ liệu trước khi đưa vào ngân hàng câu hỏi.
+
+*Lưu ý: AI được sử dụng thông qua các nền tảng bên ngoài, không phải mô hình AI nội bộ của Quiz Craft.*
+
+### 📊 Làm bài và thống kê
+
+- Làm thử trực tiếp trên ứng dụng.
+- Xuất bài tập thành tệp HTML dành cho học sinh.
+- Hỗ trợ thiết lập thời gian, thang điểm, đáp án và quyền làm lại.
+- Theo dõi kết quả và thống kê bài làm theo các chức năng được hỗ trợ.
+
+### 🎨 Trải nghiệm sử dụng
+
+- Nhiều giao diện màu sắc và chế độ hiển thị.
+- Hỗ trợ nhiều ngôn ngữ.
+- Có thể cài đặt ứng dụng web trên thiết bị tương thích.
+- Có các tiện ích âm thanh, giao diện động và nhắc nghỉ.
+
+---
+
+## 🚀 Bắt đầu sử dụng
+
+1. Truy cập [Quiz Craft](<https://hovsu2009.github.io/quiz-craft/>).
+2. Tạo dự án và bắt đầu biên soạn câu hỏi.
+3. Có thể viết câu hỏi thủ công hoặc sử dụng AI bên ngoài để tạo dữ liệu JSON.
+4. Kiểm tra nội dung, đáp án và thiết lập bài tập.
+5. Xuất tệp HTML để gửi cho học sinh.
+
+Xem hướng dẫn chi tiết tại: [Hướng dẫn sử dụng](<https://hovsu2009.github.io/quiz-craft/guide.html>).
+
+---
+
+## 📚 Tài liệu dự án
+
+| Tài liệu | Nội dung |
+| --- | --- |
+| [Hồ sơ sản phẩm và tài liệu kỹ thuật](<docs/quiz-craft-overview.md>) | Mô tả sản phẩm, chức năng, công nghệ và giới hạn kỹ thuật |
+| [Hướng dẫn sử dụng](<guide.html>) | Hướng dẫn thao tác |
+| [Giới thiệu](<about.html>) | Thông tin và định hướng dự án |
+| [Điều khoản sử dụng](<terms.html>) | Quy định sử dụng |
+| [Ủng hộ nhà phát triển](<support.html>) | Hình thức ủng hộ tự nguyện |
+
+---
+
+## 🔧 Công nghệ
+
+Các thành phần được sử dụng trong dự án gồm:
+
+- HTML, CSS và JavaScript.
+- IndexedDB và localStorage.
+- Supabase.
+- Google Apps Script trong một số luồng tích hợp.
+- JSON.
+- Web Crypto API trong một số chức năng xử lý mật khẩu tệp bài tập.
+
+Một số thành phần backend và cấu hình triển khai không được công khai trong Repository. Vì vậy, không phải mọi chi tiết về máy chủ và bảo mật đều có thể được xác minh từ mã nguồn công khai.
+
+---
+
+## 💡 Định hướng dự án
+
+Quiz Craft hướng đến các nguyên tắc:
+
+- Dễ tiếp cận và dễ sử dụng.
+- Khuyến khích sáng tạo nội dung học tập.
+- Tôn trọng dữ liệu và nội dung do người dùng tạo.
+- Minh bạch về chức năng và giới hạn kỹ thuật.
+- Tiếp nhận phản hồi để cải thiện sản phẩm.
+- Duy trì mô hình sử dụng miễn phí theo chính sách công bố; ủng hộ là hoàn toàn tự nguyện.
+
+---
+
+## 👨‍💻 Nhà phát triển
+
+**Hồ Viết Sử**
+
+Nickname: hovsu2009
+
+- Facebook: https://facebook.com/hovsu2009
+- X: https://x.com/hovsu2009
+- TikTok: https://tiktok.com/@hovsu2009
+- YouTube: https://youtube.com/@hovsu2009
+
+---
+
+## © Bản quyền
+
+Quiz Craft là dự án có bản quyền riêng. Việc công khai Repository không đồng nghĩa với việc cấp quyền sao chép, chỉnh sửa, phân phối lại hoặc sử dụng thương mại.
+
+Vui lòng đọc tệp [LICENSE](<LICENSE>) trước khi sử dụng mã nguồn.
+
+---
+
+*Quiz Craft — Học tập · Sáng tạo · Chinh phục.*
