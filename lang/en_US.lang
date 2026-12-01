@@ -409,3 +409,4 @@ antiCheatGuide.title4Free = Violation 4 (Free Mode) — Attempt Reset & Re-entry
 antiCheatGuide.desc4Free = Because "Require student login with Email" is OFF, all current answers are cleared and the student is returned to the entry gate to re-enter Name & Class.
 antiCheatGuide.stepIndicator = Step {current} / 4
 antiCheatGuide.doneBtn = Done ✓
+footer.copyright = © 2026 Quiz Craft · Copyright belongs to Hồ Viết Sử (hovsu2009) · Published: Nov 29, 2026<br>Unauthorized copying, theft of source code, or impersonation is strictly prohibited; if detected, please report to <a href="mailto:hosu2k9@gmail.com">hosu2k9@gmail.com</a>. Sincere thanks to all teachers and users for trusting Quiz Craft, wishing you effective teaching and quiz creation! 🌟
