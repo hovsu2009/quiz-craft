@@ -409,3 +409,4 @@ antiCheatGuide.title4Free = 4회 위반 (자유 모드) — 시험 초기화 및
 antiCheatGuide.desc4Free = "학생 이메일 로그인 필수"가 꺼져 있으므로 현재 작성한 모든 답안이 삭제되고 입장 화면으로 돌아가 이름과 반을 다시 입력해야 합니다.
 antiCheatGuide.stepIndicator = 단계 {current} / 4
 antiCheatGuide.doneBtn = 완료 ✓
+footer.copyright = © 2026 Quiz Craft · 저작권은 Hồ Viết Sử (hovsu2009) 에게 있습니다 · 출시일: 2026년 11월 29일<br>어떠한 형태로든 소스 코드의 무단 복제, 도용 또는 사칭을 엄격히 금지합니다. 위반 사항을 발견하시면 <a href="mailto:hosu2k9@gmail.com">hosu2k9@gmail.com</a> 으로 제보해 주세요. Quiz Craft를 신뢰하고 이용해 주시는 모든 선생님과 사용자분들께 진심으로 감사드리며, 유익한 출제와 수업이 되시길 기원합니다! 🌟
