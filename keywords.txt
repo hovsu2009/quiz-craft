@@ -1,0 +1,2221 @@
+# QUIZ CRAFT - BANG VIET TAT MO RONG
+# Cu phap: Tu go tat : Noi dung goi y
+# Bam Tab de chen noi dung goi y (neu bo go cua ban ho tro).
+# Dong bat dau bang # la ghi chu va khong phai lenh.
+#
+# NGUYEN TAC:
+# - Uu tien tu khoa de nho, co y nghia ro rang.
+# - Han che tu khoa qua ngan de tranh thay the nham khi dang nhap cong thuc.
+# - Cong thuc hoa hoc dung tu khoa bang ten chat, khong dung tien to cong thuc dang do.
+# - Cac cong thuc co x, a, b... la mau goi y; hay sua bien so sau khi chen.
+#
+# CAC TU KHOA CU DA BO/THAY:
+# C6H12, C12, C6H10, CH3COO, C2H5, Fe2(, Fe(, Ca(, Ba(, Al(, Cu(,
+# H2SO, HNO, H3PO, Na2CO, NaHCO, CaCO, BaSO, KMn, K2Cr, ax^2, delta=, Wd, Wt, T=
+# Ly do: nhieu tu khoa la tien to cong thuc hoac qua ngan, co the goi y sai ngu canh.
+
+# ============================================================
+# 1. KY HIEU HY LAP - CHU THUONG
+# ============================================================
+alpha : α
+beta : β
+gamma : γ
+delta : δ
+epsilon : ε
+zeta : ζ
+eta : η
+theta : θ
+iota : ι
+kappa : κ
+lambda : λ
+mu : μ
+nu : ν
+xi : ξ
+omicron : ο
+pi : π
+rho : ρ
+sigma : σ
+tau : τ
+upsilon : υ
+phi : φ
+chi : χ
+psi : ψ
+omega : ω
+
+# ============================================================
+# 2. KY HIEU HY LAP - CHU HOA
+# ============================================================
+Alpha : Α
+Beta : Β
+Gamma : Γ
+Delta : Δ
+Epsilon : Ε
+Zeta : Ζ
+Eta : Η
+Theta : Θ
+Iota : Ι
+Kappa : Κ
+Lambda : Λ
+Mu : Μ
+Nu : Ν
+Xi : Ξ
+Omicron : Ο
+Pi : Π
+Rho : Ρ
+Sigma : Σ
+Tau : Τ
+Upsilon : Υ
+Phi : Φ
+Chi : Χ
+Psi : Ψ
+Omega : Ω
+
+# ============================================================
+# 3. DAU TOAN HOC - SO SANH, SUY LUAN, TAP HOP
+# ============================================================
++- : ±
+!= : ≠
+<= : ≤
+>= : ≥
+=> : ⇒
+<=> : ⇔
+nhan : ×
+chia : ÷
+canbac2 : √
+can2 : √2
+can3 : √3
+can5 : √5
+canx : √x
+vpt : ∝
+vohan : ∞
+infty : ∞
+tong : ∑
+tich : ∏
+tichphan : ∫
+vi_phan : ∂
+nabla : ∇
+thuoc : ∈
+khongthuoc : ∉
+taphopcon : ⊂
+taphopconbang : ⊆
+taphophop : ∪
+taphogiao : ∩
+taprong : ∅
+moinguoi : ∀
+tontai : ∃
+suyra_kyhieu : ∴
+boivi : ∵
+approx : ≈
+equiv : ≡
+tuongduong : ≅
+vuonggoc : ⊥
+songsong : ∥
+goc : ∠
+degree : °
+
+# ============================================================
+# 4. CAN, LOGARIT, GIOI HAN
+# ============================================================
+canx2 : √(x²)
+canab : √(ab)
+log2 : log_2(x)
+log3 : log_3(x)
+log10 : log_10(x)
+logax : log_a(x)
+lnx : ln(x)
+lim0 : lim(x→0)
+limvohan : lim(x→∞)
+limtrai : lim(x→a⁻)
+limphai : lim(x→a⁺)
+limtongquat : lim(x→a)
+
+# ============================================================
+# 5. LUY THUA, PHAN SO, HANG DANG THUC
+# ============================================================
+sq : x²
+cube : x³
+mu2 : ²
+mu3 : ³
+mun : ⁿ
+phan2 : ½
+phan3 : ⅓
+phan4 : ¼
+phan5 : ⅕
+phan8 : ⅛
+ptbinhphuong : ax² + bx + c = 0
+bietthucdelta : Δ = b² - 4ac
+can_delta : √Δ
+nghiem1 : x₁ = (-b - √Δ)/(2a)
+nghiem2 : x₂ = (-b + √Δ)/(2a)
+ptbacnhat : ax + b = 0
+hdt1 : (a + b)² = a² + 2ab + b²
+hdt2 : (a - b)² = a² - 2ab + b²
+hdt3 : a² - b² = (a - b)(a + b)
+hdt4 : (a + b)³ = a³ + 3a²b + 3ab² + b³
+hdt5 : (a - b)³ = a³ - 3a²b + 3ab² - b³
+hdt6 : a³ + b³ = (a + b)(a² - ab + b²)
+hdt7 : a³ - b³ = (a - b)(a² + ab + b²)
+
+# ============================================================
+# 6. LUONG GIAC
+# ============================================================
+sin2 : sin²(x) + cos²(x) = 1
+tan2 : 1 + tan²(x) = 1/cos²(x)
+cot2 : 1 + cot²(x) = 1/sin²(x)
+sinx : sin(x)
+cosx : cos(x)
+tanx : tan(x)
+cotx : cot(x)
+sin2x : sin(2x)
+cos2x : cos(2x)
+tan2x : tan(2x)
+hequa : sin(x + y) = sin(x)cos(y) + cos(x)sin(y)
+hesintru : sin(x - y) = sin(x)cos(y) - cos(x)sin(y)
+hecoscong : cos(x + y) = cos(x)cos(y) - sin(x)sin(y)
+hecostru : cos(x - y) = cos(x)cos(y) + sin(x)sin(y)
+doisin : sin(x) = cos(π/2 - x)
+doicos : cos(x) = sin(π/2 - x)
+
+# ============================================================
+# 7. DAY SO, CAP SO, TOAN THUC TE
+# ============================================================
+csn : u_n = u_1 + (n - 1)d
+csn_tong : S_n = n(u_1 + u_n)/2
+csp : u_n = u_1.q^(n - 1)
+csp_tong : S_n = u_1(1 - q^n)/(1 - q)
+ptphantram : A = A₀(1 + r)^n
+tyle : Tỉ lệ = phần / toàn bộ × 100%
+tbcong : x̄ = (x₁ + x₂ + ... + x_n)/n
+
+# ============================================================
+# 8. HINH HOC PHANG
+# ============================================================
+pitago : a² + b² = c²
+chuvi_hcn : P = 2(a + b)
+dientich_hcn : S = a.b
+chuvi_hv : P = 4a
+dientich_hv : S = a²
+chuvi_tamgiac : P = a + b + c
+dientich_tamgiac : S = (a.h)/2
+dientich_hinhthang : S = ((a + b).h)/2
+dientich_hinhthoi : S = (d₁.d₂)/2
+chuvi_tron : C = 2πR
+dientich_tron : S = πR²
+cungtron : l = (πRα)/180°
+do_dai_day : AB = 2R.sin(α/2)
+
+# ============================================================
+# 9. HINH HOC KHONG GIAN
+# ============================================================
+vth : V = S_đáy.h
+vhop : V = a.b.c
+sxp : S_xq = P_đáy.h
+stp : S_tp = S_xq + 2S_đáy
+vlapphuong : V = a³
+vchop : V = (1/3)S_đáy.h
+vtru : V = πR²h
+vnon : V = (1/3)πR²h
+vcau : V = (4/3)πR³
+s_cau : S = 4πR²
+s_xq_tru : S_xq = 2πRh
+s_xq_non : S_xq = πRl
+
+# ============================================================
+# 10. XAC SUAT - THONG KE
+# ============================================================
+xacsuat : P(A) = n(A)/n(Ω)
+biendo : R = x_max - x_min
+phuongsai : s² = Σ(x_i - x̄)²/n
+dolechchuan : s = √(s²)
+trungvi : Me = giá trị chính giữa của mẫu đã sắp xếp
+mode : Mo = giá trị có tần số lớn nhất
+
+# ============================================================
+# 11. VAT LY - CO HOC
+# ============================================================
+tocdo : v = s/t
+v_tb : v_tb = s/t
+giatoc : a = (v - v₀)/t
+chuyen_dong_deu : s = vt
+cdnd : v = v₀ + at
+cdnd_s : s = v₀t + (1/2)at²
+luc : F = ma
+trong_luong : P = mg
+luc_hapdan : F = G(m₁m₂)/r²
+luc_dan_hoi : F = k|Δl|
+ap_suat : p = F/S
+cong_hoc : A = Fs.cos(α)
+congsuat : P = A/t
+dongluong : p = mv
+xungluong : FΔt = Δp
+dongnang : Wđ = (1/2)mv²
+thenang : Wt = mgh
+conang : W = Wđ + Wt
+hieusuat : H = (A_ích/A_toàn phần) × 100%
+
+# ============================================================
+# 12. VAT LY - NHIET HOC, DIEN HOC
+# ============================================================
+nhietluong : Q = mcΔt
+phuongtrinhnhiet : Q_tỏa = Q_thu
+cuongdo : I = q/t
+hieudienthe : U = A/q
+dinh_ohm : I = U/R
+congsuatdien : P = UI
+congdien : A = UIt
+dien_tro_noi_tiep : R = R₁ + R₂ + ... + R_n
+dien_tro_song_song : 1/R = 1/R₁ + 1/R₂ + ... + 1/R_n
+lucdien : F = |q|E
+coulomb : F = k|q₁q₂|/r²
+
+# ============================================================
+# 13. VAT LY - DAO DONG, SONG, QUANG HOC
+# ============================================================
+tconlac : T = 2π√(l/g)
+tconlacloxo : T = 2π√(m/k)
+tanso : f = 1/T
+tansogoc : ω = 2πf
+chuky : T = 1/f
+song : v = λf
+buoc_song : λ = v/f
+cong_thuc_thau_kinh : 1/f = 1/d + 1/d'
+so_phong_dai : k = -d'/d
+
+# ============================================================
+# 14. HOA HOC - CHAT THUONG GAP
+# =================================================
+nuoc : H2O
+khi_oxi : O2
+khi_hidro : H2
+khi_nito : N2
+khi_cacbonic : CO2
+khi_metano : CH4
+muoi_an : NaCl
+axit_hcl : HCl
+axit_sunfuric : H2SO4
+axit_sunfuro : H2SO3
+axit_nitric : HNO3
+axit_photphoric : H3PO4
+axit_axetic : CH3COOH
+natri_hidroxit : NaOH
+kali_hidroxit : KOH
+canxi_hidroxit : Ca(OH)2
+bari_hidroxit : Ba(OH)2
+nhom_hidroxit : Al(OH)3
+sat3_hidroxit : Fe(OH)3
+sat2_hidroxit : Fe(OH)2
+dong2_hidroxit : Cu(OH)2
+natri_cacbonat : Na2CO3
+natri_bicacbonat : NaHCO3
+canxi_cacbonat : CaCO3
+bari_sunfat : BaSO4
+kali_permanganat : KMnO4
+kali_dicromat : K2Cr2O7
+glucose : C6H12O6
+saccarozo : C12H22O11
+tinhbot : (C6H10O5)n
+etanol : C2H5OH
+
+# ============================================================
+# 15. HOA HOC - PHUONG TRINH VA KY HIEU
+# =================================================
+phanungthuannghich : ⇌
+muikhi : ↑
+ket_tua : ↓
+dun_nong : t°
+dien_phan : điện phân
+xuc_tac : xt
+can_bang : ⇌
+oxihoa : oxi hóa
+khu : khử
+mol : n = m/M
+nongdo_mol : C_M = n/V
+nongdo_phantram : C% = (m_chất tan/m_dung dịch) × 100%
+
+# ============================================================
+# 16. SINH HOC
+# ============================================================
+adn : ADN
+arn : ARN
+adn_kep : ADN mạch kép
+arn_thong_tin : mARN
+arn_van_chuyen : tARN
+arn_riboxom : rARN
+tebao : tế bào
+nst : NST
+nguyenphan : nguyên phân
+giamphan : giảm phân
+dichma : dịch mã
+phienma : phiên mã
+
+# ============================================================
+# 17. CAU DAN DE THI - TRAC NGHIEM
+# ============================================================
+spb : Số phát biểu đúng là:
+spbs : Số phát biểu sai là:
+pbd : Phát biểu nào sau đây đúng?
+pbs : Phát biểu nào sau đây sai?
+ndd : Nhận định nào sau đây là đúng?
+nds : Nhận định nào sau đây là không đúng?
+cpb : Cho các phát biểu sau:
+chon : Chọn đáp án đúng:
+chon_sai : Chọn đáp án sai:
+khongdung : Phương án nào sau đây không đúng?
+dungnhat : Phương án nào sau đây đúng nhất?
+nguyennhan : Nguyên nhân chủ yếu là
+ketqua : Kết quả của phép tính là
+so_nghiem : Phương trình có bao nhiêu nghiệm?
+menhde : Mệnh đề nào sau đây đúng?
+
+# ============================================================
+# 18. CAU DAN - TOAN, LY, HOA
+# ============================================================
+gtcm : Giá trị của m là:
+gtcv : Giá trị của V là:
+gtcx : Giá trị của x là:
+gtct : Giá trị của t là:
+tinh : Tính giá trị của biểu thức:
+rugon : Rút gọn biểu thức:
+giai : Giải phương trình:
+cmr : Chứng minh rằng:
+timx : Tìm x để:
+gtln : Giá trị lớn nhất là:
+gtnn : Giá trị nhỏ nhất là:
+kl : Kết luận:
+
+# ============================================================
+# 19. CAU DAN - VAT LY, HOA HOC, THUC NGHIEM
+# =================================================
+ddaxc : Đặt điện áp xoay chiều
+motvat : Một vật có khối lượng
+motchat : Một chất điểm chuyển động
+motconlac : Một con lắc đơn có chiều dài
+machdien : Cho mạch điện như hình vẽ:
+phanung : Cho phương trình hóa học:
+hoahoc : Xét phản ứng hóa học sau:
+thid : Tiến hành thí nghiệm như sau:
+quan_sat : Quan sát hiện tượng và cho biết:
+
+# ============================================================
+# 20. DON VI VA KY HIEU THUONG DUNG
+# =================================================
+kmh : km/h
+metgiay : m/s
+mss : m/s²
+mol1 : mol/L
+centimetvuong : cm²
+centimetkhoi : cm³
+metvuong : m²
+metkhoi : m³
+m3s : m³/s
+
+# ============================================================
+# 21. MAU BANG / NHAN XET NGAN
+# =================================================
+dk : Điều kiện:
+gia_su : Giả sử:
+suyra : Suy ra:
+ta_co : Ta có:
+theo_gt : Theo giả thiết:
+vi_vay : Vì vậy:
+ket_luan : Vậy:
+
+# ============================================================
+# KET THUC BANG VIET TAT
+# ============================================================
+# ============================================================
+# PHAN BO SUNG - CONG THUC TOAN, VAT LY, HOA HOC VA CAU DAN DE
+# File nay la PHAN NOI TIEP, khong thay the keywords_expanded.txt.
+# Cu phap: tu_go_tat : noi_dung_goi_y
+# Cac cong thuc co bien so la mau; thay so lieu/bien theo bai toan.
+# Ky hieu co the hien thi khac nhau tuy font va bo go cua ung dung.
+# ============================================================
+
+# ============================================================
+# A. TOAN HOC - DAI SO, BIEN DOI, PHUONG TRINH
+# ============================================================
+toan_binom1 : (a + b)² = a² + 2ab + b²
+toan_binom2 : (a - b)² = a² - 2ab + b²
+toan_hieu_binh : a² - b² = (a - b)(a + b)
+toan_tong_lap : a³ + b³ = (a + b)(a² - ab + b²)
+toan_hieu_lap : a³ - b³ = (a - b)(a² + ab + b²)
+toan_binom3cong : (a + b)³ = a³ + 3a²b + 3ab² + b³
+toan_binom3tru : (a - b)³ = a³ - 3a²b + 3ab² - b³
+toan_tong4 : a⁴ - b⁴ = (a - b)(a + b)(a² + b²)
+toan_hangdangthuc : a² + 2ab + b² = (a + b)²
+toan_ptbacnhatdaydu : ax + b = 0 ⇔ x = -b/a (a ≠ 0)
+toan_ptbac2daydu : ax² + bx + c = 0 (a ≠ 0)
+toan_deltafull : Δ = b² - 4ac
+toan_deltaphay : Δ' = (b/2)² - ac
+toan_nghiemptb2 : x₁,₂ = (-b ± √Δ)/(2a)
+toan_nghiemdeltaphay : x₁,₂ = (-b/2 ± √Δ')/a
+toan_vieta1 : x₁ + x₂ = -b/a
+toan_vieta2 : x₁x₂ = c/a
+toan_vieta3 : x₁² + x₂² = (x₁ + x₂)² - 2x₁x₂
+toan_vieta4 : x₁³ + x₂³ = (x₁ + x₂)³ - 3x₁x₂(x₁ + x₂)
+toan_tichnghiem : ax² + bx + c = a(x - x₁)(x - x₂)
+toan_pttich : A(x)B(x) = 0 ⇔ A(x) = 0 hoặc B(x) = 0
+toan_bptich : A(x)B(x) > 0 (xét dấu từng thừa số)
+toan_giatrituyetdoi : |x| = x nếu x ≥ 0; |x| = -x nếu x < 0
+toan_bptuyetdoi1 : |x| < a ⇔ -a < x < a (a > 0)
+toan_bptuyetdoi2 : |x| > a ⇔ x < -a hoặc x > a (a > 0)
+toan_canbac2 : √(ab) = √a · √b (a,b ≥ 0)
+toan_canthuong : √(a/b) = √a/√b (a ≥ 0, b > 0)
+toan_khutracan : (√a - √b)(√a + √b) = a - b
+# Ghi chu: neu can, doi khoa thanh toan_khutracan de nhap lien mach.
+toan_luythua1 : aᵐ · aⁿ = aᵐ⁺ⁿ
+toan_luythua2 : aᵐ/aⁿ = aᵐ⁻ⁿ (a ≠ 0)
+toan_luythua3 : (aᵐ)ⁿ = aᵐⁿ
+toan_luythua4 : (ab)ⁿ = aⁿbⁿ
+toan_luythua5 : a⁰ = 1 (a ≠ 0)
+toan_luythua6 : a⁻ⁿ = 1/aⁿ (a ≠ 0)
+toan_canmu : a^(m/n) = ⁿ√(aᵐ)
+toan_logtich : logₐ(xy) = logₐx + logₐy
+toan_logthuong : logₐ(x/y) = logₐx - logₐy
+toan_logmu : logₐ(xⁿ) = n·logₐx
+toan_logdoi : logₐb = (log_c b)/(log_c a)
+toan_lognghich : a^(logₐx) = x
+toan_loga : logₐ1 = 0 (a > 0, a ≠ 1)
+toan_logcosa : logₐa = 1 (a > 0, a ≠ 1)
+toan_explog : ln(eˣ) = x
+toan_ln1 : ln(1) = 0
+toan_lne : ln(e) = 1
+toan_bptlog : Nếu a > 1: logₐx > logₐy ⇔ x > y; nếu 0 < a < 1 thì đổi chiều bất đẳng thức.
+toan_ptmu : aˣ = aʸ ⇔ x = y (a > 0, a ≠ 1)
+
+# ============================================================
+# B. TOAN HOC - DAY SO, TO HOP, XAC SUAT, THONG KE
+# ============================================================
+toan_capso_cong : uₙ = u₁ + (n - 1)d
+toan_capso_cong_tong : Sₙ = n(u₁ + uₙ)/2 = n[2u₁ + (n - 1)d]/2
+toan_capso_nhan : uₙ = u₁qⁿ⁻¹
+toan_capso_nhan_tong : Sₙ = u₁(1 - qⁿ)/(1 - q) (q ≠ 1)
+toan_capso_nhan_vohan : S = u₁/(1 - q), |q| < 1
+toan_tongso : 1 + 2 + ... + n = n(n + 1)/2
+toan_tongbinhphuong : 1² + 2² + ... + n² = n(n + 1)(2n + 1)/6
+toan_tonglap : 1³ + 2³ + ... + n³ = [n(n + 1)/2]²
+toan_giaithua : n! = n(n - 1)(n - 2)...2·1
+toan_chinhhop : Aₙᵏ = n!/(n - k)!
+toan_to_hop : Cₙᵏ = n!/[k!(n - k)!]
+toan_hoanvi : Pₙ = n!
+toan_nhiphan : (a + b)ⁿ = Σ(k=0→n) Cₙᵏaⁿ⁻ᵏbᵏ
+toan_nhiphan_heso : Cₙᵏ = Cₙⁿ⁻ᵏ
+toan_xs_co_dien : P(A) = n(A)/n(Ω)
+toan_xs_bu : P(Ā) = 1 - P(A)
+toan_xs_hop : P(A ∪ B) = P(A) + P(B) - P(A ∩ B)
+toan_xs_doclap : P(A ∩ B) = P(A)P(B) (A, B độc lập)
+toan_xs_co_dieu_kien : P(A|B) = P(A ∩ B)/P(B)
+toan_xs_nhan : P(A ∩ B) = P(A)P(B|A)
+toan_bayes : P(A|B) = P(B|A)P(A)/P(B)
+toan_kyvong : E(X) = Σxᵢpᵢ
+toan_phuong_sai : Var(X) = E(X²) - [E(X)]²
+toan_dolechchuan : σ = √Var(X)
+toan_tbc : x̄ = (x₁ + x₂ + ... + xₙ)/n
+toan_tbc_trongso : x̄ = (Σnᵢxᵢ)/(Σnᵢ)
+toan_ptv : Phương sai tổng thể: σ² = Σ(xᵢ - x̄)²/n
+toan_ptv_tan_so : Phương sai theo bảng tần số: σ² = Σnᵢ(xᵢ - x̄)²/N
+toan_q1 : Q₁ = tứ phân vị thứ nhất
+toan_q2 : Q₂ = Me = trung vị
+toan_q3 : Q₃ = tứ phân vị thứ ba
+toan_iqr : ΔQ = Q₃ - Q₁
+
+# ============================================================
+# C. TOAN HOC - LUONG GIAC, TAM GIAC, TOA DO
+# ============================================================
+toan_bangthucsin : sin²x + cos²x = 1
+toan_bangthuctan : 1 + tan²x = 1/cos²x
+toan_bangthuccot : 1 + cot²x = 1/sin²x
+toan_tan_sincos : tan x = sin x/cos x
+toan_cot_sincos : cot x = cos x/sin x
+toan_sincong : sin(a + b) = sin a cos b + cos a sin b
+toan_sintr : sin(a - b) = sin a cos b - cos a sin b
+toan_coscong : cos(a + b) = cos a cos b - sin a sin b
+toan_costru : cos(a - b) = cos a cos b + sin a sin b
+toan_tancong : tan(a + b) = (tan a + tan b)/(1 - tan a tan b)
+toan_tantru : tan(a - b) = (tan a - tan b)/(1 + tan a tan b)
+toan_sin2goc : sin 2x = 2sin x cos x
+toan_cos2goc : cos 2x = cos²x - sin²x = 2cos²x - 1 = 1 - 2sin²x
+toan_tan2goc : tan 2x = 2tan x/(1 - tan²x)
+toan_hanhtangoc : sin x = cos(π/2 - x)
+toan_coshanhtangoc : cos x = sin(π/2 - x)
+toan_sinnhan : sin a sin b = [cos(a - b) - cos(a + b)]/2
+toan_cosnhan : cos a cos b = [cos(a - b) + cos(a + b)]/2
+toan_sincosnhan : sin a cos b = [sin(a + b) + sin(a - b)]/2
+toan_dinhlysin : a/sin A = b/sin B = c/sin C = 2R
+toan_dinhlycos : a² = b² + c² - 2bc cos A
+toan_dientichtamgiacsin : S = (1/2)bc sin A
+toan_dientichtamgiacban : S = √[p(p-a)(p-b)(p-c)]
+toan_nuachuvi : p = (a + b + c)/2
+toan_pitago_daydu : a² + b² = c² (tam giác vuông)
+toan_duongcao : h = 2S/a
+toan_ban_kinhngoai : R = abc/(4S)
+toan_ban_kinhnoi : r = S/p
+toan_tamgiacvuong : S = ab/2 (hai cạnh góc vuông a, b)
+toan_tamgiacdeu : S = a²√3/4; h = a√3/2
+toan_toado_khoangcach : AB = √[(x₂ - x₁)² + (y₂ - y₁)²]
+toan_toado_trungdiem : M((x₁ + x₂)/2; (y₁ + y₂)/2)
+toan_toado_duongthang : ax + by + c = 0
+toan_toado_heso_goc : y = mx + n (hệ số góc m)
+toan_toado_diemduong : d(M, Δ) = |ax₀ + by₀ + c|/√(a² + b²)
+toan_toado_duongtron : (x - a)² + (y - b)² = R²
+toan_toado_vecto : AB⃗ = (xB - xA; yB - yA)
+toan_vecto_do_dai : |u⃗| = √(u₁² + u₂²)
+toan_vecto_tichvohuong : u⃗·v⃗ = u₁v₁ + u₂v₂ = |u⃗||v⃗|cosθ
+toan_vecto_vuonggoc : u⃗ ⟂ v⃗ ⇔ u⃗·v⃗ = 0
+toan_vecto_cungphuong : u⃗ = kv⃗
+toan_vecto_tichcohuong : |u⃗ × v⃗| = |u⃗||v⃗|sinθ
+
+# ============================================================
+# D. TOAN HOC - HINH HOC, DIEN TICH, THE TICH
+# ============================================================
+toan_hcn_full : S = ab; P = 2(a + b)
+toan_hinhvuong_full : S = a²; P = 4a; d = a√2
+toan_hinhthoi_full : S = d₁d₂/2 = ah; P = 4a
+toan_hinhbinhhanh : S = ah = ab sin α
+toan_hinhthang_full : S = (a + b)h/2
+toan_hinhtron_full : C = 2πR; S = πR²
+toan_dodaycung : l = Rα (α tính bằng radian)
+toan_dientichquat : S = (1/2)R²α (α tính bằng radian)
+toan_dientichquatdo : S = (α/360°)πR²
+toan_dodai_cungdo : l = (α/360°)·2πR
+toan_the_tich_lapphuong : V = a³; S_tp = 6a²
+toan_the_tich_hop : V = abc; S_tp = 2(ab + bc + ca)
+toan_the_tich_langtru : V = B·h
+toan_the_tich_langtru_dung : V = S_đáy·h
+toan_the_tich_chop : V = (1/3)B·h
+toan_the_tich_tru : V = πR²h
+toan_sxq_tru : S_xq = 2πRh
+toan_stp_tru : S_tp = 2πR(h + R)
+toan_the_tich_non : V = (1/3)πR²h
+toan_sxq_non : S_xq = πRl (l là đường sinh)
+toan_stp_non : S_tp = πR(l + R)
+toan_the_tich_cau : V = (4/3)πR³
+toan_dientich_cau : S = 4πR²
+toan_the_tich_nuacau : V = (2/3)πR³
+toan_dientich_matcau : S = 2πR²
+toan_the_tich_chopcut : V = (h/3)(B₁ + B₂ + √(B₁B₂))
+toan_hinhnoncut : V = (πh/3)(R² + r² + Rr)
+toan_hinhcau_mat : S = 4πR²
+toan_euler_da_dien : Đỉnh - Cạnh + Mặt = 2
+
+# ============================================================
+# E. TOAN HOC - GIOI HAN, DAO HAM, TICH PHAN
+# ============================================================
+toan_dao_ham_hang : (C)' = 0
+toan_dao_ham_x : (x)' = 1
+toan_dao_ham_xn : (xⁿ)' = n·xⁿ⁻¹
+toan_dao_ham_can : (√x)' = 1/(2√x)
+toan_dao_ham_1x : (1/x)' = -1/x²
+toan_dao_ham_exp : (eˣ)' = eˣ
+toan_dao_ham_ax : (aˣ)' = aˣ ln a
+toan_dao_ham_ln : (ln x)' = 1/x
+toan_dao_ham_log : (logₐx)' = 1/(x ln a)
+toan_dao_ham_sin : (sin x)' = cos x
+toan_dao_ham_cos : (cos x)' = -sin x
+toan_dao_ham_tan : (tan x)' = 1/cos²x
+toan_dao_ham_cot : (cot x)' = -1/sin²x
+toan_dao_ham_tich : (uv)' = u'v + uv'
+toan_dao_ham_thuong : (u/v)' = (u'v - uv')/v²
+toan_dao_ham_hop : [f(u)]' = f'(u)·u'
+toan_dao_ham_capcao : f''(x) = [f'(x)]'
+toan_vi_phan : dy = f'(x)dx
+toan_tichphan_hang : ∫k dx = kx + C
+toan_tichphan_xn : ∫xⁿdx = xⁿ⁺¹/(n + 1) + C (n ≠ -1)
+toan_tichphan_motx : ∫(1/x)dx = ln|x| + C
+toan_tichphan_exp : ∫eˣdx = eˣ + C
+toan_tichphan_ax : ∫aˣdx = aˣ/ln a + C
+toan_tichphan_sin : ∫sin x dx = -cos x + C
+toan_tichphan_cos : ∫cos x dx = sin x + C
+toan_tichphan_sec : ∫1/cos²x dx = tan x + C
+toan_tichphan_csc : ∫1/sin²x dx = -cot x + C
+toan_tichphan_doi_bien : ∫f(u)u' dx = ∫f(u)du
+toan_tichphan_tungphan : ∫u dv = uv - ∫v du
+toan_newtonleibniz : ∫ₐᵇ f(x)dx = F(b) - F(a)
+toan_dientich_duoi_do_thi : S = ∫ₐᵇ |f(x)|dx
+toan_dientich_hai_do_thi : S = ∫ₐᵇ |f(x) - g(x)|dx
+toan_the_tich_quay : V = π∫ₐᵇ[f(x)]²dx
+toan_gioihan_dacbiet1 : lim(x→0) sin x/x = 1
+toan_gioihan_dacbiet2 : lim(x→0) (1 - cos x)/x² = 1/2
+toan_gioihan_dacbiet3 : lim(x→0) (eˣ - 1)/x = 1
+toan_gioihan_dacbiet4 : lim(x→0) ln(1 + x)/x = 1
+toan_gioihan_dacbiet5 : lim(x→∞) (1 + 1/x)ˣ = e
+toan_lhopital : lim f(x)/g(x) = lim f'(x)/g'(x) (khi đủ điều kiện L'Hôpital)
+
+# ============================================================
+# F. TOAN HOC - SO PHUC VA MOT SO CONG THUC BO SUNG
+# ============================================================
+toan_so_phuc : z = a + bi; i² = -1
+toan_module_phuc : |z| = √(a² + b²)
+toan_lienhop_phuc : z̄ = a - bi
+toan_tichphuc : (a + bi)(c + di) = (ac - bd) + (ad + bc)i
+toan_chia_phuc : 1/(a + bi) = (a - bi)/(a² + b²)
+toan_euler : e^(iθ) = cos θ + i sin θ
+toan_de_moivre : [r(cos θ + i sin θ)]ⁿ = rⁿ(cos nθ + i sin nθ)
+toan_tong_goc : Tổng các góc trong tam giác bằng 180°
+toan_goc_tu : Hai góc kề bù có tổng bằng 180°
+toan_goc_vong : Góc nội tiếp bằng nửa số đo cung bị chắn
+
+# ============================================================
+# G. VAT LY - CO HOC, CHUYEN DONG, LUC
+# ============================================================
+ly_einstein : E = mc²
+gia_toc_trong_truong : g ≈ 9,8 m/s²
+ly_vtb : Tốc độ trung bình: v_tb = tổng quãng đường/tổng thời gian = s/t
+ly_vtoc_tb : v⃗_tb = Δr⃗/Δt
+ly_tocdo_tuc_thoi : v = ds/dt
+ly_giatoc_tuc_thoi : a = dv/dt
+ly_chuyen_dong_deu : s = vt
+ly_chuyen_dong_nhanhdan : v = v₀ + at
+ly_quangduong_nhanhdan : s = v₀t + (1/2)at²
+ly_congthuc_doclap : v² - v₀² = 2as
+ly_vtb_biendoi : v_tb = (v₀ + v)/2 (gia tốc không đổi)
+ly_roi_tudo_v : v = gt
+ly_roi_tudo_s : h = (1/2)gt²
+ly_roi_tudo_v2 : v² = 2gh
+ly_nemngang_x : x = v₀t
+ly_nemngang_y : y = (1/2)gt² (chọn chiều dương hướng xuống)
+ly_nemngang_tamxa : L = v₀√(2h/g)
+ly_nemxien_x : x = v₀cosα · t
+ly_nemxien_y : y = v₀sinα · t - (1/2)gt²
+ly_nemxien_tamxa : L = v₀²sin(2α)/g (điểm ném và điểm rơi cùng độ cao)
+ly_nemxien_cucdai : H_max = v₀²sin²α/(2g) (độ cao cực đại tính từ điểm ném)
+ly_newton1 : Nếu hợp lực bằng 0, vật đứng yên hoặc chuyển động thẳng đều.
+ly_newton2 : ΣF⃗ = m·a⃗
+ly_newton3 : F⃗₁₂ = -F⃗₂₁
+ly_trongluong : P = mg
+ly_luc_hapdan : F = Gm₁m₂/r²
+ly_truong_hapdan : g = GM/r²
+ly_luc_danhoi : F = k|Δl|
+ly_dinhlu_hooke : F = -kx
+ly_luc_ma_sat : F_ms = μN (ma sát trượt hoặc độ lớn ma sát nghỉ cực đại)
+ly_luc_huongtam : F_ht = mv²/r = mω²r
+ly_giatoc_huongtam : a_ht = v²/r = ω²r
+ly_tocdo_goc : ω = Δφ/Δt
+ly_lienhe_v_omega : v = ωr
+ly_chuky_quay : T = 2π/ω
+ly_tanso_quay : f = 1/T
+ly_luc_day : F_đẩy = ρgV_chìm
+ly_ap_suat : p = F/S
+ly_ap_suat_chatlong : p = ρgh
+ly_khoiluongrieng : ρ = m/V
+ly_trongluongrieng : d = P/V = ρg
+ly_dongluong : p⃗ = m v⃗
+ly_xungluong : F⃗Δt = Δp⃗
+ly_baotoan_dongluong : Σp⃗_trước = Σp⃗_sau
+ly_cong_luc : A = Fs cosα
+ly_cong_tong : A_tổng = ΔW_đ
+ly_congsuat_cokhi : P = A/t = Fv (cùng hướng)
+ly_dongnang : W_đ = (1/2)mv²
+ly_the_trongtruong : W_t = mgh
+ly_the_danhoi : W_t = (1/2)kx²
+ly_cobao : W = W_đ + W_t
+ly_baotoan_cobao : W_đ₁ + W_t₁ = W_đ₂ + W_t₂
+ly_hieusuat : H = (A_ích/A_toàn phần)·100%
+ly_momenluc : M = Fd
+ly_canbang_momen : ΣM = 0
+ly_dinhly_cong : A = ΔW
+
+# ============================================================
+# H. VAT LY - DAO DONG, SONG, AM HOC
+# ============================================================
+ly_dao_dong_dieuhoa : x = A cos(ωt + φ)
+ly_v_dao_dong : v = -ωA sin(ωt + φ)
+ly_a_dao_dong : a = -ω²x
+ly_vmax : v_max = ωA
+ly_amax : a_max = ω²A
+ly_omega_tanso : ω = 2πf = 2π/T
+ly_con_lac_don_chuky : T = 2π√(l/g) (góc nhỏ)
+ly_con_lac_loxo_chuky : T = 2π√(m/k)
+ly_con_lac_loxo_tanso : f = (1/2π)√(k/m)
+ly_conlac_nangluong : W = (1/2)kA² = (1/2)mω²A²
+ly_song_co : v = λf = λ/T
+ly_buoc_song : λ = v/f
+ly_tanso : f = 1/T
+ly_chuky : T = 1/f
+ly_phuongtrinh_song : u = A cos(ωt - 2πx/λ + φ)
+ly_do_chenhlechpha : Δφ = 2πΔx/λ
+ly_giao_thoa_cucdai : Δd = kλ (cực đại, hai nguồn cùng pha)
+ly_giao_thoa_cuctieu : Δd = (k + 1/2)λ (cực tiểu, hai nguồn cùng pha)
+ly_song_dung_nut : Khoảng cách hai nút liên tiếp = λ/2
+ly_song_dung_bung : Khoảng cách nút và bụng gần nhau = λ/4
+ly_day_hai_dau_co_dinh : l = kλ/2
+ly_cong_suat_song : P = E/t
+ly_cuongdoam : I = P/S
+ly_muccuongdoam : L = 10lg(I/I₀) (dB)
+ly_doppler : f' = f(v ± v_nghe)/(v ∓ v_nguồn)
+ly_am_toc : v ≈ 331 + 0,6t (m/s; t tính bằng °C, gần đúng trong không khí)
+ly_conghuong : f_cưỡng bức = f riêng (điều kiện cộng hưởng)
+
+# ============================================================
+# I. VAT LY - NHIET HOC, CHAT KHI
+# ============================================================
+ly_nhietluong : Q = mcΔt
+ly_nhietnongchay : Q = mλ
+ly_nhiethohoi : Q = mL
+ly_canbang_nhiet : Q_tỏa = Q_thu
+ly_noi_nang : ΔU = Q + A (quy ước A là công hệ nhận)
+ly_nguyenly1 : ΔU = Q + A
+ly_cong_chat_khi : A = pΔV (đẳng áp; A là công do khí thực hiện, đổi dấu nếu tính công hệ nhận)
+ly_dinhlu_boyle : p₁V₁ = p₂V₂ (nhiệt độ không đổi)
+ly_dinhlu_charles : V₁/T₁ = V₂/T₂ (áp suất không đổi)
+ly_dinhlu_gaylussac : p₁/T₁ = p₂/T₂ (thể tích không đổi)
+ly_phuongtrinh_trangthai : pV = nRT
+ly_khi_ly_tuong : pV/T = hằng số (lượng khí không đổi)
+ly_nhietdo_kelvin : T(K) = t(°C) + 273,15
+ly_apsuat_khi : p = F/S
+ly_dongco_nhiet : H = A_ích/Q₁
+ly_hieu_suat_nhiet : H = (1 - Q₂/Q₁)·100%
+ly_carnot : η_max = 1 - T₂/T₁ (động cơ Carnot; T tính bằng kelvin, T₁ > T₂)
+
+# ============================================================
+# J. VAT LY - DIEN HOC, TU DIEN, MACH DIEN
+# ============================================================
+ly_dien_tich : q = ne
+ly_dong_dien : I = Δq/Δt
+ly_hieu_dien_the : U = A/q
+ly_dinh_ohm_day : I = U/R
+ly_dien_tro_day : R = ρl/S
+ly_dien_tro_noitiep : R = R₁ + R₂ + ... + Rₙ
+ly_dien_tro_song_song : 1/R = 1/R₁ + 1/R₂ + ... + 1/Rₙ
+ly_mach_song_song2 : U₁ = U₂ = ... = U
+ly_mach_noitiep2 : I₁ = I₂ = ... = I
+ly_cuongdo_mach : I = I₁ + I₂ + ... (mạch phân nhánh)
+ly_ohm_toanmach : I = E/(R + r)
+ly_hdt_the_ngoai : U = E - Ir
+ly_suatdien_dong : E = A/q
+ly_congsuat_dien : P = UI = I²R = U²/R
+ly_diennang : A = UIt = Pt
+ly_joule_lenz : Q = I²Rt
+ly_dinh_joule : Q = I²Rt
+ly_luc_coulomb : F = k|q₁q₂|/(εr²)
+ly_dien_truong : E = F/q
+ly_dien_truong_diem : E = k|Q|/(εr²)
+ly_luc_dien : F = qE
+ly_cong_dientruong : A = qEd (điện trường đều, chuyển dời cùng phương trường)
+ly_dienthe : V = W/q
+ly_hdt_dientruong : U = Ed (điện trường đều)
+ly_tu_dien : C = Q/U
+ly_tu_phang : C = ε₀εS/d
+ly_tu_song_song : C_b = C₁ + C₂ + ... + Cₙ
+ly_tu_noitiep : 1/C_b = 1/C₁ + 1/C₂ + ... + 1/Cₙ
+ly_nangluong_tudien : W = (1/2)CU² = Q²/(2C) = QU/2
+
+# ============================================================
+# K. VAT LY - TU, CAM UNG, XOAY CHIEU, QUANG HOC
+# ============================================================
+ly_luc_tu : F = BIl sinα
+ly_lorentz : F = |q|vB sinα
+ly_tu_thong : Φ = BS cosα
+ly_camung_tu : B = Φ/(S cosα)
+ly_faraday : |e_c| = |ΔΦ/Δt|
+ly_lenzo : Dòng điện cảm ứng có chiều chống lại sự biến thiên từ thông sinh ra nó.
+ly_camung_ongday : NΦ = LI (liên kết từ thông của cuộn dây; L là độ tự cảm)
+ly_suatdien_tucam : e_tc = -L·ΔI/Δt
+ly_nangluong_cuoncam : W = (1/2)LI²
+ly_maybienap : U₁/U₂ = N₁/N₂ (máy lý tưởng)
+ly_maybienap_dong : I₁/I₂ = N₂/N₁ (máy lý tưởng)
+ly_congsuat_maybienap : U₁I₁ = U₂I₂ (máy lý tưởng)
+ly_dienxoaychieu : u = U₀ cos(ωt + φ)
+ly_dongxoaychieu : i = I₀ cos(ωt + φᵢ)
+ly_giatri_hieudung : U = U₀/√2; I = I₀/√2 (sinusoidal)
+ly_camkh : Z_L = ωL
+ly_dungkh : Z_C = 1/(ωC)
+ly_tongtro_rlc : Z = √[R² + (Z_L - Z_C)²]
+ly_dongdien_rlc : I = U/Z
+ly_lechpha_rlc : tanφ = (Z_L - Z_C)/R
+ly_congsuat_ac : P = UI cosφ
+ly_congsuat_bieu : cosφ = R/Z (mạch RLC nối tiếp)
+ly_conghuong_rlc : ω₀ = 1/√(LC)
+ly_tanso_conghuong : f₀ = 1/(2π√(LC))
+ly_thauch : 1/f = 1/d + 1/d′ (thấu kính mỏng; dùng quy ước dấu nhất quán)
+ly_so_phongdai : k = |A'B'/AB| = |d'/d|
+ly_thaukhoi : D = 1/f (f tính bằng mét, D tính bằng điốp)
+ly_chieusang : n₁ sin i = n₂ sin r
+ly_phanxa : Góc phản xạ bằng góc tới.
+ly_gioihanphanxa : sin i_g.h = n₂/n₁ (n₁ > n₂)
+ly_chieusang_moitruong : n = c/v
+ly_luongtu_photon : E = hf = hc/λ
+ly_dongluong_photon : p = h/λ
+ly_debroglie : λ = h/p
+ly_quangdien : hf = A + W_đmax
+ly_hieuung_anh : W_đmax = eU_h
+ly_banra_hat : N = N₀e^(-λt)
+ly_chukybannra : T = ln2/λ
+ly_conlai_hat : N = N₀(1/2)^(t/T)
+ly_dophongxa : A = λN
+ly_dohut_khoiluong : E = Δmc²
+ly_nangluong_lienket : W_lk = Δmc²
+
+# ============================================================
+# L. VAT LY - HANG SO THUONG GAP
+# ============================================================
+ly_hangso_c : c = 3,00×10⁸ m/s (tốc độ ánh sáng trong chân không)
+ly_hangso_g : G = 6,674×10⁻¹¹ N·m²/kg²
+ly_hangso_e : e = 1,602×10⁻¹⁹ C (độ lớn điện tích electron)
+ly_hangso_h : h = 6,626×10⁻³⁴ J·s
+ly_hangso_k : k = 9,0×10⁹ N·m²/C² (hằng số Coulomb trong chân không)
+ly_hangso_r : R = 8,314 J/(mol·K)
+ly_hangso_na : Nₐ = 6,022×10²³ mol⁻¹
+ly_hangso_sigma : σ = 5,67×10⁻⁸ W/(m²·K⁴)
+ly_hangso_epsilon0 : ε₀ ≈ 8,854×10⁻¹² F/m
+ly_hangso_mu0 : μ₀ = 4π×10⁻⁷ H/m (giá trị quy ước thường dùng)
+
+# ============================================================
+# M. HOA HOC - SO MOL, DUNG DICH, KHI, HIEU SUAT
+# ============================================================
+hoa_so_mol : n = m/M
+hoa_khoiluong : m = nM
+hoa_the_tich_khi : n = V/Vₘ
+hoa_vm_0c : Vₘ = 22,4 L/mol (khí lý tưởng ở 0°C, 1 atm)
+hoa_vm_25c : Vₘ ≈ 24,79 L/mol (khí lý tưởng ở 25°C, 1 bar)
+hoa_nongdo_molar : Cₘ = n/V (mol/L)
+hoa_nongdo_molar2 : Cₘ = n chất tan/V dung dịch
+hoa_nongdo_phantram : C% = (m chất tan/m dung dịch)×100%
+hoa_khoiluongdd : m_dd = m_ct + m_dm
+hoa_phantram_khoiluong : m_ct = (C%·m_dd)/100
+hoa_pha_loa : C₁V₁ = C₂V₂ (pha loãng, cùng lượng chất tan)
+hoa_ti_le_pt : nA/a = nB/b (theo hệ số phương trình aA + bB → ...)
+hoa_hieusuat : H = (lượng thực tế/lượng lý thuyết)×100%
+hoa_luongthucte : n_thực tế = n_lý thuyết·H/100
+hoa_khoiluong_bao_toan : Tổng khối lượng chất tham gia = tổng khối lượng sản phẩm (hệ kín)
+hoa_baotoan_ngto : Tổng số mol nguyên tử mỗi nguyên tố trước = sau phản ứng
+hoa_baotoan_e : Tổng mol electron nhường = tổng mol electron nhận
+hoa_ti_khoi_khi : d_A/B = M_A/M_B
+hoa_ti_khoi_khongkhi : d_A/kk = M_A/29
+hoa_khoiluongrieng_khi : ρ = PM/(RT) (khí lý tưởng; P tính bằng Pa, M kg/mol)
+hoa_pt_khi : pV = nRT
+hoa_pt_khi2 : pV = (m/M)RT
+hoa_dinhlu_boyle : p₁V₁ = p₂V₂ (T không đổi)
+hoa_dinhlu_charles : V₁/T₁ = V₂/T₂ (p không đổi; T tính bằng K)
+hoa_dinhlu_gaylussac : p₁/T₁ = p₂/T₂ (V không đổi; T tính bằng K)
+hoa_pt_trangthai : p₁V₁/T₁ = p₂V₂/T₂ (lượng khí không đổi)
+hoa_nhietdo_kelvin : T(K) = t(°C) + 273,15
+hoa_nguyen_tu_khoi_tb : A_r = Σ(fᵢ·Aᵢ)/Σfᵢ
+hoa_phantram_ngto : %m nguyên tố = (khối lượng nguyên tố trong 1 mol hợp chất/M hợp chất)×100%
+hoa_congthuc_don_gian : Tỉ lệ mol nguyên tử = n₁ : n₂ : ... rồi rút gọn về số nguyên tối giản.
+hoa_congthuc_phan_tu : CTPT = (CTĐGN)ₖ
+hoa_tim_k : k = M phân tử/M công thức đơn giản nhất
+hoa_do_tan : S = m chất tan tối đa/100 g nước (ở nhiệt độ xác định)
+hoa_nongdo_molank : C = n/V dung dịch
+hoa_nongdo_duong : C_m = m chất tan/V dung dịch (g/L)
+
+# ============================================================
+# N. HOA HOC - AXIT, BAZO, pH, CAN BANG
+# ============================================================
+hoa_ph : pH = -log[H₃O⁺]
+hoa_poh : pOH = -log[OH⁻]
+hoa_kw : K_w = [H₃O⁺][OH⁻] = 10⁻¹⁴ (ở 25°C)
+hoa_ph_poh : pH + pOH = 14 (ở 25°C)
+hoa_h3o : [H₃O⁺] = 10⁻pH
+hoa_oh : [OH⁻] = 10⁻pOH
+hoa_ka : K_a = [H₃O⁺][A⁻]/[HA]
+hoa_kb : K_b = [BH⁺][OH⁻]/[B]
+hoa_kakb : K_a·K_b = K_w (cặp axit-bazơ liên hợp, 25°C)
+hoa_pk : pK_a = -logK_a
+hoa_dok : K_c = tích nồng độ sản phẩm mũ hệ số/tích nồng độ chất tham gia mũ hệ số (bỏ qua chất rắn và lỏng tinh khiết)
+hoa_canbang_kp : K_p = tích áp suất riêng phần sản phẩm mũ hệ số/tích áp suất riêng phần chất tham gia mũ hệ số
+hoa_qc : Q_c được lập tương tự K_c tại thời điểm bất kỳ để xét chiều chuyển dịch.
+hoa_henderson : pH = pK_a + log([A⁻]/[HA])
+hoa_trunghoa : n_H⁺ = n_OH⁻ (điểm tương đương axit mạnh - bazơ mạnh, tỉ lệ 1:1)
+hoa_chuan_do : C_A V_A/a = C_B V_B/b (a,b theo tỉ lệ phản ứng)
+
+# ============================================================
+# O. HOA HOC - OXI HOA KHU, DIEN PHAN, PHAN UNG
+# ============================================================
+hoa_so_oxihoa : Tổng số oxi hóa trong phân tử trung hòa bằng 0.
+hoa_so_ion : Tổng số oxi hóa trong ion bằng điện tích ion.
+hoa_quy_tac_e : Chất khử nhường electron; chất oxi hóa nhận electron.
+hoa_quy_tac_oxi : Quá trình oxi hóa là quá trình nhường electron.
+hoa_quy_tac_khu : Quá trình khử là quá trình nhận electron.
+hoa_bao_toan_e : Σ số mol electron nhường = Σ số mol electron nhận.
+hoa_farada : m = (MIt)/(zF)
+hoa_faraday_q : Q = It
+hoa_faraday_f : F ≈ 96 485 C/mol electron
+hoa_dienphan_kimloai : m = (MIt)/(nF) (n là số electron trao đổi cho 1 ion)
+hoa_dongphan : Các đồng phân có cùng công thức phân tử nhưng khác cấu tạo/không gian.
+hoa_phanung_axitbaz : Axit + bazơ → muối + nước (trường hợp trung hòa phù hợp)
+hoa_phanung_oxitaxit : Oxit bazơ + axit → muối + nước (trường hợp phù hợp)
+hoa_phanung_kimloai : Kim loại hoạt động + axit thích hợp → muối + H₂↑
+hoa_phanung_ket_tua : Ion tạo kết tủa khi tích số ion vượt điều kiện tan.
+hoa_phanung_nhietphan : Chất ban đầu --(nhiệt)--> sản phẩm phân hủy.
+hoa_phanung_quangphan : Chất ban đầu --(ánh sáng)--> sản phẩm quang hóa.
+hoa_phanung_dienphan : Chất ban đầu --(điện phân)--> sản phẩm ở điện cực.
+hoa_phanung_huuco : Phản ứng hữu cơ: thế, cộng, tách, oxi hóa, trùng hợp, trùng ngưng.
+
+# ============================================================
+# P. HOA HOC - NGUYEN TO, CHAT VO CO THUONG GAP
+# ============================================================
+hoa_hidro : H₂
+hoa_oxi : O₂
+hoa_ozon : O₃
+hoa_nito : N₂
+hoa_clo : Cl₂
+hoa_flo : F₂
+hoa_brom : Br₂
+hoa_iod : I₂
+hoa_nuoc : H₂O
+hoa_h2o2 : H₂O₂
+hoa_hcl : HCl
+hoa_hbr : HBr
+hoa_hi : HI
+hoa_hf : HF
+hoa_h2so4 : H₂SO₄
+hoa_h2so3 : H₂SO₃
+hoa_hno3 : HNO₃
+hoa_hno2 : HNO₂
+hoa_h3po4 : H₃PO₄
+hoa_h2co3 : H₂CO₃
+hoa_ch3cooh : CH₃COOH
+hoa_naoh : NaOH
+hoa_koh : KOH
+hoa_caoh2 : Ca(OH)₂
+hoa_baoh2 : Ba(OH)₂
+hoa_mgoh2 : Mg(OH)₂
+hoa_aloh3 : Al(OH)₃
+hoa_feoh2 : Fe(OH)₂
+hoa_feoh3 : Fe(OH)₃
+hoa_cuoh2 : Cu(OH)₂
+hoa_nacl : NaCl
+hoa_kcl : KCl
+hoa_cacl2 : CaCl₂
+hoa_bacl2 : BaCl₂
+hoa_agno3 : AgNO₃
+hoa_nano3 : NaNO₃
+hoa_kno3 : KNO₃
+hoa_nh4cl : NH₄Cl
+hoa_nh4no3 : NH₄NO₃
+hoa_nh4_2so4 : (NH₄)₂SO₄
+hoa_nh4hco3 : NH₄HCO₃
+hoa_na2co3 : Na₂CO₃
+hoa_nahco3 : NaHCO₃
+hoa_caco3 : CaCO₃
+hoa_mgco3 : MgCO₃
+hoa_baso4 : BaSO₄
+hoa_cuso4 : CuSO₄
+hoa_fe2so43 : Fe₂(SO₄)₃
+hoa_feso4 : FeSO₄
+hoa_al2so43 : Al₂(SO₄)₃
+hoa_kmno4 : KMnO₄
+hoa_k2cr2o7 : K₂Cr₂O₇
+hoa_mno2 : MnO₂
+hoa_sio2 : SiO₂
+hoa_cao : CaO
+hoa_cuo : CuO
+hoa_fe2o3 : Fe₂O₃
+hoa_fe3o4 : Fe₃O₄
+hoa_al2o3 : Al₂O₃
+hoa_p2o5 : P₂O₅
+hoa_so2 : SO₂
+hoa_so3 : SO₃
+hoa_no : NO
+hoa_no2 : NO₂
+hoa_n2o : N₂O
+hoa_nh3 : NH₃
+hoa_ch4 : CH₄
+hoa_co : CO
+hoa_co2 : CO₂
+hoa_h2s : H₂S
+hoa_c2h2 : C₂H₂
+hoa_c2h4 : C₂H₄
+hoa_c2h6 : C₂H₆
+hoa_c3h8 : C₃H₈
+hoa_c4h10 : C₄H₁₀
+hoa_c6h6 : C₆H₆
+hoa_c2h5oh : C₂H₅OH
+hoa_ch3oh : CH₃OH
+hoa_ch3cho : CH₃CHO
+hoa_ch3coch3 : CH₃COCH₃
+hoa_hcho : HCHO
+hoa_hcooh : HCOOH
+hoa_ch3coona : CH₃COONa
+hoa_ch3cooch3 : CH₃COOCH₃
+hoa_c6h12o6 : C₆H₁₂O₆
+hoa_c12h22o11 : C₁₂H₂₂O₁₁
+hoa_c6h10o5 : (C₆H₁₀O₅)ₙ
+
+# ============================================================
+# Q. HOA HOC - HUU CO, NHOM CHUC, POLYMER
+# ============================================================
+hoa_ankan : CₙH₂ₙ₊₂ (ankan mạch hở)
+hoa_anken : CₙH₂ₙ (anken mạch hở, một liên kết đôi)
+hoa_ankin : CₙH₂ₙ₋₂ (ankin mạch hở, một liên kết ba)
+hoa_xicloankan : CₙH₂ₙ (xicloankan đơn vòng)
+hoa_aren_dongdang : CₙH₂ₙ₋₆ (dãy đồng đẳng benzen, n ≥ 6)
+hoa_ancol_no : CₙH₂ₙ₊₂O (ancol no, đơn chức, mạch hở)
+hoa_andehit_no : CₙH₂ₙO (andehit no, đơn chức, mạch hở)
+hoa_axit_no : CₙH₂ₙO₂ (axit cacboxylic no, đơn chức, mạch hở)
+hoa_este_no : CₙH₂ₙO₂ (este no, đơn chức, mạch hở)
+hoa_amin_no : CₙH₂ₙ₊₃N (amin no, đơn chức, mạch hở)
+hoa_glucozo : C₆H₁₂O₆
+hoa_fructozo : C₆H₁₂O₆
+hoa_saccarozo : C₁₂H₂₂O₁₁
+hoa_mantozo : C₁₂H₂₂O₁₁
+hoa_tinhbot : (C₆H₁₀O₅)ₙ
+hoa_xenlulozo : (C₆H₁₀O₅)ₙ
+hoa_protein : Chuỗi polypeptide gồm các gốc α-amino acid liên kết bằng liên kết peptide.
+hoa_peptit : Liên kết peptide: -CO-NH-
+hoa_amin : Nhóm amino: -NH₂
+hoa_ancol : Nhóm hydroxyl: -OH
+hoa_andehit : Nhóm chức andehit: -CHO
+hoa_xeton : Nhóm chức xeton: >C=O
+hoa_cacboxyl : Nhóm carboxyl: -COOH
+hoa_este : Nhóm chức este: -COO-
+hoa_ete : Nhóm chức ete: -O-
+hoa_phenol : Nhóm hydroxyl gắn trực tiếp với vòng benzen: Ar-OH
+hoa_nitro : Nhóm nitro: -NO₂
+hoa_vinyl : Nhóm vinyl: CH₂=CH-
+hoa_stiren : C₆H₅CH=CH₂
+hoa_pvc : (-CH₂-CHCl-)ₙ
+hoa_pe : (-CH₂-CH₂-)ₙ
+hoa_pp : [-CH₂-CH(CH₃)-]ₙ
+hoa_pet : [-O-CH₂-CH₂-O-CO-C₆H₄-CO-]ₙ
+hoa_nilon6 : [-NH-(CH₂)₅-CO-]ₙ
+hoa_nilon66 : [-NH-(CH₂)₆-NH-CO-(CH₂)₄-CO-]ₙ
+hoa_cao_su_thiennhien : (C₅H₈)ₙ
+hoa_butadien : CH₂=CH-CH=CH₂
+hoa_isopren : CH₂=C(CH₃)-CH=CH₂
+hoa_phanung_trunghop : nCH₂=CH₂ → (-CH₂-CH₂-)ₙ
+hoa_phanung_trungngung : Các monomer có ít nhất hai nhóm chức liên kết tạo polymer và phân tử nhỏ.
+
+# ============================================================
+# R. CAU DAN - MO DAU DE, NGU CANH, DU LIEU
+# ============================================================
+dan_doc_tulieu : Đọc đoạn tư liệu sau và trả lời các câu hỏi:
+dan_docvanban : Đọc văn bản sau:
+dan_dochieu : Đọc thông tin sau đây:
+dan_canxet : Xét các thông tin sau:
+dan_chobang : Cho bảng số liệu sau:
+dan_chobieudo : Quan sát biểu đồ sau:
+dan_chohinh : Cho hình vẽ sau:
+dan_chohinhminhhoa : Hình dưới đây mô tả:
+dan_chosodo : Cho sơ đồ sau:
+dan_chodo_thi : Cho đồ thị biểu diễn sự phụ thuộc của ... vào ... như hình vẽ:
+dan_chophuongtrinh : Cho phương trình hóa học sau:
+dan_chophanung : Cho phản ứng hóa học sau:
+dan_chothinghiem : Tiến hành thí nghiệm như mô tả sau:
+dan_chuongtrinh : Cho chương trình/bảng dữ liệu sau:
+dan_chotinhhuong : Trong tình huống sau đây:
+dan_trongthucte : Trong thực tế, ...
+dan_motnhom : Một nhóm học sinh thực hiện thí nghiệm sau:
+dan_nhatky : Một học sinh ghi lại kết quả quan sát được như sau:
+dan_nghiencuu : Một nghiên cứu khảo sát ... thu được kết quả:
+dan_khaosat : Kết quả khảo sát được trình bày trong bảng sau:
+dan_moitruong : Xét một hệ/ môi trường gồm các thành phần sau:
+dan_giadinh : Giả sử ...
+dan_bietrang : Biết rằng ...
+dan_chorung : Cho rằng ...
+dan_tren_cos : Dựa trên cơ sở dữ liệu đã cho:
+dan_dulieu : Dựa vào dữ liệu trong bảng:
+dan_thongtin : Căn cứ vào thông tin được cung cấp:
+dan_anhhuong : Xét ảnh hưởng của ... đến ...
+dan_sosanh : So sánh các trường hợp sau:
+dan_quatrinh : Mô tả quá trình ... diễn ra như sau:
+dan_sukien : Một hiện tượng được mô tả như sau:
+dan_mohinh : Một mô hình mô phỏng ... được thiết lập như sau:
+dan_kichban : Xét kịch bản sau đây:
+dan_doitruong : Trong một hệ thống ...
+dan_cacbuoc : Thực hiện các bước sau:
+dan_thuchien : Học sinh tiến hành ... theo trình tự:
+dan_ketquaTN : Kết quả thí nghiệm được ghi nhận như sau:
+dan_phieukq : Phiếu kết quả có nội dung:
+dan_dinhnghia : Cho định nghĩa sau:
+dan_menhde : Cho các mệnh đề sau:
+dan_nhanxet : Cho các nhận xét sau:
+dan_ketluan : Cho các kết luận sau:
+dan_phuongan : Các phương án được đưa ra như sau:
+dan_luachon : Hãy lựa chọn phương án phù hợp nhất:
+dan_traloi : Trả lời câu hỏi sau:
+dan_giaithich : Hãy giải thích hiện tượng sau:
+dan_chungminh : Chứng minh rằng:
+dan_tinhgia : Tính giá trị của biểu thức:
+dan_xacdinh : Xác định ...
+dan_tim : Tìm ...
+dan_suyra : Từ các dữ kiện trên, có thể suy ra:
+dan_rutra : Rút ra nhận xét về:
+dan_du_doan : Dự đoán kết quả của:
+dan_de_xuat : Đề xuất phương án để:
+dan_danhgia : Đánh giá tính đúng đắn của nhận định:
+dan_nhan_dinh : Nhận định nào sau đây phù hợp với dữ kiện?
+dan_thichhop : Phương án nào sau đây là phù hợp nhất?
+dan_hople : Kết quả nào sau đây là hợp lí?
+dan_khonghople : Kết quả nào sau đây không hợp lí?
+dan_dung_sai : Xác định các phát biểu sau đúng hay sai.
+dan_dienkhuyet : Điền từ hoặc cụm từ thích hợp vào chỗ trống.
+dan_noikhop : Ghép mỗi nội dung ở cột A với nội dung tương ứng ở cột B.
+dan_sapxep : Sắp xếp các sự kiện/bước theo đúng trình tự.
+dan_chonnhieu : Chọn tất cả phương án đúng.
+dan_chonmot : Chọn một đáp án đúng nhất.
+dan_khongchon : Chọn phương án không đúng.
+dan_ngoaitru : Phương án nào sau đây không thuộc nhóm?
+dan_ngoaitru1 : Tất cả các phương án sau đều đúng, NGOẠI TRỪ:
+dan_cauhoimo : Câu hỏi mở:
+dan_tuluan : Trình bày lời giải và lập luận của em.
+dan_ngan : Viết câu trả lời ngắn gọn.
+dan_ketqua : Ghi kết quả cuối cùng kèm đơn vị (nếu có).
+dan_donvi : Đơn vị của đại lượng ... là:
+dan_giatri : Giá trị của đại lượng ... bằng:
+dan_bieuthuc : Biểu thức nào sau đây biểu diễn ...?
+dan_congthuc : Công thức nào sau đây dùng để tính ...?
+dan_phuongtrinh : Phương trình nào sau đây mô tả ...?
+dan_quy_luat : Quy luật nào sau đây được thể hiện qua ...?
+dan_mqh : Mối quan hệ giữa ... và ... được biểu diễn bởi:
+dan_bieudo_tang : Dựa vào biểu đồ, đại lượng ... có xu hướng:
+dan_bieudo_lon : Tại thời điểm ..., giá trị của ... là:
+dan_bieudo_nho : Trong khoảng ..., đại lượng ... đạt giá trị nhỏ nhất tại:
+dan_bieudo_max : Giá trị cực đại của ... là:
+dan_bieudo_min : Giá trị cực tiểu của ... là:
+dan_bang_tong : Từ bảng số liệu, tổng ... bằng:
+dan_bang_tb : Giá trị trung bình của ... là:
+dan_bang_tyle : Tỉ lệ ... trong tổng số là:
+dan_thoigian : Trong khoảng thời gian từ ... đến ...:
+dan_khonggian : Tại vị trí ...:
+dan_donvi_do : Kết quả đo được trình bày trong bảng:
+dan_sai_so : Xét sai số của phép đo:
+dan_lap_lai : Thí nghiệm được lặp lại nhiều lần để:
+dan_doisung : Đối chứng được sử dụng nhằm:
+dan_bien_doclap : Đại lượng được thay đổi chủ động là:
+dan_bien_phuthuoc : Đại lượng được đo/quan sát là:
+dan_bien_kiemsoat : Các yếu tố được giữ không đổi gồm:
+dan_mucdich : Mục đích của thí nghiệm là:
+dan_gia_thuyet : Giả thuyết nghiên cứu được đưa ra là:
+dan_bang_chu : Bảng sau thể hiện mối liên hệ giữa ... và ...:
+dan_hinh_chu : Hình sau mô tả cấu tạo/nguyên lí hoạt động của ...:
+dan_sodo_chu : Sơ đồ sau thể hiện quá trình ...:
+
+# ============================================================
+# S. CAU DAN - TOAN, VAT LY, HOA HOC, SINH HOC
+# ============================================================
+dan_toan_dang1 : Một ... có các dữ kiện như sau:
+dan_toan_dang2 : Cho hàm số ... có đồ thị như hình bên.
+dan_toan_tieptuyen : Viết phương trình tiếp tuyến của đồ thị hàm số tại điểm ...
+dan_toan_cuctri : Tìm giá trị lớn nhất và giá trị nhỏ nhất của hàm số trên đoạn ...
+dan_toan_nghiem : Tập nghiệm của phương trình/bất phương trình là:
+dan_toan_khoang : Hàm số đồng biến/nghịch biến trên khoảng nào?
+dan_toan_tichphan : Diện tích hình phẳng giới hạn bởi các đường ... bằng:
+dan_toan_xs : Chọn ngẫu nhiên ... đối tượng. Xác suất để ... là:
+dan_toan_thongke : Mẫu số liệu sau đây ghi nhận ...
+dan_toan_hinh : Trong không gian, cho hình ... có ...
+dan_toan_vecto : Trong hệ trục tọa độ ..., cho các điểm/vectơ ...
+dan_toan_dayso : Cho dãy số ... với số hạng tổng quát ...
+dan_toan_capso : Một cấp số cộng/cấp số nhân có ...
+dan_ly_chuyendong : Một vật chuyển động theo phương trình ...
+dan_ly_luc : Một vật chịu tác dụng đồng thời của các lực ...
+dan_ly_roi : Thả một vật từ độ cao ... so với mặt đất.
+dan_ly_nem : Ném một vật với vận tốc ban đầu ... hợp với phương ngang góc ...
+dan_ly_conlac : Một con lắc có chiều dài/khối lượng/độ cứng ...
+dan_ly_song : Một sóng truyền trên dây/mặt nước với ...
+dan_ly_dien : Một mạch điện gồm các điện trở/nguồn điện được mắc như hình.
+dan_ly_mach : Cho mạch điện như sơ đồ, bỏ qua điện trở dây nối.
+dan_ly_nhiet : Một lượng khí xác định biến đổi trạng thái từ ... sang ...
+dan_ly_quang : Một tia sáng truyền từ môi trường ... sang môi trường ...
+dan_ly_hatnhan : Một mẫu chất phóng xạ có chu kì bán rã ...
+dan_hoa_dungdich : Hòa tan ... gam chất ... vào nước thu được ... ml dung dịch.
+dan_hoa_phanung : Cho ... gam chất ... phản ứng hoàn toàn với ...
+dan_hoa_khi : Dẫn ... lít khí ... (đktc) qua ...
+dan_hoa_honhop : Hỗn hợp X gồm các chất ... có khối lượng ...
+dan_hoa_tinhkhiet : Một mẫu chất có độ tinh khiết ...%.
+dan_hoa_dungdich2 : Trộn hai dung dịch ... có nồng độ và thể tích lần lượt là ...
+dan_hoa_dienphan : Điện phân dung dịch ... với điện cực trơ, cường độ dòng điện ...
+dan_hoa_canbang : Xét cân bằng hóa học ... trong bình kín ở nhiệt độ ...
+dan_hoa_ph : Một dung dịch có nồng độ ion ... bằng ...
+dan_hoa_huuco : Hợp chất hữu cơ X có công thức phân tử ...
+dan_sinh_tebao : Quan sát hình mô tả cấu trúc của tế bào ...
+dan_sinh_adn : Một đoạn ADN có ... cặp nucleotide.
+dan_sinh_ditruyen : Xét một gene có ... allele nằm trên ...
+dan_sinh_quan_the : Một quần thể có cấu trúc di truyền ...
+dan_sinh_sinhthai : Một hệ sinh thái gồm các thành phần ...
+dan_sinh_tienhoa : Xét một quần thể sinh vật qua các thế hệ ...
+
+# ============================================================
+# T. CAU DAN - CACH HOI PHO BIEN TRONG DE KIEM TRA
+# ============================================================
+dan_hoi_1 : Theo thông tin đã cho, phát biểu nào sau đây đúng?
+dan_hoi_2 : Nội dung nào sau đây không được đề cập trong tư liệu?
+dan_hoi_3 : Ý nào sau đây thể hiện chính xác nhất ...?
+dan_hoi_4 : Có bao nhiêu nhận định đúng trong các nhận định trên?
+dan_hoi_5 : Có bao nhiêu nhận định sai trong các nhận định trên?
+dan_hoi_6 : Phát biểu nào sau đây chưa chính xác?
+dan_hoi_7 : Nguyên nhân chủ yếu dẫn đến hiện tượng trên là gì?
+dan_hoi_8 : Hệ quả trực tiếp của quá trình trên là gì?
+dan_hoi_9 : Yếu tố nào đóng vai trò quyết định đối với ...?
+dan_hoi_10 : Đặc điểm nào sau đây là điểm khác biệt cơ bản giữa ... và ...?
+dan_hoi_11 : Phương án nào giải thích hợp lí nhất cho kết quả trên?
+dan_hoi_12 : Kết luận nào có thể rút ra từ thí nghiệm?
+dan_hoi_13 : Dữ liệu nào là bằng chứng phù hợp để khẳng định ...?
+dan_hoi_14 : Thông tin nào cần bổ sung để kiểm chứng giả thuyết?
+dan_hoi_15 : Biến số nào cần được kiểm soát trong thí nghiệm?
+dan_hoi_16 : Nếu thay đổi ... thì kết quả nào có khả năng xảy ra?
+dan_hoi_17 : Trong các trường hợp sau, trường hợp nào có giá trị lớn nhất?
+dan_hoi_18 : Đại lượng nào không thay đổi trong quá trình ...?
+dan_hoi_19 : Ở điều kiện nào, hiện tượng ... xảy ra mạnh nhất?
+dan_hoi_20 : Trình tự đúng của các bước là:
+dan_hoi_21 : Cặp đại lượng nào có mối quan hệ tỉ lệ thuận?
+dan_hoi_22 : Cặp đại lượng nào có mối quan hệ tỉ lệ nghịch?
+dan_hoi_23 : Đồ thị nào phù hợp với mối quan hệ đã nêu?
+dan_hoi_24 : Đơn vị nào sau đây tương đương với ...?
+dan_hoi_25 : Giá trị gần đúng của kết quả là:
+dan_hoi_26 : Kết quả nào có số chữ số có nghĩa phù hợp?
+dan_hoi_27 : Nhận xét nào phù hợp với xu hướng của số liệu?
+dan_hoi_28 : Phương án nào biểu diễn đúng kết quả đo?
+dan_hoi_29 : Sai số tương đối của phép đo bằng:
+dan_hoi_30 : Cần tiến hành thao tác nào tiếp theo?
+dan_hoi_31 : Dụng cụ nào thích hợp nhất để đo ...?
+dan_hoi_32 : Phương pháp nào phù hợp để tách ... khỏi hỗn hợp?
+dan_hoi_33 : Hiện tượng nào quan sát được khi ...?
+dan_hoi_34 : Dấu hiệu nào chứng tỏ phản ứng đã xảy ra?
+dan_hoi_35 : Chất nào đóng vai trò chất oxi hóa/chất khử?
+dan_hoi_36 : Số oxi hóa của nguyên tố ... trong hợp chất là:
+dan_hoi_37 : Phát biểu nào đúng về cấu tạo/nguyên lí hoạt động của ...?
+dan_hoi_38 : Cấu trúc nào đảm nhiệm chức năng ...?
+dan_hoi_39 : Quá trình nào tạo ra sản phẩm ...?
+dan_hoi_40 : Điều gì xảy ra nếu ... bị ức chế/ngừng hoạt động?
+dan_hoi_41 : Thông tin nào là minh chứng cho mối quan hệ ...?
+dan_hoi_42 : Phương án nào thể hiện đúng quy luật ...?
+dan_hoi_43 : Từ kết quả trên, dự đoán nào có cơ sở nhất?
+dan_hoi_44 : Nhận định nào cần được bác bỏ?
+dan_hoi_45 : Có thể sử dụng công thức nào để giải bài toán này?
+dan_hoi_46 : Giá trị của ... sau khi biến đổi là:
+dan_hoi_47 : Điều kiện xác định của biểu thức/hàm số là:
+dan_hoi_48 : Nghiệm của phương trình thỏa mãn điều kiện nào?
+dan_hoi_49 : Khoảng biến thiên của hàm số là:
+dan_hoi_50 : Góc giữa hai đường thẳng/mặt phẳng bằng:
+dan_hoi_51 : Khoảng cách từ điểm ... đến ... bằng:
+dan_hoi_52 : Thể tích/diện tích của khối ... bằng:
+dan_hoi_53 : Xác suất của biến cố ... bằng:
+dan_hoi_54 : Giá trị trung bình của mẫu số liệu là:
+dan_hoi_55 : Độ lệch chuẩn của mẫu số liệu là:
+dan_hoi_56 : Phương trình nào mô tả đúng trạng thái của hệ?
+dan_hoi_57 : Chiều chuyển động/chiều dòng điện/chiều lực là:
+dan_hoi_58 : Năng lượng của hệ được bảo toàn trong trường hợp nào?
+dan_hoi_59 : Công của lực ... trong quá trình ... là:
+dan_hoi_60 : Cường độ dòng điện qua đoạn mạch bằng:
+dan_hoi_61 : Nhiệt lượng cần cung cấp để ... là:
+dan_hoi_62 : Bước sóng/tần số/chu kì của sóng bằng:
+dan_hoi_63 : Vị trí/ thời điểm xảy ra cộng hưởng là:
+dan_hoi_64 : Hiện tượng quang học nào được mô tả?
+dan_hoi_65 : Sau thời gian ..., số hạt nhân còn lại là:
+dan_hoi_66 : Khối lượng mol của chất ... là:
+dan_hoi_67 : Nồng độ mol của dung dịch thu được là:
+dan_hoi_68 : pH của dung dịch sau phản ứng là:
+dan_hoi_69 : Thể tích khí thu được ở điều kiện ... là:
+dan_hoi_70 : Công thức cấu tạo phù hợp của hợp chất X là:
+
+# ============================================================
+# U. CAU NOI / CUM TU CHUYEN TIEP CHO DE TU LUAN
+# ============================================================
+dan_tieptheo : Tiếp theo, hãy:
+dan_truochet : Trước hết, cần xác định:
+dan_matkhac : Mặt khác, có thể nhận thấy:
+dan_dongthoi : Đồng thời, cần lưu ý:
+dan_cuthe : Cụ thể:
+dan_changhan : Chẳng hạn:
+dan_tukq : Từ kết quả tính toán:
+dan_tuquan_sat : Từ các quan sát trên:
+dan_tuthuchien : Sau khi tiến hành các bước trên:
+dan_doichieu : Đối chiếu với dữ kiện ban đầu:
+dan_sosanhvoi : So sánh kết quả thu được với:
+dan_vaynen : Vì vậy, có thể kết luận:
+dan_nhuvay : Như vậy:
+dan_ketluanrang : Từ đó suy ra rằng:
+dan_canm : Cần lưu ý rằng:
+dan_giaithichthem : Điều này có thể được giải thích dựa trên:
+dan_ngoaile : Tuy nhiên, trong trường hợp ... cần xét thêm:
+dan_dk : Với điều kiện:
+dan_khidk : Khi ... được giữ không đổi:
+dan_neu : Nếu ... thì:
+dan_truonghop : Xét riêng trường hợp:
+dan_tongquat : Trong trường hợp tổng quát:
+dan_donvi2 : Đổi sang đơn vị chuẩn trước khi tính toán:
+dan_lamtron : Làm tròn kết quả đến ... chữ số thập phân.
+dan_kiemtra : Thay kết quả vừa tìm được vào điều kiện ban đầu để kiểm tra.
+dan_kiemtra_dv : Kiểm tra sự phù hợp của đơn vị trong kết quả.
+dan_chu_y : Chú ý: các đại lượng phải được đổi về cùng hệ đơn vị.
+dan_dapso : Đáp số:
+dan_kqcuoi : Kết quả cuối cùng:
+dan_loigiai : Lời giải:
+dan_nhanxetcuoi : Nhận xét:
+dan_chungminhcuoi : Điều phải chứng minh.
+# ============================================================
+# KHO VIẾT TẮT BỔ SUNG - TOÀN BỘ TỪ KHÓA BẰNG TIẾNG VIỆT
+# Đây là bản chuyển tên gợi ý sang tiếng Việt từ file bổ sung 820 mục.
+# Ví dụ: căn bậc hai : √(ab) = √a · √b (a,b ≥ 0)
+#        năng lượng anhxtanh : E = mc²
+#        số mol : n = m/M
+# Cú pháp: cụm từ tiếng Việt : nội dung được gợi ý
+# Các biểu thức và lưu ý được giữ nguyên từ bản bổ sung trước.
+# Có thể gõ từ khóa có dấu và có khoảng trắng, sau đó dùng phím Tab nếu bộ gõ hỗ trợ.
+# Một số từ khóa được phân biệt bằng ngữ cảnh/toán học/vật lý/hóa học.
+# ============================================================
+
+
+# TOÁN HỌC - ĐẠI SỐ, GIẢI TÍCH, HÌNH HỌC, XÁC SUẤT
+# CÁC TỪ KHÓA GÕ NHANH KIỂU TIẾNG VIỆT
+căn 2 : √2
+căn 3 : √3
+căn 5 : √5
+căn x : √x
+log cơ số 2 : log₂(x)
+log cơ số 3 : log₃(x)
+log cơ số 10 : log₁₀(x)
+lôgarit tự nhiên : ln(x)
+giới hạn tại không : lim(x→0)
+vô cực : ∞
+cộng trừ : ±
+khác : ≠
+nhỏ hơn hoặc bằng : ≤
+lớn hơn hoặc bằng : ≥
+tương đương : ⇔
+đổi chiều phản ứng thuận nghịch : ⇌
+chữ anpha : α
+chữ bêta : β
+chữ gamma : γ
+chữ đenta : δ
+chữ đenta viết hoa : Δ
+chữ têta : θ
+chữ lam đa : λ
+chữ miu : μ
+số pi : π
+chữ rô : ρ
+chữ xích ma : σ
+chữ xích ma viết hoa : Σ
+chữ phi : φ
+chữ ô mê ga : ω
+chữ ô mê ga viết hoa : Ω
+chu vi hình tròn : C = 2πr
+diện tích hình tròn : S = πr²
+thể tích hình cầu : V = 4πr³/3
+định lý pitago : a² + b² = c²
+định luật ôm : I = U/R
+định luật bảo toàn năng lượng : E trước = E sau
+đổi chiều phản ứng : ⇌
+
+bình phương tổng : (a + b)² = a² + 2ab + b²
+bình phương hiệu : (a - b)² = a² - 2ab + b²
+hiệu hai bình phương : a² - b² = (a - b)(a + b)
+tổng hai lập phương : a³ + b³ = (a + b)(a² - ab + b²)
+hiệu hai lập phương : a³ - b³ = (a - b)(a² + ab + b²)
+lập phương tổng : (a + b)³ = a³ + 3a²b + 3ab² + b³
+lập phương hiệu : (a - b)³ = a³ - 3a²b + 3ab² - b³
+hiệu hai lũy thừa bậc bốn : a⁴ - b⁴ = (a - b)(a + b)(a² + b²)
+các hằng đẳng thức : a² + 2ab + b² = (a + b)²
+phương trình bậc nhất : ax + b = 0 ⇔ x = -b/a (a ≠ 0)
+phương trình bậc hai : ax² + bx + c = 0 (a ≠ 0)
+đen ta phương trình bậc hai : Δ = b² - 4ac
+đen ta phẩy : Δ' = (b/2)² - ac
+nghiệm phương trình bậc hai : x₁,₂ = (-b ± √Δ)/(2a)
+nghiệm theo đen ta phẩy : x₁,₂ = (-b/2 ± √Δ')/a
+vi ét tổng hai nghiệm : x₁ + x₂ = -b/a
+vi ét tích hai nghiệm : x₁x₂ = c/a
+tổng bình phương hai nghiệm : x₁² + x₂² = (x₁ + x₂)² - 2x₁x₂
+tổng lập phương hai nghiệm : x₁³ + x₂³ = (x₁ + x₂)³ - 3x₁x₂(x₁ + x₂)
+phân tích thành nhân tử theo nghiệm : ax² + bx + c = a(x - x₁)(x - x₂)
+phương trình tích : A(x)B(x) = 0 ⇔ A(x) = 0 hoặc B(x) = 0
+bất phương trình tích : A(x)B(x) > 0 (xét dấu từng thừa số)
+giá trị tuyệt đối : |x| = x nếu x ≥ 0; |x| = -x nếu x < 0
+bất phương trình trị tuyệt đối nhỏ hơn : |x| < a ⇔ -a < x < a (a > 0)
+bất phương trình trị tuyệt đối lớn hơn : |x| > a ⇔ x < -a hoặc x > a (a > 0)
+căn bậc hai : √(ab) = √a · √b (a,b ≥ 0)
+căn của một thương : √(a/b) = √a/√b (a ≥ 0, b > 0)
+khử căn ở mẫu : (√a - √b)(√a + √b) = a - b
+nhân hai lũy thừa cùng cơ số : aᵐ · aⁿ = aᵐ⁺ⁿ
+chia hai lũy thừa cùng cơ số : aᵐ/aⁿ = aᵐ⁻ⁿ (a ≠ 0)
+lũy thừa của lũy thừa : (aᵐ)ⁿ = aᵐⁿ
+lũy thừa của một tích : (ab)ⁿ = aⁿbⁿ
+lũy thừa mũ không : a⁰ = 1 (a ≠ 0)
+lũy thừa số mũ âm : a⁻ⁿ = 1/aⁿ (a ≠ 0)
+căn mũ : a^(m/n) = ⁿ√(aᵐ)
+lôgarit của tích : logₐ(xy) = logₐx + logₐy
+lôgarit của thương : logₐ(x/y) = logₐx - logₐy
+lôgarit của lũy thừa : logₐ(xⁿ) = n·logₐx
+đổi cơ số lôgarit : logₐb = (log_c b)/(log_c a)
+hàm mũ và lôgarit nghịch đảo : a^(logₐx) = x
+lôgarit cơ số a của một : logₐ1 = 0 (a > 0, a ≠ 1)
+lôgarit cơ số a của a : logₐa = 1 (a > 0, a ≠ 1)
+lôgarit tự nhiên và hàm mũ : ln(eˣ) = x
+lôgarit tự nhiên của một : ln(1) = 0
+lôgarit tự nhiên của e : ln(e) = 1
+bất phương trình lôgarit : Nếu a > 1: logₐx > logₐy ⇔ x > y; nếu 0 < a < 1 thì đổi chiều bất đẳng thức.
+phương trình mũ : aˣ = aʸ ⇔ x = y (a > 0, a ≠ 1)
+số hạng cấp số cộng : uₙ = u₁ + (n - 1)d
+tổng cấp số cộng : Sₙ = n(u₁ + uₙ)/2 = n[2u₁ + (n - 1)d]/2
+số hạng cấp số nhân : uₙ = u₁qⁿ⁻¹
+tổng cấp số nhân hữu hạn : Sₙ = u₁(1 - qⁿ)/(1 - q) (q ≠ 1)
+tổng cấp số nhân vô hạn : S = u₁/(1 - q), |q| < 1
+tổng các số tự nhiên : 1 + 2 + ... + n = n(n + 1)/2
+tổng bình phương các số tự nhiên : 1² + 2² + ... + n² = n(n + 1)(2n + 1)/6
+tổng lập phương các số tự nhiên : 1³ + 2³ + ... + n³ = [n(n + 1)/2]²
+giai thừa : n! = n(n - 1)(n - 2)...2·1
+chỉnh hợp : Aₙᵏ = n!/(n - k)!
+tổ hợp : Cₙᵏ = n!/[k!(n - k)!]
+hoán vị : Pₙ = n!
+khai triển nhị thức niu tơn : (a + b)ⁿ = Σ(k=0→n) Cₙᵏaⁿ⁻ᵏbᵏ
+tính chất đối xứng tổ hợp : Cₙᵏ = Cₙⁿ⁻ᵏ
+xác suất cổ điển : P(A) = n(A)/n(Ω)
+xác suất biến cố đối : P(Ā) = 1 - P(A)
+xác suất hợp hai biến cố : P(A ∪ B) = P(A) + P(B) - P(A ∩ B)
+xác suất hai biến cố độc lập : P(A ∩ B) = P(A)P(B) (A, B độc lập)
+xác suất có điều kiện : P(A|B) = P(A ∩ B)/P(B)
+quy tắc nhân xác suất : P(A ∩ B) = P(A)P(B|A)
+công thức bai ét : P(A|B) = P(B|A)P(A)/P(B)
+kỳ vọng toán học : E(X) = Σxᵢpᵢ
+phương sai : Var(X) = E(X²) - [E(X)]²
+độ lệch chuẩn : σ = √Var(X)
+trung bình cộng : x̄ = (x₁ + x₂ + ... + xₙ)/n
+trung bình cộng có trọng số : x̄ = (Σnᵢxᵢ)/(Σnᵢ)
+phương sai mẫu số liệu : Phương sai tổng thể: σ² = Σ(xᵢ - x̄)²/n
+phương sai bảng tần số : Phương sai theo bảng tần số: σ² = Σnᵢ(xᵢ - x̄)²/N
+tứ phân vị thứ nhất : Q₁ = tứ phân vị thứ nhất
+trung vị : Q₂ = Me = trung vị
+tứ phân vị thứ ba : Q₃ = tứ phân vị thứ ba
+khoảng tứ phân vị : ΔQ = Q₃ - Q₁
+đẳng thức lượng giác cơ bản sin : sin²x + cos²x = 1
+đẳng thức lượng giác cơ bản tan : 1 + tan²x = 1/cos²x
+đẳng thức lượng giác cơ bản cot : 1 + cot²x = 1/sin²x
+tang bằng sin chia cos : tan x = sin x/cos x
+cotang bằng cos chia sin : cot x = cos x/sin x
+sin tổng hai góc : sin(a + b) = sin a cos b + cos a sin b
+sin hiệu hai góc : sin(a - b) = sin a cos b - cos a sin b
+cos tổng hai góc : cos(a + b) = cos a cos b - sin a sin b
+cos hiệu hai góc : cos(a - b) = cos a cos b + sin a sin b
+tang tổng hai góc : tan(a + b) = (tan a + tan b)/(1 - tan a tan b)
+tang hiệu hai góc : tan(a - b) = (tan a - tan b)/(1 + tan a tan b)
+sin hai lần một góc : sin 2x = 2sin x cos x
+cos hai lần một góc : cos 2x = cos²x - sin²x = 2cos²x - 1 = 1 - 2sin²x
+tang hai lần một góc : tan 2x = 2tan x/(1 - tan²x)
+sin góc phụ : sin x = cos(π/2 - x)
+cos góc phụ : cos x = sin(π/2 - x)
+tích hai sin : sin a sin b = [cos(a - b) - cos(a + b)]/2
+tích hai cos : cos a cos b = [cos(a - b) + cos(a + b)]/2
+tích sin cos : sin a cos b = [sin(a + b) + sin(a - b)]/2
+định lý sin trong tam giác : a/sin A = b/sin B = c/sin C = 2R
+định lý cosin : a² = b² + c² - 2bc cos A
+diện tích tam giác theo sin : S = (1/2)bc sin A
+công thức heron : S = √[p(p-a)(p-b)(p-c)]
+nửa chu vi tam giác : p = (a + b + c)/2
+định lý pi ta go : a² + b² = c² (tam giác vuông)
+đường cao tam giác : h = 2S/a
+bán kính đường tròn ngoại tiếp : R = abc/(4S)
+bán kính đường tròn nội tiếp : r = S/p
+diện tích tam giác vuông : S = ab/2 (hai cạnh góc vuông a, b)
+công thức tam giác đều : S = a²√3/4; h = a√3/2
+khoảng cách hai điểm tọa độ : AB = √[(x₂ - x₁)² + (y₂ - y₁)²]
+tọa độ trung điểm : M((x₁ + x₂)/2; (y₁ + y₂)/2)
+phương trình đường thẳng : ax + by + c = 0
+phương trình đường thẳng hệ số góc : y = mx + n (hệ số góc m)
+khoảng cách từ điểm đến đường thẳng : d(M, Δ) = |ax₀ + by₀ + c|/√(a² + b²)
+phương trình đường tròn : (x - a)² + (y - b)² = R²
+tọa độ véc tơ : AB⃗ = (xB - xA; yB - yA)
+độ dài véc tơ : |u⃗| = √(u₁² + u₂²)
+tích vô hướng hai véc tơ : u⃗·v⃗ = u₁v₁ + u₂v₂ = |u⃗||v⃗|cosθ
+điều kiện hai véc tơ vuông góc : u⃗ ⟂ v⃗ ⇔ u⃗·v⃗ = 0
+điều kiện hai véc tơ cùng phương : u⃗ = kv⃗
+tích có hướng hai véc tơ : |u⃗ × v⃗| = |u⃗||v⃗|sinθ
+diện tích hình chữ nhật : S = ab; P = 2(a + b)
+diện tích hình vuông : S = a²; P = 4a; d = a√2
+diện tích hình thoi : S = d₁d₂/2 = ah; P = 4a
+diện tích hình bình hành : S = ah = ab sin α
+diện tích hình thang : S = (a + b)h/2
+chu vi và diện tích hình tròn : C = 2πR; S = πR²
+độ dài cung tròn : l = Rα (α tính bằng radian)
+diện tích hình quạt tròn theo radian : S = (1/2)R²α (α tính bằng radian)
+diện tích hình quạt tròn theo độ : S = (α/360°)πR²
+độ dài cung tròn theo độ : l = (α/360°)·2πR
+thể tích hình lập phương : V = a³; S_tp = 6a²
+thể tích hình hộp chữ nhật : V = abc; S_tp = 2(ab + bc + ca)
+thể tích lăng trụ : V = B·h
+thể tích lăng trụ đứng : V = S_đáy·h
+thể tích hình chóp : V = (1/3)B·h
+thể tích hình trụ : V = πR²h
+diện tích xung quanh hình trụ : S_xq = 2πRh
+diện tích toàn phần hình trụ : S_tp = 2πR(h + R)
+thể tích hình nón : V = (1/3)πR²h
+diện tích xung quanh hình nón : S_xq = πRl (l là đường sinh)
+diện tích toàn phần hình nón : S_tp = πR(l + R)
+thể tích khối cầu : V = (4/3)πR³
+diện tích mặt cầu : S = 4πR²
+thể tích nửa khối cầu : V = (2/3)πR³
+diện tích mặt cầu toán học : S = 2πR²
+thể tích hình chóp cụt : V = (h/3)(B₁ + B₂ + √(B₁B₂))
+thể tích hình nón cụt : V = (πh/3)(R² + r² + Rr)
+diện tích mặt cầu toán học 2 : S = 4πR²
+công thức ôle đa diện : Đỉnh - Cạnh + Mặt = 2
+đạo hàm hằng số : (C)' = 0
+đạo hàm x : (x)' = 1
+đạo hàm lũy thừa : (xⁿ)' = n·xⁿ⁻¹
+đạo hàm căn x : (√x)' = 1/(2√x)
+đạo hàm một chia x : (1/x)' = -1/x²
+đạo hàm hàm mũ e : (eˣ)' = eˣ
+đạo hàm hàm mũ cơ số a : (aˣ)' = aˣ ln a
+đạo hàm lôgarit tự nhiên : (ln x)' = 1/x
+đạo hàm lôgarit cơ số a : (logₐx)' = 1/(x ln a)
+đạo hàm sin : (sin x)' = cos x
+đạo hàm cos : (cos x)' = -sin x
+đạo hàm tang : (tan x)' = 1/cos²x
+đạo hàm cotang : (cot x)' = -1/sin²x
+đạo hàm tích hai hàm : (uv)' = u'v + uv'
+đạo hàm thương hai hàm : (u/v)' = (u'v - uv')/v²
+đạo hàm hàm hợp : [f(u)]' = f'(u)·u'
+đạo hàm cấp hai : f''(x) = [f'(x)]'
+vi phân hàm số : dy = f'(x)dx
+nguyên hàm hằng số : ∫k dx = kx + C
+nguyên hàm lũy thừa : ∫xⁿdx = xⁿ⁺¹/(n + 1) + C (n ≠ -1)
+nguyên hàm một chia x : ∫(1/x)dx = ln|x| + C
+nguyên hàm hàm mũ e : ∫eˣdx = eˣ + C
+nguyên hàm hàm mũ cơ số a : ∫aˣdx = aˣ/ln a + C
+nguyên hàm sin : ∫sin x dx = -cos x + C
+nguyên hàm cos : ∫cos x dx = sin x + C
+nguyên hàm một chia cos bình : ∫1/cos²x dx = tan x + C
+nguyên hàm một chia sin bình : ∫1/sin²x dx = -cot x + C
+phương pháp đổi biến tích phân : ∫f(u)u' dx = ∫f(u)du
+phương pháp tích phân từng phần : ∫u dv = uv - ∫v du
+công thức niu tơn lai bơ nit : ∫ₐᵇ f(x)dx = F(b) - F(a)
+diện tích dưới đồ thị : S = ∫ₐᵇ |f(x)|dx
+diện tích giữa hai đồ thị : S = ∫ₐᵇ |f(x) - g(x)|dx
+thể tích khối tròn xoay : V = π∫ₐᵇ[f(x)]²dx
+giới hạn sin x : lim(x→0) sin x/x = 1
+giới hạn cos x : lim(x→0) (1 - cos x)/x² = 1/2
+giới hạn hàm mũ : lim(x→0) (eˣ - 1)/x = 1
+giới hạn lôgarit : lim(x→0) ln(1 + x)/x = 1
+giới hạn số e : lim(x→∞) (1 + 1/x)ˣ = e
+quy tắc lô pi tan : lim f(x)/g(x) = lim f'(x)/g'(x) (khi đủ điều kiện L'Hôpital)
+số phức dạng đại số : z = a + bi; i² = -1
+mô đun số phức : |z| = √(a² + b²)
+số phức liên hợp : z̄ = a - bi
+nhân hai số phức : (a + bi)(c + di) = (ac - bd) + (ad + bc)i
+chia hai số phức : 1/(a + bi) = (a - bi)/(a² + b²)
+công thức ôle số phức : e^(iθ) = cos θ + i sin θ
+công thức moa vrơ : [r(cos θ + i sin θ)]ⁿ = rⁿ(cos nθ + i sin nθ)
+tổng ba góc tam giác : Tổng các góc trong tam giác bằng 180°
+hai góc kề bù : Hai góc kề bù có tổng bằng 180°
+góc nội tiếp : Góc nội tiếp bằng nửa số đo cung bị chắn
+
+# VẬT LÝ - CƠ HỌC, ĐIỆN, TỪ, SÓNG, NHIỆT, QUANG
+năng lượng anhxtanh : E = mc²
+
+# CÁC CÔNG THỨC BỔ SUNG
+gia tốc trọng trường : g ≈ 9,8 m/s²
+
+# VẬT LÝ - CƠ HỌC, ĐIỆN, TỪ, SÓNG, NHIỆT, QUANG
+vận tốc trung bình : Tốc độ trung bình: v_tb = tổng quãng đường/tổng thời gian = s/t
+véc tơ vận tốc trung bình : v⃗_tb = Δr⃗/Δt
+tốc độ tức thời : v = ds/dt
+gia tốc tức thời : a = dv/dt
+chuyển động thẳng đều : s = vt
+chuyển động nhanh dần đều : v = v₀ + at
+quãng đường chuyển động biến đổi đều : s = v₀t + (1/2)at²
+công thức liên hệ vận tốc quãng đường gia tốc : v² - v₀² = 2as
+vận tốc trung bình khi gia tốc không đổi : v_tb = (v₀ + v)/2 (gia tốc không đổi)
+vận tốc rơi tự do : v = gt
+quãng đường rơi tự do : h = (1/2)gt²
+vận tốc rơi tự do theo độ cao : v² = 2gh
+tọa độ ngang ném ngang : x = v₀t
+tọa độ đứng ném ngang : y = (1/2)gt² (chọn chiều dương hướng xuống)
+tầm xa ném ngang : L = v₀√(2h/g)
+tọa độ ngang ném xiên : x = v₀cosα · t
+tọa độ đứng ném xiên : y = v₀sinα · t - (1/2)gt²
+tầm xa ném xiên : L = v₀²sin(2α)/g (điểm ném và điểm rơi cùng độ cao)
+độ cao cực đại ném xiên : H_max = v₀²sin²α/(2g) (độ cao cực đại tính từ điểm ném)
+định luật một niu tơn : Nếu hợp lực bằng 0, vật đứng yên hoặc chuyển động thẳng đều.
+định luật hai niu tơn : ΣF⃗ = m·a⃗
+định luật ba niu tơn : F⃗₁₂ = -F⃗₂₁
+trọng lượng : P = mg
+lực hấp dẫn : F = Gm₁m₂/r²
+cường độ trường hấp dẫn : g = GM/r²
+lực đàn hồi : F = k|Δl|
+định luật húc : F = -kx
+lực ma sát : F_ms = μN (ma sát trượt hoặc độ lớn ma sát nghỉ cực đại)
+lực hướng tâm : F_ht = mv²/r = mω²r
+gia tốc hướng tâm : a_ht = v²/r = ω²r
+tốc độ góc : ω = Δφ/Δt
+liên hệ vận tốc dài và tốc độ góc : v = ωr
+chu kỳ chuyển động tròn : T = 2π/ω
+tần số chuyển động tròn : f = 1/T
+lực đẩy ác si mét : F_đẩy = ρgV_chìm
+áp suất : p = F/S
+áp suất chất lỏng : p = ρgh
+khối lượng riêng : ρ = m/V
+trọng lượng riêng : d = P/V = ρg
+động lượng : p⃗ = m v⃗
+xung lượng : F⃗Δt = Δp⃗
+định luật bảo toàn động lượng : Σp⃗_trước = Σp⃗_sau
+công của lực : A = Fs cosα
+công của hợp lực : A_tổng = ΔW_đ
+công suất cơ học : P = A/t = Fv (cùng hướng)
+động năng : W_đ = (1/2)mv²
+thế năng trọng trường : W_t = mgh
+thế năng đàn hồi : W_t = (1/2)kx²
+cơ năng : W = W_đ + W_t
+định luật bảo toàn cơ năng : W_đ₁ + W_t₁ = W_đ₂ + W_t₂
+hiệu suất phản ứng : H = (A_ích/A_toàn phần)·100%
+mô men lực : M = Fd
+điều kiện cân bằng mô men : ΣM = 0
+định lý động năng : A = ΔW
+phương trình dao động điều hòa : x = A cos(ωt + φ)
+vận tốc dao động điều hòa : v = -ωA sin(ωt + φ)
+gia tốc dao động điều hòa : a = -ω²x
+vận tốc cực đại dao động : v_max = ωA
+gia tốc cực đại dao động : a_max = ω²A
+tần số góc : ω = 2πf = 2π/T
+chu kỳ con lắc đơn : T = 2π√(l/g) (góc nhỏ)
+chu kỳ con lắc lò xo : T = 2π√(m/k)
+tần số con lắc lò xo : f = (1/2π)√(k/m)
+cơ năng con lắc lò xo : W = (1/2)kA² = (1/2)mω²A²
+tốc độ truyền sóng : v = λf = λ/T
+bước sóng : λ = v/f
+tần số : f = 1/T
+chu kỳ : T = 1/f
+phương trình sóng cơ : u = A cos(ωt - 2πx/λ + φ)
+độ lệch pha : Δφ = 2πΔx/λ
+điều kiện giao thoa cực đại : Δd = kλ (cực đại, hai nguồn cùng pha)
+điều kiện giao thoa cực tiểu : Δd = (k + 1/2)λ (cực tiểu, hai nguồn cùng pha)
+khoảng cách hai nút sóng dừng : Khoảng cách hai nút liên tiếp = λ/2
+khoảng cách nút và bụng sóng dừng : Khoảng cách nút và bụng gần nhau = λ/4
+sóng dừng trên dây hai đầu cố định : l = kλ/2
+công suất truyền sóng : P = E/t
+cường độ âm : I = P/S
+mức cường độ âm : L = 10lg(I/I₀) (dB)
+hiệu ứng đôp le : f' = f(v ± v_nghe)/(v ∓ v_nguồn)
+tốc độ âm trong không khí : v ≈ 331 + 0,6t (m/s; t tính bằng °C, gần đúng trong không khí)
+điều kiện cộng hưởng : f_cưỡng bức = f riêng (điều kiện cộng hưởng)
+nhiệt lượng : Q = mcΔt
+nhiệt nóng chảy : Q = mλ
+nhiệt hóa hơi : Q = mL
+phương trình cân bằng nhiệt : Q_tỏa = Q_thu
+độ biến thiên nội năng : ΔU = Q + A (quy ước A là công hệ nhận)
+nguyên lý một nhiệt động lực học : ΔU = Q + A
+công của chất khí : A = pΔV (đẳng áp; A là công do khí thực hiện, đổi dấu nếu tính công hệ nhận)
+định luật bôi lơ ma ri ốt trong vật lý : p₁V₁ = p₂V₂ (nhiệt độ không đổi)
+định luật sác lơ trong vật lý : V₁/T₁ = V₂/T₂ (áp suất không đổi)
+định luật gay luy xắc trong vật lý : p₁/T₁ = p₂/T₂ (thể tích không đổi)
+phương trình trạng thái khí lý tưởng : pV = nRT
+khí lý tưởng : pV/T = hằng số (lượng khí không đổi)
+đổi độ c sang kelvin trong vật lý : T(K) = t(°C) + 273,15
+áp suất chất khí : p = F/S
+hiệu suất động cơ nhiệt : H = A_ích/Q₁
+hiệu suất nhiệt : H = (1 - Q₂/Q₁)·100%
+hiệu suất cac nô : η_max = 1 - T₂/T₁ (động cơ Carnot; T tính bằng kelvin, T₁ > T₂)
+điện tích : q = ne
+cường độ dòng điện : I = Δq/Δt
+hiệu điện thế : U = A/q
+định luật ôm cho đoạn mạch : I = U/R
+điện trở dây dẫn : R = ρl/S
+điện trở mắc nối tiếp : R = R₁ + R₂ + ... + Rₙ
+điện trở mắc song song : 1/R = 1/R₁ + 1/R₂ + ... + 1/Rₙ
+hiệu điện thế mạch song song : U₁ = U₂ = ... = U
+cường độ dòng điện mạch nối tiếp : I₁ = I₂ = ... = I
+cường độ dòng điện mạch phân nhánh : I = I₁ + I₂ + ... (mạch phân nhánh)
+định luật ôm toàn mạch : I = E/(R + r)
+hiệu điện thế mạch ngoài : U = E - Ir
+suất điện động : E = A/q
+công suất điện : P = UI = I²R = U²/R
+điện năng : A = UIt = Pt
+định luật jun len xơ : Q = I²Rt
+nhiệt lượng jun len xơ : Q = I²Rt
+định luật cu lông : F = k|q₁q₂|/(εr²)
+cường độ điện trường : E = F/q
+điện trường của điện tích điểm : E = k|Q|/(εr²)
+lực điện : F = qE
+công của lực điện : A = qEd (điện trường đều, chuyển dời cùng phương trường)
+điện thế : V = W/q
+hiệu điện thế trong điện trường đều : U = Ed (điện trường đều)
+điện dung tụ điện : C = Q/U
+điện dung tụ điện phẳng : C = ε₀εS/d
+tụ điện mắc song song : C_b = C₁ + C₂ + ... + Cₙ
+tụ điện mắc nối tiếp : 1/C_b = 1/C₁ + 1/C₂ + ... + 1/Cₙ
+năng lượng tụ điện : W = (1/2)CU² = Q²/(2C) = QU/2
+lực từ lên dây dẫn : F = BIl sinα
+lực lo ren xơ : F = |q|vB sinα
+từ thông : Φ = BS cosα
+cảm ứng từ : B = Φ/(S cosα)
+định luật fa ra đây : |e_c| = |ΔΦ/Δt|
+định luật len xơ : Dòng điện cảm ứng có chiều chống lại sự biến thiên từ thông sinh ra nó.
+từ thông qua cuộn dây : NΦ = LI (liên kết từ thông của cuộn dây; L là độ tự cảm)
+suất điện động tự cảm : e_tc = -L·ΔI/Δt
+năng lượng cuộn cảm : W = (1/2)LI²
+máy biến áp lý tưởng về điện áp : U₁/U₂ = N₁/N₂ (máy lý tưởng)
+máy biến áp lý tưởng về dòng điện : I₁/I₂ = N₂/N₁ (máy lý tưởng)
+công suất máy biến áp lý tưởng : U₁I₁ = U₂I₂ (máy lý tưởng)
+điện áp xoay chiều : u = U₀ cos(ωt + φ)
+dòng điện xoay chiều : i = I₀ cos(ωt + φᵢ)
+giá trị hiệu dụng dòng xoay chiều : U = U₀/√2; I = I₀/√2 (sinusoidal)
+cảm kháng : Z_L = ωL
+dung kháng : Z_C = 1/(ωC)
+tổng trở mạch r l c : Z = √[R² + (Z_L - Z_C)²]
+cường độ dòng điện mạch r l c : I = U/Z
+độ lệch pha mạch r l c : tanφ = (Z_L - Z_C)/R
+công suất mạch xoay chiều : P = UI cosφ
+hệ số công suất : cosφ = R/Z (mạch RLC nối tiếp)
+điều kiện cộng hưởng mạch r l c : ω₀ = 1/√(LC)
+tần số cộng hưởng mạch r l c : f₀ = 1/(2π√(LC))
+công thức thấu kính : 1/f = 1/d + 1/d′ (thấu kính mỏng; dùng quy ước dấu nhất quán)
+số phóng đại ảnh : k = |A'B'/AB| = |d'/d|
+độ tụ thấu kính : D = 1/f (f tính bằng mét, D tính bằng điốp)
+định luật khúc xạ ánh sáng : n₁ sin i = n₂ sin r
+định luật phản xạ ánh sáng : Góc phản xạ bằng góc tới.
+góc giới hạn phản xạ toàn phần : sin i_g.h = n₂/n₁ (n₁ > n₂)
+chiết suất môi trường : n = c/v
+năng lượng phôtôn : E = hf = hc/λ
+động lượng phôtôn : p = h/λ
+bước sóng đơ brơi : λ = h/p
+phương trình êinstein quang điện : hf = A + W_đmax
+động năng cực đại quang electron : W_đmax = eU_h
+định luật phóng xạ : N = N₀e^(-λt)
+chu kỳ bán rã : T = ln2/λ
+số hạt nhân còn lại : N = N₀(1/2)^(t/T)
+độ phóng xạ : A = λN
+năng lượng tỏa ra do hụt khối : E = Δmc²
+năng lượng liên kết hạt nhân : W_lk = Δmc²
+hằng số tốc độ ánh sáng : c = 3,00×10⁸ m/s (tốc độ ánh sáng trong chân không)
+hằng số hấp dẫn : G = 6,674×10⁻¹¹ N·m²/kg²
+điện tích nguyên tố : e = 1,602×10⁻¹⁹ C (độ lớn điện tích electron)
+hằng số planck : h = 6,626×10⁻³⁴ J·s
+hằng số cu lông : k = 9,0×10⁹ N·m²/C² (hằng số Coulomb trong chân không)
+hằng số khí lý tưởng : R = 8,314 J/(mol·K)
+hằng số a va ga đrô : Nₐ = 6,022×10²³ mol⁻¹
+hằng số stefan bôn xơ man : σ = 5,67×10⁻⁸ W/(m²·K⁴)
+hằng số điện môi chân không : ε₀ ≈ 8,854×10⁻¹² F/m
+hằng số từ môi chân không : μ₀ = 4π×10⁻⁷ H/m (giá trị quy ước thường dùng)
+
+# HÓA HỌC - CÔNG THỨC, DUNG DỊCH, PHẢN ỨNG, HỮU CƠ
+số mol : n = m/M
+khối lượng chất : m = nM
+số mol theo thể tích khí : n = V/Vₘ
+thể tích mol khí ở không độ : Vₘ = 22,4 L/mol (khí lý tưởng ở 0°C, 1 atm)
+thể tích mol khí ở hai mươi lăm độ : Vₘ ≈ 24,79 L/mol (khí lý tưởng ở 25°C, 1 bar)
+nồng độ mol : Cₘ = n/V (mol/L)
+nồng độ mol chất tan : Cₘ = n chất tan/V dung dịch
+nồng độ phần trăm : C% = (m chất tan/m dung dịch)×100%
+khối lượng dung dịch : m_dd = m_ct + m_dm
+khối lượng chất tan theo nồng độ phần trăm : m_ct = (C%·m_dd)/100
+công thức pha loãng dung dịch : C₁V₁ = C₂V₂ (pha loãng, cùng lượng chất tan)
+tỉ lệ mol theo phương trình hóa học : nA/a = nB/b (theo hệ số phương trình aA + bB → ...)
+hiệu suất phản ứng hóa học : H = (lượng thực tế/lượng lý thuyết)×100%
+lượng chất thực tế : n_thực tế = n_lý thuyết·H/100
+định luật bảo toàn khối lượng : Tổng khối lượng chất tham gia = tổng khối lượng sản phẩm (hệ kín)
+bảo toàn nguyên tố : Tổng số mol nguyên tử mỗi nguyên tố trước = sau phản ứng
+bảo toàn electron : Tổng mol electron nhường = tổng mol electron nhận
+tỉ khối khí a so với khí b : d_A/B = M_A/M_B
+tỉ khối khí so với không khí : d_A/kk = M_A/29
+khối lượng riêng khí lý tưởng : ρ = PM/(RT) (khí lý tưởng; P tính bằng Pa, M kg/mol)
+phương trình khí lý tưởng : pV = nRT
+phương trình khí theo khối lượng : pV = (m/M)RT
+định luật bôi lơ ma ri ốt trong hóa học : p₁V₁ = p₂V₂ (T không đổi)
+định luật sác lơ trong hóa học : V₁/T₁ = V₂/T₂ (p không đổi; T tính bằng K)
+định luật gay luy xắc trong hóa học : p₁/T₁ = p₂/T₂ (V không đổi; T tính bằng K)
+phương trình trạng thái khí : p₁V₁/T₁ = p₂V₂/T₂ (lượng khí không đổi)
+đổi độ c sang kelvin trong hóa học : T(K) = t(°C) + 273,15
+nguyên tử khối trung bình : A_r = Σ(fᵢ·Aᵢ)/Σfᵢ
+phần trăm khối lượng nguyên tố : %m nguyên tố = (khối lượng nguyên tố trong 1 mol hợp chất/M hợp chất)×100%
+công thức đơn giản nhất : Tỉ lệ mol nguyên tử = n₁ : n₂ : ... rồi rút gọn về số nguyên tối giản.
+công thức phân tử : CTPT = (CTĐGN)ₖ
+tìm hệ số công thức phân tử : k = M phân tử/M công thức đơn giản nhất
+độ tan : S = m chất tan tối đa/100 g nước (ở nhiệt độ xác định)
+nồng độ mol trên lít : C = n/V dung dịch
+nồng độ khối lượng trên thể tích : C_m = m chất tan/V dung dịch (g/L)
+độ pH : pH = -log[H₃O⁺]
+độ pOH : pOH = -log[OH⁻]
+hằng số ion của nước : K_w = [H₃O⁺][OH⁻] = 10⁻¹⁴ (ở 25°C)
+tổng pH và pOH : pH + pOH = 14 (ở 25°C)
+nồng độ ion hiđrôni : [H₃O⁺] = 10⁻pH
+nồng độ ion hiđrôxít : [OH⁻] = 10⁻pOH
+hằng số phân li axit : K_a = [H₃O⁺][A⁻]/[HA]
+hằng số phân li bazơ : K_b = [BH⁺][OH⁻]/[B]
+tích hằng số axit bazơ liên hợp : K_a·K_b = K_w (cặp axit-bazơ liên hợp, 25°C)
+pKa : pK_a = -logK_a
+hằng số cân bằng Kc : K_c = tích nồng độ sản phẩm mũ hệ số/tích nồng độ chất tham gia mũ hệ số (bỏ qua chất rắn và lỏng tinh khiết)
+hằng số cân bằng Kp : K_p = tích áp suất riêng phần sản phẩm mũ hệ số/tích áp suất riêng phần chất tham gia mũ hệ số
+thương số phản ứng qc : Q_c được lập tương tự K_c tại thời điểm bất kỳ để xét chiều chuyển dịch.
+công thức henderson hasselbalch : pH = pK_a + log([A⁻]/[HA])
+phản ứng trung hòa : n_H⁺ = n_OH⁻ (điểm tương đương axit mạnh - bazơ mạnh, tỉ lệ 1:1)
+công thức chuẩn độ : C_A V_A/a = C_B V_B/b (a,b theo tỉ lệ phản ứng)
+số oxi hóa : Tổng số oxi hóa trong phân tử trung hòa bằng 0.
+số oxi hóa của ion : Tổng số oxi hóa trong ion bằng điện tích ion.
+quy tắc chất oxi hóa chất khử : Chất khử nhường electron; chất oxi hóa nhận electron.
+quá trình oxi hóa : Quá trình oxi hóa là quá trình nhường electron.
+quá trình khử : Quá trình khử là quá trình nhận electron.
+bảo toàn electron trong phản ứng : Σ số mol electron nhường = Σ số mol electron nhận.
+định luật fa ra đây điện phân : m = (MIt)/(zF)
+điện lượng theo cường độ dòng điện : Q = It
+hằng số fa ra đây : F ≈ 96 485 C/mol electron
+khối lượng kim loại bám khi điện phân : m = (MIt)/(nF) (n là số electron trao đổi cho 1 ion)
+đồng phân : Các đồng phân có cùng công thức phân tử nhưng khác cấu tạo/không gian.
+phản ứng axit bazơ : Axit + bazơ → muối + nước (trường hợp trung hòa phù hợp)
+phản ứng oxit bazơ với axit : Oxit bazơ + axit → muối + nước (trường hợp phù hợp)
+phản ứng kim loại với axit : Kim loại hoạt động + axit thích hợp → muối + H₂↑
+điều kiện tạo kết tủa : Ion tạo kết tủa khi tích số ion vượt điều kiện tan.
+phản ứng nhiệt phân : Chất ban đầu --(nhiệt)--> sản phẩm phân hủy.
+phản ứng quang phân : Chất ban đầu --(ánh sáng)--> sản phẩm quang hóa.
+phản ứng điện phân : Chất ban đầu --(điện phân)--> sản phẩm ở điện cực.
+các loại phản ứng hữu cơ : Phản ứng hữu cơ: thế, cộng, tách, oxi hóa, trùng hợp, trùng ngưng.
+khí hiđrô : H₂
+khí oxi : O₂
+khí ôzôn : O₃
+khí nitơ : N₂
+khí clo : Cl₂
+khí flo : F₂
+brom : Br₂
+iốt : I₂
+nước : H₂O
+nước ôxy già : H₂O₂
+axit clohiđric : HCl
+axit bromhiđric : HBr
+axit iothiđric : HI
+axit flohiđric : HF
+axit sunfuric : H₂SO₄
+axit sunfurơ : H₂SO₃
+axit nitric : HNO₃
+axit nitrơ : HNO₂
+axit photphoric : H₃PO₄
+axit cacbonic : H₂CO₃
+axit axetic : CH₃COOH
+natri hiđroxit : NaOH
+kali hiđroxit : KOH
+canxi hiđroxit : Ca(OH)₂
+bari hiđroxit : Ba(OH)₂
+magiê hiđroxit : Mg(OH)₂
+nhôm hiđroxit : Al(OH)₃
+sắt hai hiđroxit : Fe(OH)₂
+sắt ba hiđroxit : Fe(OH)₃
+đồng hai hiđroxit : Cu(OH)₂
+natri clorua : NaCl
+kali clorua : KCl
+canxi clorua : CaCl₂
+bari clorua : BaCl₂
+bạc nitrat : AgNO₃
+natri nitrat : NaNO₃
+kali nitrat : KNO₃
+amoni clorua : NH₄Cl
+amoni nitrat : NH₄NO₃
+amoni sunfat : (NH₄)₂SO₄
+amoni hiđrocacbonat : NH₄HCO₃
+natri cacbonat : Na₂CO₃
+natri hiđrocacbonat : NaHCO₃
+canxi cacbonat : CaCO₃
+magiê cacbonat : MgCO₃
+bari sunfat : BaSO₄
+đồng hai sunfat : CuSO₄
+sắt ba sunfat : Fe₂(SO₄)₃
+sắt hai sunfat : FeSO₄
+nhôm sunfat : Al₂(SO₄)₃
+kali pemanganat : KMnO₄
+kali đicromat : K₂Cr₂O₇
+mangan đioxit : MnO₂
+silic đioxit : SiO₂
+canxi oxit : CaO
+đồng hai oxit : CuO
+sắt ba oxit : Fe₂O₃
+sắt từ oxit : Fe₃O₄
+nhôm oxit : Al₂O₃
+điphotpho pentaoxit : P₂O₅
+lưu huỳnh đioxit : SO₂
+lưu huỳnh trioxit : SO₃
+nitơ monoxit : NO
+nitơ đioxit : NO₂
+đinitơ monoxit : N₂O
+amoniac : NH₃
+metan : CH₄
+cacbon monoxit : CO
+cacbon đioxit : CO₂
+hiđro sunfua : H₂S
+axetilen : C₂H₂
+etilen : C₂H₄
+etan : C₂H₆
+propan : C₃H₈
+butan : C₄H₁₀
+benzen : C₆H₆
+etanol : C₂H₅OH
+metanol : CH₃OH
+axetandehit : CH₃CHO
+axeton : CH₃COCH₃
+fomanđehit : HCHO
+axit fomic : HCOOH
+natri axetat : CH₃COONa
+metyl axetat : CH₃COOCH₃
+glucozơ : C₆H₁₂O₆
+saccarozơ : C₁₂H₂₂O₁₁
+mắt xích tinh bột xenlulozơ : (C₆H₁₀O₅)ₙ
+công thức chung ankan : CₙH₂ₙ₊₂ (ankan mạch hở)
+công thức chung anken : CₙH₂ₙ (anken mạch hở, một liên kết đôi)
+công thức chung ankin : CₙH₂ₙ₋₂ (ankin mạch hở, một liên kết ba)
+công thức chung xicloankan : CₙH₂ₙ (xicloankan đơn vòng)
+công thức chung dãy đồng đẳng benzen : CₙH₂ₙ₋₆ (dãy đồng đẳng benzen, n ≥ 6)
+công thức chung ancol no đơn chức : CₙH₂ₙ₊₂O (ancol no, đơn chức, mạch hở)
+công thức chung anđehit no đơn chức : CₙH₂ₙO (andehit no, đơn chức, mạch hở)
+công thức chung axit cacboxylic no : CₙH₂ₙO₂ (axit cacboxylic no, đơn chức, mạch hở)
+công thức chung este no đơn chức : CₙH₂ₙO₂ (este no, đơn chức, mạch hở)
+công thức chung amin no đơn chức : CₙH₂ₙ₊₃N (amin no, đơn chức, mạch hở)
+công thức glucozơ : C₆H₁₂O₆
+công thức fructozơ : C₆H₁₂O₆
+công thức saccarozơ : C₁₂H₂₂O₁₁
+công thức mantozơ : C₁₂H₂₂O₁₁
+công thức tinh bột : (C₆H₁₀O₅)ₙ
+công thức xenlulozơ : (C₆H₁₀O₅)ₙ
+cấu tạo protein : Chuỗi polypeptide gồm các gốc α-amino acid liên kết bằng liên kết peptide.
+liên kết peptit : Liên kết peptide: -CO-NH-
+nhóm amino : Nhóm amino: -NH₂
+nhóm hiđroxyl ancol : Nhóm hydroxyl: -OH
+nhóm chức anđehit : Nhóm chức andehit: -CHO
+nhóm chức xeton : Nhóm chức xeton: >C=O
+nhóm cacboxyl : Nhóm carboxyl: -COOH
+nhóm chức este : Nhóm chức este: -COO-
+nhóm chức ete : Nhóm chức ete: -O-
+nhóm chức phenol : Nhóm hydroxyl gắn trực tiếp với vòng benzen: Ar-OH
+nhóm nitro : Nhóm nitro: -NO₂
+nhóm vinyl : Nhóm vinyl: CH₂=CH-
+công thức stiren : C₆H₅CH=CH₂
+công thức nhựa pvc : (-CH₂-CHCl-)ₙ
+công thức nhựa pe : (-CH₂-CH₂-)ₙ
+công thức nhựa pp : [-CH₂-CH(CH₃)-]ₙ
+công thức nhựa pet : [-O-CH₂-CH₂-O-CO-C₆H₄-CO-]ₙ
+công thức nilon sáu : [-NH-(CH₂)₅-CO-]ₙ
+công thức nilon sáu sáu : [-NH-(CH₂)₆-NH-CO-(CH₂)₄-CO-]ₙ
+công thức cao su thiên nhiên : (C₅H₈)ₙ
+công thức butađien : CH₂=CH-CH=CH₂
+công thức isopren : CH₂=C(CH₃)-CH=CH₂
+phản ứng trùng hợp : nCH₂=CH₂ → (-CH₂-CH₂-)ₙ
+phản ứng trùng ngưng : Các monomer có ít nhất hai nhóm chức liên kết tạo polymer và phân tử nhỏ.
+
+# CÂU DẪN - MỞ ĐẦU, NGỮ CẢNH, CÂU HỎI, TỰ LUẬN
+đọc tư liệu : Đọc đoạn tư liệu sau và trả lời các câu hỏi:
+đọc văn bản : Đọc văn bản sau:
+đọc hiểu : Đọc thông tin sau đây:
+cần xét : Xét các thông tin sau:
+cho bảng số liệu : Cho bảng số liệu sau:
+cho biểu đồ : Quan sát biểu đồ sau:
+cho hình : Cho hình vẽ sau:
+cho hình minh họa : Hình dưới đây mô tả:
+cho sơ đồ : Cho sơ đồ sau:
+cho đồ thị : Cho đồ thị biểu diễn sự phụ thuộc của ... vào ... như hình vẽ:
+cho phương trình : Cho phương trình hóa học sau:
+cho phản ứng hóa học : Cho phản ứng hóa học sau:
+cho thí nghiệm : Tiến hành thí nghiệm như mô tả sau:
+cho chương trình : Cho chương trình/bảng dữ liệu sau:
+cho tình huống : Trong tình huống sau đây:
+trong thực tế : Trong thực tế, ...
+một nhóm đối tượng : Một nhóm học sinh thực hiện thí nghiệm sau:
+nhật ký thí nghiệm : Một học sinh ghi lại kết quả quan sát được như sau:
+nghiên cứu : Một nghiên cứu khảo sát ... thu được kết quả:
+khảo sát : Kết quả khảo sát được trình bày trong bảng sau:
+môi trường : Xét một hệ/ môi trường gồm các thành phần sau:
+giả định : Giả sử ...
+biết rằng : Biết rằng ...
+cho rừng : Cho rằng ...
+trên cơ sở : Dựa trên cơ sở dữ liệu đã cho:
+dữ liệu : Dựa vào dữ liệu trong bảng:
+thông tin : Căn cứ vào thông tin được cung cấp:
+ảnh hưởng : Xét ảnh hưởng của ... đến ...
+so sánh : So sánh các trường hợp sau:
+quá trình : Mô tả quá trình ... diễn ra như sau:
+sự kiện : Một hiện tượng được mô tả như sau:
+mô hình : Một mô hình mô phỏng ... được thiết lập như sau:
+kịch bản : Xét kịch bản sau đây:
+đối tượng : Trong một hệ thống ...
+các bước : Thực hiện các bước sau:
+thực hiện : Học sinh tiến hành ... theo trình tự:
+kết quả thí nghiệm : Kết quả thí nghiệm được ghi nhận như sau:
+phiếu kết quả : Phiếu kết quả có nội dung:
+định nghĩa : Cho định nghĩa sau:
+mệnh đề : Cho các mệnh đề sau:
+nhận xét : Cho các nhận xét sau:
+kết luận : Cho các kết luận sau:
+phương án : Các phương án được đưa ra như sau:
+lựa chọn : Hãy lựa chọn phương án phù hợp nhất:
+trả lời : Trả lời câu hỏi sau:
+giải thích : Hãy giải thích hiện tượng sau:
+chứng minh : Chứng minh rằng:
+tính giá trị : Tính giá trị của biểu thức:
+xác định : Xác định ...
+tìm : Tìm ...
+suy ra : Từ các dữ kiện trên, có thể suy ra:
+rút ra : Rút ra nhận xét về:
+dự đoán : Dự đoán kết quả của:
+đề xuất : Đề xuất phương án để:
+đánh giá : Đánh giá tính đúng đắn của nhận định:
+nhận định : Nhận định nào sau đây phù hợp với dữ kiện?
+thích hợp : Phương án nào sau đây là phù hợp nhất?
+hợp lệ : Kết quả nào sau đây là hợp lí?
+không hợp lệ : Kết quả nào sau đây không hợp lí?
+đúng hay sai : Xác định các phát biểu sau đúng hay sai.
+điền khuyết : Điền từ hoặc cụm từ thích hợp vào chỗ trống.
+nối các ý : Ghép mỗi nội dung ở cột A với nội dung tương ứng ở cột B.
+sắp xếp : Sắp xếp các sự kiện/bước theo đúng trình tự.
+chọn nhiều đáp án : Chọn tất cả phương án đúng.
+chọn một đáp án : Chọn một đáp án đúng nhất.
+không chọn : Chọn phương án không đúng.
+ngoại trừ : Phương án nào sau đây không thuộc nhóm?
+ngoại trừ trường hợp : Tất cả các phương án sau đều đúng, NGOẠI TRỪ:
+câu hỏi mở : Câu hỏi mở:
+câu hỏi tự luận : Trình bày lời giải và lập luận của em.
+câu trả lời ngắn : Viết câu trả lời ngắn gọn.
+kết quả : Ghi kết quả cuối cùng kèm đơn vị (nếu có).
+đơn vị : Đơn vị của đại lượng ... là:
+giá trị : Giá trị của đại lượng ... bằng:
+biểu thức : Biểu thức nào sau đây biểu diễn ...?
+công thức : Công thức nào sau đây dùng để tính ...?
+phương trình : Phương trình nào sau đây mô tả ...?
+quy luật : Quy luật nào sau đây được thể hiện qua ...?
+mối quan hệ : Mối quan hệ giữa ... và ... được biểu diễn bởi:
+xu hướng tăng trên biểu đồ : Dựa vào biểu đồ, đại lượng ... có xu hướng:
+giá trị tại thời điểm : Tại thời điểm ..., giá trị của ... là:
+giá trị nhỏ nhất trên biểu đồ : Trong khoảng ..., đại lượng ... đạt giá trị nhỏ nhất tại:
+giá trị cực đại trên biểu đồ : Giá trị cực đại của ... là:
+giá trị cực tiểu trên biểu đồ : Giá trị cực tiểu của ... là:
+tổng từ bảng số liệu : Từ bảng số liệu, tổng ... bằng:
+trung bình từ bảng số liệu : Giá trị trung bình của ... là:
+tỉ lệ từ bảng số liệu : Tỉ lệ ... trong tổng số là:
+khoảng thời gian : Trong khoảng thời gian từ ... đến ...:
+vị trí trong không gian : Tại vị trí ...:
+đơn vị đo : Kết quả đo được trình bày trong bảng:
+sai số phép đo : Xét sai số của phép đo:
+lặp lại thí nghiệm : Thí nghiệm được lặp lại nhiều lần để:
+đối chứng : Đối chứng được sử dụng nhằm:
+biến độc lập : Đại lượng được thay đổi chủ động là:
+biến phụ thuộc : Đại lượng được đo/quan sát là:
+biến kiểm soát : Các yếu tố được giữ không đổi gồm:
+mục đích thí nghiệm : Mục đích của thí nghiệm là:
+giả thuyết nghiên cứu : Giả thuyết nghiên cứu được đưa ra là:
+bảng số liệu sau : Bảng sau thể hiện mối liên hệ giữa ... và ...:
+hình minh họa sau : Hình sau mô tả cấu tạo/nguyên lí hoạt động của ...:
+sơ đồ sau : Sơ đồ sau thể hiện quá trình ...:
+mở đầu bài toán có dữ kiện : Một ... có các dữ kiện như sau:
+bài toán hàm số có đồ thị : Cho hàm số ... có đồ thị như hình bên.
+câu hỏi phương trình tiếp tuyến : Viết phương trình tiếp tuyến của đồ thị hàm số tại điểm ...
+câu hỏi giá trị lớn nhất nhỏ nhất : Tìm giá trị lớn nhất và giá trị nhỏ nhất của hàm số trên đoạn ...
+câu hỏi tập nghiệm phương trình : Tập nghiệm của phương trình/bất phương trình là:
+câu hỏi khoảng đồng biến nghịch biến : Hàm số đồng biến/nghịch biến trên khoảng nào?
+câu hỏi diện tích bằng tích phân : Diện tích hình phẳng giới hạn bởi các đường ... bằng:
+mở đầu bài toán xác suất : Chọn ngẫu nhiên ... đối tượng. Xác suất để ... là:
+mở đầu bài toán thống kê : Mẫu số liệu sau đây ghi nhận ...
+mở đầu bài toán hình học không gian : Trong không gian, cho hình ... có ...
+mở đầu bài toán véc tơ : Trong hệ trục tọa độ ..., cho các điểm/vectơ ...
+mở đầu bài toán dãy số : Cho dãy số ... với số hạng tổng quát ...
+mở đầu bài toán cấp số : Một cấp số cộng/cấp số nhân có ...
+mở đầu bài toán chuyển động : Một vật chuyển động theo phương trình ...
+mở đầu bài toán lực : Một vật chịu tác dụng đồng thời của các lực ...
+mở đầu bài toán rơi tự do : Thả một vật từ độ cao ... so với mặt đất.
+mở đầu bài toán ném vật : Ném một vật với vận tốc ban đầu ... hợp với phương ngang góc ...
+mở đầu bài toán con lắc : Một con lắc có chiều dài/khối lượng/độ cứng ...
+mở đầu bài toán sóng : Một sóng truyền trên dây/mặt nước với ...
+mở đầu bài toán điện : Một mạch điện gồm các điện trở/nguồn điện được mắc như hình.
+mở đầu bài toán mạch điện : Cho mạch điện như sơ đồ, bỏ qua điện trở dây nối.
+mở đầu bài toán nhiệt học : Một lượng khí xác định biến đổi trạng thái từ ... sang ...
+mở đầu bài toán quang học : Một tia sáng truyền từ môi trường ... sang môi trường ...
+mở đầu bài toán hạt nhân : Một mẫu chất phóng xạ có chu kì bán rã ...
+mở đầu bài toán dung dịch : Hòa tan ... gam chất ... vào nước thu được ... ml dung dịch.
+mở đầu bài toán phản ứng hóa học : Cho ... gam chất ... phản ứng hoàn toàn với ...
+mở đầu bài toán chất khí : Dẫn ... lít khí ... (đktc) qua ...
+mở đầu bài toán hỗn hợp : Hỗn hợp X gồm các chất ... có khối lượng ...
+mở đầu bài toán độ tinh khiết : Một mẫu chất có độ tinh khiết ...%.
+mở đầu bài toán trộn dung dịch : Trộn hai dung dịch ... có nồng độ và thể tích lần lượt là ...
+mở đầu bài toán điện phân : Điện phân dung dịch ... với điện cực trơ, cường độ dòng điện ...
+mở đầu bài toán cân bằng hóa học : Xét cân bằng hóa học ... trong bình kín ở nhiệt độ ...
+mở đầu bài toán độ pH : Một dung dịch có nồng độ ion ... bằng ...
+mở đầu bài toán hóa hữu cơ : Hợp chất hữu cơ X có công thức phân tử ...
+mở đầu bài toán tế bào : Quan sát hình mô tả cấu trúc của tế bào ...
+mở đầu bài toán ADN : Một đoạn ADN có ... cặp nucleotide.
+mở đầu bài toán di truyền : Xét một gene có ... allele nằm trên ...
+mở đầu bài toán quần thể : Một quần thể có cấu trúc di truyền ...
+mở đầu bài toán sinh thái : Một hệ sinh thái gồm các thành phần ...
+mở đầu bài toán tiến hóa : Xét một quần thể sinh vật qua các thế hệ ...
+phát biểu nào đúng : Theo thông tin đã cho, phát biểu nào sau đây đúng?
+nội dung không được đề cập : Nội dung nào sau đây không được đề cập trong tư liệu?
+ý nào thể hiện chính xác nhất : Ý nào sau đây thể hiện chính xác nhất ...?
+số nhận định đúng : Có bao nhiêu nhận định đúng trong các nhận định trên?
+số nhận định sai : Có bao nhiêu nhận định sai trong các nhận định trên?
+phát biểu chưa chính xác : Phát biểu nào sau đây chưa chính xác?
+nguyên nhân chủ yếu : Nguyên nhân chủ yếu dẫn đến hiện tượng trên là gì?
+hệ quả trực tiếp : Hệ quả trực tiếp của quá trình trên là gì?
+yếu tố quyết định : Yếu tố nào đóng vai trò quyết định đối với ...?
+điểm khác biệt cơ bản : Đặc điểm nào sau đây là điểm khác biệt cơ bản giữa ... và ...?
+giải thích hợp lý nhất : Phương án nào giải thích hợp lí nhất cho kết quả trên?
+kết luận từ thí nghiệm : Kết luận nào có thể rút ra từ thí nghiệm?
+bằng chứng phù hợp : Dữ liệu nào là bằng chứng phù hợp để khẳng định ...?
+thông tin cần bổ sung : Thông tin nào cần bổ sung để kiểm chứng giả thuyết?
+biến số cần kiểm soát : Biến số nào cần được kiểm soát trong thí nghiệm?
+nếu thay đổi thì kết quả : Nếu thay đổi ... thì kết quả nào có khả năng xảy ra?
+trường hợp có giá trị lớn nhất : Trong các trường hợp sau, trường hợp nào có giá trị lớn nhất?
+đại lượng không thay đổi : Đại lượng nào không thay đổi trong quá trình ...?
+điều kiện hiện tượng mạnh nhất : Ở điều kiện nào, hiện tượng ... xảy ra mạnh nhất?
+trình tự các bước : Trình tự đúng của các bước là:
+đại lượng tỉ lệ thuận : Cặp đại lượng nào có mối quan hệ tỉ lệ thuận?
+đại lượng tỉ lệ nghịch : Cặp đại lượng nào có mối quan hệ tỉ lệ nghịch?
+đồ thị phù hợp : Đồ thị nào phù hợp với mối quan hệ đã nêu?
+đơn vị tương đương : Đơn vị nào sau đây tương đương với ...?
+giá trị gần đúng : Giá trị gần đúng của kết quả là:
+chữ số có nghĩa phù hợp : Kết quả nào có số chữ số có nghĩa phù hợp?
+xu hướng số liệu : Nhận xét nào phù hợp với xu hướng của số liệu?
+biểu diễn đúng kết quả đo : Phương án nào biểu diễn đúng kết quả đo?
+sai số tương đối : Sai số tương đối của phép đo bằng:
+thao tác tiếp theo : Cần tiến hành thao tác nào tiếp theo?
+dụng cụ đo thích hợp : Dụng cụ nào thích hợp nhất để đo ...?
+phương pháp tách chất : Phương pháp nào phù hợp để tách ... khỏi hỗn hợp?
+hiện tượng quan sát được : Hiện tượng nào quan sát được khi ...?
+dấu hiệu phản ứng xảy ra : Dấu hiệu nào chứng tỏ phản ứng đã xảy ra?
+chất oxi hóa chất khử : Chất nào đóng vai trò chất oxi hóa/chất khử?
+số oxi hóa của nguyên tố : Số oxi hóa của nguyên tố ... trong hợp chất là:
+cấu tạo nguyên lý hoạt động : Phát biểu nào đúng về cấu tạo/nguyên lí hoạt động của ...?
+cấu trúc đảm nhiệm chức năng : Cấu trúc nào đảm nhiệm chức năng ...?
+quá trình tạo sản phẩm : Quá trình nào tạo ra sản phẩm ...?
+khi bị ức chế thì điều gì xảy ra : Điều gì xảy ra nếu ... bị ức chế/ngừng hoạt động?
+minh chứng cho mối quan hệ : Thông tin nào là minh chứng cho mối quan hệ ...?
+biểu diễn đúng quy luật : Phương án nào thể hiện đúng quy luật ...?
+dự đoán có cơ sở nhất : Từ kết quả trên, dự đoán nào có cơ sở nhất?
+nhận định cần bác bỏ : Nhận định nào cần được bác bỏ?
+công thức giải bài toán : Có thể sử dụng công thức nào để giải bài toán này?
+giá trị sau biến đổi : Giá trị của ... sau khi biến đổi là:
+điều kiện xác định : Điều kiện xác định của biểu thức/hàm số là:
+nghiệm thỏa mãn điều kiện : Nghiệm của phương trình thỏa mãn điều kiện nào?
+khoảng biến thiên hàm số : Khoảng biến thiên của hàm số là:
+góc giữa hai đường : Góc giữa hai đường thẳng/mặt phẳng bằng:
+khoảng cách từ điểm : Khoảng cách từ điểm ... đến ... bằng:
+thể tích diện tích khối : Thể tích/diện tích của khối ... bằng:
+xác suất biến cố : Xác suất của biến cố ... bằng:
+trung bình mẫu số liệu : Giá trị trung bình của mẫu số liệu là:
+độ lệch chuẩn mẫu số liệu : Độ lệch chuẩn của mẫu số liệu là:
+phương trình mô tả trạng thái : Phương trình nào mô tả đúng trạng thái của hệ?
+chiều chuyển động dòng điện lực : Chiều chuyển động/chiều dòng điện/chiều lực là:
+điều kiện bảo toàn năng lượng : Năng lượng của hệ được bảo toàn trong trường hợp nào?
+công của lực câu dẫn : Công của lực ... trong quá trình ... là:
+cường độ dòng điện đoạn mạch : Cường độ dòng điện qua đoạn mạch bằng:
+nhiệt lượng cần cung cấp : Nhiệt lượng cần cung cấp để ... là:
+bước sóng tần số chu kỳ : Bước sóng/tần số/chu kì của sóng bằng:
+vị trí thời điểm cộng hưởng : Vị trí/ thời điểm xảy ra cộng hưởng là:
+hiện tượng quang học : Hiện tượng quang học nào được mô tả?
+số hạt nhân còn lại câu dẫn : Sau thời gian ..., số hạt nhân còn lại là:
+khối lượng mol : Khối lượng mol của chất ... là:
+nồng độ mol dung dịch : Nồng độ mol của dung dịch thu được là:
+độ pH dung dịch : pH của dung dịch sau phản ứng là:
+thể tích khí thu được : Thể tích khí thu được ở điều kiện ... là:
+công thức cấu tạo hợp chất : Công thức cấu tạo phù hợp của hợp chất X là:
+tiếp theo : Tiếp theo, hãy:
+trước hết : Trước hết, cần xác định:
+mặt khác : Mặt khác, có thể nhận thấy:
+đồng thời : Đồng thời, cần lưu ý:
+cụ thể : Cụ thể:
+chẳng hạn : Chẳng hạn:
+từ kết quả tính toán : Từ kết quả tính toán:
+từ quan sát : Từ các quan sát trên:
+sau khi thực hiện : Sau khi tiến hành các bước trên:
+đối chiếu dữ kiện : Đối chiếu với dữ kiện ban đầu:
+so sánh với : So sánh kết quả thu được với:
+vì vậy kết luận : Vì vậy, có thể kết luận:
+như vậy : Như vậy:
+từ đó kết luận : Từ đó suy ra rằng:
+cần lưu ý : Cần lưu ý rằng:
+giải thích thêm : Điều này có thể được giải thích dựa trên:
+trường hợp ngoại lệ : Tuy nhiên, trong trường hợp ... cần xét thêm:
+điều kiện : Với điều kiện:
+khi điều kiện : Khi ... được giữ không đổi:
+nếu thì : Nếu ... thì:
+xét trường hợp : Xét riêng trường hợp:
+trường hợp tổng quát : Trong trường hợp tổng quát:
+đổi đơn vị : Đổi sang đơn vị chuẩn trước khi tính toán:
+làm tròn kết quả : Làm tròn kết quả đến ... chữ số thập phân.
+kiểm tra kết quả : Thay kết quả vừa tìm được vào điều kiện ban đầu để kiểm tra.
+kiểm tra đơn vị : Kiểm tra sự phù hợp của đơn vị trong kết quả.
+chú ý : Chú ý: các đại lượng phải được đổi về cùng hệ đơn vị.
+đáp số : Đáp số:
+kết quả cuối cùng : Kết quả cuối cùng:
+lời giải : Lời giải:
+nhận xét cuối cùng : Nhận xét:
+điều phải chứng minh : Điều phải chứng minh.
