@@ -467,3 +467,26 @@ exportModal.tfStep1 = Đúng 1 ý
 exportModal.tfStep2 = Đúng 2 ý
 exportModal.tfStep3 = Đúng 3 ý
 exportModal.tfStep4 = Đúng 4 ý
+# ==========================================
+# Missing UI Labels (Excel Tab, Export Checkboxes, Modals)
+# ==========================================
+tabs.excelGradebook = 📊 Excel lớp học ↗
+exportModal.duration15 = 15 phút
+exportModal.duration45 = 45 phút
+exportModal.duration90 = 90 phút
+exportModal.durationUnlimited = Không giới hạn
+exportModal.allowRetake = Cho phép học sinh làm lại bài
+exportModal.shuffleExam = Đảo đề (đảo thứ tự câu hỏi và đáp án)
+exportModal.antiCheat = Bật chống gian lận khi rời bài hoặc chuyển sang ứng dụng khác
+exportModal.antiCopy = Hạn chế sao chép nội dung câu hỏi
+exportModal.antiScreenshot = Bảo vệ màn hình & Chống truy vết AI nâng cao (không khuyến cáo)
+exportModal.requireEmail = Bắt buộc học sinh đăng nhập bằng Email và mật khẩu (không khuyến khích)
+exportModal.multiExport = Chọn nhiều đề để xuất chung một file HTML hoặc JSON
+exportModal.multiSelectAll = Chọn tất cả đề
+quickAnswer.title = Bảng đáp án nhanh
+quickAnswer.intro = Tự động tổng hợp đáp án toàn bộ câu hỏi trong dự án hiện tại (10 câu / hàng).
+auth.modalTitle = Đăng nhập bằng Email
+auth.emailLabel = Email
+auth.passwordLabel = Mật khẩu
+auth.forgotBtn = Quên mật khẩu?
+auth.switchToReg = Chưa có tài khoản? Đăng ký

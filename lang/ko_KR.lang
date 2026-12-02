@@ -467,3 +467,26 @@ exportModal.tfStep1 = 1개 정답
 exportModal.tfStep2 = 2개 정답
 exportModal.tfStep3 = 3개 정답
 exportModal.tfStep4 = 4개 정답
+# ==========================================
+# Missing UI Labels (Excel Tab, Export Checkboxes, Modals)
+# ==========================================
+tabs.excelGradebook = 📊 학급 Excel 성적표 ↗
+exportModal.duration15 = 15분
+exportModal.duration45 = 45분
+exportModal.duration90 = 90분
+exportModal.durationUnlimited = 무제한
+exportModal.allowRetake = 학생 재응시 허용
+exportModal.shuffleExam = 문제 및 선택지 순서 섞기
+exportModal.antiCheat = 탭 이탈 또는 다른 앱 전환 시 부정행위 방지 활성화
+exportModal.antiCopy = 문제 내용 복사 제한
+exportModal.antiScreenshot = 화면 보호 및 AI 추적 방지 기능 (권장하지 않음)
+exportModal.requireEmail = 학생 이메일 및 비밀번호 로그인 필수 (권장하지 않음)
+exportModal.multiExport = 여러 시험지를 선택하여 하나의 HTML 또는 JSON 파일로 내보내기
+exportModal.multiSelectAll = 모든 시험지 선택
+quickAnswer.title = 빠른 정답표
+quickAnswer.intro = 현재 프로젝트의 모든 문항 정답을 자동으로 요약합니다 (한 줄에 10문항).
+auth.modalTitle = 이메일로 로그인
+auth.emailLabel = 이메일
+auth.passwordLabel = 비밀번호
+auth.forgotBtn = 비밀번호를 잊으셨나요?
+auth.switchToReg = 계정이 없으신가요? 회원가입

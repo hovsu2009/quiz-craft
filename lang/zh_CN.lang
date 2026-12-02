@@ -467,3 +467,26 @@ exportModal.tfStep1 = 对 1 项
 exportModal.tfStep2 = 对 2 项
 exportModal.tfStep3 = 对 3 项
 exportModal.tfStep4 = 对 4 项
+# ==========================================
+# Missing UI Labels (Excel Tab, Export Checkboxes, Modals)
+# ==========================================
+tabs.excelGradebook = 📊 班级 Excel 成绩表 ↗
+exportModal.duration15 = 15 分钟
+exportModal.duration45 = 45 分钟
+exportModal.duration90 = 90 分钟
+exportModal.durationUnlimited = 不限时
+exportModal.allowRetake = 允许学生重新作答
+exportModal.shuffleExam = 打乱题目和选项顺序
+exportModal.antiCheat = 开启切屏或切换应用防作弊检测
+exportModal.antiCopy = 限制复制题目内容
+exportModal.antiScreenshot = 屏幕防截屏与防 AI 追踪保护（不推荐）
+exportModal.requireEmail = 强制学生使用邮箱和密码登录（不推荐）
+exportModal.multiExport = 选择多份试卷合并导出为单个 HTML 或 JSON 文件
+exportModal.multiSelectAll = 全选所有试卷
+quickAnswer.title = 快速答案表
+quickAnswer.intro = 自动汇总当前项目中所有题目的答案（每行 10 题）。
+auth.modalTitle = 使用邮箱登录
+auth.emailLabel = 电子邮箱
+auth.passwordLabel = 密码
+auth.forgotBtn = 忘记密码？
+auth.switchToReg = 还没有账号？立即注册

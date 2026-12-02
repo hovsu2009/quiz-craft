@@ -467,3 +467,26 @@ exportModal.tfStep1 = 1 Correct
 exportModal.tfStep2 = 2 Correct
 exportModal.tfStep3 = 3 Correct
 exportModal.tfStep4 = 4 Correct
+# ==========================================
+# Missing UI Labels (Excel Tab, Export Checkboxes, Modals)
+# ==========================================
+tabs.excelGradebook = 📊 Class Excel ↗
+exportModal.duration15 = 15 mins
+exportModal.duration45 = 45 mins
+exportModal.duration90 = 90 mins
+exportModal.durationUnlimited = Unlimited
+exportModal.allowRetake = Allow students to retake quiz
+exportModal.shuffleExam = Shuffle questions and answer choices
+exportModal.antiCheat = Enable anti-cheat when leaving tab or switching apps
+exportModal.antiCopy = Restrict copying question content
+exportModal.antiScreenshot = Screen protection & AI anti-tracing (not recommended)
+exportModal.requireEmail = Require student login with Email & password (not recommended)
+exportModal.multiExport = Select multiple quizzes to export in one HTML or JSON file
+exportModal.multiSelectAll = Select all quizzes
+quickAnswer.title = Quick Answer Key
+quickAnswer.intro = Automatically summarizes all answers in the current project (10 per row).
+auth.modalTitle = Sign in with Email
+auth.emailLabel = Email
+auth.passwordLabel = Password
+auth.forgotBtn = Forgot password?
+auth.switchToReg = Don't have an account? Sign up

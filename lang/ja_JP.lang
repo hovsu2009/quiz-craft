@@ -467,3 +467,26 @@ exportModal.tfStep1 = 1つ正解
 exportModal.tfStep2 = 2つ正解
 exportModal.tfStep3 = 3つ正解
 exportModal.tfStep4 = 4つ正解
+# ==========================================
+# Missing UI Labels (Excel Tab, Export Checkboxes, Modals)
+# ==========================================
+tabs.excelGradebook = 📊 クラスExcel成績表 ↗
+exportModal.duration15 = 15分
+exportModal.duration45 = 45分
+exportModal.duration90 = 90分
+exportModal.durationUnlimited = 無制限
+exportModal.allowRetake = 生徒の再受験を許可する
+exportModal.shuffleExam = 問題と選択肢の順番をシャッフルする
+exportModal.antiCheat = タブ移動・アプリ切替時の不正防止機能を有効化
+exportModal.antiCopy = 問題文のコピーを制限する
+exportModal.antiScreenshot = 画面保護とAI解析防止機能（非推奨）
+exportModal.requireEmail = 生徒にメールとパスワードでのログインを必須にする（非推奨）
+exportModal.multiExport = 複数のテストを選択して1つのHTMLまたはJSONファイルに出力
+exportModal.multiSelectAll = すべてのテストを選択
+quickAnswer.title = クイック解答一覧
+quickAnswer.intro = 現在のプロジェクト内の全問題の解答を自動集計します（1行10問）。
+auth.modalTitle = メールでログイン
+auth.emailLabel = メールアドレス
+auth.passwordLabel = パスワード
+auth.forgotBtn = パスワードをお忘れですか？
+auth.switchToReg = アカウントをお持ちでないですか？新規登録
