@@ -2410,6 +2410,8 @@ body:not([data-theme=dark]):not([data-theme=cyber]):not([data-theme=matrix]):not
 .qc-caro-x-line.is-second{animation-delay:.12s}
 .qc-caro-o-circle{fill:none;stroke:#fb7185;stroke-width:3;stroke-linecap:round;stroke-dasharray:52;stroke-dashoffset:52;transform-origin:12px 12px;transform:rotate(-90deg);animation:qcDrawStroke .34s ease-out forwards}
 @keyframes qcDrawStroke{to{stroke-dashoffset:0}}
+body[data-graphics="low"] .qc-caro-x-line,body[data-graphics="low"] .qc-caro-o-circle{stroke-dashoffset:0!important}
+body[data-graphics="low"] .qc-caro-strike-bar{transform:translateY(-50%) rotate(var(--ang,0deg)) scaleX(1)!important}
 .qc-mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:300px;margin:0 auto;perspective:700px}
 .qc-mem-card{position:relative;aspect-ratio:1;border:0;padding:0;background:transparent;cursor:pointer;transform-style:preserve-3d;transition:transform .44s cubic-bezier(.22,1.25,.4,1)}
 .qc-mem-card:hover:not(.is-open){transform:translateY(-3px) scale(1.04)}
