@@ -410,3 +410,60 @@ antiCheatGuide.desc4Free = Because "Require student login with Email" is OFF, al
 antiCheatGuide.stepIndicator = Step {current} / 4
 antiCheatGuide.doneBtn = Done ✓
 footer.copyright = © 2026 Quiz Craft · Copyright belongs to Hồ Viết Sử (hovsu2009) · Published: Nov 29, 2026<br>Unauthorized copying, theft of source code, or impersonation is strictly prohibited; if detected, please report to <a href="mailto:hosu2k9@gmail.com">hosu2k9@gmail.com</a>. Sincere thanks to all teachers and users for trusting Quiz Craft, wishing you effective teaching and quiz creation! 🌟
+# ==========================================
+# New Features Addition (v5+)
+# ==========================================
+tabs.stats = 📊 Scores & Statistics
+editor.importProjectBtn = 📂 Import from Project
+themes.auto = Auto (Real-time)
+themes.custom = Custom Background
+themes.advancedGroup = Advanced
+
+# Subject Smart Hints
+smartHint.title = 💡 Smart Suggestions
+smartHint.auto = 🤖 Auto-detect Subject
+smartHint.math = 📐 Mathematics
+smartHint.phys = ⚡ Physics
+smartHint.chem = 🧪 Chemistry
+smartHint.bio = 🧬 Biology
+smartHint.lit = 📖 Literature
+smartHint.eng = 🔤 English
+smartHint.hist = 🏛️ History
+smartHint.geo = 🌍 Geography
+smartHint.civic = ⚖️ Civics & Law
+smartHint.tin = 💻 Computer Science
+smartHint.tech = ⚙️ Technology
+smartHint.defense = 🛡️ Defense Education
+smartHint.music = 🎵 Music
+smartHint.art = 🎨 Fine Arts
+smartHint.pe = ⚽ Physical Education
+
+# Duplicate Filters & Bulk Actions
+bank.groupDupQuestion = Duplicate Questions
+bank.groupDupAnswer = Duplicate Answers
+bulk.selected = Selected: {count}
+bulk.selectAll = ⬜ Select All
+bulk.duplicate = 📋 Duplicate
+bulk.shuffle = 🔀 Shuffle Q&A
+bulk.splitProject = 📤 Split to Project
+bulk.delete = 🗑️ Delete
+bulk.cancel = Cancel
+
+# Quick Stats & Export Excel / T-F Breakdown
+statsQuick.title = 📊 Quick Scoreboard & Statistics
+statsQuick.desc = View rankings, class/quiz charts, or open the Excel gradebook matrix (stores up to 10 attempts/student/quiz).
+statsQuick.layoutHorizontal = ◫ Horizontal (Default)
+statsQuick.layoutVertical = ▤ Vertical (Wide)
+statsQuick.layoutFocus = ⛶ Focus Scoreboard
+statsQuick.openExcel = ↗ Open Excel Gradebook
+statsPanel.expandBtn = Expand ⤢
+statsPanel.searchPlaceholder = 🔍 Quick search quiz or class...
+exportModal.excelRosterCheck = 📊 Lock Student Roster via Excel (Name & Class)
+exportModal.excelRosterLabel = Classes from Excel:
+exportModal.tfDetailBtn = Breakdown ▾
+exportModal.tfDetailTitle = Points by Correct Statements (True / False)
+exportModal.tfSplitEqual = Split Equally
+exportModal.tfStep1 = 1 Correct
+exportModal.tfStep2 = 2 Correct
+exportModal.tfStep3 = 3 Correct
+exportModal.tfStep4 = 4 Correct

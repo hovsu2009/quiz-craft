@@ -1,0 +1,69 @@
+window.QC_KEYWORDS = `
+# Cú pháp: [môn] Từ kích hoạt : Câu hoàn chỉnh
+# Mã môn: [all] Tổng hợp | [math] Toán | [phys] Vật lý | [chem] Hóa học | [bio] Sinh học | [hist] Lịch sử | [geo] Địa lí | [eng] Tiếng Anh | [lit] Ngữ văn | [tin] Tin học | [tech] Công nghệ | [civic] Giáo dục kinh tế và pháp luật / GDCD | [pe] Giáo dục thể chất | [art] Mĩ thuật | [music] Âm nhạc | [defense] Giáo dục quốc phòng và an ninh
+# Bộ từ khóa: Địa lí
+
+[geo] Dựa vào Atlat : Dựa vào Atlat Địa lí Việt Nam, hãy xác định và nhận xét đối tượng được nêu.
+[geo] Dựa vào bản đồ : Dựa vào bản đồ, xác định vị trí và phạm vi phân bố của đối tượng.
+[geo] Cho bảng số liệu : Cho bảng số liệu về tình hình phát triển kinh tế - xã hội sau đây.
+[geo] Nhận xét biểu đồ : Nhận xét sự thay đổi của đối tượng qua các năm trên biểu đồ.
+[geo] Vẽ biểu đồ : Lựa chọn dạng biểu đồ thích hợp nhất để thể hiện số liệu đã cho.
+[geo] Tính mật độ dân số : Tính mật độ dân số từ số dân và diện tích đã cho.
+[geo] Tính tỉ trọng : Tính tỉ trọng của thành phần trong tổng thể.
+[geo] Tính tốc độ tăng trưởng : Tính tốc độ tăng trưởng của đối tượng qua các năm.
+[geo] Tính bình quân : Tính giá trị bình quân đầu người từ số liệu đã cho.
+[geo] Cơ cấu : Phân tích sự chuyển dịch cơ cấu của đối tượng qua thời gian.
+[geo] Phân bố : Trình bày sự phân bố của đối tượng trên lãnh thổ.
+[geo] Vị trí địa lí : Phân tích ảnh hưởng của vị trí địa lí đến phát triển kinh tế - xã hội.
+[geo] Phạm vi lãnh thổ : Xác định phạm vi lãnh thổ của khu vực được đề cập.
+[geo] Địa hình : Nêu đặc điểm địa hình của khu vực được mô tả.
+[geo] Khí hậu : Phân tích đặc điểm khí hậu và ảnh hưởng đến sản xuất, đời sống.
+[geo] Nhiệt độ trung bình : Dựa vào bảng số liệu, xác định nhiệt độ trung bình của địa điểm.
+[geo] Lượng mưa : Nhận xét chế độ mưa của địa điểm dựa vào số liệu.
+[geo] Sông ngòi : Trình bày đặc điểm mạng lưới sông ngòi của khu vực.
+[geo] Đất : Nêu đặc điểm và sự phân bố các nhóm đất chính.
+[geo] Sinh vật : Trình bày đặc điểm tài nguyên sinh vật và vấn đề bảo tồn.
+[geo] Khoáng sản : Nêu sự phân bố và vai trò của các loại khoáng sản.
+[geo] Biển đảo : Phân tích tiềm năng và những vấn đề đặt ra đối với kinh tế biển.
+[geo] Dân số : Phân tích đặc điểm dân số và tác động đến phát triển kinh tế - xã hội.
+[geo] Gia tăng dân số : Nhận xét tình hình gia tăng dân số qua các giai đoạn.
+[geo] Cơ cấu dân số : Phân tích cơ cấu dân số theo tuổi hoặc giới tính.
+[geo] Đô thị hóa : Trình bày đặc điểm và tác động của quá trình đô thị hóa.
+[geo] Lao động : Phân tích đặc điểm nguồn lao động và việc sử dụng lao động.
+[geo] Việc làm : Nêu những vấn đề về việc làm và giải pháp giải quyết.
+[geo] Nông nghiệp : Phân tích điều kiện và tình hình phát triển ngành nông nghiệp.
+[geo] Trồng trọt : Trình bày tình hình phát triển và phân bố ngành trồng trọt.
+[geo] Chăn nuôi : Phân tích điều kiện phát triển ngành chăn nuôi.
+[geo] Lâm nghiệp : Nêu vai trò và tình hình phát triển ngành lâm nghiệp.
+[geo] Thủy sản : Phân tích điều kiện phát triển và phân bố ngành thủy sản.
+[geo] Công nghiệp : Trình bày cơ cấu và sự phân bố các ngành công nghiệp.
+[geo] Năng lượng : Phân tích vai trò và tình hình phát triển ngành năng lượng.
+[geo] Dịch vụ : Nêu vai trò của ngành dịch vụ trong nền kinh tế.
+[geo] Giao thông vận tải : Phân tích vai trò và tình hình phát triển giao thông vận tải.
+[geo] Thương mại : Trình bày tình hình phát triển nội thương và ngoại thương.
+[geo] Du lịch : Phân tích tài nguyên và tình hình phát triển du lịch của khu vực.
+[geo] Vùng kinh tế : Trình bày thế mạnh và hạn chế của vùng kinh tế được đề cập.
+[geo] Đông Nam Bộ : Phân tích thế mạnh phát triển kinh tế của vùng Đông Nam Bộ.
+[geo] Đồng bằng sông Cửu Long : Nêu những vấn đề nổi bật trong phát triển kinh tế và môi trường ở Đồng bằng sông Cửu Long.
+[geo] Đồng bằng sông Hồng : Phân tích thế mạnh và hạn chế của Đồng bằng sông Hồng.
+[geo] Tây Nguyên : Trình bày thế mạnh phát triển cây công nghiệp lâu năm ở Tây Nguyên.
+[geo] Trung du miền núi Bắc Bộ : Phân tích thế mạnh về khoáng sản và thủy điện của vùng.
+[geo] Bắc Trung Bộ : Nêu các thế mạnh và khó khăn trong phát triển kinh tế Bắc Trung Bộ.
+[geo] Duyên hải Nam Trung Bộ : Phân tích thế mạnh kinh tế biển của Duyên hải Nam Trung Bộ.
+[geo] Toàn cầu hóa : Trình bày biểu hiện và tác động của toàn cầu hóa kinh tế.
+[geo] Khu vực hóa : Phân tích biểu hiện của xu hướng khu vực hóa kinh tế.
+[geo] Liên minh châu Âu : Nêu mục tiêu và một số biểu hiện liên kết của Liên minh châu Âu.
+[geo] ASEAN địa lí : Trình bày những thuận lợi và thách thức của ASEAN trong hợp tác khu vực.
+[geo] Biến đổi khí hậu : Phân tích nguyên nhân, biểu hiện và tác động của biến đổi khí hậu.
+[geo] Thiên tai : Nêu các giải pháp phòng chống và giảm nhẹ thiệt hại do thiên tai.
+[geo] Phát triển bền vững : Trình bày ý nghĩa của phát triển bền vững trong khai thác tài nguyên.
+[geo] Môi trường : Phân tích nguyên nhân và giải pháp cho vấn đề môi trường được nêu.
+[geo] Tài nguyên thiên nhiên : Đánh giá hiện trạng khai thác và sử dụng tài nguyên thiên nhiên.
+[geo] Vị trí trên lược đồ : Xác định vị trí địa lí của địa điểm được đánh dấu trên lược đồ.
+[geo] So sánh vùng : So sánh điều kiện tự nhiên và thế mạnh kinh tế của hai vùng.
+[geo] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[geo] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[geo] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[geo] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[geo] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+`;

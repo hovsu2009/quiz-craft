@@ -410,3 +410,60 @@ antiCheatGuide.desc4Free = 由于您未开启“强制学生使用邮箱登录�
 antiCheatGuide.stepIndicator = 步骤 {current} / 4
 antiCheatGuide.doneBtn = 完成 ✓
 footer.copyright = © 2026 Quiz Craft · 版权归 Hồ Viết Sử (hovsu2009) 所有 · 发布日期：2026年11月29日<br>严禁以任何形式复制、盗用源代码或冒名顶替；如发现侵权行为，请发送邮件至 <a href="mailto:hosu2k9@gmail.com">hosu2k9@gmail.com</a> 举报。衷心感谢各位老师和用户对 Quiz Craft 的信任，祝大家出题与教学顺利高效！🌟
+# ==========================================
+# 新增功能补充 (v5+)
+# ==========================================
+tabs.stats = 📊 成绩单与统计
+editor.importProjectBtn = 📂 从其他项目导入
+themes.auto = 自动（实时昼夜）
+themes.custom = 自定义背景
+themes.advancedGroup = 高级主题
+
+# 学科智能提示
+smartHint.title = 💡 智能提示词库
+smartHint.auto = 🤖 自动识别学科
+smartHint.math = 📐 数学
+smartHint.phys = ⚡ 物理
+smartHint.chem = 🧪 化学
+smartHint.bio = 🧬 生物
+smartHint.lit = 📖 语文
+smartHint.eng = 🔤 英语
+smartHint.hist = 🏛️ 历史
+smartHint.geo = 🌍 地理
+smartHint.civic = ⚖️ 政治与法治
+smartHint.tin = 💻 信息技术
+smartHint.tech = ⚙️ 通用技术
+smartHint.defense = 🛡️ 国防教育
+smartHint.music = 🎵 音乐
+smartHint.art = 🎨 美术
+smartHint.pe = ⚽ 体育
+
+# 查重筛选与批量操作
+bank.groupDupQuestion = 重复题干
+bank.groupDupAnswer = 相同答案题目
+bulk.selected = 已选：{count} 题
+bulk.selectAll = ⬜ 全选
+bulk.duplicate = 📋 复制题目
+bulk.shuffle = 🔀 打乱题目与选项
+bulk.splitProject = 📤 拆分到新项目
+bulk.delete = 🗑️ 删除
+bulk.cancel = 取消选择
+
+# 快速统计与 Excel 名单 / 判断题细则
+statsQuick.title = 📊 成绩单与快速统计
+statsQuick.desc = 快速查看排行榜、班级/试卷图表，或打开 Excel 矩阵成绩册（每人每卷最多保存 10 次记录）。
+statsQuick.layoutHorizontal = ◫ 横向布局（默认）
+statsQuick.layoutVertical = ▤ 纵向宽屏布局
+statsQuick.layoutFocus = ⛶ 专注成绩单
+statsQuick.openExcel = ↗ 打开详细成绩册 (Excel)
+statsPanel.expandBtn = 展开 ⤢
+statsPanel.searchPlaceholder = 🔍 快速搜索试卷名称或班级...
+exportModal.excelRosterCheck = 📊 按 Excel 名单锁定学生（匹配姓名与班级）
+exportModal.excelRosterLabel = Excel 班级列表：
+exportModal.tfDetailBtn = 分项计分 ▾
+exportModal.tfDetailTitle = 按答对条数计分（判断题）
+exportModal.tfSplitEqual = 平均分配
+exportModal.tfStep1 = 对 1 项
+exportModal.tfStep2 = 对 2 项
+exportModal.tfStep3 = 对 3 项
+exportModal.tfStep4 = 对 4 项

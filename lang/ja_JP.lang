@@ -410,3 +410,60 @@ antiCheatGuide.desc4Free = 「メールログインを必須にする」がOFF�
 antiCheatGuide.stepIndicator = ステップ {current} / 4
 antiCheatGuide.doneBtn = 完了 ✓
 footer.copyright = © 2026 Quiz Craft · 著作権は Hồ Viết Sử (hovsu2009) に帰属します · 公開日：2026年11月29日<br>いかなる形式であってもソースコードの無断複製・盗用・なりすましを固く禁じます。違反を発見された場合は <a href="mailto:hosu2k9@gmail.com">hosu2k9@gmail.com</a> までご連絡ください。Quiz Craft をご利用いただきありがとうございます。皆様の充実した問題作成と指導をお祈りいたします！🌟
+# ==========================================
+# 新機能追加分 (v5+)
+# ==========================================
+tabs.stats = 📊 成績表＆統計
+editor.importProjectBtn = 📂 別プロジェクトから取込
+themes.auto = 自動（リアルタイム）
+themes.custom = カスタム背景
+themes.advancedGroup = 高度な設定
+
+# 教科別スマートサジェスト
+smartHint.title = 💡 スマート入力補助
+smartHint.auto = 🤖 教科を自動判定
+smartHint.math = 📐 数学
+smartHint.phys = ⚡ 物理
+smartHint.chem = 🧪 化学
+smartHint.bio = 🧬 生物
+smartHint.lit = 📖 国語・文学
+smartHint.eng = 🔤 英語
+smartHint.hist = 🏛️ 歴史
+smartHint.geo = 🌍 地理
+smartHint.civic = ⚖️ 公民・法学
+smartHint.tin = 💻 情報
+smartHint.tech = ⚙️ 技術
+smartHint.defense = 🛡️ 防衛・安全教育
+smartHint.music = 🎵 音楽
+smartHint.art = 🎨 美術
+smartHint.pe = ⚽ 体育
+
+# 重複フィルタ＆一括操作
+bank.groupDupQuestion = 重複している問題
+bank.groupDupAnswer = 解答が同じ問題
+bulk.selected = 選択中：{count} 問
+bulk.selectAll = ⬜ すべて選択
+bulk.duplicate = 📋 複製
+bulk.shuffle = 🔀 問題と選択肢をシャッフル
+bulk.splitProject = 📤 別プロジェクトへ分割
+bulk.delete = 🗑️ 削除
+bulk.cancel = 選択解除
+
+# クイック統計＆Excel名簿・正誤配点詳細
+statsQuick.title = 📊 成績表＆クイック統計
+statsQuick.desc = ランキングやクラス別グラフの確認、またはExcel形式の成績マトリクスを開きます（1人1試験につき最大10回分保存）。
+statsQuick.layoutHorizontal = ◫ 横並び（標準）
+statsQuick.layoutVertical = ▤ 縦並び（ワイド）
+statsQuick.layoutFocus = ⛶ 成績表に集中
+statsQuick.openExcel = ↗ 詳細成績表を開く (Excel)
+statsPanel.expandBtn = 拡大 ⤢
+statsPanel.searchPlaceholder = 🔍 試験名やクラスを検索...
+exportModal.excelRosterCheck = 📊 Excel名簿で生徒を制限（氏名とクラスを照合）
+exportModal.excelRosterLabel = Excelのクラス一覧：
+exportModal.tfDetailBtn = 部分点詳細 ▾
+exportModal.tfDetailTitle = 正解数ごとの配点設定（正誤問題）
+exportModal.tfSplitEqual = 均等に配分
+exportModal.tfStep1 = 1つ正解
+exportModal.tfStep2 = 2つ正解
+exportModal.tfStep3 = 3つ正解
+exportModal.tfStep4 = 4つ正解

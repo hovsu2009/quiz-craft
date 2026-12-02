@@ -410,3 +410,60 @@ antiCheatGuide.desc4Free = "학생 이메일 로그인 필수"가 꺼져 있으�
 antiCheatGuide.stepIndicator = 단계 {current} / 4
 antiCheatGuide.doneBtn = 완료 ✓
 footer.copyright = © 2026 Quiz Craft · 저작권은 Hồ Viết Sử (hovsu2009) 에게 있습니다 · 출시일: 2026년 11월 29일<br>어떠한 형태로든 소스 코드의 무단 복제, 도용 또는 사칭을 엄격히 금지합니다. 위반 사항을 발견하시면 <a href="mailto:hosu2k9@gmail.com">hosu2k9@gmail.com</a> 으로 제보해 주세요. Quiz Craft를 신뢰하고 이용해 주시는 모든 선생님과 사용자분들께 진심으로 감사드리며, 유익한 출제와 수업이 되시길 기원합니다! 🌟
+# ==========================================
+# 신규 기능 추가분 (v5+)
+# ==========================================
+tabs.stats = 📊 성적표 및 통계
+editor.importProjectBtn = 📂 다른 프로젝트에서 가져오기
+themes.auto = 자동 (실시간 시간대)
+themes.custom = 사용자 지정 배경
+themes.advancedGroup = 고급 테마
+
+# 과목별 스마트 추천
+smartHint.title = 💡 스마트 입력 추천
+smartHint.auto = 🤖 과목 자동 인식
+smartHint.math = 📐 수학
+smartHint.phys = ⚡ 물리
+smartHint.chem = 🧪 화학
+smartHint.bio = 🧬 생명과학
+smartHint.lit = 📖 국어·문학
+smartHint.eng = 🔤 영어
+smartHint.hist = 🏛️ 역사
+smartHint.geo = 🌍 지리
+smartHint.civic = ⚖️ 경제·정치와 법
+smartHint.tin = 💻 정보·컴퓨터
+smartHint.tech = ⚙️ 기술·가정
+smartHint.defense = 🛡️ 국방·안전 교육
+smartHint.music = 🎵 음악
+smartHint.art = 🎨 미술
+smartHint.pe = ⚽ 체육
+
+# 중복 필터 및 일괄 작업
+bank.groupDupQuestion = 중복된 문제
+bank.groupDupAnswer = 정답이 같은 문제
+bulk.selected = 선택됨: {count}문항
+bulk.selectAll = ⬜ 전체 선택
+bulk.duplicate = 📋 복제
+bulk.shuffle = 🔀 문항 및 보기 섞기
+bulk.splitProject = 📤 새 프로젝트로 분리
+bulk.delete = 🗑️ 삭제
+bulk.cancel = 선택 취소
+
+# 빠른 통계 및 Excel 명단 / OX 부분 배점
+statsQuick.title = 📊 성적표 및 빠른 통계
+statsQuick.desc = 순위와 학급/시험 차트를 빠르게 보거나 Excel 형식의 성적표를 엽니다 (학생·시험당 최대 10회 기록 저장).
+statsQuick.layoutHorizontal = ◫ 가로 배치 (기본)
+statsQuick.layoutVertical = ▤ 세로 확장 배치
+statsQuick.layoutFocus = ⛶ 성적표 집중 보기
+statsQuick.openExcel = ↗ 상세 성적표 열기 (Excel)
+statsPanel.expandBtn = 크게 보기 ⤢
+statsPanel.searchPlaceholder = 🔍 시험명 또는 학급 빠른 검색...
+exportModal.excelRosterCheck = 📊 Excel 명단으로 응시 제한 (이름·반 일치 확인)
+exportModal.excelRosterLabel = Excel 학급 목록:
+exportModal.tfDetailBtn = 부분 배점 ▾
+exportModal.tfDetailTitle = 정답 개수별 배점 설정 (OX 진위형)
+exportModal.tfSplitEqual = 균등 배분
+exportModal.tfStep1 = 1개 정답
+exportModal.tfStep2 = 2개 정답
+exportModal.tfStep3 = 3개 정답
+exportModal.tfStep4 = 4개 정답

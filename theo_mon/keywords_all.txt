@@ -1,0 +1,57 @@
+window.QC_KEYWORDS = `
+# Cú pháp: [môn] Từ kích hoạt : Câu hoàn chỉnh
+# Mã môn: [all] Tổng hợp | [math] Toán | [phys] Vật lý | [chem] Hóa học | [bio] Sinh học | [hist] Lịch sử | [geo] Địa lí | [eng] Tiếng Anh | [lit] Ngữ văn | [tin] Tin học | [tech] Công nghệ | [civic] Giáo dục kinh tế và pháp luật / GDCD | [pe] Giáo dục thể chất | [art] Mĩ thuật | [music] Âm nhạc | [defense] Giáo dục quốc phòng và an ninh
+# Bộ từ khóa: Tổng hợp
+
+[all] Đọc đoạn tư liệu : Đọc đoạn tư liệu sau và trả lời các câu hỏi:
+[all] Đọc văn bản : Đọc văn bản sau và thực hiện các yêu cầu:
+[all] Đọc thông tin : Cho thông tin sau:
+[all] Quan sát hình : Quan sát hình ảnh sau và trả lời câu hỏi:
+[all] Quan sát biểu đồ : Quan sát biểu đồ sau và trả lời các câu hỏi:
+[all] Quan sát bảng số liệu : Cho bảng số liệu sau:
+[all] Cho bảng số liệu : Cho bảng số liệu sau và nhận xét:
+[all] Cho sơ đồ : Cho sơ đồ sau:
+[all] Cho hình vẽ : Cho hình vẽ sau:
+[all] Cho đoạn trích : Cho đoạn trích sau:
+[all] Căn cứ vào : Căn cứ vào thông tin đã cho, hãy trả lời câu hỏi.
+[all] Dựa vào : Dựa vào kiến thức đã học, hãy trả lời câu hỏi sau.
+[all] Phát biểu nào : Phát biểu nào sau đây đúng?
+[all] Phát biểu sau : Phát biểu sau đây đúng hay sai?
+[all] Số phát biểu : Số phát biểu đúng là:
+[all] Có bao nhiêu phát biểu : Có bao nhiêu phát biểu sau đây đúng?
+[all] Nhận định nào : Nhận định nào sau đây chính xác?
+[all] Ý nào sau đây : Ý nào sau đây không đúng?
+[all] Nội dung nào : Nội dung nào sau đây phản ánh đúng nhất?
+[all] Nguyên nhân chủ yếu : Nguyên nhân chủ yếu dẫn đến hiện tượng trên là gì?
+[all] Hệ quả chủ yếu : Hệ quả chủ yếu của hiện tượng trên là gì?
+[all] Mục đích của : Mục đích của hoạt động trên là gì?
+[all] Vai trò của : Vai trò của yếu tố trên là gì?
+[all] Đặc điểm nổi bật : Đặc điểm nổi bật của đối tượng được đề cập là gì?
+[all] Biện pháp quan trọng : Biện pháp quan trọng nhất để giải quyết vấn đề trên là gì?
+[all] Giải pháp phù hợp : Giải pháp nào sau đây phù hợp nhất?
+[all] Ví dụ nào : Ví dụ nào sau đây minh họa cho nội dung trên?
+[all] Trường hợp nào : Trường hợp nào sau đây vận dụng đúng kiến thức đã học?
+[all] Kết luận nào : Kết luận nào sau đây được rút ra từ dữ liệu đã cho?
+[all] Từ thông tin trên : Từ thông tin trên, có thể suy ra điều gì?
+[all] Từ kết quả : Từ kết quả trên, hãy xác định kết luận phù hợp.
+[all] So sánh : So sánh các đối tượng sau theo tiêu chí được nêu.
+[all] Sắp xếp : Sắp xếp các sự kiện hoặc bước sau theo đúng trình tự.
+[all] Ghép cột : Ghép nội dung ở cột A với nội dung phù hợp ở cột B.
+[all] Điền vào chỗ trống : Điền từ hoặc cụm từ thích hợp vào chỗ trống.
+[all] Chọn đáp án đúng : Chọn đáp án đúng nhất.
+[all] Chọn phương án : Chọn phương án trả lời phù hợp nhất.
+[all] Tìm phát biểu sai : Tìm phát biểu sai trong các phát biểu sau.
+[all] Không phải là : Nội dung nào sau đây không phải là đặc điểm của đối tượng đang xét?
+[all] Ngoại trừ : Các phương án sau đều đúng, ngoại trừ:
+[all] Giải thích vì sao : Giải thích vì sao hiện tượng hoặc kết quả trên xảy ra.
+[all] Trình bày : Trình bày nội dung chính của vấn đề được nêu.
+[all] Nêu nhận xét : Nêu nhận xét về số liệu hoặc hiện tượng được cung cấp.
+[all] Tính toán : Dựa vào dữ kiện đã cho, hãy tính giá trị cần tìm.
+[all] Xác định : Xác định đối tượng, đại lượng hoặc kết quả phù hợp.
+[all] Chứng minh : Chứng minh nhận định sau bằng kiến thức đã học.
+[all] Phân tích : Phân tích nguyên nhân, biểu hiện và kết quả của vấn đề.
+[all] Liên hệ thực tế : Liên hệ kiến thức với một tình huống thực tế phù hợp.
+[all] Đúng hay sai : Hãy xác định mỗi nhận định sau là đúng hay sai.
+[all] Trả lời ngắn : Trả lời ngắn gọn câu hỏi sau.
+[all] Tự luận : Hãy trình bày câu trả lời theo yêu cầu sau.
+`;

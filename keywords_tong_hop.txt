@@ -1,0 +1,915 @@
+window.QC_KEYWORDS = `
+# Cú pháp: [môn] Từ kích hoạt : Câu hoàn chỉnh
+# Mã môn: [all] Tổng hợp | [math] Toán | [phys] Vật lý | [chem] Hóa học | [bio] Sinh học | [hist] Lịch sử | [geo] Địa lí | [eng] Tiếng Anh | [lit] Ngữ văn | [tin] Tin học | [tech] Công nghệ | [civic] Giáo dục kinh tế và pháp luật / GDCD | [pe] Giáo dục thể chất | [art] Mĩ thuật | [music] Âm nhạc | [defense] Giáo dục quốc phòng và an ninh
+# Bản tổng hợp đầy đủ: có thể dùng làm nguồn tham khảo hoặc chép vào dự án.
+
+[all] Đọc đoạn tư liệu : Đọc đoạn tư liệu sau và trả lời các câu hỏi:
+[all] Phát biểu nào : Phát biểu nào sau đây đúng?
+[all] Số phát biểu : Số phát biểu đúng là:
+[phys] Sóng cơ : Sóng cơ là dao động cơ lan truyền trong một môi trường vật chất.
+[phys] Từ thông : Từ thông qua một diện tích S đặt trong từ trường đều là Φ = B.S.cos(α)
+[phys] E = : E = mc^2
+[math] Cho hình chóp : Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA vuông góc với đáy.
+[math] Cho hàm số : Cho hàm số y = f(x) có bảng biến thiên như sau:
+[chem] Hòa tan hoàn toàn : Hòa tan hoàn toàn m gam hỗn hợp X gồm
+[chem] Đốt cháy hoàn toàn : Đốt cháy hoàn toàn m gam chất hữu cơ X cần vừa đủ
+[bio] Ở sinh vật : Ở sinh vật nhân thực, quá trình nhân đôi ADN diễn ra ở
+[all] Đọc văn bản : Đọc văn bản sau và thực hiện các yêu cầu:
+[all] Đọc thông tin : Cho thông tin sau:
+[all] Quan sát hình : Quan sát hình ảnh sau và trả lời câu hỏi:
+[all] Quan sát biểu đồ : Quan sát biểu đồ sau và trả lời các câu hỏi:
+[all] Quan sát bảng số liệu : Cho bảng số liệu sau:
+[all] Cho bảng số liệu : Cho bảng số liệu sau và nhận xét:
+[all] Cho sơ đồ : Cho sơ đồ sau:
+[all] Cho hình vẽ : Cho hình vẽ sau:
+[all] Cho đoạn trích : Cho đoạn trích sau:
+[all] Căn cứ vào : Căn cứ vào thông tin đã cho, hãy trả lời câu hỏi.
+[all] Dựa vào : Dựa vào kiến thức đã học, hãy trả lời câu hỏi sau.
+[all] Phát biểu sau : Phát biểu sau đây đúng hay sai?
+[all] Có bao nhiêu phát biểu : Có bao nhiêu phát biểu sau đây đúng?
+[all] Nhận định nào : Nhận định nào sau đây chính xác?
+[all] Ý nào sau đây : Ý nào sau đây không đúng?
+[all] Nội dung nào : Nội dung nào sau đây phản ánh đúng nhất?
+[all] Nguyên nhân chủ yếu : Nguyên nhân chủ yếu dẫn đến hiện tượng trên là gì?
+[all] Hệ quả chủ yếu : Hệ quả chủ yếu của hiện tượng trên là gì?
+[all] Mục đích của : Mục đích của hoạt động trên là gì?
+[all] Vai trò của : Vai trò của yếu tố trên là gì?
+[all] Đặc điểm nổi bật : Đặc điểm nổi bật của đối tượng được đề cập là gì?
+[all] Biện pháp quan trọng : Biện pháp quan trọng nhất để giải quyết vấn đề trên là gì?
+[all] Giải pháp phù hợp : Giải pháp nào sau đây phù hợp nhất?
+[all] Ví dụ nào : Ví dụ nào sau đây minh họa cho nội dung trên?
+[all] Trường hợp nào : Trường hợp nào sau đây vận dụng đúng kiến thức đã học?
+[all] Kết luận nào : Kết luận nào sau đây được rút ra từ dữ liệu đã cho?
+[all] Từ thông tin trên : Từ thông tin trên, có thể suy ra điều gì?
+[all] Từ kết quả : Từ kết quả trên, hãy xác định kết luận phù hợp.
+[all] So sánh : So sánh các đối tượng sau theo tiêu chí được nêu.
+[all] Sắp xếp : Sắp xếp các sự kiện hoặc bước sau theo đúng trình tự.
+[all] Ghép cột : Ghép nội dung ở cột A với nội dung phù hợp ở cột B.
+[all] Điền vào chỗ trống : Điền từ hoặc cụm từ thích hợp vào chỗ trống.
+[all] Chọn đáp án đúng : Chọn đáp án đúng nhất.
+[all] Chọn phương án : Chọn phương án trả lời phù hợp nhất.
+[all] Tìm phát biểu sai : Tìm phát biểu sai trong các phát biểu sau.
+[all] Không phải là : Nội dung nào sau đây không phải là đặc điểm của đối tượng đang xét?
+[all] Ngoại trừ : Các phương án sau đều đúng, ngoại trừ:
+[all] Giải thích vì sao : Giải thích vì sao hiện tượng hoặc kết quả trên xảy ra.
+[all] Trình bày : Trình bày nội dung chính của vấn đề được nêu.
+[all] Nêu nhận xét : Nêu nhận xét về số liệu hoặc hiện tượng được cung cấp.
+[all] Tính toán : Dựa vào dữ kiện đã cho, hãy tính giá trị cần tìm.
+[all] Xác định : Xác định đối tượng, đại lượng hoặc kết quả phù hợp.
+[all] Chứng minh : Chứng minh nhận định sau bằng kiến thức đã học.
+[all] Phân tích : Phân tích nguyên nhân, biểu hiện và kết quả của vấn đề.
+[all] Liên hệ thực tế : Liên hệ kiến thức với một tình huống thực tế phù hợp.
+[all] Đúng hay sai : Hãy xác định mỗi nhận định sau là đúng hay sai.
+[all] Trả lời ngắn : Trả lời ngắn gọn câu hỏi sau.
+[all] Tự luận : Hãy trình bày câu trả lời theo yêu cầu sau.
+[math] Bảng biến thiên : Cho bảng biến thiên của hàm số y = f(x) như sau:
+[math] Đồ thị hàm số : Cho đồ thị hàm số y = f(x) như hình vẽ.
+[math] Tiệm cận đứng : Tìm tiệm cận đứng của đồ thị hàm số đã cho.
+[math] Tiệm cận ngang : Tìm tiệm cận ngang của đồ thị hàm số đã cho.
+[math] Tiệm cận xiên : Xác định phương trình tiệm cận xiên của đồ thị hàm số.
+[math] Đạo hàm : Tính đạo hàm của hàm số đã cho.
+[math] Đạo hàm cấp hai : Tính đạo hàm cấp hai của hàm số y = f(x).
+[math] Đạo hàm tại : Tính giá trị đạo hàm của hàm số tại điểm x =
+[math] Đồng biến : Tìm các khoảng đồng biến của hàm số.
+[math] Nghịch biến : Tìm các khoảng nghịch biến của hàm số.
+[math] Cực đại : Tìm điểm cực đại và giá trị cực đại của hàm số.
+[math] Cực tiểu : Tìm điểm cực tiểu và giá trị cực tiểu của hàm số.
+[math] Giá trị lớn nhất : Tìm giá trị lớn nhất của hàm số trên đoạn đã cho.
+[math] Giá trị nhỏ nhất : Tìm giá trị nhỏ nhất của hàm số trên đoạn đã cho.
+[math] Khảo sát hàm số : Khảo sát sự biến thiên và vẽ đồ thị hàm số sau.
+[math] Tiếp tuyến : Viết phương trình tiếp tuyến của đồ thị hàm số tại điểm đã cho.
+[math] Tiếp tuyến song song : Tìm tiếp tuyến của đồ thị hàm số song song với đường thẳng đã cho.
+[math] Tiếp tuyến vuông góc : Tìm tiếp tuyến của đồ thị hàm số vuông góc với đường thẳng đã cho.
+[math] Giao điểm đồ thị : Tìm tọa độ giao điểm của hai đồ thị hàm số.
+[math] Số nghiệm phương trình : Dựa vào đồ thị, xác định số nghiệm của phương trình.
+[math] Phương trình mũ : Giải phương trình mũ sau.
+[math] Bất phương trình mũ : Giải bất phương trình mũ sau.
+[math] Phương trình logarit : Giải phương trình logarit sau.
+[math] Bất phương trình logarit : Giải bất phương trình logarit sau.
+[math] Logarit : Cho biểu thức logarit sau, hãy tính giá trị.
+[math] Lũy thừa : Rút gọn biểu thức lũy thừa sau.
+[math] Cấp số cộng : Cho cấp số cộng có số hạng đầu u₁ và công sai d.
+[math] Cấp số nhân : Cho cấp số nhân có số hạng đầu u₁ và công bội q.
+[math] Tổng cấp số cộng : Tính tổng n số hạng đầu của cấp số cộng.
+[math] Tổng cấp số nhân : Tính tổng n số hạng đầu của cấp số nhân.
+[math] Giới hạn : Tính giới hạn của dãy số hoặc hàm số sau.
+[math] Lim : Tính lim của biểu thức sau.
+[math] Liên tục : Xét tính liên tục của hàm số tại điểm đã cho.
+[math] Nguyên hàm : Tìm nguyên hàm của hàm số sau.
+[math] Tích phân : Tính tích phân xác định sau.
+[math] Diện tích hình phẳng : Tính diện tích hình phẳng giới hạn bởi các đường đã cho.
+[math] Thể tích khối tròn xoay : Tính thể tích khối tròn xoay tạo thành khi quay hình phẳng quanh trục.
+[math] Vectơ : Cho các vectơ a và b, hãy tính các đại lượng được yêu cầu.
+[math] Tích vô hướng : Tính tích vô hướng của hai vectơ.
+[math] Tọa độ vectơ : Trong mặt phẳng tọa độ Oxy, cho các điểm sau.
+[math] Phương trình đường thẳng : Viết phương trình tổng quát của đường thẳng đi qua điểm đã cho.
+[math] Phương trình đường tròn : Viết phương trình đường tròn có tâm và bán kính đã cho.
+[math] Đường tròn : Cho đường tròn có phương trình sau.
+[math] Parabol : Cho parabol có phương trình chính tắc sau.
+[math] Elip : Cho elip có phương trình chính tắc sau.
+[math] Hypebol : Cho hypebol có phương trình chính tắc sau.
+[math] Khoảng cách hai điểm : Tính khoảng cách giữa hai điểm trong mặt phẳng tọa độ.
+[math] Trung điểm : Tìm tọa độ trung điểm của đoạn thẳng.
+[math] Trọng tâm tam giác : Tìm tọa độ trọng tâm của tam giác.
+[math] Góc giữa hai đường thẳng : Tính góc giữa hai đường thẳng đã cho.
+[math] Khoảng cách từ điểm : Tính khoảng cách từ điểm đến đường thẳng.
+[math] Cho hình lăng trụ : Cho hình lăng trụ đứng có đáy là đa giác như hình vẽ.
+[math] Cho hình hộp : Cho hình hộp ABCD.A1B1C1D1 như hình vẽ.
+[math] Cho hình lập phương : Cho hình lập phương ABCD.A1B1C1D1 cạnh a.
+[math] Cho hình chóp đều : Cho hình chóp đều có đáy là đa giác đều cạnh a.
+[math] Thể tích hình chóp : Tính thể tích khối chóp có diện tích đáy và chiều cao đã cho.
+[math] Thể tích hình lăng trụ : Tính thể tích khối lăng trụ có diện tích đáy và chiều cao đã cho.
+[math] Diện tích mặt cầu : Tính diện tích mặt cầu có bán kính R.
+[math] Thể tích khối cầu : Tính thể tích khối cầu có bán kính R.
+[math] Diện tích hình tròn : Diện tích hình tròn được tính theo công thức S = πr².
+[math] Chu vi hình tròn : Chu vi đường tròn bán kính r được tính theo công thức C = 2πr.
+[math] Định lý Pythagore : Áp dụng định lý Pythagore cho tam giác vuông sau.
+[math] Định lý cosin : Áp dụng định lý cosin trong tam giác có các cạnh đã cho.
+[math] Định lý sin : Áp dụng định lý sin để tính cạnh hoặc góc của tam giác.
+[math] Diện tích tam giác : Tính diện tích tam giác theo dữ kiện đã cho.
+[math] Phương trình bậc hai : Giải phương trình bậc hai ax² + bx + c = 0.
+[math] Biệt thức delta : Tính biệt thức Δ = b² − 4ac và xét số nghiệm của phương trình.
+[math] Hệ phương trình : Giải hệ phương trình sau.
+[math] Bất phương trình : Giải bất phương trình sau và biểu diễn tập nghiệm.
+[math] Hệ bất phương trình : Xác định miền nghiệm của hệ bất phương trình.
+[math] Tổ hợp : Tính số cách chọn đối tượng theo yêu cầu.
+[math] Hoán vị : Tính số hoán vị của n phần tử.
+[math] Chỉnh hợp : Tính số chỉnh hợp chập k của n phần tử.
+[math] Tổ hợp chập : Tính số tổ hợp chập k của n phần tử.
+[math] Nhị thức Newton : Khai triển biểu thức bằng công thức nhị thức Newton.
+[math] Xác suất : Tính xác suất của biến cố trong phép thử đã cho.
+[math] Biến cố đối : Tính xác suất của biến cố đối.
+[math] Xác suất có điều kiện : Tính xác suất có điều kiện theo dữ kiện đề bài.
+[math] Biến ngẫu nhiên : Cho biến ngẫu nhiên X có bảng phân phối xác suất như sau.
+[math] Số trung bình : Tính số trung bình của mẫu số liệu.
+[math] Trung vị : Xác định trung vị của mẫu số liệu.
+[math] Mốt : Xác định mốt của mẫu số liệu.
+[math] Phương sai : Tính phương sai của mẫu số liệu.
+[math] Độ lệch chuẩn : Tính độ lệch chuẩn của mẫu số liệu.
+[math] Khoảng biến thiên : Tính khoảng biến thiên của mẫu số liệu.
+[math] Tứ phân vị : Xác định các tứ phân vị của mẫu số liệu.
+[math] Đường thẳng trong không gian : Trong không gian Oxyz, cho đường thẳng có phương trình.
+[math] Mặt phẳng : Trong không gian Oxyz, viết phương trình mặt phẳng đi qua điểm đã cho.
+[math] Mặt cầu : Trong không gian Oxyz, viết phương trình mặt cầu có tâm và bán kính đã cho.
+[math] Tích có hướng : Tính tích có hướng của hai vectơ trong không gian.
+[math] Góc giữa đường thẳng và mặt phẳng : Tính góc giữa đường thẳng và mặt phẳng.
+[math] Khoảng cách hai mặt phẳng : Tính khoảng cách giữa hai mặt phẳng song song.
+[math] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[math] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[math] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[math] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[math] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+[phys] Dao động điều hòa : Một vật dao động điều hòa theo phương trình x = A cos(ωt + φ).
+[phys] Li độ : Li độ của vật dao động điều hòa tại thời điểm t được xác định bởi.
+[phys] Biên độ : Biên độ dao động là độ lệch lớn nhất của vật so với vị trí cân bằng.
+[phys] Chu kì : Chu kì dao động là thời gian để vật thực hiện một dao động toàn phần.
+[phys] Tần số : Tần số dao động là số dao động toàn phần thực hiện trong một giây.
+[phys] Tần số góc : Tần số góc của dao động điều hòa được xác định bởi ω = 2πf.
+[phys] Vận tốc dao động : Tính vận tốc của vật dao động điều hòa tại thời điểm đã cho.
+[phys] Gia tốc dao động : Tính gia tốc của vật dao động điều hòa tại thời điểm đã cho.
+[phys] Con lắc lò xo : Một con lắc lò xo gồm vật nhỏ khối lượng m gắn với lò xo có độ cứng k.
+[phys] Con lắc đơn : Một con lắc đơn có chiều dài l dao động nhỏ tại nơi có gia tốc trọng trường g.
+[phys] Cơ năng dao động : Cơ năng của con lắc lò xo dao động điều hòa được xác định bởi W = 1/2 kA².
+[phys] Lực đàn hồi : Tính độ lớn lực đàn hồi của lò xo khi vật ở vị trí đã cho.
+[phys] Năng lượng : Xác định động năng, thế năng và cơ năng của vật.
+[phys] Sóng âm : Sóng âm là sóng cơ truyền trong các môi trường vật chất.
+[phys] Cường độ âm : Cường độ âm tại một điểm là năng lượng âm truyền qua một đơn vị diện tích trong một đơn vị thời gian.
+[phys] Mức cường độ âm : Tính mức cường độ âm theo công thức L = 10 log(I/I₀).
+[phys] Giao thoa sóng : Hai nguồn kết hợp cùng pha tạo ra hiện tượng giao thoa sóng.
+[phys] Sóng dừng : Một sợi dây có hai đầu cố định xuất hiện sóng dừng.
+[phys] Bước sóng : Bước sóng là quãng đường sóng truyền được trong một chu kì.
+[phys] Tốc độ truyền sóng : Tốc độ truyền sóng được xác định bởi v = λf.
+[phys] Hiệu ứng Doppler : Giải thích sự thay đổi tần số quan sát được do chuyển động tương đối giữa nguồn và người nghe.
+[phys] Dòng điện xoay chiều : Dòng điện xoay chiều có cường độ tức thời biến thiên điều hòa theo thời gian.
+[phys] Điện áp hiệu dụng : Tính giá trị hiệu dụng của điện áp xoay chiều.
+[phys] Cường độ hiệu dụng : Tính cường độ dòng điện hiệu dụng trong mạch.
+[phys] Mạch RLC : Cho mạch điện xoay chiều RLC mắc nối tiếp.
+[phys] Cảm kháng : Cảm kháng của cuộn cảm được xác định bởi ZL = ωL.
+[phys] Dung kháng : Dung kháng của tụ điện được xác định bởi ZC = 1/(ωC).
+[phys] Tổng trở : Tính tổng trở của mạch RLC nối tiếp.
+[phys] Cộng hưởng điện : Xác định điều kiện để mạch RLC xảy ra cộng hưởng điện.
+[phys] Công suất điện xoay chiều : Công suất trung bình của mạch điện xoay chiều được tính bởi P = UI cosφ.
+[phys] Hệ số công suất : Tính hệ số công suất của mạch điện xoay chiều.
+[phys] Máy biến áp : Một máy biến áp lí tưởng có số vòng dây cuộn sơ cấp và thứ cấp lần lượt là.
+[phys] Truyền tải điện năng : Tính công suất hao phí trên đường dây tải điện.
+[phys] Từ trường : Xác định chiều của cảm ứng từ tại điểm đang xét.
+[phys] Lực từ : Một đoạn dây dẫn mang dòng điện đặt trong từ trường đều.
+[phys] Lực Lorentz : Một hạt mang điện chuyển động trong từ trường đều.
+[phys] Cảm ứng điện từ : Mô tả hiện tượng cảm ứng điện từ trong mạch kín.
+[phys] Suất điện động cảm ứng : Tính độ lớn suất điện động cảm ứng theo định luật Faraday.
+[phys] Định luật Lenz : Xác định chiều dòng điện cảm ứng theo định luật Lenz.
+[phys] Điện tích : Tính lực tương tác giữa hai điện tích điểm.
+[phys] Định luật Coulomb : Áp dụng định luật Coulomb để tính lực tương tác giữa hai điện tích.
+[phys] Điện trường : Tính cường độ điện trường do điện tích điểm gây ra.
+[phys] Điện thế : Xác định điện thế tại một điểm trong điện trường.
+[phys] Hiệu điện thế : Tính hiệu điện thế giữa hai điểm.
+[phys] Tụ điện : Một tụ điện có điện dung C được mắc vào nguồn điện có hiệu điện thế U.
+[phys] Năng lượng tụ điện : Tính năng lượng điện trường tích trữ trong tụ điện.
+[phys] Định luật Ohm : Áp dụng định luật Ohm cho đoạn mạch có điện trở R.
+[phys] Điện trở tương đương : Tính điện trở tương đương của các điện trở mắc nối tiếp hoặc song song.
+[phys] Công suất điện : Tính công suất tiêu thụ của thiết bị điện.
+[phys] Công của dòng điện : Tính điện năng tiêu thụ trong khoảng thời gian đã cho.
+[phys] Định luật Joule : Tính nhiệt lượng tỏa ra trên điện trở theo định luật Joule-Lenz.
+[phys] Định luật bảo toàn cơ năng : Áp dụng định luật bảo toàn cơ năng cho vật trong trường hợp đã cho.
+[phys] Định luật II Newton : Một vật chịu tác dụng của hợp lực F và có khối lượng m.
+[phys] Động lượng : Tính động lượng của vật có khối lượng m chuyển động với vận tốc v.
+[phys] Xung lượng : Tính xung lượng của lực tác dụng trong khoảng thời gian Δt.
+[phys] Va chạm : Hai vật xảy ra va chạm, hãy áp dụng định luật bảo toàn động lượng.
+[phys] Công cơ học : Tính công của lực không đổi khi vật dịch chuyển.
+[phys] Công suất cơ học : Tính công suất của lực trong quá trình chuyển động.
+[phys] Áp suất : Tính áp suất do lực tác dụng lên diện tích bề mặt.
+[phys] Lực đẩy Archimedes : Một vật nhúng trong chất lỏng chịu tác dụng của lực đẩy Archimedes.
+[phys] Nhiệt lượng : Tính nhiệt lượng cần cung cấp để làm thay đổi nhiệt độ của vật.
+[phys] Nhiệt nóng chảy : Tính nhiệt lượng cần thiết để làm nóng chảy hoàn toàn chất rắn.
+[phys] Nhiệt hóa hơi : Tính nhiệt lượng cần thiết để hóa hơi chất lỏng ở nhiệt độ sôi.
+[phys] Phương trình trạng thái : Áp dụng phương trình trạng thái khí lí tưởng pV = nRT.
+[phys] Định luật Boyle : Một lượng khí xác định biến đổi đẳng nhiệt.
+[phys] Định luật Charles : Một lượng khí xác định biến đổi đẳng áp.
+[phys] Động năng phân tử : Liên hệ nhiệt độ tuyệt đối với động năng tịnh tiến trung bình của phân tử khí.
+[phys] Phóng xạ : Một mẫu chất phóng xạ có chu kì bán rã T.
+[phys] Chu kì bán rã : Tính số hạt nhân còn lại sau thời gian t.
+[phys] Độ phóng xạ : Tính độ phóng xạ của mẫu chất tại thời điểm đã cho.
+[phys] Phản ứng hạt nhân : Cho phản ứng hạt nhân, hãy xác định các đại lượng còn thiếu.
+[phys] Năng lượng liên kết : Tính năng lượng liên kết của hạt nhân.
+[phys] Quang điện : Hiện tượng quang điện ngoài xảy ra khi ánh sáng chiếu vào kim loại.
+[phys] Thuyết lượng tử : Năng lượng của một photon được xác định bởi ε = hf.
+[phys] Giao thoa ánh sáng : Trong thí nghiệm Young về giao thoa ánh sáng, hai khe cách nhau a.
+[phys] Khoảng vân : Tính khoảng vân trong thí nghiệm giao thoa Young.
+[phys] Thấu kính : Một vật sáng đặt trước thấu kính hội tụ có tiêu cự f.
+[phys] Công thức thấu kính : Áp dụng công thức 1/f = 1/d + 1/d'.
+[phys] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[phys] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[phys] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[phys] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[phys] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+[chem] Cho m gam : Cho m gam chất X tác dụng hoàn toàn với chất Y.
+[chem] Sục khí : Sục từ từ khí X đến dư vào dung dịch Y.
+[chem] Dẫn khí : Dẫn khí X qua dung dịch Y, thu được hiện tượng hoặc sản phẩm.
+[chem] Nhỏ từ từ : Nhỏ từ từ dung dịch X vào dung dịch Y đến khi phản ứng vừa đủ.
+[chem] Thêm dung dịch : Thêm dung dịch X vào dung dịch Y và khuấy đều.
+[chem] Nung nóng : Nung nóng chất rắn X trong điều kiện thích hợp.
+[chem] Điện phân : Điện phân dung dịch X với điện cực trơ, có màng ngăn hoặc không có màng ngăn.
+[chem] Điện phân nóng chảy : Điện phân nóng chảy hợp chất X.
+[chem] Phản ứng nhiệt nhôm : Thực hiện phản ứng nhiệt nhôm hỗn hợp gồm Al và oxit kim loại.
+[chem] Nhiệt phân : Nhiệt phân hoàn toàn muối X, thu được các sản phẩm.
+[chem] Phản ứng tráng bạc : Cho chất X phản ứng với thuốc thử Tollens dư.
+[chem] Tráng bạc : Tiến hành phản ứng tráng bạc với dung dịch chứa chất X.
+[chem] Phản ứng với Na : Cho chất X tác dụng với kim loại Na dư.
+[chem] Phản ứng với NaOH : Cho chất X tác dụng với dung dịch NaOH.
+[chem] Phản ứng với HCl : Cho chất X tác dụng với dung dịch HCl.
+[chem] Phản ứng với H2SO4 : Cho chất X tác dụng với dung dịch H2SO4 loãng hoặc đặc.
+[chem] Phản ứng với brom : Cho chất X tác dụng với dung dịch brom.
+[chem] Làm mất màu : Chất nào sau đây làm mất màu dung dịch brom?
+[chem] Kết tủa : Cho các dung dịch sau lần lượt tác dụng với nhau, xác định kết tủa tạo thành.
+[chem] Khí thoát ra : Xác định chất khí thoát ra trong phản ứng sau.
+[chem] Màu sắc dung dịch : Nêu hiện tượng và sự thay đổi màu sắc của dung dịch.
+[chem] Nhận biết : Bằng phương pháp hóa học, hãy nhận biết các chất sau.
+[chem] Phân biệt : Trình bày phương pháp hóa học để phân biệt các dung dịch.
+[chem] Điều chế : Trong phòng thí nghiệm, có thể điều chế khí X bằng cách nào?
+[chem] Tách chất : Đề xuất phương pháp tách các chất ra khỏi hỗn hợp.
+[chem] Tinh chế : Trình bày phương pháp tinh chế chất X từ hỗn hợp.
+[chem] Công thức phân tử : Xác định công thức phân tử của hợp chất hữu cơ X.
+[chem] Công thức đơn giản nhất : Xác định công thức đơn giản nhất của hợp chất hữu cơ.
+[chem] Công thức cấu tạo : Viết công thức cấu tạo của các đồng phân ứng với công thức phân tử đã cho.
+[chem] Đồng phân : Liệt kê số đồng phân cấu tạo của chất có công thức phân tử.
+[chem] Danh pháp : Gọi tên thay thế của hợp chất có công thức cấu tạo sau.
+[chem] Este : Một este đơn chức, mạch hở có công thức phân tử.
+[chem] Xà phòng hóa : Đun nóng este X với dung dịch NaOH vừa đủ.
+[chem] Chất béo : Thủy phân hoàn toàn chất béo X trong môi trường kiềm.
+[chem] Lipid : Cho chất béo tác dụng với dung dịch kiềm, thu được xà phòng và glixerol.
+[chem] Glucose : Glucose có công thức phân tử C6H12O6.
+[chem] Fructose : Fructose là đồng phân của glucose và có tính chất hóa học đặc trưng.
+[chem] Saccarose : Saccarose có công thức phân tử C12H22O11.
+[chem] Tinh bột : Thủy phân hoàn toàn tinh bột trong môi trường axit hoặc nhờ enzyme.
+[chem] Cellulose : Cellulose là polisaccarit có cấu trúc mạch không phân nhánh.
+[chem] Amin : Cho amin X tác dụng với dung dịch axit.
+[chem] Amino axit : Cho amino axit X tác dụng với dung dịch HCl hoặc NaOH.
+[chem] Peptide : Thủy phân hoàn toàn peptide X trong môi trường thích hợp.
+[chem] Protein : Nêu hiện tượng khi đun nóng hoặc làm biến tính dung dịch protein.
+[chem] Polime : Cho các polime sau, hãy xác định monome tạo thành.
+[chem] Trùng hợp : Viết phương trình phản ứng trùng hợp monome đã cho.
+[chem] Trùng ngưng : Viết phương trình phản ứng trùng ngưng tạo polime.
+[chem] Ankan : Một ankan X có công thức phân tử CnH2n+2.
+[chem] Anken : Một anken X có một liên kết đôi C=C trong phân tử.
+[chem] Ankin : Một ankin X có một liên kết ba C≡C trong phân tử.
+[chem] Benzen : Benzen có công thức phân tử C6H6 và cấu trúc vòng đặc trưng.
+[chem] Ancol : Cho ancol đơn chức X tác dụng với Na.
+[chem] Phenol : Cho phenol tác dụng với dung dịch NaOH hoặc nước brom.
+[chem] Aldehyde : Cho aldehyde X tham gia phản ứng tráng bạc.
+[chem] Xeton : Xác định sản phẩm phản ứng của xeton với chất khử thích hợp.
+[chem] Axit cacboxylic : Cho axit cacboxylic X tác dụng với kim loại, bazơ hoặc muối cacbonat.
+[chem] Axit axetic : Axit axetic có công thức CH3COOH.
+[chem] Kim loại kiềm : Cho kim loại kiềm X tác dụng với nước.
+[chem] Kim loại kiềm thổ : Cho kim loại kiềm thổ X tác dụng với nước hoặc axit.
+[chem] Nhôm : Cho Al tác dụng với dung dịch axit hoặc kiềm.
+[chem] Sắt : Cho Fe tác dụng với dung dịch axit hoặc muối.
+[chem] Oxit : Xác định tính chất hóa học của oxit sau.
+[chem] Axit : Cho các chất sau, xác định chất có tính axit.
+[chem] Bazơ : Cho các chất sau, xác định chất có tính bazơ.
+[chem] Muối : Xác định sản phẩm của phản ứng trao đổi ion trong dung dịch.
+[chem] Phản ứng oxi hóa khử : Xác định số oxi hóa và cân bằng phản ứng oxi hóa – khử.
+[chem] Số oxi hóa : Tính số oxi hóa của nguyên tố được đánh dấu trong hợp chất.
+[chem] Cân bằng phương trình : Cân bằng phương trình hóa học sau.
+[chem] Bảo toàn khối lượng : Áp dụng định luật bảo toàn khối lượng để tính khối lượng chất.
+[chem] Bảo toàn nguyên tố : Áp dụng phương pháp bảo toàn nguyên tố để giải bài toán.
+[chem] Bảo toàn electron : Áp dụng phương pháp bảo toàn electron trong phản ứng oxi hóa – khử.
+[chem] Số mol : Tính số mol của chất từ khối lượng, thể tích hoặc nồng độ.
+[chem] Nồng độ mol : Tính nồng độ mol của dung dịch sau phản ứng.
+[chem] Nồng độ phần trăm : Tính nồng độ phần trăm của dung dịch.
+[chem] Hiệu suất phản ứng : Tính hiệu suất của phản ứng theo lượng sản phẩm thực tế.
+[chem] Thể tích khí : Tính thể tích khí ở điều kiện được nêu trong đề bài.
+[chem] pH : Tính pH của dung dịch axit hoặc bazơ mạnh.
+[chem] Môi trường dung dịch : Xác định môi trường axit, bazơ hoặc trung tính của dung dịch.
+[chem] Tốc độ phản ứng : Phân tích các yếu tố ảnh hưởng đến tốc độ phản ứng hóa học.
+[chem] Cân bằng hóa học : Xét sự chuyển dịch cân bằng khi thay đổi nồng độ, áp suất hoặc nhiệt độ.
+[chem] Nguyên lí Le Chatelier : Vận dụng nguyên lí Le Chatelier để dự đoán chiều chuyển dịch cân bằng.
+[chem] Pin điện hóa : Mô tả quá trình oxi hóa và khử xảy ra tại hai điện cực của pin điện hóa.
+[chem] Thế điện cực : So sánh tính oxi hóa và tính khử dựa vào thế điện cực chuẩn.
+[chem] Ăn mòn kim loại : Phân tích điều kiện và cơ chế ăn mòn kim loại.
+[chem] Hợp kim : Nêu thành phần và ứng dụng của hợp kim được đề cập.
+[chem] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[chem] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[chem] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[chem] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[chem] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+[bio] ADN : Phân tử ADN có cấu trúc xoắn kép gồm hai mạch polinucleotide.
+[bio] ARN : Phân tử ARN được cấu tạo từ các đơn phân là nucleotide.
+[bio] Nhân đôi ADN : Mô tả diễn biến của quá trình nhân đôi ADN.
+[bio] Phiên mã : Trình bày cơ chế phiên mã từ ADN tạo ra ARN.
+[bio] Dịch mã : Trình bày quá trình dịch mã tổng hợp chuỗi polypeptide.
+[bio] Mã di truyền : Mã di truyền có tính đặc hiệu, tính thoái hóa và tính phổ biến.
+[bio] Đột biến gen : Đột biến gen là những biến đổi trong cấu trúc của gen.
+[bio] Đột biến nhiễm sắc thể : Phân biệt đột biến cấu trúc và đột biến số lượng nhiễm sắc thể.
+[bio] Nguyên phân : Mô tả các kì của quá trình nguyên phân.
+[bio] Giảm phân : Mô tả các kì của quá trình giảm phân.
+[bio] So sánh nguyên phân : So sánh nguyên phân và giảm phân về diễn biến và ý nghĩa.
+[bio] Di truyền Mendel : Trình bày quy luật phân li của Mendel.
+[bio] Quy luật phân li : Ở một loài, xét phép lai một cặp tính trạng do một gene quy định.
+[bio] Phân li độc lập : Trình bày nội dung quy luật phân li độc lập của Mendel.
+[bio] Lai một cặp tính trạng : Cho phép lai giữa hai cá thể có kiểu gene đã biết.
+[bio] Lai hai cặp tính trạng : Xét phép lai hai cặp tính trạng phân li độc lập.
+[bio] Kiểu gene : Xác định kiểu gene của cá thể dựa vào kết quả phép lai.
+[bio] Kiểu hình : Xác định tỉ lệ kiểu hình ở đời con.
+[bio] Phả hệ : Dựa vào sơ đồ phả hệ, xác định quy luật di truyền của tính trạng.
+[bio] Di truyền liên kết : Trình bày hiện tượng di truyền liên kết gene.
+[bio] Hoán vị gene : Tính tần số hoán vị gene từ số liệu phép lai.
+[bio] Di truyền giới tính : Trình bày cơ chế xác định giới tính ở loài được nêu.
+[bio] Di truyền ngoài nhân : Nêu đặc điểm của di truyền ngoài nhân.
+[bio] Chọn lọc tự nhiên : Phân tích vai trò của chọn lọc tự nhiên trong tiến hóa.
+[bio] Biến dị di truyền : Phân biệt biến dị di truyền và biến dị không di truyền.
+[bio] Thường biến : Thường biến là những biến đổi kiểu hình phát sinh trong đời cá thể dưới ảnh hưởng của môi trường.
+[bio] Mức phản ứng : Mức phản ứng là tập hợp các kiểu hình của cùng một kiểu gene trong những môi trường khác nhau.
+[bio] Tiến hóa : Trình bày bằng chứng tiến hóa được sử dụng để giải thích nguồn gốc sinh giới.
+[bio] Học thuyết Darwin : Nêu những luận điểm cơ bản trong học thuyết tiến hóa của Darwin.
+[bio] Hình thành loài : Phân tích các con đường hình thành loài mới.
+[bio] Quần thể : Một quần thể sinh vật có cấu trúc di truyền được mô tả như sau.
+[bio] Tần số allele : Tính tần số allele trong quần thể.
+[bio] Cân bằng Hardy-Weinberg : Áp dụng định luật Hardy–Weinberg để xác định tần số kiểu gene.
+[bio] Quần xã : Cho các loài sinh vật cùng sống trong một khu vực xác định.
+[bio] Quan hệ sinh thái : Xác định mối quan hệ giữa các loài trong ví dụ sau.
+[bio] Chuỗi thức ăn : Cho lưới thức ăn của một hệ sinh thái.
+[bio] Lưới thức ăn : Dựa vào lưới thức ăn, xác định bậc dinh dưỡng của loài.
+[bio] Tháp sinh thái : Phân tích tháp số lượng, tháp sinh khối hoặc tháp năng lượng.
+[bio] Diễn thế sinh thái : Phân biệt diễn thế nguyên sinh và diễn thế thứ sinh.
+[bio] Chu trình carbon : Trình bày sự trao đổi carbon giữa sinh vật và môi trường.
+[bio] Chu trình nitơ : Mô tả các quá trình chính trong chu trình nitơ.
+[bio] Quang hợp : Quang hợp là quá trình sử dụng năng lượng ánh sáng để tổng hợp chất hữu cơ.
+[bio] Pha sáng : Trình bày các diễn biến chính của pha sáng trong quang hợp.
+[bio] Chu trình Calvin : Mô tả quá trình cố định CO2 trong chu trình Calvin.
+[bio] Hô hấp tế bào : Hô hấp tế bào là quá trình phân giải chất hữu cơ để giải phóng năng lượng.
+[bio] Đường phân : Đường phân diễn ra ở tế bào chất và tạo ra các sản phẩm nhất định.
+[bio] Chu trình Krebs : Trình bày các sản phẩm chính của chu trình Krebs.
+[bio] Chuỗi truyền electron : Mô tả vai trò của chuỗi truyền electron trong hô hấp tế bào.
+[bio] Enzyme : Enzyme là chất xúc tác sinh học có bản chất chủ yếu là protein.
+[bio] Tốc độ enzyme : Phân tích ảnh hưởng của nhiệt độ, pH và nồng độ cơ chất đến hoạt tính enzyme.
+[bio] Màng sinh chất : Màng sinh chất có cấu trúc khảm động.
+[bio] Vận chuyển thụ động : Phân biệt khuếch tán đơn giản, khuếch tán được hỗ trợ và thẩm thấu.
+[bio] Vận chuyển chủ động : Trình bày cơ chế vận chuyển chủ động qua màng sinh chất.
+[bio] Bào quan : Xác định chức năng của bào quan được mô tả.
+[bio] Ti thể : Ti thể là bào quan tham gia chủ yếu vào quá trình hô hấp tế bào.
+[bio] Lục lạp : Lục lạp là bào quan thực hiện quá trình quang hợp ở thực vật.
+[bio] Tế bào nhân sơ : Nêu đặc điểm cấu tạo cơ bản của tế bào nhân sơ.
+[bio] Tế bào nhân thực : Trình bày các đặc điểm đặc trưng của tế bào nhân thực.
+[bio] Miễn dịch : Phân biệt miễn dịch không đặc hiệu và miễn dịch đặc hiệu.
+[bio] Kháng nguyên : Kháng nguyên là chất có khả năng kích thích đáp ứng miễn dịch.
+[bio] Kháng thể : Kháng thể là protein đặc hiệu do tế bào plasma tạo ra.
+[bio] Homeostasis : Trình bày vai trò của cơ chế cân bằng nội môi ở cơ thể.
+[bio] Điều hòa đường huyết : Mô tả vai trò của insulin và glucagon trong điều hòa đường huyết.
+[bio] Sinh trưởng thực vật : Phân tích vai trò của hormone thực vật đối với sinh trưởng và phát triển.
+[bio] Auxin : Nêu tác động sinh lí chủ yếu của auxin ở thực vật.
+[bio] Hệ thần kinh : Trình bày cấu tạo và chức năng cơ bản của hệ thần kinh.
+[bio] Cung phản xạ : Mô tả đường đi của xung thần kinh trong một cung phản xạ.
+[bio] Tuần hoàn : So sánh hệ tuần hoàn đơn và hệ tuần hoàn kép.
+[bio] Hô hấp ở người : Trình bày quá trình trao đổi khí ở cơ quan hô hấp.
+[bio] Tiêu hóa : Mô tả quá trình tiêu hóa thức ăn ở người.
+[bio] Bài tiết : Nêu vai trò của thận trong quá trình bài tiết và điều hòa nội môi.
+[bio] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[bio] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[bio] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[bio] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[bio] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+[hist] Sau Chiến tranh thế giới thứ hai : Sau Chiến tranh thế giới thứ hai, trật tự thế giới có những biến đổi quan trọng.
+[hist] Sau năm 1945 : Tình hình thế giới sau năm 1945 có những đặc điểm nổi bật nào?
+[hist] Chiến tranh lạnh : Chiến tranh lạnh là trạng thái đối đầu căng thẳng giữa hai phe sau Chiến tranh thế giới thứ hai.
+[hist] Trật tự hai cực : Trình bày sự hình thành và tồn tại của trật tự thế giới hai cực Ianta.
+[hist] Liên hợp quốc : Nêu mục đích và nguyên tắc hoạt động cơ bản của Liên hợp quốc.
+[hist] Phong trào giải phóng dân tộc : Phân tích những nhân tố thúc đẩy phong trào giải phóng dân tộc sau năm 1945.
+[hist] Đông Nam Á : Trình bày quá trình giành độc lập của các quốc gia Đông Nam Á.
+[hist] ASEAN : Nêu hoàn cảnh ra đời, mục tiêu và quá trình phát triển của ASEAN.
+[hist] Trung Quốc năm 1949 : Nước Cộng hòa Nhân dân Trung Hoa ra đời năm 1949 có ý nghĩa như thế nào?
+[hist] Ấn Độ : Trình bày những nét chính về cuộc đấu tranh giành độc lập của Ấn Độ.
+[hist] Cách mạng Cuba : Nêu nguyên nhân thắng lợi và ý nghĩa lịch sử của cách mạng Cuba.
+[hist] Cách mạng tháng Tám : Trình bày thời cơ, diễn biến chính và ý nghĩa của Cách mạng tháng Tám năm 1945.
+[hist] Tổng khởi nghĩa : Phân tích những điều kiện dẫn tới Tổng khởi nghĩa tháng Tám năm 1945.
+[hist] Tuyên ngôn độc lập : Ngày 2/9/1945, Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn Độc lập.
+[hist] Nước Việt Nam Dân chủ Cộng hòa : Nêu những khó khăn của nước Việt Nam Dân chủ Cộng hòa sau ngày thành lập.
+[hist] Toàn quốc kháng chiến : Trình bày nguyên nhân và đường lối kháng chiến toàn quốc chống thực dân Pháp.
+[hist] Chiến dịch Việt Bắc : Nêu mục tiêu và kết quả của chiến dịch Việt Bắc thu – đông năm 1947.
+[hist] Chiến dịch Biên giới : Trình bày hoàn cảnh, diễn biến và ý nghĩa của chiến dịch Biên giới thu – đông năm 1950.
+[hist] Điện Biên Phủ : Phân tích ý nghĩa lịch sử của chiến thắng Điện Biên Phủ năm 1954.
+[hist] Hiệp định Giơ-ne-vơ : Nêu nội dung cơ bản và ý nghĩa của Hiệp định Giơ-ne-vơ năm 1954 về Đông Dương.
+[hist] Sau Hiệp định Giơ-ne-vơ : Một trong những đặc điểm nổi bật của tình hình nước ta sau Hiệp định Giơ-ne-vơ năm 1954 là gì?
+[hist] Phong trào Đồng khởi : Trình bày nguyên nhân, diễn biến và ý nghĩa của phong trào Đồng khởi.
+[hist] Chiến tranh đặc biệt : Nêu âm mưu và thủ đoạn của chiến lược Chiến tranh đặc biệt.
+[hist] Chiến tranh cục bộ : Phân tích đặc điểm của chiến lược Chiến tranh cục bộ của Mỹ ở miền Nam Việt Nam.
+[hist] Việt Nam hóa chiến tranh : Trình bày nội dung chính của chiến lược Việt Nam hóa chiến tranh.
+[hist] Tổng tiến công Tết Mậu Thân : Nêu hoàn cảnh và tác động của cuộc Tổng tiến công và nổi dậy Xuân Mậu Thân 1968.
+[hist] Hiệp định Paris : Trình bày nội dung cơ bản và ý nghĩa của Hiệp định Paris năm 1973.
+[hist] Đại thắng mùa Xuân : Nêu diễn biến chính của cuộc Tổng tiến công và nổi dậy mùa Xuân năm 1975.
+[hist] Chiến dịch Hồ Chí Minh : Trình bày ý nghĩa lịch sử của chiến dịch Hồ Chí Minh.
+[hist] Thống nhất đất nước : Nêu những nhiệm vụ cơ bản của Việt Nam sau năm 1975.
+[hist] Đổi mới năm 1986 : Trình bày hoàn cảnh lịch sử và nội dung đường lối Đổi mới được đề ra năm 1986.
+[hist] Công cuộc Đổi mới : Phân tích những thành tựu và hạn chế của công cuộc Đổi mới ở Việt Nam.
+[hist] Bảo vệ chủ quyền : Trình bày những hoạt động đấu tranh bảo vệ chủ quyền biển đảo của Việt Nam.
+[hist] Lịch sử địa phương : Nêu một sự kiện hoặc nhân vật tiêu biểu trong lịch sử địa phương.
+[hist] Nguyên nhân thắng lợi : Phân tích nguyên nhân thắng lợi của cuộc kháng chiến được đề cập.
+[hist] Ý nghĩa lịch sử : Phân tích ý nghĩa lịch sử của sự kiện được nêu.
+[hist] Bài học kinh nghiệm : Rút ra bài học kinh nghiệm từ sự kiện lịch sử trên.
+[hist] So sánh hai chiến dịch : So sánh điểm giống và khác nhau giữa hai chiến dịch lịch sử.
+[hist] Niên đại : Xác định mốc thời gian của sự kiện lịch sử sau.
+[hist] Trình tự sự kiện : Sắp xếp các sự kiện lịch sử theo trình tự thời gian.
+[hist] Nhân vật lịch sử : Nhân vật lịch sử nào gắn liền với sự kiện được mô tả?
+[hist] Phong trào Cần Vương : Trình bày bối cảnh, diễn biến và ý nghĩa của phong trào Cần Vương.
+[hist] Khởi nghĩa Yên Thế : Nêu đặc điểm và ý nghĩa của cuộc khởi nghĩa Yên Thế.
+[hist] Phong trào yêu nước đầu thế kỉ XX : So sánh khuynh hướng cứu nước đầu thế kỉ XX ở Việt Nam.
+[hist] Đảng Cộng sản Việt Nam : Trình bày hoàn cảnh và ý nghĩa của sự ra đời Đảng Cộng sản Việt Nam.
+[hist] Xô viết Nghệ Tĩnh : Nêu những biểu hiện chính quyền cách mạng trong phong trào Xô viết Nghệ Tĩnh.
+[hist] Mặt trận Việt Minh : Nêu vai trò của Mặt trận Việt Minh trong thắng lợi của Cách mạng tháng Tám.
+[hist] Lịch sử thế giới cổ đại : Trình bày thành tựu văn hóa tiêu biểu của một nền văn minh cổ đại.
+[hist] Cách mạng công nghiệp : Phân tích tác động của các cuộc cách mạng công nghiệp đối với xã hội.
+[hist] Cách mạng tư sản : Nêu nguyên nhân, diễn biến và ý nghĩa của cuộc cách mạng tư sản được đề cập.
+[hist] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[hist] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[hist] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[hist] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[hist] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+[geo] Dựa vào Atlat : Dựa vào Atlat Địa lí Việt Nam, hãy xác định và nhận xét đối tượng được nêu.
+[geo] Dựa vào bản đồ : Dựa vào bản đồ, xác định vị trí và phạm vi phân bố của đối tượng.
+[geo] Cho bảng số liệu : Cho bảng số liệu về tình hình phát triển kinh tế - xã hội sau đây.
+[geo] Nhận xét biểu đồ : Nhận xét sự thay đổi của đối tượng qua các năm trên biểu đồ.
+[geo] Vẽ biểu đồ : Lựa chọn dạng biểu đồ thích hợp nhất để thể hiện số liệu đã cho.
+[geo] Tính mật độ dân số : Tính mật độ dân số từ số dân và diện tích đã cho.
+[geo] Tính tỉ trọng : Tính tỉ trọng của thành phần trong tổng thể.
+[geo] Tính tốc độ tăng trưởng : Tính tốc độ tăng trưởng của đối tượng qua các năm.
+[geo] Tính bình quân : Tính giá trị bình quân đầu người từ số liệu đã cho.
+[geo] Cơ cấu : Phân tích sự chuyển dịch cơ cấu của đối tượng qua thời gian.
+[geo] Phân bố : Trình bày sự phân bố của đối tượng trên lãnh thổ.
+[geo] Vị trí địa lí : Phân tích ảnh hưởng của vị trí địa lí đến phát triển kinh tế - xã hội.
+[geo] Phạm vi lãnh thổ : Xác định phạm vi lãnh thổ của khu vực được đề cập.
+[geo] Địa hình : Nêu đặc điểm địa hình của khu vực được mô tả.
+[geo] Khí hậu : Phân tích đặc điểm khí hậu và ảnh hưởng đến sản xuất, đời sống.
+[geo] Nhiệt độ trung bình : Dựa vào bảng số liệu, xác định nhiệt độ trung bình của địa điểm.
+[geo] Lượng mưa : Nhận xét chế độ mưa của địa điểm dựa vào số liệu.
+[geo] Sông ngòi : Trình bày đặc điểm mạng lưới sông ngòi của khu vực.
+[geo] Đất : Nêu đặc điểm và sự phân bố các nhóm đất chính.
+[geo] Sinh vật : Trình bày đặc điểm tài nguyên sinh vật và vấn đề bảo tồn.
+[geo] Khoáng sản : Nêu sự phân bố và vai trò của các loại khoáng sản.
+[geo] Biển đảo : Phân tích tiềm năng và những vấn đề đặt ra đối với kinh tế biển.
+[geo] Dân số : Phân tích đặc điểm dân số và tác động đến phát triển kinh tế - xã hội.
+[geo] Gia tăng dân số : Nhận xét tình hình gia tăng dân số qua các giai đoạn.
+[geo] Cơ cấu dân số : Phân tích cơ cấu dân số theo tuổi hoặc giới tính.
+[geo] Đô thị hóa : Trình bày đặc điểm và tác động của quá trình đô thị hóa.
+[geo] Lao động : Phân tích đặc điểm nguồn lao động và việc sử dụng lao động.
+[geo] Việc làm : Nêu những vấn đề về việc làm và giải pháp giải quyết.
+[geo] Nông nghiệp : Phân tích điều kiện và tình hình phát triển ngành nông nghiệp.
+[geo] Trồng trọt : Trình bày tình hình phát triển và phân bố ngành trồng trọt.
+[geo] Chăn nuôi : Phân tích điều kiện phát triển ngành chăn nuôi.
+[geo] Lâm nghiệp : Nêu vai trò và tình hình phát triển ngành lâm nghiệp.
+[geo] Thủy sản : Phân tích điều kiện phát triển và phân bố ngành thủy sản.
+[geo] Công nghiệp : Trình bày cơ cấu và sự phân bố các ngành công nghiệp.
+[geo] Năng lượng : Phân tích vai trò và tình hình phát triển ngành năng lượng.
+[geo] Dịch vụ : Nêu vai trò của ngành dịch vụ trong nền kinh tế.
+[geo] Giao thông vận tải : Phân tích vai trò và tình hình phát triển giao thông vận tải.
+[geo] Thương mại : Trình bày tình hình phát triển nội thương và ngoại thương.
+[geo] Du lịch : Phân tích tài nguyên và tình hình phát triển du lịch của khu vực.
+[geo] Vùng kinh tế : Trình bày thế mạnh và hạn chế của vùng kinh tế được đề cập.
+[geo] Đông Nam Bộ : Phân tích thế mạnh phát triển kinh tế của vùng Đông Nam Bộ.
+[geo] Đồng bằng sông Cửu Long : Nêu những vấn đề nổi bật trong phát triển kinh tế và môi trường ở Đồng bằng sông Cửu Long.
+[geo] Đồng bằng sông Hồng : Phân tích thế mạnh và hạn chế của Đồng bằng sông Hồng.
+[geo] Tây Nguyên : Trình bày thế mạnh phát triển cây công nghiệp lâu năm ở Tây Nguyên.
+[geo] Trung du miền núi Bắc Bộ : Phân tích thế mạnh về khoáng sản và thủy điện của vùng.
+[geo] Bắc Trung Bộ : Nêu các thế mạnh và khó khăn trong phát triển kinh tế Bắc Trung Bộ.
+[geo] Duyên hải Nam Trung Bộ : Phân tích thế mạnh kinh tế biển của Duyên hải Nam Trung Bộ.
+[geo] Toàn cầu hóa : Trình bày biểu hiện và tác động của toàn cầu hóa kinh tế.
+[geo] Khu vực hóa : Phân tích biểu hiện của xu hướng khu vực hóa kinh tế.
+[geo] Liên minh châu Âu : Nêu mục tiêu và một số biểu hiện liên kết của Liên minh châu Âu.
+[geo] ASEAN địa lí : Trình bày những thuận lợi và thách thức của ASEAN trong hợp tác khu vực.
+[geo] Biến đổi khí hậu : Phân tích nguyên nhân, biểu hiện và tác động của biến đổi khí hậu.
+[geo] Thiên tai : Nêu các giải pháp phòng chống và giảm nhẹ thiệt hại do thiên tai.
+[geo] Phát triển bền vững : Trình bày ý nghĩa của phát triển bền vững trong khai thác tài nguyên.
+[geo] Môi trường : Phân tích nguyên nhân và giải pháp cho vấn đề môi trường được nêu.
+[geo] Tài nguyên thiên nhiên : Đánh giá hiện trạng khai thác và sử dụng tài nguyên thiên nhiên.
+[geo] Vị trí trên lược đồ : Xác định vị trí địa lí của địa điểm được đánh dấu trên lược đồ.
+[geo] So sánh vùng : So sánh điều kiện tự nhiên và thế mạnh kinh tế của hai vùng.
+[geo] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[geo] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[geo] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[geo] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[geo] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+[eng] Choose the word : Choose the word whose underlined part is pronounced differently from the others.
+[eng] Choose the word with : Choose the word with a different stress pattern from the others.
+[eng] Choose the best answer : Choose the best answer to complete each sentence.
+[eng] Choose the correct option : Choose the correct option A, B, C, or D.
+[eng] Choose the word that : Choose the word that best completes the sentence.
+[eng] Choose the phrase : Choose the phrase that best completes the sentence.
+[eng] Fill in the blank : Fill in each blank with the correct form of the word in brackets.
+[eng] Complete the sentence : Complete the sentence using the word or phrase given.
+[eng] Rewrite the sentence : Rewrite the sentence without changing its meaning.
+[eng] Find the mistake : Find the underlined part that needs correction.
+[eng] Identify the error : Identify the error in the following sentence.
+[eng] Closest in meaning : Choose the word or phrase closest in meaning to the underlined word.
+[eng] Opposite in meaning : Choose the word or phrase opposite in meaning to the underlined word.
+[eng] Synonym : Choose the synonym of the underlined word.
+[eng] Antonym : Choose the antonym of the underlined word.
+[eng] Read the passage : Read the following passage and choose the best answer to each question.
+[eng] According to the passage : According to the passage, which of the following is true?
+[eng] The passage is mainly about : The passage is mainly about which of the following?
+[eng] What can be inferred : What can be inferred from the passage?
+[eng] The word refers to : The word in the passage refers to.
+[eng] The word means : The word in the passage is closest in meaning to.
+[eng] Which title : Which of the following would be the best title for the passage?
+[eng] Which is NOT mentioned : Which of the following is NOT mentioned in the passage?
+[eng] Put the sentences : Put the sentences in the correct order to make a meaningful paragraph.
+[eng] Arrange the sentences : Arrange the sentences to make a coherent conversation.
+[eng] Choose the response : Choose the most appropriate response to complete the conversation.
+[eng] Conversation : Complete the following conversation with the appropriate expressions.
+[eng] Reported speech : Rewrite the sentence in reported speech.
+[eng] Passive voice : Change the sentence into the passive voice.
+[eng] Conditional sentence : Complete the conditional sentence with the correct verb forms.
+[eng] Relative clause : Combine the sentences using a suitable relative pronoun.
+[eng] Gerund : Choose the correct gerund form to complete the sentence.
+[eng] Infinitive : Choose the correct infinitive form to complete the sentence.
+[eng] Tenses : Choose the correct tense of the verb in brackets.
+[eng] Present simple : Complete the sentence using the present simple tense.
+[eng] Present continuous : Complete the sentence using the present continuous tense.
+[eng] Present perfect : Complete the sentence using the present perfect tense.
+[eng] Past simple : Complete the sentence using the past simple tense.
+[eng] Past continuous : Complete the sentence using the past continuous tense.
+[eng] Past perfect : Complete the sentence using the past perfect tense.
+[eng] Future simple : Complete the sentence using the future simple tense.
+[eng] Be going to : Complete the sentence using be going to.
+[eng] Modal verbs : Choose the modal verb that best completes the sentence.
+[eng] Articles : Choose the correct article: a, an, the, or no article.
+[eng] Prepositions : Choose the correct preposition to complete the sentence.
+[eng] Conjunctions : Choose the conjunction that best connects the clauses.
+[eng] Word formation : Use the correct form of the word in brackets.
+[eng] Comparatives : Complete the sentence using the comparative form.
+[eng] Superlatives : Complete the sentence using the superlative form.
+[eng] Question tag : Choose the correct question tag.
+[eng] Phrasal verb : Choose the phrasal verb that best completes the sentence.
+[eng] Collocation : Choose the correct collocation to complete the sentence.
+[eng] Vocabulary : Choose the word that has the closest meaning in the context.
+[eng] Environment : Read the text about the environment and answer the questions.
+[eng] Education : Read the text about education and answer the questions.
+[eng] Technology : Read the text about technology and answer the questions.
+[eng] Health : Read the text about health and healthy habits.
+[eng] Culture : Read the text about culture and traditions.
+[eng] Travel : Read the text about travelling and tourism.
+[eng] Communication : Read the text about communication in modern life.
+[eng] Global warming : Read the text about global warming and its effects.
+[eng] Job interview : Complete the dialogue in a job interview.
+[eng] Email : Read the email and choose the correct answer.
+[eng] Notice : Read the notice and choose the correct answer.
+[eng] Advertisement : Read the advertisement and answer the questions.
+[eng] Cloze test : Read the passage and choose the option that best fits each blank.
+[eng] Sentence transformation : Choose the sentence that has the closest meaning to the given one.
+[eng] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[eng] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[eng] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[eng] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[eng] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+[lit] Đọc hiểu : Đọc văn bản sau và thực hiện các yêu cầu:
+[lit] Đọc đoạn thơ : Đọc đoạn thơ sau và trả lời các câu hỏi.
+[lit] Đọc đoạn văn : Đọc đoạn văn sau và trả lời các câu hỏi.
+[lit] Xác định thể thơ : Xác định thể thơ được sử dụng trong đoạn trích.
+[lit] Phương thức biểu đạt : Xác định phương thức biểu đạt chính của văn bản.
+[lit] Phong cách ngôn ngữ : Xác định phong cách ngôn ngữ của văn bản.
+[lit] Thao tác lập luận : Xác định thao tác lập luận được sử dụng trong đoạn văn.
+[lit] Ngôi kể : Xác định ngôi kể trong văn bản tự sự.
+[lit] Điểm nhìn trần thuật : Xác định điểm nhìn trần thuật được sử dụng trong đoạn trích.
+[lit] Nhân vật trữ tình : Xác định nhân vật trữ tình trong đoạn thơ.
+[lit] Chủ thể trữ tình : Chỉ ra chủ thể trữ tình và cảm xúc chủ đạo của đoạn thơ.
+[lit] Nội dung chính : Nêu nội dung chính của đoạn trích.
+[lit] Chủ đề : Xác định chủ đề của văn bản.
+[lit] Thông điệp : Thông điệp có ý nghĩa nhất mà anh/chị rút ra từ văn bản là gì?
+[lit] Nhan đề : Nhận xét về ý nghĩa của nhan đề văn bản.
+[lit] Từ ngữ : Chỉ ra từ ngữ hoặc hình ảnh có ý nghĩa nổi bật trong đoạn trích.
+[lit] Biện pháp tu từ : Xác định và nêu tác dụng của biện pháp tu từ được sử dụng.
+[lit] So sánh : Phân tích tác dụng của biện pháp tu từ so sánh trong câu thơ.
+[lit] Ẩn dụ : Chỉ ra hình ảnh ẩn dụ và phân tích ý nghĩa.
+[lit] Hoán dụ : Nêu tác dụng của biện pháp hoán dụ trong đoạn văn.
+[lit] Nhân hóa : Phân tích hiệu quả biểu đạt của biện pháp nhân hóa.
+[lit] Điệp từ : Chỉ ra phép điệp từ hoặc điệp ngữ và tác dụng.
+[lit] Đối lập : Phân tích tác dụng của thủ pháp tương phản, đối lập.
+[lit] Liệt kê : Nêu hiệu quả của phép liệt kê trong văn bản.
+[lit] Câu hỏi tu từ : Phân tích tác dụng của câu hỏi tu từ.
+[lit] Hình ảnh thơ : Phân tích ý nghĩa của hình ảnh thơ được sử dụng.
+[lit] Mạch cảm xúc : Nhận xét về sự vận động của mạch cảm xúc trong đoạn thơ.
+[lit] Giọng điệu : Nhận xét giọng điệu của đoạn trích.
+[lit] Cảm hứng chủ đạo : Xác định cảm hứng chủ đạo của tác phẩm.
+[lit] Tình cảm tác giả : Nhận xét tình cảm, thái độ của tác giả được thể hiện.
+[lit] Từ láy : Phân tích giá trị biểu cảm của từ láy trong câu văn.
+[lit] Từ Hán Việt : Giải thích nghĩa của từ Hán Việt được sử dụng trong văn bản.
+[lit] Nghĩa của từ : Giải thích nghĩa của từ hoặc cụm từ trong ngữ cảnh.
+[lit] Liên kết câu : Chỉ ra phép liên kết được sử dụng giữa các câu.
+[lit] Phép thế : Xác định phép thế trong đoạn văn.
+[lit] Phép nối : Xác định phương tiện liên kết bằng phép nối.
+[lit] Lỗi diễn đạt : Chỉ ra lỗi diễn đạt và đề xuất cách sửa.
+[lit] Viết đoạn văn : Viết đoạn văn nghị luận khoảng 200 chữ về vấn đề được nêu.
+[lit] Nghị luận xã hội : Trình bày suy nghĩ của anh/chị về vấn đề xã hội được gợi ra từ văn bản.
+[lit] Nghị luận văn học : Phân tích đoạn trích để làm rõ nội dung và nghệ thuật của tác phẩm.
+[lit] Phân tích nhân vật : Phân tích nhân vật trong tác phẩm văn học.
+[lit] Phân tích tình huống truyện : Phân tích ý nghĩa của tình huống truyện.
+[lit] Giá trị hiện thực : Làm rõ giá trị hiện thực được thể hiện trong tác phẩm.
+[lit] Giá trị nhân đạo : Phân tích giá trị nhân đạo của tác phẩm.
+[lit] Giá trị nghệ thuật : Nhận xét những đặc sắc nghệ thuật của đoạn trích.
+[lit] So sánh tác phẩm : So sánh hai đoạn trích hoặc hai nhân vật trong các tác phẩm.
+[lit] Liên hệ tác phẩm : Liên hệ với một tác phẩm khác có cùng chủ đề.
+[lit] Mở bài : Viết mở bài cho đề nghị luận văn học sau.
+[lit] Kết bài : Viết kết bài cho đề nghị luận sau.
+[lit] Dàn ý : Lập dàn ý chi tiết cho đề văn sau.
+[lit] Luận điểm : Xác định các luận điểm chính cần triển khai trong bài viết.
+[lit] Dẫn chứng : Lựa chọn và phân tích dẫn chứng phù hợp để làm sáng tỏ luận điểm.
+[lit] Phong cách tác giả : Nhận xét nét đặc sắc trong phong cách nghệ thuật của tác giả.
+[lit] Bối cảnh sáng tác : Trình bày hoàn cảnh sáng tác và ý nghĩa của bối cảnh đối với tác phẩm.
+[lit] Tóm tắt tác phẩm : Tóm tắt nội dung chính của tác phẩm.
+[lit] Văn bản nghị luận : Xác định luận đề, luận điểm và lí lẽ trong văn bản nghị luận.
+[lit] Văn bản thông tin : Xác định thông tin chính và cách triển khai thông tin của văn bản.
+[lit] Chính tả : Phát hiện và sửa lỗi chính tả trong câu sau.
+[lit] Ngữ pháp : Phân tích cấu tạo ngữ pháp của câu.
+[lit] Câu đặc biệt : Xác định câu đặc biệt và nêu tác dụng.
+[lit] Thành phần biệt lập : Xác định thành phần biệt lập trong câu.
+[lit] Phong cách ngôn ngữ nghệ thuật : Nêu đặc điểm ngôn ngữ nghệ thuật được thể hiện trong đoạn trích.
+[lit] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[lit] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[lit] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[lit] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[lit] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+[tin] Thuật toán : Cho thuật toán sau, hãy xác định kết quả đầu ra.
+[tin] Mô tả thuật toán : Mô tả các bước của thuật toán để giải quyết bài toán.
+[tin] Sơ đồ khối : Quan sát sơ đồ khối và xác định chức năng của thuật toán.
+[tin] Mã giả : Cho đoạn mã giả sau, hãy xác định kết quả thực hiện.
+[tin] Chương trình : Cho chương trình sau và cho biết màn hình hiển thị gì.
+[tin] Biến : Trong chương trình, biến được sử dụng để lưu trữ dữ liệu.
+[tin] Kiểu dữ liệu : Xác định kiểu dữ liệu phù hợp cho các biến trong chương trình.
+[tin] Hằng : Phân biệt biến và hằng trong lập trình.
+[tin] Toán tử : Xác định kết quả của biểu thức sử dụng các toán tử đã cho.
+[tin] Biểu thức logic : Đánh giá giá trị đúng hoặc sai của biểu thức logic.
+[tin] Câu lệnh gán : Cho câu lệnh gán sau, xác định giá trị của biến sau khi thực hiện.
+[tin] Câu lệnh điều kiện : Phân tích hoạt động của câu lệnh điều kiện trong chương trình.
+[tin] If else : Cho đoạn chương trình sử dụng cấu trúc if-else.
+[tin] Vòng lặp for : Xác định số lần lặp và kết quả của vòng lặp for.
+[tin] Vòng lặp while : Phân tích điều kiện dừng của vòng lặp while.
+[tin] Vòng lặp lồng nhau : Cho đoạn chương trình có vòng lặp lồng nhau.
+[tin] Hàm : Xác định chức năng và giá trị trả về của hàm.
+[tin] Tham số : Phân biệt tham số và đối số trong lời gọi hàm.
+[tin] Mảng : Cho mảng một chiều gồm các phần tử sau.
+[tin] Danh sách : Thực hiện các thao tác thêm, xóa hoặc cập nhật phần tử trong danh sách.
+[tin] Chuỗi : Cho xâu kí tự, hãy xác định kết quả của các thao tác xử lí xâu.
+[tin] Tìm kiếm tuần tự : Mô tả thuật toán tìm kiếm tuần tự trên dãy số.
+[tin] Tìm kiếm nhị phân : Nêu điều kiện áp dụng và cách hoạt động của tìm kiếm nhị phân.
+[tin] Sắp xếp nổi bọt : Mô tả các lượt đổi chỗ của thuật toán sắp xếp nổi bọt.
+[tin] Sắp xếp chọn : Phân tích cách hoạt động của thuật toán sắp xếp chọn.
+[tin] Độ phức tạp : So sánh độ phức tạp thời gian của các thuật toán.
+[tin] Cơ sở dữ liệu : Cơ sở dữ liệu là tập hợp dữ liệu có liên quan, được tổ chức để khai thác.
+[tin] Hệ quản trị cơ sở dữ liệu : Nêu chức năng của hệ quản trị cơ sở dữ liệu.
+[tin] Bảng dữ liệu : Cho bảng dữ liệu gồm các trường và bản ghi sau.
+[tin] Khóa chính : Xác định khóa chính phù hợp cho bảng dữ liệu.
+[tin] Khóa ngoại : Giải thích vai trò của khóa ngoại trong cơ sở dữ liệu quan hệ.
+[tin] Truy vấn SQL : Cho câu lệnh SQL sau, xác định dữ liệu được truy xuất.
+[tin] SELECT : Sử dụng câu lệnh SELECT để truy vấn dữ liệu từ bảng.
+[tin] WHERE : Sử dụng mệnh đề WHERE để lọc các bản ghi thỏa mãn điều kiện.
+[tin] JOIN : Cho hai bảng có liên kết, hãy viết truy vấn kết nối dữ liệu.
+[tin] Mạng máy tính : Trình bày khái niệm và lợi ích của mạng máy tính.
+[tin] LAN : Mạng LAN là mạng máy tính có phạm vi kết nối cục bộ.
+[tin] WAN : Phân biệt mạng LAN và WAN.
+[tin] Địa chỉ IP : Xác định vai trò của địa chỉ IP trong mạng máy tính.
+[tin] DNS : Trình bày chức năng của hệ thống phân giải tên miền DNS.
+[tin] HTTP : Nêu chức năng của giao thức HTTP trong hoạt động web.
+[tin] HTTPS : Giải thích vai trò của HTTPS trong bảo vệ dữ liệu truyền tải.
+[tin] Internet : Nêu các lợi ích và rủi ro khi sử dụng Internet.
+[tin] An toàn thông tin : Đề xuất biện pháp bảo vệ thông tin cá nhân trên môi trường số.
+[tin] Mật khẩu mạnh : Đặc điểm nào giúp tạo nên một mật khẩu mạnh và an toàn?
+[tin] Mã độc : Phân biệt virus, sâu máy tính và phần mềm gián điệp.
+[tin] Lừa đảo trực tuyến : Nhận diện dấu hiệu của một tình huống lừa đảo trực tuyến.
+[tin] Bản quyền phần mềm : Nêu ý nghĩa của việc tôn trọng bản quyền phần mềm.
+[tin] Trí tuệ nhân tạo : Trình bày một số ứng dụng và hạn chế của trí tuệ nhân tạo.
+[tin] Học máy : Giải thích khái niệm học máy và ví dụ ứng dụng.
+[tin] Dữ liệu lớn : Nêu đặc điểm và ứng dụng của dữ liệu lớn.
+[tin] HTML : Cho đoạn mã HTML sau, hãy xác định cấu trúc và nội dung hiển thị.
+[tin] Thẻ HTML : Nêu chức năng của các thẻ HTML được sử dụng.
+[tin] CSS : Cho đoạn mã CSS sau, xác định quy tắc định dạng được áp dụng.
+[tin] JavaScript : Cho đoạn mã JavaScript sau, xác định kết quả thực hiện.
+[tin] Python : Cho đoạn mã Python sau, hãy xác định kết quả đầu ra.
+[tin] Scratch : Quan sát các khối lệnh Scratch và xác định hành động của nhân vật.
+[tin] Hệ điều hành : Nêu vai trò của hệ điều hành đối với máy tính.
+[tin] Tệp và thư mục : Thực hiện các thao tác quản lí tệp và thư mục theo yêu cầu.
+[tin] Mã hóa : Phân biệt mã hóa dữ liệu và nén dữ liệu.
+[tin] Số nhị phân : Chuyển đổi số nhị phân đã cho sang hệ thập phân.
+[tin] Hệ thập lục phân : Chuyển đổi số giữa hệ nhị phân và hệ thập lục phân.
+[tin] Đơn vị thông tin : Đổi đơn vị dung lượng lưu trữ dữ liệu theo yêu cầu.
+[tin] Số hóa : Giải thích vai trò của số hóa trong đời sống và học tập.
+[tin] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[tin] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[tin] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[tin] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[tin] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+[tech] Bản vẽ kĩ thuật : Đọc bản vẽ kĩ thuật sau và trả lời các câu hỏi.
+[tech] Hình chiếu : Quan sát vật thể và xác định các hình chiếu vuông góc.
+[tech] Hình chiếu đứng : Xác định hình chiếu đứng của vật thể.
+[tech] Hình chiếu bằng : Xác định hình chiếu bằng của vật thể.
+[tech] Hình chiếu cạnh : Xác định hình chiếu cạnh của vật thể.
+[tech] Tỉ lệ bản vẽ : Xác định kích thước thực tế từ tỉ lệ bản vẽ.
+[tech] Mặt cắt : Phân biệt mặt cắt và hình cắt trong bản vẽ kĩ thuật.
+[tech] Ren : Đọc kí hiệu ren trên bản vẽ kĩ thuật.
+[tech] Dung sai : Giải thích ý nghĩa của dung sai kích thước.
+[tech] Vật liệu cơ khí : Phân loại vật liệu cơ khí theo tính chất và ứng dụng.
+[tech] Gang và thép : So sánh thành phần và tính chất cơ bản của gang và thép.
+[tech] Kim loại màu : Nêu đặc điểm và ứng dụng của một số kim loại màu.
+[tech] Chất dẻo : Phân biệt chất dẻo nhiệt dẻo và chất dẻo nhiệt rắn.
+[tech] Vật liệu composite : Nêu cấu tạo và ưu điểm của vật liệu composite.
+[tech] Gia công cơ khí : Trình bày nguyên lí của phương pháp gia công được nêu.
+[tech] Cưa kim loại : Nêu quy trình và yêu cầu an toàn khi cưa kim loại.
+[tech] Khoan : Trình bày quy trình khoan và các yêu cầu kĩ thuật.
+[tech] Hàn : Nêu nguyên lí và ứng dụng của phương pháp hàn.
+[tech] Đúc : Trình bày các bước cơ bản của quá trình đúc.
+[tech] Truyền chuyển động : Phân tích nguyên lí truyền chuyển động trong cơ cấu.
+[tech] Bộ truyền đai : Tính tỉ số truyền của bộ truyền đai theo dữ kiện.
+[tech] Bộ truyền bánh răng : Xác định tỉ số truyền của bộ truyền bánh răng.
+[tech] Cơ cấu tay quay : Mô tả nguyên lí hoạt động của cơ cấu tay quay – con trượt.
+[tech] Mạch điện : Đọc sơ đồ và xác định các phần tử trong mạch điện.
+[tech] Nguồn điện : Nêu chức năng của nguồn điện trong mạch.
+[tech] Công tắc : Giải thích chức năng của công tắc và thiết bị đóng cắt.
+[tech] Cầu chì : Nêu vai trò bảo vệ của cầu chì trong mạch điện.
+[tech] Aptomat : Trình bày chức năng của aptomat trong hệ thống điện.
+[tech] Công suất điện : Tính công suất tiêu thụ của thiết bị điện theo thông số định mức.
+[tech] Điện năng tiêu thụ : Tính điện năng tiêu thụ của thiết bị trong thời gian sử dụng.
+[tech] An toàn điện : Nêu nguyên nhân gây tai nạn điện và biện pháp phòng tránh.
+[tech] Nối đất : Giải thích vai trò của nối đất bảo vệ trong hệ thống điện.
+[tech] Mạch điện điều khiển : Phân tích nguyên lí hoạt động của mạch điện điều khiển.
+[tech] Cảm biến : Nêu chức năng và ứng dụng của cảm biến trong hệ thống tự động.
+[tech] Điều khiển tự động : Trình bày sơ đồ khối của hệ thống điều khiển tự động.
+[tech] Robot : Nêu các bộ phận chính và ứng dụng của robot.
+[tech] Động cơ điện : Trình bày cấu tạo và nguyên lí hoạt động của động cơ điện.
+[tech] Động cơ đốt trong : Mô tả các kì làm việc của động cơ đốt trong bốn kì.
+[tech] Hệ thống làm mát : Nêu nhiệm vụ của hệ thống làm mát trong động cơ.
+[tech] Hệ thống bôi trơn : Trình bày nhiệm vụ và nguyên lí của hệ thống bôi trơn.
+[tech] Trồng trọt : Nêu vai trò của trồng trọt và các yếu tố ảnh hưởng đến sinh trưởng cây trồng.
+[tech] Đất trồng : Trình bày thành phần và tính chất chính của đất trồng.
+[tech] Phân bón : Phân biệt các nhóm phân bón và cách sử dụng phù hợp.
+[tech] Thủy canh : Nêu nguyên lí và ưu điểm của phương pháp trồng cây thủy canh.
+[tech] Chăn nuôi : Trình bày vai trò và các phương thức chăn nuôi phổ biến.
+[tech] Thức ăn chăn nuôi : Phân loại thức ăn chăn nuôi theo nguồn gốc và thành phần.
+[tech] Bảo quản nông sản : Nêu các phương pháp bảo quản nông sản sau thu hoạch.
+[tech] Chế biến thực phẩm : Trình bày mục đích và phương pháp chế biến thực phẩm.
+[tech] Thiết kế kĩ thuật : Phân tích nhu cầu và đề xuất giải pháp cho một vấn đề thiết kế.
+[tech] Quy trình thiết kế : Sắp xếp các bước trong quy trình thiết kế kĩ thuật.
+[tech] Đánh giá sản phẩm : Đánh giá sản phẩm theo các tiêu chí kĩ thuật và tính khả thi.
+[tech] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[tech] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[tech] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[tech] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[tech] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+[civic] Quyền và nghĩa vụ : Phân tích quyền và nghĩa vụ của công dân trong tình huống sau.
+[civic] Quyền bình đẳng : Nêu nội dung cơ bản của quyền bình đẳng được đề cập.
+[civic] Bình đẳng giới : Nhận diện hành vi thể hiện hoặc vi phạm bình đẳng giới.
+[civic] Pháp luật : Pháp luật là hệ thống quy tắc xử sự chung do Nhà nước ban hành hoặc thừa nhận.
+[civic] Quy phạm pháp luật : Xác định giả định, quy định và chế tài trong quy phạm pháp luật.
+[civic] Thực hiện pháp luật : Phân biệt tuân thủ, thi hành, sử dụng và áp dụng pháp luật.
+[civic] Vi phạm pháp luật : Xác định dấu hiệu vi phạm pháp luật trong tình huống.
+[civic] Trách nhiệm pháp lí : Xác định loại trách nhiệm pháp lí phù hợp với hành vi.
+[civic] Quyền con người : Trình bày ý nghĩa của việc tôn trọng và bảo vệ quyền con người.
+[civic] Quyền tự do : Phân tích giới hạn của quyền tự do cá nhân trong tình huống cụ thể.
+[civic] Quyền công dân : Nêu nội dung quyền và nghĩa vụ công dân theo quy định pháp luật.
+[civic] Hiến pháp : Trình bày vị trí và vai trò của Hiến pháp trong hệ thống pháp luật.
+[civic] Nhà nước pháp quyền : Nêu đặc trưng cơ bản của Nhà nước pháp quyền xã hội chủ nghĩa Việt Nam.
+[civic] Bầu cử : Trình bày các nguyên tắc cơ bản của bầu cử.
+[civic] Khiếu nại : Phân biệt quyền khiếu nại và quyền tố cáo.
+[civic] Tố cáo : Xác định cách thực hiện quyền tố cáo đúng quy định.
+[civic] Hợp đồng : Phân tích quyền và nghĩa vụ của các bên trong hợp đồng.
+[civic] Hôn nhân : Nêu các nguyên tắc cơ bản của chế độ hôn nhân và gia đình.
+[civic] Lao động : Phân tích quyền và nghĩa vụ của người lao động và người sử dụng lao động.
+[civic] Kinh doanh : Nhận diện quyền tự do kinh doanh và nghĩa vụ của chủ thể kinh doanh.
+[civic] Cung cầu : Phân tích mối quan hệ cung – cầu trong tình huống thị trường.
+[civic] Giá cả thị trường : Giải thích sự hình thành và biến động của giá cả thị trường.
+[civic] Cạnh tranh : Phân tích vai trò và những biểu hiện cạnh tranh không lành mạnh.
+[civic] Lạm phát : Nêu nguyên nhân, hậu quả và biện pháp kiểm soát lạm phát.
+[civic] Thất nghiệp : Phân loại thất nghiệp và phân tích ảnh hưởng đến nền kinh tế.
+[civic] Ngân sách nhà nước : Trình bày vai trò của ngân sách nhà nước.
+[civic] Thuế : Nêu vai trò của thuế và nghĩa vụ nộp thuế của công dân.
+[civic] Bảo hiểm : Phân biệt một số loại hình bảo hiểm phổ biến.
+[civic] Tín dụng : Phân tích vai trò và nguyên tắc cơ bản của hoạt động tín dụng.
+[civic] Tiêu dùng thông minh : Đề xuất cách lựa chọn hàng hóa và dịch vụ phù hợp với nhu cầu, khả năng tài chính.
+[civic] Quản lí tài chính : Lập kế hoạch thu chi cá nhân theo tình huống đã cho.
+[civic] Phát triển kinh tế : Phân biệt tăng trưởng kinh tế và phát triển kinh tế.
+[civic] Hội nhập kinh tế : Nêu cơ hội và thách thức của hội nhập kinh tế quốc tế.
+[civic] Đạo đức kinh doanh : Nhận xét hành vi kinh doanh dựa trên chuẩn mực đạo đức.
+[civic] Trách nhiệm xã hội : Phân tích trách nhiệm xã hội của doanh nghiệp.
+[civic] Bảo vệ môi trường : Xác định trách nhiệm của cá nhân và tổ chức trong bảo vệ môi trường.
+[civic] Tình huống pháp luật : Đọc tình huống và xác định hành vi phù hợp với quy định pháp luật.
+[civic] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[civic] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[civic] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[civic] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[civic] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+[pe] Khởi động : Nêu mục đích của các động tác khởi động trước khi tập luyện.
+[pe] Thả lỏng : Trình bày vai trò của các động tác thả lỏng sau vận động.
+[pe] Sức bền : Sức bền là khả năng cơ thể duy trì hoạt động trong một thời gian nhất định.
+[pe] Sức nhanh : Nêu các biểu hiện cơ bản của tố chất sức nhanh.
+[pe] Sức mạnh : Trình bày các yếu tố ảnh hưởng đến sự phát triển sức mạnh.
+[pe] Mềm dẻo : Nêu ý nghĩa của việc rèn luyện tố chất mềm dẻo.
+[pe] Bóng đá : Trong luật bóng đá, xác định tình huống việt vị theo mô tả sau.
+[pe] Bóng chuyền : Nêu số lần chạm bóng tối đa của một đội trong một pha bóng theo luật cơ bản.
+[pe] Bóng rổ : Xác định số điểm của cú ném trong tình huống bóng rổ.
+[pe] Cầu lông : Nêu cách tính điểm trong một ván cầu lông theo luật thi đấu.
+[pe] Chạy ngắn : Trình bày các giai đoạn cơ bản của chạy cự li ngắn.
+[pe] Chạy bền : Nêu cách phân phối sức hợp lí khi chạy cự li dài.
+[pe] Nhảy xa : Mô tả các giai đoạn kĩ thuật của nhảy xa.
+[pe] Nhảy cao : Trình bày các giai đoạn cơ bản của kĩ thuật nhảy cao.
+[pe] Đội hình đội ngũ : Nêu khẩu lệnh và yêu cầu kĩ thuật của động tác đội hình đội ngũ.
+[pe] Nguyên tắc tập luyện : Trình bày nguyên tắc tăng tiến trong tập luyện thể dục thể thao.
+[pe] An toàn tập luyện : Nêu biện pháp bảo đảm an toàn khi tham gia hoạt động thể chất.
+[pe] Dinh dưỡng vận động : Nêu vai trò của dinh dưỡng và nước đối với hoạt động thể lực.
+[pe] Nhịp tim : Giải thích sự thay đổi nhịp tim trước, trong và sau khi vận động.
+[pe] Chấn thương thể thao : Nêu cách phòng tránh chấn thương thường gặp khi tập luyện.
+[art] Yếu tố tạo hình : Phân tích vai trò của đường nét, hình khối, màu sắc và chất liệu trong tác phẩm.
+[art] Bố cục : Nhận xét cách sắp xếp hình ảnh và bố cục của tác phẩm.
+[art] Màu sắc : Phân tích hiệu quả sử dụng màu sắc trong tranh.
+[art] Màu nóng : Nêu cảm giác thị giác thường được tạo ra bởi gam màu nóng.
+[art] Màu lạnh : Nêu hiệu quả biểu đạt của gam màu lạnh.
+[art] Màu bổ túc : Giải thích cách sử dụng các cặp màu bổ túc trong tạo hình.
+[art] Phối cảnh : Xác định đường chân trời và điểm tụ trong hình vẽ phối cảnh.
+[art] Tỉ lệ hình : Nhận xét tỉ lệ giữa các bộ phận trong hình vẽ.
+[art] Tranh dân gian : Nêu đặc điểm nội dung và nghệ thuật của dòng tranh dân gian được đề cập.
+[art] Mĩ thuật Việt Nam : Trình bày đặc điểm nổi bật của một giai đoạn hoặc trường phái mĩ thuật Việt Nam.
+[art] Mĩ thuật thế giới : Giới thiệu đặc trưng của một trường phái mĩ thuật thế giới.
+[art] Điêu khắc : Phân tích hình khối, chất liệu và không gian trong tác phẩm điêu khắc.
+[art] Thiết kế đồ họa : Nêu nguyên tắc cơ bản trong thiết kế đồ họa.
+[art] Logo : Đánh giá tính dễ nhận diện và tính phù hợp của thiết kế logo.
+[art] Áp phích : Phân tích thông điệp và cách truyền tải thông tin của áp phích.
+[art] Mĩ thuật ứng dụng : Nêu vai trò của mĩ thuật trong đời sống và sản phẩm ứng dụng.
+[art] Chất liệu : So sánh hiệu quả biểu đạt của các chất liệu tạo hình.
+[art] Cảm nhận tác phẩm : Trình bày cảm nhận cá nhân về nội dung và hình thức của tác phẩm.
+[art] Quy trình sáng tạo : Sắp xếp các bước cơ bản trong quy trình thực hiện sản phẩm mĩ thuật.
+[art] Bảo quản tác phẩm : Nêu cách giữ gìn và bảo quản sản phẩm, tác phẩm mĩ thuật.
+[music] Cao độ : Cao độ là độ trầm bổng của âm thanh.
+[music] Trường độ : Trường độ là độ dài ngắn của âm thanh.
+[music] Cường độ âm nhạc : Cường độ biểu thị độ mạnh nhẹ của âm thanh.
+[music] Âm sắc : Âm sắc giúp phân biệt âm thanh của các nhạc cụ hoặc giọng hát.
+[music] Nhịp : Xác định số phách trong mỗi ô nhịp của bản nhạc.
+[music] Phách : Giải thích vai trò của phách mạnh và phách nhẹ trong nhịp.
+[music] Tempo : Xác định tốc độ nhanh chậm của bản nhạc.
+[music] Kí hiệu âm nhạc : Nêu ý nghĩa của kí hiệu âm nhạc được đánh dấu.
+[music] Khóa Sol : Xác định vị trí các nốt nhạc trên khuông nhạc khóa Sol.
+[music] Hóa biểu : Xác định các dấu hóa trong hóa biểu của bản nhạc.
+[music] Dấu hóa bất thường : Nêu tác dụng của dấu thăng, dấu giáng hoặc dấu bình.
+[music] Quãng : Xác định tên và tính chất của quãng nhạc.
+[music] Gam trưởng : Nêu đặc điểm cơ bản của gam trưởng.
+[music] Gam thứ : Nêu đặc điểm cơ bản của gam thứ.
+[music] Hợp âm : Xác định các nốt cấu thành hợp âm được cho.
+[music] Nhạc cụ : Nhận diện nhạc cụ dựa trên hình ảnh hoặc đặc điểm âm thanh.
+[music] Dân ca : Nêu đặc điểm của làn điệu dân ca được giới thiệu.
+[music] Tác giả âm nhạc : Nêu một số nét chính về tác giả và tác phẩm âm nhạc.
+[music] Hình thức âm nhạc : Xác định hình thức hoặc cấu trúc của đoạn nhạc.
+[music] Cảm thụ âm nhạc : Trình bày cảm nhận về giai điệu, tiết tấu và sắc thái của tác phẩm.
+[defense] Quốc phòng toàn dân : Trình bày nội dung cơ bản của nền quốc phòng toàn dân.
+[defense] An ninh nhân dân : Nêu vai trò của thế trận an ninh nhân dân trong bảo vệ Tổ quốc.
+[defense] Nghĩa vụ quân sự : Trình bày trách nhiệm của công dân trong thực hiện nghĩa vụ quân sự.
+[defense] Biên giới quốc gia : Nêu khái niệm và các bộ phận cấu thành biên giới quốc gia.
+[defense] Chủ quyền biển đảo : Trình bày trách nhiệm của học sinh trong bảo vệ chủ quyền biển đảo.
+[defense] Truyền thống quân đội : Nêu truyền thống vẻ vang của Quân đội nhân dân Việt Nam.
+[defense] Dân quân tự vệ : Trình bày vị trí, chức năng của lực lượng dân quân tự vệ.
+[defense] Phòng tránh thiên tai : Nêu biện pháp chủ động phòng tránh và ứng phó với thiên tai.
+[defense] Phòng cháy chữa cháy : Nêu nguyên tắc cơ bản trong phòng cháy và chữa cháy.
+[defense] Sơ cứu : Trình bày nguyên tắc bảo đảm an toàn và tìm kiếm trợ giúp khi có người bị nạn.
+[defense] An ninh mạng : Nêu trách nhiệm của công dân khi tham gia không gian mạng.
+[defense] Tệ nạn xã hội : Phân tích tác hại của tệ nạn xã hội và biện pháp phòng tránh.
+[defense] Bảo vệ bí mật nhà nước : Nêu ý nghĩa của việc bảo vệ bí mật nhà nước theo quy định pháp luật.
+[defense] Phòng chống vi phạm : Đề xuất cách ứng xử phù hợp để phòng tránh hành vi vi phạm pháp luật.
+[defense] Kĩ năng sinh tồn : Nêu những nguyên tắc an toàn cơ bản khi gặp tình huống khẩn cấp.
+[defense] An toàn giao thông : Phân tích trách nhiệm của người tham gia giao thông trong tình huống.
+[defense] Đội ngũ : Nêu ý nghĩa và yêu cầu cơ bản của động tác đội ngũ.
+[defense] Bản đồ địa hình : Đọc kí hiệu và xác định phương hướng trên bản đồ địa hình.
+[defense] Phương hướng : Xác định phương hướng dựa vào bản đồ hoặc địa vật được mô tả.
+[defense] Lịch sử quốc phòng : Nêu một số mốc sự kiện tiêu biểu trong lịch sử đấu tranh bảo vệ Tổ quốc.
+`;

@@ -406,11 +406,21 @@ select{height:45px;margin-top:9px;padding:0 12px;appearance:none;background-imag
 .result-card{padding:44px 24px;text-align:center}
 .result-orbit{width:64px;height:64px;display:grid;place-items:center;margin:0 auto 16px;border:2px solid var(--accent);border-radius:50%;color:var(--primary);font-size:28px;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes pop{from{transform:scale(.5);opacity:0}}
-@keyframes qcModalOut{to{transform:scale(.92) translateY(8px);opacity:0}}
+@keyframes qcModalIn{from{transform:scale(.88) translateY(14px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+@keyframes qcBackdropIn{from{opacity:0}to{opacity:1}}
+body[data-graphics="high"] .qc-smooth-resize{transition:height .42s cubic-bezier(.22,1,.36,1)!important;overflow:hidden!important}
+@keyframes qcContentFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+body[data-graphics="high"] .qc-step-fade{animation:qcContentFade .28s ease both}
+body[data-graphics="low"] *,body[data-graphics="low"] *::before,body[data-graphics="low"] *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@keyframes qcModalOut{to{transform:scale(.88) translateY(12px);opacity:0}}
 @keyframes qcBackdropOut{to{opacity:0}}
+.modal:not([hidden]):not(.is-closing)>.modal-backdrop{animation:qcBackdropIn .24s ease both}
+.modal:not([hidden]):not(.is-closing)>:not(.modal-backdrop){animation:qcModalIn .32s cubic-bezier(.18,1.28,.38,1) both}
 .modal.is-closing{pointer-events:none}
 .modal.is-closing>.modal-backdrop{animation:qcBackdropOut .22s ease forwards!important}
 .modal.is-closing>:not(.modal-backdrop){animation:qcModalOut .22s cubic-bezier(.4,0,.2,1) forwards!important}
+#tfDetailBox:not([hidden]),#multiScoreMismatchBox:not([hidden]),#multiExportPanel:not([hidden]),#examLockScheduleField:not([hidden]){animation:qcModalIn .26s cubic-bezier(.2,1.25,.4,1) both}
+body[data-graphics="low"] .modal,body[data-graphics="low"] .modal *{animation:none!important}
 .result-card h2{margin-bottom:9px;font-family:Georgia,serif;font-size:30px}
 .result-card p:not(.section-kicker){color:var(--muted);font-size:14px}
 .result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:620px;margin:22px auto}
@@ -1016,7 +1026,20 @@ body:is([data-theme=dark],[data-theme=cyber],[data-theme=matrix],[data-theme=neb
 
 /* Export success modal with compact side QR & continuous shortest-path orbit border */
 .qc-export-done-card,.qc-qr-zoom-card{position:relative;isolation:isolate;overflow:hidden;width:min(100%,540px);padding:26px;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);animation:pop .32s cubic-bezier(.2,1.25,.4,1) both}
-.qc-export-done-card::before,.qc-qr-zoom-card::before{content:"";position:absolute;inset:0;padding:1.8px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--qc-orbit-angle,0deg),transparent 0deg,transparent 75deg,color-mix(in srgb,var(--primary) 38%,transparent) 125deg,color-mix(in srgb,var(--primary) 96%,#fff) 162deg,transparent 180deg,transparent 255deg,color-mix(in srgb,var(--primary) 38%,transparent) 305deg,color-mix(in srgb,var(--primary) 96%,#fff) 342deg,transparent 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.qc-export-done-card::before,.qc-qr-zoom-card::before,.qc-orbit-card::before{content:"";position:absolute;inset:0;padding:1.8px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--qc-orbit-angle,0deg),transparent 0deg,transparent 75deg,color-mix(in srgb,var(--primary) 38%,transparent) 125deg,color-mix(in srgb,var(--primary) 96%,#fff) 162deg,transparent 180deg,transparent 255deg,color-mix(in srgb,var(--primary) 38%,transparent) 305deg,color-mix(in srgb,var(--primary) 96%,#fff) 342deg,transparent 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+body[data-graphics="low"] .qc-orbit-card::before{display:none!important}
+/* Hiệu ứng viền chạy vòng vòng & hover ở Đồ họa: Cao */
+body[data-graphics="high"] #exportModal .settings-card.qc-orbit-card,
+body[data-graphics="high"] #qcExpandExcelRosterModal .settings-card.qc-orbit-card{
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .25s ease!important;
+  box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 24px color-mix(in srgb,var(--primary) 24%,transparent)!important;
+}
+body[data-graphics="high"] #exportModal .settings-card.qc-orbit-card:hover,
+body[data-graphics="high"] #qcExpandExcelRosterModal .settings-card.qc-orbit-card:hover{
+  transform:translateY(-2px)!important;
+  border-color:var(--primary)!important;
+  box-shadow:0 28px 70px rgba(0,0,0,.65),0 0 34px color-mix(in srgb,var(--primary) 38%,transparent)!important;
+}
 .qc-export-done-body{display:flex;align-items:center;gap:18px;margin-top:12px}
 .qc-export-done-copy{flex:1;min-width:0;font-size:13.5px;line-height:1.65;color:var(--muted)}
 .qc-export-done-copy strong{color:var(--ink)}
@@ -1246,23 +1269,63 @@ body:is([data-theme=dark],[data-theme=cyber],[data-theme=matrix],[data-theme=neb
     }
 
     if (action === 'save') {
-      const saved = await sbFetch('rpc/qc_submit_exam', {
-        method: 'POST',
-        body: JSON.stringify({
-          p_entry_token: String(params.entryToken || ''),
-          p_teacher_id: String(params.teacherId || ''),
-          p_exam_id: String(params.examId || ''),
-          p_student_id: String(params.studentId || ''),
-          p_student_name: String(params.studentName || ''),
-          p_class_code: String(params.classCode || ''),
-          p_attempt_id: String(params.attemptId || ''),
-          p_score: Number(params.score || 0),
-          p_max_score: Number(params.maxScore || 10),
-          p_elapsed_seconds: Math.max(0, Math.round(Number(params.elapsedSeconds || 0))),
-          p_student_email: String(params.studentEmail || ''),
-          p_guest_id: String(params.guestId || '')
-        })
-      });
+      const fullSaveBody = {
+        p_entry_token: String(params.entryToken || ''),
+        p_teacher_id: String(params.teacherId || ''),
+        p_exam_id: String(params.examId || ''),
+        p_student_id: String(params.studentId || ''),
+        p_student_name: String(params.studentName || ''),
+        p_class_code: String(params.classCode || ''),
+        p_attempt_id: String(params.attemptId || ''),
+        p_score: Number(params.score || 0),
+        p_max_score: Number(params.maxScore || 10),
+        p_elapsed_seconds: Math.max(0, Math.round(Number(params.elapsedSeconds || 0))),
+        p_student_email: String(params.studentEmail || ''),
+        p_guest_id: String(params.guestId || '')
+      };
+      let saved;
+      try {
+        saved = await sbFetch('rpc/qc_submit_exam', { method: 'POST', body: JSON.stringify(fullSaveBody) });
+      } catch (err) {
+        if (String(err && err.message || '').includes('PGRST202')) {
+          try {
+            saved = await sbFetch('rpc/qc_submit_exam', {
+              method: 'POST',
+              body: JSON.stringify({
+                p_teacher_id: fullSaveBody.p_teacher_id,
+                p_exam_id: fullSaveBody.p_exam_id,
+                p_student_id: fullSaveBody.p_student_id,
+                p_student_name: fullSaveBody.p_student_name,
+                p_class_code: fullSaveBody.p_class_code,
+                p_score: fullSaveBody.p_score,
+                p_max_score: fullSaveBody.p_max_score,
+                p_elapsed_seconds: fullSaveBody.p_elapsed_seconds
+              })
+            });
+          } catch (err2) {
+            if (!String(err2 && err2.message || '').includes('PGRST202')) throw err2;
+            await sbFetch('lich_su', {
+              method: 'POST',
+              body: JSON.stringify({
+                id_de: fullSaveBody.p_exam_id,
+                id_gv: fullSaveBody.p_teacher_id,
+                id_hs: fullSaveBody.p_student_id || fullSaveBody.p_guest_id || ('HS-' + Date.now()),
+                ten_hoc_sinh: fullSaveBody.p_student_name,
+                ma_lop: fullSaveBody.p_class_code,
+                diem: fullSaveBody.p_score,
+                diem_toi_da: fullSaveBody.p_max_score,
+                thoi_luong_giay: fullSaveBody.p_elapsed_seconds,
+                email_hs: fullSaveBody.p_student_email || null,
+                guest_id: fullSaveBody.p_guest_id || null,
+                thoi_gian_nop: new Date().toISOString()
+              })
+            });
+            saved = { ok: true, fallback: true };
+          }
+        } else {
+          throw err;
+        }
+      }
       const finalSaved = Array.isArray(saved) ? (saved[0] || { ok: false, error: 'Máy chủ không trả về kết quả lưu.' }) : saved;
       if (finalSaved && finalSaved.ok && params.guestId) {
         try {
@@ -1343,8 +1406,15 @@ body:is([data-theme=dark],[data-theme=cyber],[data-theme=matrix],[data-theme=neb
       if (classCodes.length) raw = raw.filter(r => classCodes.includes(r.ma_lop));
 
       const map = {};
-      // Sort explicitly so the first record for each student/exam is always the latest.
+      // Sort explicitly so the first record for each student/exam is always the latest (tối đa 10 lượt/HS/đề).
       raw.sort((a,b)=>new Date(b.thoi_gian_nop||0).getTime()-new Date(a.thoi_gian_nop||0).getTime());
+      const attemptCapMap = {};
+      raw = raw.filter((r, index) => {
+        const sKey = String(r.id_hs || r.guest_id || r.email_hs || r.ten_hoc_sinh || index).trim();
+        const capKey = sKey + '|' + String(r.id_de || '');
+        attemptCapMap[capKey] = (attemptCapMap[capKey] || 0) + 1;
+        return attemptCapMap[capKey] <= 10;
+      });
       raw.forEach((r, index) => {
         const studentKey = String(r.id_hs || r.guest_id || r.email_hs || r.ten_hoc_sinh || ('attempt-' + (r.id_luot_lam || index))).trim();
         const k = studentKey + '|' + String(r.id_de||'') + '|' + String(r.ma_lop||'');
@@ -1545,7 +1615,8 @@ body,.panel,.topbar,.quiz-option,.tf-statement{transition:background-color 2.2s 
 .app-shell{position:relative;z-index:1;pointer-events:none}
 .topbar,.main-content,.qc-footer{pointer-events:auto}
 .main-content{position:relative;z-index:1;pointer-events:none}
-.hero-row>div:first-child,.stat-card,.tabs,#editorView,#quizView{pointer-events:auto}
+.hero-row>div:first-child,.stat-card,.tabs,#editorView,#quizView,#statsView{pointer-events:auto}
+#statsView:not([hidden]){animation:qcSectionReveal .42s cubic-bezier(.16,1,.3,1) both}
 .qc-ambient-star{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.75);animation:qcTwinkle var(--dur,4s) ease-in-out var(--del,0s) infinite alternate}
 @keyframes qcTwinkle{0%{opacity:.18;transform:scale(.8)}100%{opacity:.92;transform:scale(1.25)}}
 .qc-celestial-orbit{position:absolute;top:128px;width:82px;height:82px;pointer-events:auto;cursor:pointer;transition:transform 2.8s cubic-bezier(.22,1,.36,1),opacity 2.4s ease,left 2.8s ease,right 2.8s ease,top 2.8s ease}
@@ -2048,7 +2119,7 @@ body[data-graphics="low"] .qc-ambient-satellite,
 body[data-graphics="low"] .qc-weather-layer,
 body[data-graphics="low"] .qc-bg-music-notes,
 body[data-graphics="low"] .qc-perched-note{display:none!important}
-body[data-graphics="low"] *{animation:none!important;transition-duration:0.08s!important;box-shadow:none!important}
+body[data-graphics="low"] *{box-shadow:none!important}
 .workspace-toolbar .topbar-actions{flex:1 1 auto;min-width:0;gap:6px!important;flex-wrap:nowrap!important;justify-content:flex-start!important;margin-left:0!important}
 .workspace-toolbar .lang-header-select{flex:0 1 138px;min-width:105px;height:38px!important;min-height:38px!important;margin:0!important}
 .workspace-toolbar #authBtn{margin-left:0!important;flex:none;white-space:nowrap}
@@ -2867,6 +2938,7 @@ textarea, select, input[type="text"], input[type="email"], input[type="password"
 <div class="tabs" role="tablist">
 <button class="tab is-active" data-view="editor" type="button">Mục câu hỏi</button>
 <button class="tab" data-view="quiz" type="button">Làm thử</button>
+<button class="tab" data-view="stats" type="button">📊 Bảng điểm & Thống kê</button>
 </div>
 <!-- ============ Editor view ============ -->
 <section id="editorView">
@@ -3105,7 +3177,28 @@ NGUYÊN TẮC CUỐI CÙNG:
 <button class="button button-ghost" id="nextQuestionBtn" type="button">Sau →</button>
 </div>
 <form id="questionForm" novalidate="">
-<label for="questionText">Nội dung câu hỏi (không bắt buộc nếu có ảnh)</label>
+<label for="questionText"><div style="display:block;width:100%;margin-bottom:10px;">
+  <div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:6px;">💡 Gợi ý thông minh</div>
+  <select id="qcSubjectSelect" title="Chọn môn để khóa gợi ý cố định, hoặc để Tự động" style="display:block !important;width:100% !important;box-sizing:border-box;padding:10px 18px;border-radius:10px;border:1px solid var(--line, #334155);background:var(--paper, #0b0d14);color:var(--ink, #f8fafc);font-size:13.5px;font-weight:700;cursor:pointer;text-align:left;text-align-last:left;letter-spacing:0.2px;">
+    <option value="auto">🤖 Tự động nhận diện</option>
+    <option value="math">📐 Toán học</option>
+    <option value="phys">⚡ Vật lý</option>
+    <option value="chem">🧪 Hóa học</option>
+    <option value="bio">🧬 Sinh học</option>
+    <option value="lit">📖 Ngữ văn</option>
+    <option value="eng">🔤 Tiếng Anh</option>
+    <option value="hist">🏛️ Lịch sử</option>
+    <option value="geo">🌍 Địa lí</option>
+    <option value="civic">⚖️ GDKT &amp; PL</option>
+    <option value="tin">💻 Tin học</option>
+    <option value="tech">⚙️ Công nghệ</option>
+    <option value="defense">🛡️ GDQP &amp; AN</option>
+    <option value="music">🎵 Âm nhạc</option>
+    <option value="art">🎨 Mỹ thuật</option>
+    <option value="pe">⚽ Thể dục</option>
+  </select></div>
+<div style="margin-bottom:6px;">Nội dung câu hỏi (không bắt buộc nếu có ảnh)</div>
+</label>
 <textarea id="questionText" placeholder="Nhập câu hỏi / dán ảnh của bạn vào đây!"></textarea>
 <label class="file-button question-media-dropzone" style="margin-bottom:14px">Tệp đính kèm câu hỏi: ảnh / video / âm thanh (không bắt buộc)
               <input accept="image/*,video/*,audio/*" id="questionMediaFile" multiple="" type="file"/>
@@ -3192,56 +3285,7 @@ NGUYÊN TẮC CUỐI CÙNG:
 </div>
 </div>
 </div>
-<div class="sheet-analytics-controls sheet-analytics-controls-panel panel"><div class="panel-heading">
-<h2 style="font-family: 'Be Vietnam Pro', system-ui, -apple-system, Arial, sans-serif !important;text-align: center;font-weight: 500;">Thiết lập thống kê</h2>
-<span class="count-pill" id="teacherCodeLabel">Mã GV</span>
-</div><p class="field-help">Kết quả được lọc theo đúng mã giáo viên và mã đề. Chọn mã lớp để xem thống kê của riêng lớp đó.</p><p class="field-help" id="sheetConnectionStatus">Google Sheets được kết nối tự động. Giáo viên cần đăng nhập tài khoản giáo viên để xem thống kê.</p><div class="teacher-exam-browser">
-<div class="teacher-exam-tools">
-<label for="teacherExamClassFilter">Lọc theo lớp
-                  <select id="teacherExamClassFilter"><option value="">Tất cả lớp</option></select>
-</label>
-<label for="teacherExamSort">Sắp xếp danh sách đề
-                  <select id="teacherExamSort">
-<option value="date">Ngày tạo: mới nhất</option>
-<option value="class">Theo lớp</option>
-<option value="name">Theo tên đề A–Z</option>
-</select>
-</label>
 </div>
-<p class="field-help" id="teacherExamCatalogCount">Danh sách đề sẽ tự lọc theo tài khoản giáo viên đang đăng nhập.</p>
-</div><div class="sheet-multi-grid">
-<div class="multi-field">
-<div class="multi-field-title" id="teacherExamMultiLabel">Chọn đề (tất cả đề do tài khoản này tạo · có thể chọn nhiều)</div>
-<div aria-labelledby="teacherExamMultiLabel" class="multi-check-list" id="teacherExamMulti" role="group"></div>
-</div>
-<div class="multi-field">
-<div class="multi-field-title" id="teacherClassMultiLabel">Chọn lớp đã làm các đề đã chọn</div>
-<div aria-labelledby="teacherClassMultiLabel" class="multi-check-list" id="teacherClassMulti" role="group"></div>
-</div>
-</div><div class="sheet-config-grid">
-<label for="teacherCompareBy">So sánh theo
-                <select id="teacherCompareBy"><option value="class">So sánh các lớp</option><option value="exam">So sánh các đề</option></select>
-</label>
-<div class="field-help" style="margin:0">Danh sách đề và lớp chỉ lấy dữ liệu thuộc tài khoản giáo viên đang đăng nhập.</div>
-</div><div class="sheet-config-grid">
-<label for="teacherSortSelect">Sắp xếp kết quả
-                <select id="teacherSortSelect">
-<option value="latest">Ngày nộp gần nhất</option>
-<option value="count">Số học sinh nhiều nhất</option>
-<option value="avgHigh">Điểm trung bình cao đến thấp</option>
-<option value="scoreHigh">Điểm cao đến thấp</option>
-<option value="scoreLow">Điểm thấp đến cao</option>
-</select>
-</label>
-<label for="teacherChartSelect">Kiểu biểu đồ
-                <select id="teacherChartSelect">
-<option value="bar">Biểu đồ cột ngang</option>
-<option value="line">Biểu đồ đường</option>
-<option value="pie">Biểu đồ tròn phân loại điểm</option>
-<option value="table">Chỉ xem bảng so sánh</option><option selected="" value="ranking">Xếp hạng học sinh</option>
-</select>
-</label>
-</div><p class="field-help">Cần chọn ít nhất một đề. Không chọn lớp nghĩa là xem tất cả lớp đã làm những đề đang chọn. Danh sách lớp chỉ xuất hiện khi có lượt làm thực tế.</p><button class="button button-primary" id="loadExamStatsBtn" type="button">Tải dữ liệu thống kê</button></div></div>
 <!-- Right: question bank -->
 <div>
 <div class="panel bank-panel">
@@ -3274,6 +3318,81 @@ NGUYÊN TẮC CUỐI CÙNG:
 <button class="button button-primary" hidden="" id="startQuizBtnEmpty" type="button">Bắt đầu làm bài</button>
 </div>
 </div>
+</div>
+</div>
+</section>
+<!-- ============ Stats view (Tầng 1 gọn gàng + Chọn kiểu xem + Nút sang stats.html) ============ -->
+<section hidden="" id="statsView">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding:16px 20px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--small-shadow)">
+  <div>
+    <strong style="display:block;font-size:15px;color:var(--ink)">📊 Bảng điểm & Thống kê nhanh</strong>
+    <span style="font-size:12px;color:var(--muted)">Xem nhanh xếp hạng, biểu đồ lớp/đề hoặc mở sổ điểm ma trận chuẩn Excel (lưu tối đa 10 lượt/HS/đề).</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">
+    <select aria-label="Kiểu bố cục thống kê" id="statsLayoutSelect" style="width:auto;min-width:195px;height:40px;margin:0;padding:0 32px 0 12px;font-size:12.5px;font-weight:750">
+      <option value="horizontal">◫ Bảng ngang (Mặc định)</option>
+      <option value="vertical">▤ Bảng dọc (Trải rộng)</option>
+      <option value="focus">⛶ Tập trung bảng điểm</option>
+    </select>
+    <a class="button button-primary" href="stats.html" target="_blank" rel="noopener noreferrer" style="min-height:40px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap">↗ Mở sổ điểm chi tiết (Excel)</a>
+  </div>
+</div>
+<div class="workspace-grid" id="statsWorkspaceGrid" style="grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)">
+<div class="sheet-analytics-controls sheet-analytics-controls-panel panel"><div class="panel-heading">
+<h2 style="font-family: 'Be Vietnam Pro', system-ui, -apple-system, Arial, sans-serif !important;font-weight: 700;">Thiết lập thống kê</h2>
+<span class="count-pill" id="teacherCodeLabel">Mã GV</span>
+</div><p class="field-help" id="sheetConnectionStatus">Giáo viên cần đăng nhập tài khoản giáo viên để xem thống kê.</p><div class="teacher-exam-browser">
+<div class="teacher-exam-tools">
+<label for="teacherExamClassFilter">Lọc theo lớp
+                  <select id="teacherExamClassFilter"><option value="">Tất cả lớp</option></select>
+</label>
+<label for="teacherExamSort">Sắp xếp danh sách đề
+                  <select id="teacherExamSort">
+<option value="date">Ngày tạo: mới nhất</option>
+<option value="class">Theo lớp</option>
+<option value="name">Theo tên đề A–Z</option>
+</select>
+</label>
+</div>
+<p class="field-help" id="teacherExamCatalogCount">Danh sách đề sẽ tự lọc theo tài khoản giáo viên đang đăng nhập.</p>
+</div><div class="sheet-multi-grid" style="grid-template-columns:1fr">
+<div class="multi-field">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+    <div class="multi-field-title" id="teacherExamMultiLabel" style="margin:0">Chọn đề (có thể chọn nhiều)</div>
+    <button class="bank-collapse-btn" id="openTeacherExamPickerBtn" type="button" style="min-height:28px;padding:0 10px;font-size:11px">Mở rộng ⤢</button>
+  </div>
+  <input id="teacherExamQuickSearch" type="search" placeholder="🔍 Tìm nhanh tên đề hoặc lớp..." style="height:36px;margin:2px 0 4px;padding:0 11px;font-size:12px"/>
+  <div aria-labelledby="teacherExamMultiLabel" class="multi-check-list" id="teacherExamMulti" role="group" style="max-height:210px"></div>
+</div>
+<div class="multi-field">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+    <div class="multi-field-title" id="teacherClassMultiLabel" style="margin:0">Chọn lớp đã làm các đề đã chọn</div>
+  </div>
+  <div aria-labelledby="teacherClassMultiLabel" class="multi-check-list" id="teacherClassMulti" role="group" style="max-height:140px"></div>
+</div>
+</div><div class="sheet-config-grid">
+<label for="teacherCompareBy">So sánh theo
+                <select id="teacherCompareBy"><option value="class">So sánh các lớp</option><option value="exam">So sánh các đề</option></select>
+</label>
+<label for="teacherSortSelect">Sắp xếp kết quả
+                <select id="teacherSortSelect">
+<option value="latest">Ngày nộp gần nhất</option>
+<option value="count">Số học sinh nhiều nhất</option>
+<option value="avgHigh">Điểm trung bình cao đến thấp</option>
+<option value="scoreHigh">Điểm cao đến thấp</option>
+<option value="scoreLow">Điểm thấp đến cao</option>
+</select>
+</label>
+</div><div class="sheet-config-grid" style="grid-template-columns:1fr">
+<label for="teacherChartSelect">Kiểu biểu đồ
+                <select id="teacherChartSelect">
+<option value="bar">Biểu đồ cột ngang</option>
+<option value="line">Biểu đồ đường</option>
+<option value="pie">Biểu đồ tròn phân loại điểm</option>
+<option value="table">Chỉ xem bảng so sánh</option><option selected="" value="ranking">Xếp hạng học sinh</option>
+</select>
+</label>
+</div><button class="button button-primary" id="loadExamStatsBtn" type="button" style="width:100%">Tải dữ liệu thống kê</button></div>
 <div class="panel sheet-results-panel"><div class="sheet-analytics-results"><div class="panel-heading sheet-results-heading"><h2>Thống kê điểm học sinh</h2></div><select disabled="" hidden="" id="classStatsSelect"><option value="">Không sử dụng</option></select><div class="sheet-stat-grid" hidden="" id="classStatsSummary">
 <div class="sheet-stat"><strong id="classAverage">0.00</strong><span>Điểm trung bình / 10</span></div>
 <div class="sheet-stat"><strong id="classStudentCount">0</strong><span>Lượt HS-đề được tính</span></div>
@@ -3293,7 +3412,7 @@ NGUYÊN TẮC CUỐI CÙNG:
 <thead><tr><th>Học sinh</th><th>Lớp</th><th>Tên đề</th><th>Điểm lần thi cuối</th><th>Điểm trung bình các lần thi</th><th>Số lần thi</th><th>Thời gian lần cuối</th><th>Ngày nộp cuối</th></tr></thead>
 <tbody id="classResultsBody"></tbody>
 </table>
-</div><p class="field-help" id="classStatsStatus">Đăng nhập bằng tài khoản giáo viên, sau đó tải danh sách đề và thống kê.</p></div></div></div>
+</div><p class="field-help" id="classStatsStatus">Đăng nhập bằng tài khoản giáo viên, sau đó tải danh sách đề và thống kê.</p></div></div>
 </div>
 </section>
 <!-- ============ Quiz view ============ -->
@@ -3395,29 +3514,43 @@ NGUYÊN TẮC CUỐI CÙNG:
 <h2 style="font-family: 'Be Vietnam Pro', system-ui, -apple-system, Arial, sans-serif !important;">Xuất bài tập</h2>
 <p class="auth-intro">Tạo một file HTML độc lập. Học sinh nhập họ tên và lớp, làm bài ngay trong file; tiến độ được lưu trên thiết bị đang mở file.</p>
 <label for="exportTitleInput">Tên bài tập</label>
-<input id="exportTitleInput" type="text"/>
-<label for="teacherDisplayNameInput" style="margin-top:12px">Tên giáo viên (không bắt buộc)</label>
-<input autocomplete="name" id="teacherDisplayNameInput" maxlength="100" placeholder="Tên hiển thị trên bài thi" type="text"/>
-<label for="exportClassInput" style="margin-top:12px">Lớp (không bắt buộc)</label>
-<input autocomplete="off" id="exportClassInput" maxlength="30" placeholder="Điền lớp để thống kê riêng cho lớp này" type="text"/>
-<p class="field-help">Tên giáo viên sẽ hiển thị trước thông tin lớp. Không gán mã lớp sẽ tính điểm chung cho tất cả học sinh.</p>
-<label for="examPasswordInput" style="margin-top:12px">Mật khẩu khi tải tệp (không bắt buộc)</label>
-<div class="password-control"><input autocomplete="new-password" id="examPasswordInput" maxlength="128" placeholder="Học sinh cần nhập mật khẩu để bắt đầu" type="password"/><button aria-label="Hiện mật khẩu" class="password-eye-button" id="toggleTeacherExamPasswordBtn" title="Hiện mật khẩu" type="button">👁</button></div>
-<p class="field-help">Chỉ áp dụng cho tệp HTML tải về. Để trống nếu không cần mật khẩu.</p>
-<div class="settings-grid" style="margin-top:14px">
-<label for="examAccessModeInput">Quyền truy cập
+    <input id="exportTitleInput" type="text"/>
+    <label for="teacherDisplayNameInput" style="margin-top:12px">Tên giáo viên (không bắt buộc)</label>
+    <input autocomplete="name" id="teacherDisplayNameInput" maxlength="100" placeholder="Tên hiển thị trên bài thi" type="text"/>
+    <label for="exportClassInput" style="margin-top:12px">Lớp (không bắt buộc)</label>
+    <input autocomplete="off" id="exportClassInput" maxlength="30" placeholder="Điền lớp để thống kê riêng cho lớp này" type="text"/>
+    <div style="margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--paper)">
+      <label class="export-check-row" style="margin-top:0;cursor:pointer">
+        <input checked id="useExcelRosterInput" style="width:17px;height:17px;margin:0;flex:none;accent-color:var(--primary);cursor:pointer" type="checkbox"/>
+        <span>📊 Chọn học sinh theo Excel (Khóa đúng tên &amp; lớp)</span>
+      </label>
+      <div id="excelRosterExpandBox" style="margin-top:10px;display:grid;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <span style="font-size:12px;font-weight:750;color:var(--muted)">Danh sách lớp từ Excel:</span>
+          <button class="bank-collapse-btn" id="openExpandRosterModalBtn" style="min-height:28px;padding:0 10px;font-size:11px" type="button">Mở rộng ⤢</button>
+        </div>
+        <div class="multi-check-list" id="excelRosterClassChecklist" style="max-height:145px"></div>
+        <p class="field-help" id="exportRosterStatusText" style="margin:0;color:var(--primary)"></p>
+        <p class="field-help" hidden id="exportRosterDupNotice" style="margin:0;color:#fbbf24;font-weight:700"></p>
+      </div>
+    </div>
+    <p class="field-help" style="margin-bottom:10px">Tên giáo viên hiển thị trước thông tin lớp. Không gán lớp sẽ tính điểm chung.</p>
+    <label for="examPasswordInput" style="margin-top:10px">Mật khẩu khi tải tệp (không bắt buộc)</label>
+    <div class="password-control"><input autocomplete="new-password" id="examPasswordInput" maxlength="128" placeholder="Học sinh cần nhập mật khẩu để bắt đầu" type="password"/><button aria-label="Hiện mật khẩu" class="password-eye-button" id="toggleTeacherExamPasswordBtn" title="Hiện mật khẩu" type="button">👁</button></div>
+    <div class="settings-grid" style="margin-top:14px">
+      <label for="examAccessModeInput">Quyền truy cập
         <select id="examAccessModeInput"><option value="PUBLIC">Công khai</option><option value="PRIVATE">Riêng tư</option></select>
-</label>
-<label for="examLockModeInput">Khóa bài làm
+      </label>
+      <label for="examLockModeInput">Khóa bài làm
         <select id="examLockModeInput"><option value="UNLOCKED">Không khóa</option><option value="LOCKED">Khóa theo thời gian</option><option value="LOCKED_NOW">Khóa ngay lập tức</option></select>
-</label>
-</div>
-<div hidden="" id="examLockScheduleField">
-<label for="examLockUntilInput" style="margin-top:12px">Thời điểm tự động khóa
+      </label>
+    </div>
+    <div hidden="" id="examLockScheduleField">
+      <label for="examLockUntilInput" style="margin-top:12px">Thời điểm tự động khóa
         <input disabled="" id="examLockUntilInput" type="datetime-local"/>
-</label>
-<p class="field-help">Bài vẫn mở trước thời điểm này. Khi đến thời điểm đã chọn, hệ thống sẽ tự khóa bài làm.</p>
-</div>
+      </label>
+      <p class="field-help" style="margin-bottom:8px">Bài vẫn mở trước thời điểm này. Khi đến giờ đã chọn sẽ tự khóa.</p>
+    </div>
 <button class="button button-primary button-wide" id="updateExamAccessBtn" type="button" title="Cập nhật quyền truy cập và thời điểm khóa mà không cần tải lại tệp">Cập nhật</button>
 <div class="settings-grid" style="margin-top:14px">
 <div><label for="durationInput">Thời gian làm bài (phút)</label><input id="durationInput" max="600" min="0" type="number"/>
@@ -3482,13 +3615,21 @@ NGUYÊN TẮC CUỐI CÙNG:
 <label class="export-check-row" style="cursor:pointer"><input id="antiScreenshotInput" style="cursor:pointer" type="checkbox"/> Ẩn nội dung khi chuyển ứng dụng</label>
 <p class="field-help">Ngăn chặn chụp màn hình và có thể không hoạt động do đang trong quá trình phát triển</p>
 <label class="export-check-row" style="cursor:pointer"><input id="requireStudentEmailInput" style="cursor:pointer" type="checkbox"/> Bắt buộc học sinh đăng nhập bằng Email và mật khẩu (không khuyến khích)</label>
-<p class="field-help">Bật: cần đăng nhập, kết quả được lưu lâu dài và có thể thống kê theo tài khoản.</p><p class="field-help"> Tắt: học sinh có thể vào bằng họ tên/lớp, email không bắt buộc; dữ liệu khách và đề không sử dụng tự xóa sau 100 ngày KHÔNG HOẠT ĐỘNG. Học sinh vẫn có thể đăng nhập để lưu lâu dài.</p>
+<p class="field-help" style="margin-bottom:0">Bật: cần đăng nhập, kết quả được lưu lâu dài. Tắt: học sinh vào bằng họ tên/lớp, dữ liệu khách tự xóa sau 100 ngày không hoạt động.</p>
 <div class="multi-export-options" style="margin:16px 0 12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--paper)">
 <label class="export-check-row" style="margin-top:0;cursor:pointer"><input id="multiExportModeInput" style="cursor:pointer" type="checkbox"/> Chọn nhiều đề để xuất chung một file HTML hoặc JSON</label>
 <div hidden id="multiExportPanel" style="margin-top:12px">
 <label class="export-check-row" style="margin-top:0;cursor:pointer"><input id="multiExportSelectAll" style="cursor:pointer" type="checkbox"/> Chọn tất cả đề</label>
 <div aria-label="Chọn các đề cần xuất" class="multi-check-list" id="multiExportList" role="group" style="max-height:260px;margin-top:9px"></div>
 <p class="field-help" id="multiExportCount" style="margin:9px 0 0">Chọn ít nhất 1 đề để xuất.</p>
+<div hidden id="multiScoreMismatchBox" style="margin-top:12px;padding:12px 14px;border:1px solid #f59e0b;border-radius:12px;background:rgba(245,158,11,.12)">
+  <strong style="display:block;color:#fbbf24;font-size:12.5px;margin-bottom:4px">⚠️ Phát hiện đề chưa khớp thang điểm chuẩn</strong>
+  <p id="multiScoreMismatchText" style="margin:0 0 10px;font-size:12px;line-height:1.5;color:var(--ink)"></p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="button button-primary" id="autoBalanceMultiScoreBtn" style="flex:1;min-height:36px;padding:0 12px;font-size:12px" type="button">Tự động cân bằng điểm</button>
+    <button class="button button-ghost" id="openMultiScoreEditorBtn" style="flex:1;min-height:36px;padding:0 12px;font-size:12px;border-color:#f59e0b;color:#fbbf24" type="button">Mở bảng chỉnh sửa</button>
+  </div>
+</div>
 </div>
 </div>
 <button class="button button-primary button-wide" id="saveSettingsBtnExport" type="button">Tải file học sinh</button>
@@ -3905,7 +4046,7 @@ function cache(){
    'formTitle','cancelEditBtn','resetFormBtn','questionList','emptyBank','startQuizBtnEmpty',
    'quizCard','quizEmpty','resultCard','resultTitle','resultScoreRing','resultScoreArc','resultScoreValue','resultScoreCaption','resultCopy','resultNote','resultStats','essayReview','essayReviewList',
    'retryBtn','goEditorBtn','goEditorBtn2','quizProgress','quizTimer','quizScore','quizStreak','showExplanationsToggle',
-   'toast','editorView','quizView','prevQuestionBtn','nextQuestionBtn','questionJump','editorPosition',
+   'toast','editorView','quizView','statsView','prevQuestionBtn','nextQuestionBtn','questionJump','editorPosition',
    'analyticsEmpty','analyticsContent','levelPie','levelLegend','levelBars',
    'teacherCodeLabel','sheetConnectionStatus','loadExamStatsBtn','classStatsSelect','teacherExamMulti','teacherClassMulti','teacherCompareBy','teacherExamClassFilter','teacherExamSort','teacherExamCatalogCount','teacherSortSelect','teacherChartSelect','teacherCompareWrap','teacherCompareTitle','teacherCompareChart','teacherExamBreakdownWrap','teacherExamBreakdownBody','classStatsSummary','classAverage','classStudentCount','classWeakPct','classAveragePct','classGoodPct','classVeryGoodPct','classExcellentPct','classGradeBars','classResultsWrap','classResultsBody','classStatsStatus',
    'exportModal','closeExportBtn','exportTitleInput','exportClassInput','teacherDisplayNameInput','examPasswordInput','toggleTeacherExamPasswordBtn','examAccessModeInput','examLockModeInput','examLockScheduleField','examLockUntilInput','updateExamAccessBtn','antiCheatInput','antiCopyInput','antiScreenshotInput','requireStudentEmailInput','durationInput','maxScoreInput',
@@ -4466,9 +4607,14 @@ function renderTeacherExamOptions(){
   const all=Array.isArray(teacherExamCatalog)?teacherExamCatalog:[];
   const classFilter=String(el.teacherExamClassFilter&&el.teacherExamClassFilter.value||'');
   const sort=String(el.teacherExamSort&&el.teacherExamSort.value||'date');
+  const keyword=String(document.getElementById('teacherExamQuickSearch')?.value||'').trim().toLocaleLowerCase();
   const idsOf=x=>Array.isArray(x.examIds)&&x.examIds.length?x.examIds.map(String):[String(x.examId||'')].filter(Boolean);
   const classesOf=x=>Array.from(new Set([x.classCode,...(Array.isArray(x.takenClasses)?x.takenClasses:[])].filter(Boolean).map(String)));
-  const visible=all.filter(x=>!classFilter||classesOf(x).includes(classFilter));
+  const visible=all.filter(x=>{
+    if(classFilter&&!classesOf(x).includes(classFilter))return false;
+    if(keyword&&!(String(x.title||'')+' '+classesOf(x).join(' ')).toLocaleLowerCase().includes(keyword))return false;
+    return true;
+  });
   visible.sort((a,b)=>{
     if(sort==='class')return classesOf(a).join(',').localeCompare(classesOf(b).join(','),'vi')||String(a.title||'').localeCompare(String(b.title||''),'vi');
     if(sort==='name')return String(a.title||'').localeCompare(String(b.title||''),'vi');
@@ -4482,8 +4628,150 @@ function renderTeacherExamOptions(){
     const text=document.createElement('span');text.textContent=String(x.title||'Đề chưa đặt tên').trim()+(x.classCode?' · Lớp '+x.classCode:'');
     wrapper.append(checkbox,text);node.append(wrapper);
   });
-  if(!visible.length){const empty=document.createElement('p');empty.className='field-help';empty.textContent=classFilter?'Không có đề nào thuộc lớp này.':'Tài khoản này chưa tạo đề nào.';node.append(empty);}
-  if(el.teacherExamCatalogCount)el.teacherExamCatalogCount.textContent='Có '+all.length+' dự án · đang hiển thị '+visible.length+' · đã chọn '+visible.filter(x=>idsOf(x).some(id=>selected.has(id))).length+'. Mỗi dự án chỉ hiện một lần.';
+  if(!visible.length){const empty=document.createElement('p');empty.className='field-help';empty.textContent=keyword?'Không tìm thấy đề khớp từ khóa.':(classFilter?'Không có đề nào thuộc lớp này.':'Tài khoản này chưa tạo đề nào.');node.append(empty);}
+  if(el.teacherExamCatalogCount)el.teacherExamCatalogCount.textContent='Có '+all.length+' dự án · đang hiển thị '+visible.length+' · đã chọn '+visible.filter(x=>idsOf(x).some(id=>selected.has(id))).length+'.';
+}
+function openExpandedExamPickerModal(){
+  if(!currentTeacherSession())return toast('Hãy đăng nhập tài khoản giáo viên trước.');
+  const all=Array.isArray(teacherExamCatalog)?teacherExamCatalog:[];
+  if(!all.length)return toast('Chưa có danh sách đề. Hãy bấm Tải dữ liệu thống kê trước.');
+  document.getElementById('qcExpandedExamPickerModal')?.remove();
+  const ov=document.createElement('div');ov.id='qcExpandedExamPickerModal';ov.className='modal';ov.style.zIndex='260000';
+  ov.innerHTML='<div class="modal-backdrop"></div><section class="settings-card" role="dialog" aria-modal="true" style="width:min(100%,860px);max-height:88vh;display:flex;flex-direction:column"><button type="button" class="modal-close">×</button><h2 style="font-family:\'Be Vietnam Pro\',sans-serif;margin-bottom:4px">Chọn đề & lớp thống kê</h2><p class="auth-intro" style="margin-bottom:12px">Tìm kiếm, lọc và tích chọn nhiều đề trên không gian rộng rãi.</p><div style="display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(130px,0.8fr));gap:8px;margin-bottom:10px"><input id="qcExpExamSearch" type="search" placeholder="🔍 Tìm tên đề, lớp..." style="height:40px;margin:0;padding:0 12px"/><select id="qcExpExamSort" style="height:40px;margin:0;font-size:12px"><option value="dateDesc">Mới nhất</option><option value="dateAsc">Cũ nhất</option><option value="nameAsc">Tên A → Z</option><option value="nameDesc">Tên Z → A</option><option value="classAsc">Theo lớp</option></select><select id="qcExpExamFilterState" style="height:40px;margin:0;font-size:12px"><option value="all">Tất cả</option><option value="checked">Đang chọn</option><option value="unchecked">Chưa chọn</option></select></div><div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px"><div style="display:flex;gap:6px;flex-wrap:wrap"><label class="button button-ghost" id="qcExpToggleAllWrap" style="min-height:32px;padding:0 11px;font-size:11.5px;display:inline-flex;align-items:center;gap:7px;margin:0;cursor:pointer;user-select:none"><input type="checkbox" id="qcExpToggleAll" style="width:15px;height:15px;margin:0;accent-color:var(--primary);cursor:pointer"/><span>Chọn tất cả</span></label><button type="button" class="button button-ghost" id="qcExpDelSel" style="min-height:32px;padding:0 11px;font-size:11.5px;border-color:rgba(239,68,68,.45);color:#fca5a5">🗑️ Xóa dự án đã chọn</button></div><span class="count-pill" id="qcExpPickedCount">Đã chọn: 0</span></div><div id="qcExpExamGrid" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:9px;padding-right:4px"></div><div style="display:flex;justify-content:flex-end;margin-top:14px"><button type="button" class="button button-primary" id="qcExpApplyBtn">Áp dụng & Tải thống kê</button></div></section>';
+  document.body.append(ov);
+  const sInp=ov.querySelector('#qcExpExamSearch'),soSel=ov.querySelector('#qcExpExamSort'),stSel=ov.querySelector('#qcExpExamFilterState'),gHost=ov.querySelector('#qcExpExamGrid'),cPill=ov.querySelector('#qcExpPickedCount');
+  const idsOf=x=>Array.isArray(x.examIds)&&x.examIds.length?x.examIds.map(String):[String(x.examId||'')].filter(Boolean);
+  const clsOf=x=>Array.from(new Set([x.classCode,...(Array.isArray(x.takenClasses)?x.takenClasses:[])].filter(Boolean).map(String)));
+  const draft=new Set(teacherSelectedExamIds||[]);
+  const getList=()=>{
+    const kw=String(sInp.value||'').trim().toLocaleLowerCase(),st=stSel.value,so=soSel.value;
+    return all.filter(x=>{const chk=idsOf(x).some(id=>draft.has(id));if(st==='checked'&&!chk)return false;if(st==='unchecked'&&chk)return false;return !kw||(String(x.title||'')+' '+clsOf(x).join(' ')).toLocaleLowerCase().includes(kw);}).sort((a,b)=>{
+      if(so==='dateAsc')return String(a.createdAt||'').localeCompare(String(b.createdAt||''));
+      if(so==='nameAsc')return String(a.title||'').localeCompare(String(b.title||''),'vi');
+      if(so==='nameDesc')return String(b.title||'').localeCompare(String(a.title||''),'vi');
+      if(so==='classAsc')return clsOf(a).join(',').localeCompare(clsOf(b).join(','),'vi');
+      return String(b.createdAt||'').localeCompare(String(a.createdAt||''));
+    });
+  };
+  const toggleBtn=ov.querySelector('#qcExpToggleAll'),delBtn=ov.querySelector('#qcExpDelSel');
+  const render=()=>{
+    const list=getList(),pickedProj=all.filter(x=>idsOf(x).some(id=>draft.has(id)));
+    const visPickedCount=list.filter(x=>idsOf(x).some(id=>draft.has(id))).length;
+    if(toggleBtn){
+      toggleBtn.checked=list.length>0&&visPickedCount===list.length;
+      toggleBtn.indeterminate=visPickedCount>0&&visPickedCount<list.length;
+    }
+    if(delBtn){delBtn.disabled=!pickedProj.length;delBtn.style.opacity=pickedProj.length?'1':'0.45';}
+    cPill.textContent='Đã chọn: '+pickedProj.length+' / '+all.length+' đề';
+    gHost.replaceChildren();
+    if(!list.length){gHost.innerHTML='<p class="field-help" style="grid-column:1/-1;text-align:center;padding:20px">Không tìm thấy đề phù hợp.</p>';return;}
+    list.forEach(x=>{
+      const ids=idsOf(x),chk=ids.some(id=>draft.has(id));
+      const card=document.createElement('label');card.style.cssText='display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid '+(chk?'var(--primary)':'var(--line)')+';border-radius:13px;background:'+(chk?'color-mix(in srgb,var(--primary) 10%,var(--paper))':'var(--paper)')+';cursor:pointer';
+      const cb=document.createElement('input');cb.type='checkbox';cb.checked=chk;cb.style.cssText='width:18px;height:18px;margin-top:2px;accent-color:var(--primary);flex:none';
+      cb.onchange=()=>{ids.forEach(id=>cb.checked?draft.add(id):draft.delete(id));render();};
+      const info=document.createElement('div');info.style.cssText='min-width:0;flex:1';
+      info.innerHTML='<strong style="display:block;font-size:13px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere">'+escapeHtml(String(x.title||'Đề chưa đặt tên').trim())+'</strong><small style="display:block;margin-top:4px;color:var(--muted);font-size:11px">'+escapeHtml([x.classCode?'Lớp '+x.classCode:'',x.createdAt?'Tạo: '+new Date(x.createdAt).toLocaleDateString('vi-VN'):''].filter(Boolean).join(' · ')||'Chưa gắn lớp')+'</small>';
+      card.append(cb,info);gHost.append(card);
+    });
+  };
+  render();[sInp,soSel,stSel].forEach(n=>n.addEventListener(n===sInp?'input':'change',render));
+  if(toggleBtn)toggleBtn.onchange=()=>{const list=getList(),pick=toggleBtn.checked;list.forEach(x=>idsOf(x).forEach(id=>pick?draft.add(id):draft.delete(id)));render();};
+  if(delBtn)delBtn.onclick=async()=>{
+    const targets=all.filter(x=>idsOf(x).some(id=>draft.has(id)));
+    if(!targets.length)return;
+    const ok=await new Promise(resolve=>{
+      const cOv=document.createElement('div');cOv.className='modal';cOv.style.zIndex='270000';
+      const listHtml=targets.map(x=>'<p>• '+escapeHtml(String(x.title||'Đề chưa đặt tên').trim())+'</p>').join('');
+      cOv.innerHTML='<div class="modal-backdrop"></div><section class="settings-card project-delete-card" role="dialog" aria-modal="true" style="max-width:460px"><button type="button" class="modal-close">×</button><h2>Xác nhận xóa dự án</h2><p class="project-delete-intro">Bạn đang chọn '+targets.length+' dự án để xóa:</p><div class="project-delete-confirm-list">'+listHtml+'</div><p class="project-delete-warning">Thao tác này không thể hoàn tác.</p><div class="project-delete-actions"><button type="button" class="button button-ghost" id="qcExpDelBack">Quay lại</button><button type="button" class="button button-primary" id="qcExpDelOk" disabled style="background:#dc2626;border-color:#ef4444;color:#fff;opacity:.45;cursor:not-allowed">Xác nhận xóa (5s)</button></div></section>';
+      document.body.append(cOv);
+      const okBtn=cOv.querySelector('#qcExpDelOk');let sec=5;
+      const tId=setInterval(()=>{sec--;if(sec>0)okBtn.textContent='Xác nhận xóa ('+sec+'s)';else{clearInterval(tId);okBtn.disabled=false;okBtn.style.opacity='1';okBtn.style.cursor='pointer';okBtn.textContent='Xác nhận xóa';okBtn.focus();}},1000);
+      const done=v=>{clearInterval(tId);cOv.remove();resolve(v);};
+      cOv.querySelector('.modal-close').onclick=()=>done(false);cOv.querySelector('.modal-backdrop').onclick=()=>done(false);
+      cOv.querySelector('#qcExpDelBack').onclick=()=>done(false);okBtn.onclick=()=>{if(!okBtn.disabled)done(true);};
+    });
+    if(!ok)return;
+    delBtn.disabled=true;delBtn.textContent='Đang xóa...';
+    const entries=targets.map((x,i)=>{const pKey=String(x.projectKey||''),eIds=idsOf(x);const loc=projects.find(p=>(pKey&&String(p.settings?.projectKey||p.id)===pKey)||eIds.includes(String(p.settings?.assignmentId||'')));return{key:'m:'+i,localId:loc?String(loc.id):'',projectKey:pKey,examId:eIds[0]||'',name:x.title,isRemote:!loc};});
+    const res=await deleteProjectsByIds(new Set(entries.map(e=>e.key)),entries);
+    if(res.deleted){targets.forEach(x=>{idsOf(x).forEach(id=>draft.delete(id));const idx=all.indexOf(x);if(idx>=0)all.splice(idx,1);});teacherSelectedExamIds=[...draft];renderTeacherExamOptions();}
+    delBtn.textContent='🗑️ Xóa dự án đã chọn';render();
+  };
+  const cardEl=ov.querySelector('.settings-card');
+  if(cardEl){cardEl.classList.add('qc-orbit-card');cardEl.style.isolation='isolate';qcAttachSmartBorderGlow(cardEl);}
+  const applyBtn=ov.querySelector('#qcExpApplyBtn');
+  const backBtn=document.createElement('button');
+  backBtn.type='button';backBtn.className='button button-ghost';backBtn.textContent='← Trước';backBtn.hidden=true;
+  applyBtn.parentElement.insertBefore(backBtn,applyBtn);
+  if(applyBtn)applyBtn.textContent='Tiếp →';
+  let step=1,classDraft=new Set(selectedMultiValues(el.teacherClassMulti));
+  const close=()=>{
+    if(ov.classList.contains('is-closing'))return;
+    if((document.body.dataset.graphics||'high')==='low'){ov.remove();return;}
+    ov.classList.add('is-closing');
+    setTimeout(()=>ov.remove(),220);
+  };
+  ov.querySelector('.modal-close').onclick=close;ov.querySelector('.modal-backdrop').onclick=close;
+  const switchStepWithMorph=(renderNewStep)=>{
+    if(!cardEl||(document.body.dataset.graphics||'high')!=='high'){renderNewStep();return;}
+    const startH=cardEl.getBoundingClientRect().height;
+    cardEl.style.height=startH+'px';
+    cardEl.classList.add('qc-smooth-resize');
+    renderNewStep();
+    gHost.classList.remove('qc-step-fade');
+    void gHost.offsetWidth;
+    gHost.classList.add('qc-step-fade');
+    cardEl.style.height='auto';
+    const endH=cardEl.getBoundingClientRect().height;
+    cardEl.style.height=startH+'px';
+    void cardEl.offsetWidth;
+    cardEl.style.height=endH+'px';
+    clearTimeout(cardEl._resizeTimer);
+    cardEl._resizeTimer=setTimeout(()=>{
+      cardEl.style.height='';
+      cardEl.classList.remove('qc-smooth-resize');
+    },440);
+  };
+  backBtn.onclick=()=>{
+    switchStepWithMorph(()=>{
+      step=1;backBtn.hidden=true;if(delBtn)delBtn.hidden=false;applyBtn.textContent='Tiếp →';
+      ov.querySelector('h2').textContent='Chọn đề & lớp thống kê';
+      ov.querySelector('.auth-intro').textContent='Tìm kiếm, lọc và tích chọn nhiều đề trên không gian rộng rãi.';
+      render();
+    });
+  };
+  applyBtn.onclick=async()=>{
+    if(step===1){
+      if(!draft.size)return toast('Hãy chọn ít nhất 1 đề trước.');
+      step=2;applyBtn.disabled=true;applyBtn.textContent='Đang tải lớp...';
+      try{
+        const res=await appsScriptJsonp(teacherApiParams({action:'catalog',examIds:JSON.stringify([...draft])}));
+        const clsList=Array.isArray(res?.classes)?res.classes:[];
+        switchStepWithMorph(()=>{
+          ov.querySelector('h2').textContent='Chọn lớp đã làm đề';
+          ov.querySelector('.auth-intro').textContent='Tích chọn các lớp muốn thống kê (bỏ trống = xem tất cả lớp).';
+          cPill.textContent='Đã chọn: '+draft.size+' đề · '+clsList.length+' lớp';
+          gHost.replaceChildren();
+          if(!clsList.length){gHost.innerHTML='<p class="field-help" style="grid-column:1/-1;text-align:center;padding:24px">Chưa có lớp nào nộp bài cho các đề đã chọn. Bấm Áp dụng để xem thống kê chung.</p>';}
+          else clsList.forEach(c=>{
+            const code=String(c.classCode||'');const chk=classDraft.has(code);
+            const item=document.createElement('label');item.style.cssText='display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid '+(chk?'var(--primary)':'var(--line)')+';border-radius:13px;background:var(--paper);cursor:pointer';
+            const cb=document.createElement('input');cb.type='checkbox';cb.checked=chk;cb.style.cssText='width:18px;height:18px;accent-color:var(--primary)';
+            cb.onchange=()=>{if(cb.checked)classDraft.add(code);else classDraft.delete(code);item.style.borderColor=cb.checked?'var(--primary)':'var(--line)';};
+            item.append(cb,Object.assign(document.createElement('strong'),{textContent:(c.className||code)+' ('+(c.submissionCount||0)+' lượt)'}));
+            gHost.append(item);
+          });
+          backBtn.hidden=false;applyBtn.textContent='Áp dụng & Tải thống kê';
+        });
+      }catch(e){step=1;backBtn.hidden=true;applyBtn.textContent='Tiếp →';toast('Không tải được danh sách lớp.');}
+      finally{applyBtn.disabled=false;}
+      return;
+    }
+    teacherSelectedExamIds=[...draft];renderTeacherExamOptions();
+    if(el.teacherClassMulti){el.teacherClassMulti.querySelectorAll('input[type="checkbox"]').forEach(b=>b.checked=classDraft.has(b.value));}
+    teacherClassSelectionInitialized=classDraft.size>0;close();loadTeacherStats();
+  };
 }
 function captureTeacherExamSelection(){
   const node=el.teacherExamMulti;if(!node)return;
@@ -4975,7 +5263,7 @@ async function loadTeacherStats(){
     if(!catalog||!catalog.ok)throw new Error(catalog&&catalog.error||'Không tải được danh sách đề.');
     teacherExamCatalog=Array.isArray(catalog.exams)?catalog.exams:[];
     const validExamIds=new Set(teacherExamCatalog.flatMap(x=>Array.isArray(x.examIds)&&x.examIds.length?x.examIds:[x.examId]).filter(Boolean).map(String));
-    if(teacherSelectedExamIds===null)teacherSelectedExamIds=[...validExamIds];
+    if(teacherSelectedExamIds===null)teacherSelectedExamIds=[];
     else teacherSelectedExamIds=teacherSelectedExamIds.filter(id=>validExamIds.has(id));
     renderTeacherExamOptions();
     const examIds=teacherSelectedExamIds.slice();
@@ -6345,15 +6633,13 @@ function setupEditorLayoutRefinements(){
   // Balance the right stack (question bank + student statistics) against
   // the full left stack (editor + question analysis).
   const syncBankHeight=()=>{
-    if(!grid||!leftColumn||!stats||!bank)return;
+    if(!grid||!leftColumn||!bank)return;
     if(window.matchMedia('(max-width: 820px)').matches){
       grid.style.removeProperty('--bank-panel-height');
       return;
     }
     const leftHeight=leftColumn.getBoundingClientRect().height;
-    const statsHeight=stats.getBoundingClientRect().height;
-    const gap=16;
-    const target=Math.max(280,Math.round(leftHeight-statsHeight-gap));
+    const target=Math.max(360,Math.round(leftHeight));
     grid.style.setProperty('--bank-panel-height',target+'px');
   };
   syncBankHeight();
@@ -6476,11 +6762,16 @@ function qcAttachSmartBorderGlow(card){
   card.addEventListener('pointerleave',()=>{hovered=false;});
   const tick=(now)=>{
     if(!card.isConnected){cancelAnimationFrame(raf);return;}
+    const gfx=document.body.dataset.graphics||'high';
+    if(gfx==='low'){
+      card.style.removeProperty('--qc-orbit-angle');
+      raf=requestAnimationFrame(tick);return;
+    }
     const dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;
     if(hovered){
       const diff=shortestDelta(angle,targetAngle);
       angle=(angle+diff*Math.min(1,dt*14)+360)%360;
-    }else{
+    }else if(gfx==='high'){
       angle=(angle+dt*82)%360;
     }
     card.style.setProperty('--qc-orbit-angle',angle.toFixed(2)+'deg');
@@ -6948,7 +7239,7 @@ function qcSyncBulkSelectionUI(cachedVisList){
     el.questionList?.querySelectorAll('.q-select-check').forEach(c=>c.remove());
     return;
   }
-  const cntEl=document.getElementById('bulkSelectedCount');if(cntEl)cntEl.textContent='Đã chọn: '+adv.selectedIds.size+' câu';
+  const cntEl=document.getElementById('bulkSelectedCount');if(cntEl)cntEl.textContent=t('bulk.selected',{count:adv.selectedIds.size});
   const selAllBtn=document.getElementById('bulkSelectAllBtn');
   const visList=cachedVisList||bankVisibleQuestions();
   if(selAllBtn){
@@ -7100,11 +7391,19 @@ function renderBank(){
 }
 /* ==================== Quiz taking view ==================== */
 function view(name){
-  const isQuiz=name==='quiz';
-  if(isQuiz)flushEditorAutosave();
-  el.editorView.hidden=isQuiz;el.quizView.hidden=!isQuiz;
+  const isQuiz=name==='quiz',isStats=name==='stats';
+  if(isQuiz||isStats)flushEditorAutosave();
+  el.editorView.hidden=isQuiz||isStats;
+  el.quizView.hidden=!isQuiz;
+  if(el.statsView)el.statsView.hidden=!isStats;
   document.querySelectorAll('.tab').forEach(tab=>tab.classList.toggle('is-active',tab.dataset.view===name));
-  if(isQuiz)startQuiz();else{if(!submitted)saveProgress();stopTimer();}
+  if(isQuiz){
+    startQuiz();
+  }else{
+    if(!submitted)saveProgress();
+    stopTimer();
+    if(isStats&&currentTeacherSession()&&!teacherExamCatalog.length)loadTeacherStats();
+  }
 }
 function timeText(s){return Math.floor(s/60).toString().padStart(2,'0')+':'+(s%60).toString().padStart(2,'0');}
 function stopTimer(){if(timerId)clearInterval(timerId);timerId=null;}
@@ -8700,6 +8999,470 @@ function selectedMultiExportProjects(){
   const ids=new Set(el.multiExportList?[...el.multiExportList.querySelectorAll('.multi-export-project-check:checked')].map(box=>String(box.value)):[]);
   return projects.filter(project=>ids.has(String(project.id))&&exportableQuestionList(project.questions).length>0);
 }
+let qcMultiPointOverrides={};
+const REVERSE_PRIORITY=['essay','short','truefalse','multiple'];
+
+function qcProjectTypeCounts(project){
+  const items=exportableQuestionList(project.questions);
+  return TYPES.reduce((acc,tKey)=>(acc[tKey]=items.filter(q=>typeOf(q)===tKey).length,acc),{});
+}
+
+function qcCalcProjectTotal(project,basePoints,targetMax){
+  const counts=qcProjectTypeCounts(project);
+  const ov=qcMultiPointOverrides[String(project.id)];
+  const pts=ov?{...basePoints,...ov.points}:basePoints;
+  const raw=TYPES.reduce((s,tKey)=>s+(counts[tKey]||0)*(Number(pts[tKey])||0),0);
+  return Number(raw.toFixed(4));
+}
+
+function getMultiScoreMismatches(){
+  if(!el.multiExportModeInput?.checked)return [];
+  const selected=selectedMultiExportProjects();
+  if(selected.length<1)return [];
+  const targetMax=Math.max(0.1,Number(el.maxScoreInput?.value)||10);
+  const basePoints=readExportPoints();
+  return selected.map(proj=>{
+    const total=qcCalcProjectTotal(proj,basePoints,targetMax);
+    const diff=Number((targetMax-total).toFixed(4));
+    return {project:proj,total,targetMax,diff,counts:qcProjectTypeCounts(proj)};
+  }).filter(item=>Math.abs(item.diff)>0.001);
+}
+
+function checkMultiScoreMismatches(){
+  const box=document.getElementById('multiScoreMismatchBox');
+  const txt=document.getElementById('multiScoreMismatchText');
+  if(!box||!txt)return;
+  const mismatches=getMultiScoreMismatches();
+  if(!mismatches.length){
+    box.hidden=true;
+    return;
+  }
+  box.hidden=false;
+  const summary=mismatches.map(m=>`• ${m.project.name||m.project.meta?.title||'Đề'}: ${m.total}/${m.targetMax}đ (${m.diff>0?'thiếu '+m.diff:'thừa '+Math.abs(m.diff)}đ)`).join(' | ');
+  txt.textContent=summary;
+}
+
+function autoBalanceSingleProject(proj,targetMax,basePoints){
+  const counts=qcProjectTypeCounts(proj);
+  const pts={...basePoints};
+  const baseTf={
+    1:Math.max(0,Number(document.getElementById('tfPoint1')?.value)||0),
+    2:Math.max(0,Number(document.getElementById('tfPoint2')?.value)||0),
+    3:Math.max(0,Number(document.getElementById('tfPoint3')?.value)||0),
+    4:Math.max(0,Number(document.getElementById('tfPoint4')?.value)||0)
+  };
+  let tfBreakdown={...baseTf};
+  let currentTotal=TYPES.reduce((s,tKey)=>s+(counts[tKey]||0)*(Number(pts[tKey])||0),0);
+  let diff=targetMax-currentTotal;
+  if(Math.abs(diff)<=0.0001)return;
+
+  for(const tKey of REVERSE_PRIORITY){
+    const cnt=counts[tKey]||0;
+    if(!cnt)continue;
+    const oldVal=Number(pts[tKey])||0;
+    const neededPerQ=oldVal+(diff/cnt);
+    if(neededPerQ>=0){
+      pts[tKey]=Number(neededPerQ.toFixed(6));
+      if(tKey==='truefalse'){
+        const ratio=[0.1,0.25,0.5,1];
+        [1,2,3,4].forEach((k,i)=>{tfBreakdown[k]=Number((pts.truefalse*ratio[i]).toFixed(4));});
+      }
+      diff=0;
+      break;
+    }else{
+      diff+=oldVal*cnt;
+      pts[tKey]=0;
+      if(tKey==='truefalse')[1,2,3,4].forEach(k=>{tfBreakdown[k]=0;});
+    }
+  }
+  qcMultiPointOverrides[String(proj.id)]={points:pts,tfBreakdown};
+}
+
+function autoBalanceMultiScores(){
+  const mismatches=getMultiScoreMismatches();
+  if(!mismatches.length)return toast('Tất cả các đề đã khớp thang điểm chuẩn!');
+  const targetMax=Math.max(0.1,Number(el.maxScoreInput?.value)||10);
+  const basePoints=readExportPoints();
+  mismatches.forEach(m=>autoBalanceSingleProject(m.project,targetMax,basePoints));
+  checkMultiScoreMismatches();
+  toast('Đã tự động san điểm từ cuối đề lên (Tự luận → Trả lời ngắn → Đúng/Sai → Trắc nghiệm) cho '+mismatches.length+' đề!');
+}
+
+function openMultiScoreEditorModal(){
+  const selected=selectedMultiExportProjects();
+  if(!selected.length)return toast('Hãy chọn ít nhất 1 đề trước.');
+  const targetMax=Math.max(0.1,Number(el.maxScoreInput?.value)||10);
+  const basePoints=readExportPoints();
+  const baseTf={
+    1:Math.max(0,Number(document.getElementById('tfPoint1')?.value)||0),
+    2:Math.max(0,Number(document.getElementById('tfPoint2')?.value)||0),
+    3:Math.max(0,Number(document.getElementById('tfPoint3')?.value)||0),
+    4:Math.max(0,Number(document.getElementById('tfPoint4')?.value)||0)
+  };
+
+  const old=document.getElementById('qcMultiScoreModal');if(old)old.remove();
+  const ov=document.createElement('div');ov.id='qcMultiScoreModal';ov.className='modal';ov.style.zIndex='260000';
+  ov.innerHTML=`
+    <div class="modal-backdrop"></div>
+    <section class="settings-card" role="dialog" aria-modal="true" style="width:min(100%,680px);max-height:88vh;display:flex;flex-direction:column">
+      <button type="button" class="modal-close" aria-label="Đóng">×</button>
+      <h2 style="font-family:'Be Vietnam Pro',sans-serif;margin-bottom:6px">Chỉnh điểm riêng từng đề</h2>
+      <p class="auth-intro">Thang điểm chuẩn đang đặt là <strong>${targetMax} điểm</strong>. Chỉnh điểm từng loại câu hỏi bên dưới để tổng mỗi đề bằng đúng ${targetMax}.</p>
+      <div id="qcMultiScoreBody" style="flex:1;overflow-y:auto;display:grid;gap:14px;padding-right:4px"></div>
+      <div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap">
+        <button type="button" class="button button-ghost" id="qcMultiAutoAllBtn">Tự động cân bằng tất cả</button>
+        <button type="button" class="button button-primary" id="qcMultiDoneBtn">Xong & Áp dụng</button>
+      </div>
+    </section>
+  `;
+  document.body.append(ov);
+  const body=ov.querySelector('#qcMultiScoreBody');
+  const typeLabels={multiple:'Trắc nghiệm',truefalse:'Đúng / Sai',short:'Trả lời ngắn',essay:'Tự luận'};
+
+  const renderRows=()=>{
+    body.replaceChildren();
+    selected.forEach(proj=>{
+      const counts=qcProjectTypeCounts(proj);
+      const ovData=qcMultiPointOverrides[String(proj.id)]||{points:{...basePoints},tfBreakdown:{...baseTf}};
+      const pts={...basePoints,...ovData.points};
+      const tfB={...baseTf,...ovData.tfBreakdown};
+
+      const card=document.createElement('div');
+      card.style.cssText='padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--paper)';
+
+      const calcSum=()=>TYPES.reduce((s,tKey)=>s+(counts[tKey]||0)*(Number(pts[tKey])||0),0);
+      const header=document.createElement('div');
+      header.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap';
+      const titleEl=document.createElement('strong');
+      titleEl.style.fontSize='13.5px';
+      titleEl.textContent=proj.name||proj.meta?.title||'Đề thi';
+      const badge=document.createElement('span');
+      badge.className='count-pill';
+      const updateBadge=()=>{
+        const sum=Number(calcSum().toFixed(4));
+        const ok=Math.abs(sum-targetMax)<=0.001;
+        badge.textContent=`Tổng: ${sum} / ${targetMax}đ ${ok?'✓':'⚠️'}`;
+        badge.style.background=ok?'var(--success-soft)':'var(--danger-soft)';
+        badge.style.color=ok?'var(--success)':'var(--danger)';
+      };
+      updateBadge();
+      header.append(titleEl,badge);
+
+      const grid=document.createElement('div');
+      grid.className='points-grid';
+      const tfDetailBox=document.createElement('div');
+      tfDetailBox.hidden=true;
+      tfDetailBox.style.cssText='margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)';
+
+      let tfMainInp=null;
+      const tfStepInps={};
+
+      TYPES.forEach(tKey=>{
+        const cnt=counts[tKey]||0;
+        const lbl=document.createElement('label');
+        lbl.style.opacity=cnt?'1':'0.45';
+        if(tKey==='truefalse'){
+          const topRow=document.createElement('span');
+          topRow.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:6px';
+          const txtSpan=document.createElement('span');
+          txtSpan.textContent=`${typeLabels[tKey]} (${cnt} câu)`;
+          const toggleBtn=document.createElement('button');
+          toggleBtn.type='button';
+          toggleBtn.textContent='Chi tiết ý ▾';
+          toggleBtn.disabled=!cnt;
+          toggleBtn.style.cssText='padding:2px 7px;font-size:10.5px;border-radius:6px;border:1px solid var(--line);background:var(--soft);color:var(--primary);font-weight:700';
+          toggleBtn.addEventListener('click',()=>{
+            tfDetailBox.hidden=!tfDetailBox.hidden;
+            toggleBtn.textContent=tfDetailBox.hidden?'Chi tiết ý ▾':'Thu gọn ▴';
+          });
+          topRow.append(txtSpan,toggleBtn);
+          lbl.append(topRow);
+        }else{
+          lbl.textContent=`${typeLabels[tKey]} (${cnt} câu)`;
+        }
+        const inp=document.createElement('input');
+        inp.type='number';inp.min='0';inp.step='0.01';
+        inp.disabled=!cnt;
+        inp.value=cnt?String(Number((Number(pts[tKey])||0).toFixed(4))):'0';
+        if(tKey==='truefalse')tfMainInp=inp;
+        inp.addEventListener('input',()=>{
+          pts[tKey]=Math.max(0,Number(inp.value)||0);
+          if(tKey==='truefalse'){
+            const ratio=[0.1,0.25,0.5,1];
+            [1,2,3,4].forEach((k,i)=>{
+              tfB[k]=Number((pts.truefalse*ratio[i]).toFixed(4));
+              if(tfStepInps[k])tfStepInps[k].value=String(tfB[k]);
+            });
+          }
+          qcMultiPointOverrides[String(proj.id)]={points:{...pts},tfBreakdown:{...tfB}};
+          updateBadge();
+        });
+        lbl.append(inp);grid.append(lbl);
+      });
+
+      if(counts.truefalse>0){
+        const tfHead=document.createElement('div');
+        tfHead.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px';
+        tfHead.innerHTML='<strong style="font-size:11.5px;color:var(--primary)">Thang điểm theo số ý đúng (Đúng / Sai)</strong>';
+        const splitBtn=document.createElement('button');
+        splitBtn.type='button';splitBtn.className='button button-ghost';
+        splitBtn.style.cssText='min-height:26px;padding:0 9px;font-size:10.5px';
+        splitBtn.textContent='Chia đều';
+        splitBtn.addEventListener('click',()=>{
+          const totalTf=Math.max(0,Number(pts.truefalse)||0);
+          [1,2,3,4].forEach(k=>{
+            tfB[k]=Number(((totalTf*k)/4).toFixed(4));
+            if(tfStepInps[k])tfStepInps[k].value=String(tfB[k]);
+          });
+          qcMultiPointOverrides[String(proj.id)]={points:{...pts},tfBreakdown:{...tfB}};
+        });
+        tfHead.append(splitBtn);
+        const tfGrid=document.createElement('div');
+        tfGrid.className='points-grid';
+        [1,2,3,4].forEach(k=>{
+          const sLbl=document.createElement('label');
+          sLbl.textContent=`Đúng ${k} ý`;
+          const sInp=document.createElement('input');
+          sInp.type='number';sInp.min='0';sInp.step='0.01';
+          sInp.value=String(Number((Number(tfB[k])||0).toFixed(4)));
+          tfStepInps[k]=sInp;
+          sInp.addEventListener('input',()=>{
+            tfB[k]=Math.max(0,Number(sInp.value)||0);
+            if(k===4){
+              pts.truefalse=tfB[4];
+              if(tfMainInp)tfMainInp.value=String(Number(pts.truefalse.toFixed(4)));
+            }else{
+              const startVal=tfB[k];
+              const endVal=Math.max(startVal,Number(tfB[4])||0);
+              if((Number(tfB[4])||0)<startVal){
+                tfB[4]=endVal;
+                pts.truefalse=endVal;
+                if(tfMainInp)tfMainInp.value=String(Number(endVal.toFixed(4)));
+                if(tfStepInps[4])tfStepInps[4].value=String(Number(endVal.toFixed(4)));
+              }
+              const span=4-k;
+              for(let step=k+1;step<4;step++){
+                const interp=Number((startVal+(endVal-startVal)*((step-k)/span)).toFixed(4));
+                tfB[step]=interp;
+                if(tfStepInps[step])tfStepInps[step].value=String(interp);
+              }
+            }
+            qcMultiPointOverrides[String(proj.id)]={points:{...pts},tfBreakdown:{...tfB}};
+            updateBadge();
+          });
+          sLbl.append(sInp);tfGrid.append(sLbl);
+        });
+        tfDetailBox.append(tfHead,tfGrid);
+      }
+
+      const autoOneBtn=document.createElement('button');
+      autoOneBtn.type='button';autoOneBtn.className='button button-ghost';
+      autoOneBtn.style.cssText='min-height:32px;padding:0 10px;font-size:11px;margin-top:10px';
+      autoOneBtn.textContent='⚡ Tự cân bằng riêng đề này';
+      autoOneBtn.addEventListener('click',()=>{
+        autoBalanceSingleProject(proj,targetMax,pts);
+        renderRows();
+      });
+
+      card.append(header,grid,tfDetailBox,autoOneBtn);
+      body.append(card);
+    });
+  };
+  renderRows();
+
+  const close=()=>{
+    if(ov.classList.contains('is-closing'))return;
+    checkMultiScoreMismatches();
+    if((document.body.dataset.graphics||'high')==='low'){ov.remove();return;}
+    ov.classList.add('is-closing');
+    setTimeout(()=>ov.remove(),220);
+  };
+  ov.querySelector('.modal-close').onclick=close;
+  ov.querySelector('.modal-backdrop').onclick=close;
+  ov.querySelector('#qcMultiDoneBtn').onclick=()=>{close();toast('Đã lưu thiết lập điểm riêng cho các đề.');};
+  ov.querySelector('#qcMultiAutoAllBtn').onclick=()=>{
+    selected.forEach(p=>autoBalanceSingleProject(p,targetMax,basePoints));
+    renderRows();
+    toast('Đã tự động cân bằng tất cả các đề.');
+  };
+}
+function qcGetLinkedExcelData(){
+  const tid=currentTeacherSession()?.teacherId||'default';
+  let rosters={},extras={};
+  try{rosters=JSON.parse(localStorage.getItem('qc-teacher-class-rosters-v1:'+tid)||'{}')||{};}catch(e){}
+  try{const ex=JSON.parse(localStorage.getItem('qc-teacher-student-extras-v1:'+tid)||'{}');extras=ex?.data||{};}catch(e){}
+  return {rosters,extras};
+}
+
+function qcRenderExportExcelChecklist(){
+  const useChk=document.getElementById('useExcelRosterInput');
+  const box=document.getElementById('excelRosterExpandBox');
+  const host=document.getElementById('excelRosterClassChecklist');
+  const statusEl=document.getElementById('exportRosterStatusText');
+  const dupEl=document.getElementById('exportRosterDupNotice');
+  if(!useChk||!box||!host)return;
+
+  const {rosters,extras}=qcGetLinkedExcelData();
+  const classes=Object.keys(rosters).filter(c=>Array.isArray(rosters[c])&&rosters[c].length>0).sort((a,b)=>a.localeCompare(b,'vi'));
+
+  if(!classes.length){
+    box.hidden=!useChk.checked;
+    host.replaceChildren();
+    if(statusEl)statusEl.textContent='Chưa có file Excel nào trong máy (hệ thống sẽ cho học sinh nhập tự do như không tích).';
+    if(dupEl)dupEl.hidden=true;
+    el.exportClassInput.readOnly=false;
+    return;
+  }
+
+  box.hidden=!useChk.checked;
+  if(!useChk.checked){
+    el.exportClassInput.readOnly=false;
+    if(dupEl)dupEl.hidden=true;
+    return;
+  }
+
+  const prevChecked=new Set([...host.querySelectorAll('input:checked')].map(i=>i.value));
+  const savedChecked=new Set(Array.isArray(settings.selectedExcelClasses)?settings.selectedExcelClasses:[]);
+  host.replaceChildren();
+
+  classes.forEach((cls,idx)=>{
+    const lbl=document.createElement('label');
+    lbl.className='multi-check-item';
+    lbl.style.margin='0';
+    const cb=document.createElement('input');
+    cb.type='checkbox';cb.value=cls;
+    cb.style.cssText='width:17px;height:17px;margin:0;flex:0 0 17px;accent-color:var(--primary);cursor:pointer';
+    cb.checked=prevChecked.size?prevChecked.has(cls):(savedChecked.size?savedChecked.has(cls):(idx===0));
+    cb.addEventListener('change',qcUpdateExportExcelSummary);
+    const sp=document.createElement('span');
+    sp.textContent=(cls?'Lớp '+cls:'Chưa gắn lớp')+' ('+rosters[cls].length+' HS)';
+    lbl.append(cb,sp);host.append(lbl);
+  });
+  const expBtn=document.getElementById('openExpandRosterModalBtn');
+  if(expBtn&&!expBtn.dataset.bound){
+    expBtn.dataset.bound='1';
+    expBtn.addEventListener('click',openExpandExcelRosterModal);
+  }
+  qcUpdateExportExcelSummary();
+}
+
+function openExpandExcelRosterModal(){
+  const {rosters,extras}=qcGetLinkedExcelData();
+  const classes=Object.keys(rosters).filter(c=>Array.isArray(rosters[c])&&rosters[c].length>0).sort((a,b)=>a.localeCompare(b,'vi'));
+  if(!classes.length)return toast('Chưa có danh sách lớp Excel nào trong máy.');
+  document.getElementById('qcExpandExcelRosterModal')?.remove();
+  const host=document.getElementById('excelRosterClassChecklist');
+  const draft=new Set([...(host?.querySelectorAll('input:checked')||[])].map(i=>i.value));
+  const ov=document.createElement('div');ov.id='qcExpandExcelRosterModal';ov.className='modal';ov.style.zIndex='265000';
+  ov.innerHTML=`<div class="modal-backdrop"></div><section class="settings-card qc-orbit-card" role="dialog" aria-modal="true" style="width:min(100%,640px);max-height:86vh;display:flex;flex-direction:column;isolation:isolate">
+    <button type="button" class="modal-close" aria-label="Đóng">×</button>
+    <h2 style="font-family:'Be Vietnam Pro',sans-serif;margin-bottom:4px">Chọn lớp từ danh sách Excel</h2>
+    <p class="auth-intro" style="margin-bottom:12px">Tích chọn 1 hoặc nhiều lớp tham gia làm bài thi này.</p>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+      <input id="qcExpRosterSearch" type="search" placeholder="🔍 Tìm nhanh tên lớp hoặc tên học sinh..." style="flex:1;min-width:180px;height:40px;margin:0;padding:0 12px"/>
+      <label class="button button-ghost" style="min-height:40px;padding:0 12px;font-size:12px;display:inline-flex;align-items:center;gap:7px;margin:0;cursor:pointer">
+        <input id="qcExpRosterAll" type="checkbox" style="width:16px;height:16px;margin:0;accent-color:var(--primary)"/><span>Chọn tất cả</span>
+      </label>
+    </div>
+    <div id="qcExpRosterGrid" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px;padding-right:4px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px">
+      <span class="count-pill" id="qcExpRosterCount">Đã chọn: 0 lớp</span>
+      <button type="button" class="button button-primary" id="qcExpRosterDoneBtn">Xác nhận chọn lớp</button>
+    </div>
+  </section>`;
+  document.body.append(ov);
+  const grid=ov.querySelector('#qcExpRosterGrid'),sInp=ov.querySelector('#qcExpRosterSearch'),allChk=ov.querySelector('#qcExpRosterAll'),cntEl=ov.querySelector('#qcExpRosterCount');
+  const render=()=>{
+    const kw=String(sInp.value||'').trim().toLocaleLowerCase();
+    const filtered=classes.filter(c=>!kw||c.toLocaleLowerCase().includes(kw)||(rosters[c]||[]).some(n=>String(n).toLocaleLowerCase().includes(kw)));
+    allChk.checked=filtered.length>0&&filtered.every(c=>draft.has(c));
+    allChk.indeterminate=filtered.some(c=>draft.has(c))&&!allChk.checked;
+    cntEl.textContent='Đã chọn: '+draft.size+' / '+classes.length+' lớp';
+    grid.replaceChildren();
+    filtered.forEach(cls=>{
+      const checked=draft.has(cls),names=rosters[cls]||[];
+      const card=document.createElement('label');
+      card.style.cssText='display:flex;align-items:flex-start;gap:10px;padding:12px;margin:0;border:1px solid '+(checked?'var(--primary)':'var(--line)')+';border-radius:12px;background:'+(checked?'color-mix(in srgb,var(--primary) 10%,var(--paper))':'var(--paper)')+';cursor:pointer';
+      const cb=document.createElement('input');cb.type='checkbox';cb.checked=checked;
+      cb.style.cssText='width:17px;height:17px;margin:2px 0 0;flex:none;accent-color:var(--primary)';
+      cb.onchange=()=>{if(cb.checked)draft.add(cls);else draft.delete(cls);render();};
+      const info=document.createElement('div');info.style.cssText='min-width:0;flex:1';
+      info.innerHTML='<strong style="display:block;font-size:13px;color:var(--ink)">'+escapeHtml(cls?'Lớp '+cls:'Chưa gắn lớp')+'</strong><small style="display:block;margin-top:3px;color:var(--muted);font-size:11px">'+names.length+' học sinh</small>';
+      card.append(cb,info);grid.append(card);
+    });
+  };
+  render();
+  sInp.addEventListener('input',render);
+  allChk.addEventListener('change',()=>{
+    const kw=String(sInp.value||'').trim().toLocaleLowerCase();
+    const filtered=classes.filter(c=>!kw||c.toLocaleLowerCase().includes(kw));
+    filtered.forEach(c=>allChk.checked?draft.add(c):draft.delete(c));
+    render();
+  });
+  const close=()=>ov.remove();
+  ov.querySelector('.modal-close').onclick=close;ov.querySelector('.modal-backdrop').onclick=close;
+  ov.querySelector('#qcExpRosterDoneBtn').onclick=()=>{
+    if(host)host.querySelectorAll('input[type="checkbox"]').forEach(b=>b.checked=draft.has(b.value));
+    qcUpdateExportExcelSummary();close();
+  };
+}
+
+function qcUpdateExportExcelSummary(){
+  const host=document.getElementById('excelRosterClassChecklist');
+  const statusEl=document.getElementById('exportRosterStatusText');
+  const dupEl=document.getElementById('exportRosterDupNotice');
+  const useChk=document.getElementById('useExcelRosterInput');
+  if(!host||!useChk?.checked)return;
+
+  const {rosters,extras}=qcGetLinkedExcelData();
+  const picked=[...host.querySelectorAll('input:checked')].map(i=>i.value);
+  settings.selectedExcelClasses=picked;
+
+  if(!picked.length){
+    el.exportClassInput.readOnly=false;
+    if(statusEl)statusEl.textContent='Chưa tích lớp nào (sẽ xuất như không chọn Excel).';
+    if(dupEl)dupEl.hidden=true;
+    return;
+  }
+
+  let totalStu=0,dupList=[];
+  picked.forEach(cls=>{
+    const names=rosters[cls]||[];
+    totalStu+=names.length;
+    const seen=new Map();
+    names.forEach((n,i)=>{
+      const k=String(n||'').normalize('NFC').trim().toLocaleLowerCase();
+      if(!seen.has(k))seen.set(k,[]);
+      const sKey=k+'|'+(cls||'CHƯA RÕ LỚP');
+      const dob=extras[sKey]?._dob||(Object.entries(extras[sKey]||{}).find(([col])=>/sinh|birth|dob/i.test(col))?.[1])||'';
+      seen.get(k).push({stt:i+1,name:n,dob});
+    });
+    seen.forEach(arr=>{
+      if(arr.length>1){
+        const tag=arr.map((item,idx)=>`${item.stt}. ${item.name}${item.dob?' ('+item.dob+')':''} ${String.fromCharCode(65+idx)}`).join(' | ');
+        dupList.push((cls?`[Lớp ${cls}] `:'')+tag);
+      }
+    });
+  });
+
+  if(picked.length===1){
+    el.exportClassInput.value=picked[0];
+    el.exportClassInput.readOnly=true;
+    if(statusEl)statusEl.textContent=`✅ Đã chọn 1 lớp: "${picked[0]}" (${totalStu} HS — tự điền lớp khi học sinh vào).`;
+  }else{
+    el.exportClassInput.value=picked.join(', ');
+    el.exportClassInput.readOnly=true;
+    if(statusEl)statusEl.textContent=`✅ Đã chọn ${picked.length} lớp (${picked.join(', ')}) · Tổng ${totalStu} HS (học sinh sẽ chọn lớp từ menu).`;
+  }
+
+  if(dupEl){
+    if(dupList.length){
+      dupEl.hidden=false;
+      dupEl.textContent=`⚠️ Phát hiện trùng tên trong lớp (sẽ hiện bảng chọn STT + ngày sinh): ${dupList.join(' ; ')}`;
+    }else dupEl.hidden=true;
+  }
+}
+
 async function openExportModal(){
   flushEditorAutosave();
   await save();
@@ -8714,6 +9477,20 @@ async function openExportModal(){
   if(el.multiExportPanel)el.multiExportPanel.hidden=!multiModeOn;
   el.exportTitleInput.value=settings.exportTitle||meta.title||t('export.defaultName');
   el.exportClassInput.value=settings.classCode||'';
+  const useExcelChk=document.getElementById('useExcelRosterInput');
+  if(useExcelChk){
+    useExcelChk.checked=settings.useExcelRoster!==false;
+    const expandBox=document.getElementById('excelRosterExpandBox');
+    if(expandBox)expandBox.hidden=!useExcelChk.checked;
+    if(!useExcelChk.dataset.bound){
+      useExcelChk.dataset.bound='1';
+      useExcelChk.addEventListener('change',()=>{
+        settings.useExcelRoster=useExcelChk.checked;
+        qcRenderExportExcelChecklist();
+      });
+    }
+    qcRenderExportExcelChecklist();
+  }
   el.teacherDisplayNameInput.value=settings.teacherDisplayName!==undefined?settings.teacherDisplayName:((currentTeacherSession()||{}).name||'');
   el.examPasswordInput.value=settings.savedExamPassword||'';el.examPasswordInput.type='password';if(el.toggleTeacherExamPasswordBtn){el.toggleTeacherExamPasswordBtn.classList.remove('is-visible');el.toggleTeacherExamPasswordBtn.setAttribute('aria-label','Hiện mật khẩu');el.toggleTeacherExamPasswordBtn.title='Hiện mật khẩu';}
   el.examAccessModeInput.value=settings.accessMode==='PRIVATE'?'PRIVATE':'PUBLIC';
@@ -8755,7 +9532,14 @@ async function openExportModal(){
     [1,2,3,4].forEach(k=>{const inp=document.getElementById('tfPoint'+k);if(inp)inp.value=tfB[k]??0;});
   }
   renderMultiExportProjects();
+  checkMultiScoreMismatches();
   if(el.saveSettingsBtnExport)el.saveSettingsBtnExport.textContent=forceMultiExport?'Xuất bộ nhiều đề':(settings.assignmentId?'Cập nhật đề và tải file học sinh':'Tải file học sinh');
+  const exportCard=el.exportModal.querySelector('.settings-card');
+  if(exportCard){
+    exportCard.classList.add('qc-orbit-card');
+    exportCard.style.isolation='isolate';
+    qcAttachSmartBorderGlow(exportCard);
+  }
   el.exportModal.hidden=false;el.exportTitleInput.focus();
 }
 function saveExportSettings(delivery){
@@ -9118,7 +9902,8 @@ async function awaitExportMultiple(packTitle,exportOptions={},selectedProjects=[
     if(chosen.length<1)throw new Error('Cần ít nhất 1 đề có câu hỏi hợp lệ.');
     const commonConfig={...settings,...exportOptions,returnHtml:true,publishOnline:false,
       projectKey:'',assignmentId:'',assignmentOwnerId:'',
-      points:{...(settings.points||{})}};
+      points:{...(settings.points||{})},
+      tfBreakdown:{...(settings.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1})}};
     const packExams=[];
     const registrationNotes=[];
     el.saveSettingsBtnExport.disabled=true;
@@ -9127,7 +9912,12 @@ async function awaitExportMultiple(packTitle,exportOptions={},selectedProjects=[
       const {project,items:projectItems}=chosen[index];
       const projectSettings=project.settings||{};
       const childTitle=String(project.meta?.title||project.name||('Đề '+(index+1))).trim()||('Đề '+(index+1));
+      const overridePoints=qcMultiPointOverrides[String(project.id)];
+      const effectivePoints=overridePoints?{...commonConfig.points,...overridePoints.points}:{...commonConfig.points};
+      const effectiveTf=overridePoints?.tfBreakdown?{...commonConfig.tfBreakdown,...overridePoints.tfBreakdown}:{...commonConfig.tfBreakdown};
       const config={...commonConfig,
+        points:effectivePoints,
+        tfBreakdown:effectiveTf,
         projectKey:String(project.id),
         assignmentId:String(projectSettings.assignmentId||''),
         assignmentOwnerId:String(projectSettings.assignmentOwnerId||''),
@@ -9202,7 +9992,7 @@ function childDocument(index,captureProfile){
   'var capture=!!window.__QC_PACK_CAPTURE_PROFILE;var form=document.getElementById("identityForm");\n'+
   'function profileReady(){try{return !(typeof settings!=="undefined"&&settings.requireEmail&&(!studentAccountSession));}catch(e){return true;}}\n'+
   'if(capture&&form){var gate=document.getElementById("identityGate"),card=gate&&gate.querySelector(".identity-card");document.documentElement.style.cssText="width:100%;min-height:100%;margin:0";document.body.style.cssText="margin:0;min-height:100vh;background:linear-gradient(135deg,#03050a,#111827 46%,#1f2937);color:#f2f5fa;font-family:Inter,system-ui,-apple-system,sans-serif";if(gate)gate.style.cssText="position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.66);backdrop-filter:blur(9px)";if(card){card.style.cssText="width:min(440px,calc(100vw - 36px));box-sizing:border-box;padding:26px;border-radius:22px;background:#151a27;border:1px solid #30384c;box-shadow:0 22px 70px rgba(0,0,0,.34);color:#f2f5fa";}form.style.cssText="display:grid;gap:10px;margin:0";form.querySelectorAll("h2").forEach(function(n){n.style.cssText="margin:0 0 5px;color:#f8fafc;font:600 25px Georgia,serif";});form.querySelectorAll("p").forEach(function(n){n.style.cssText="margin:0 0 8px;color:#a9b2c4;font:13px/1.55 Inter,system-ui,sans-serif";});form.querySelectorAll("label").forEach(function(n){n.style.cssText="display:grid;gap:7px;margin:7px 0;color:#e5eaf2;font:750 13px Inter,system-ui,sans-serif";});form.querySelectorAll("input").forEach(function(n){n.style.cssText="display:block;box-sizing:border-box;width:100%;min-width:0;height:44px;padding:0 12px;border:1px solid #44516b;border-radius:10px;background:#0b0d14;color:#f2f5fa;font:14px Inter,system-ui,sans-serif";});var submitControl=form.querySelector("button[type=submit]");if(submitControl)submitControl.style.cssText="width:100%;min-height:44px;margin-top:7px;padding:0 16px;border:1px solid #7dd3fc;border-radius:11px;background:#7dd3fc;color:#07111c;font:800 13px Inter,system-ui,sans-serif;cursor:pointer";var pw=document.getElementById("examPasswordWrap"),pf=document.getElementById("examPasswordInput");if(pw)pw.hidden=true;if(pf)pf.required=false;var title=form.querySelector("h2"),note=form.querySelector("p");if(title)title.textContent="Thông tin học sinh";if(note)note.textContent="Đăng nhập nếu được yêu cầu, sau đó nhập họ tên và lớp để chọn đề thi.";var sent=false;var sendProfile=function(){if(sent||!profileReady())return false;var name=(document.getElementById("studentName")||{}).value||"";var klass=(document.getElementById("studentClass")||{}).value||"";try{if(typeof studentAccountSession!=="undefined"&&studentAccountSession&&studentAccountSession.name)name=studentAccountSession.name;}catch(e){}name=String(name).trim().replace(/\\s+/g," ");klass=String(klass).trim();if(!name||!klass)return false;sent=true;window.parent.postMessage({type:"QC_PACK_PROFILE",profile:{name:name,klass:klass}},"*");return true;};document.addEventListener("submit",function(ev){if(ev.target!==form||!profileReady())return;ev.preventDefault();ev.stopImmediatePropagation();sendProfile();},true);if(typeof window.startStudent==="function"){var originalStartStudent=window.startStudent;window.startStudent=function(ev){if(profileReady()){if(ev&&typeof ev.preventDefault==="function")ev.preventDefault();sendProfile();return;}return originalStartStudent.apply(this,arguments);};}}\n'+
-  'if(!capture&&window.__QC_PACK_PROFILE){var p=window.__QC_PACK_PROFILE;var cleanPackName=String(p.name||"").replace(/[0-9]+/g,"").replace(/\\s+/g," ").trim()||"Học sinh";var ni=document.getElementById("studentName"),ci=document.getElementById("studentClass");if(ni)ni.value=cleanPackName;if(ci&&!ci.readOnly)ci.value=String(p.klass||"").trim();var form2=document.getElementById("identityForm");var title2=form2&&form2.querySelector("h2"),note2=form2&&form2.querySelector("p");if(title2)title2.textContent="Bắt đầu đề thi";if(note2)note2.textContent=window.__QC_PACK_NEEDS_PASSWORD?"Thông tin học sinh đã được điền. Nhập mật khẩu đề thi nếu được yêu cầu.":"Đang mở đề thi...";if(window.__QC_PACK_AUTOSTART&&form2){var tryOpen=0;var autoTimer=setInterval(function(){tryOpen++;var gate=document.getElementById("identityGate");if((gate&&gate.hidden)||tryOpen>12){clearInterval(autoTimer);if(gate&&!gate.hidden&&typeof _qcOldStartStudent==="function"){_qcOldStartStudent();studentStarted=true;}return;}if(typeof startStudent==="function"&&!qcStartingStudent){startStudent();}else{var btn=form2.querySelector("button[type=submit]");if(btn)btn.click();}},250);}}\n'+
+  'if(!capture&&window.__QC_PACK_PROFILE){var p=window.__QC_PACK_PROFILE;var cleanPackName=String(p.name||"").replace(/[0-9]+/g,"").replace(/\\s+/g," ").trim()||"Học sinh";var ni=document.getElementById("studentName"),ci=document.getElementById("studentClass");if(ni)ni.value=cleanPackName;if(ci&&!ci.readOnly)ci.value=String(p.klass||"").trim();var form2=document.getElementById("identityForm");var title2=form2&&form2.querySelector("h2"),note2=form2&&form2.querySelector("p");if(title2)title2.textContent="Bắt đầu đề thi";if(note2)note2.textContent=window.__QC_PACK_NEEDS_PASSWORD?"Thông tin học sinh đã được điền. Nhập mật khẩu đề thi nếu được yêu cầu.":"Đang kiểm tra danh sách lớp...";if(window.__QC_PACK_AUTOSTART&&form2){setTimeout(function(){if(typeof startStudent==="function"){startStudent().finally(function(){var g=document.getElementById("identityGate");if(g&&!g.hidden&&note2)note2.textContent="Vui lòng kiểm tra lại họ tên và lớp của bạn để vào thi.";});}},120);}}\n'+
   'var totalExams=Number(window.__QC_PACK_TOTAL_EXAMS||1);var result=document.getElementById("studentResultScreen");var next=document.getElementById("qcPackNextExamBtn");var reviewBack=document.getElementById("backToResultsBtn");if(totalExams>1&&reviewBack){var boardButton=document.createElement("button");boardButton.type="button";boardButton.id="qcPackScoreboardBtn";boardButton.className=reviewBack.className;boardButton.textContent="Làm đề khác";boardButton.hidden=reviewBack.hidden;reviewBack.insertAdjacentElement("afterend",boardButton);boardButton.addEventListener("click",function(){window.parent.postMessage({type:"QC_PACK_NEXT",index:window.__QC_PACK_INDEX},"*");});new MutationObserver(function(){boardButton.hidden=reviewBack.hidden;}).observe(reviewBack,{attributes:true,attributeFilter:["hidden"]});}if(next){next.hidden=totalExams<=1;next.addEventListener("click",function(){if(totalExams>1)window.parent.postMessage({type:"QC_PACK_NEXT",index:window.__QC_PACK_INDEX},"*");});}function reportDone(){if(!result||result.hidden)return;if(next&&totalExams>1)next.hidden=false;if(result.dataset.qcPackReported==="1")return;result.dataset.qcPackReported="1";window.parent.postMessage({type:"QC_PACK_COMPLETED",index:window.__QC_PACK_INDEX},"*");}if(result){var qcPackResultObserver=new MutationObserver(reportDone);qcPackResultObserver.observe(result,{attributes:true,attributeFilter:["hidden","class","style"]});setTimeout(reportDone,250);}\n'+
   '})();</scr'+'ipt>';
   doc=doc.replace('class=\"student-result-actions\">','class=\"student-result-actions\"><button type=\"button\" id=\"qcPackNextExamBtn\" class=\"primary\" hidden>Làm đề khác</button>');
@@ -9309,8 +10099,43 @@ async function exportStudentFile(items,title,config){
   qcVerifyIntegrity();
   const points=config.points||settings.points,max=Number(config.maxScore)||10,duration=Number(config.duration)||0,
         studentView='single',answerReveal=config.answerReveal||'submit',allowRetake=!!config.allowRetake,shuffleEnabled=!!config.shuffle,assignedClassCode=String(config.classCode||'').normalize('NFC').trim(),teacherDisplayName=String(config.teacherDisplayName||'').normalize('NFC').trim(),examPassword=String(config.examPassword||''),examPasswordHash=examPassword?{sha256:(await qcPasswordHash(examPassword)).replace(/^sha256:/,''),fallback:qcPasswordFallbackHash(examPassword)}:null,antiCheatEnabled=!!config.antiCheat,antiCopyEnabled=!!config.antiCopy,antiScreenshotEnabled=!!config.antiScreenshot,requireStudentEmail=!!config.requireStudentEmail,theme='dark';
+  const useExcelWanted=!!document.getElementById('useExcelRosterInput')?.checked;
+  const {rosters:linkedRosters,extras:linkedExtras}=qcGetLinkedExcelData();
+  const pickedClasses=useExcelWanted?[...document.querySelectorAll('#excelRosterClassChecklist input:checked')].map(i=>i.value).filter(c=>Array.isArray(linkedRosters[c])&&linkedRosters[c].length>0):[];
+  const hasActiveRoster=pickedClasses.length>0;
+  const encryptedRoster={};
+  for(const cls of pickedClasses){
+    const clsNorm=cls.normalize('NFC').trim().toLocaleLowerCase();
+    const clsHash=qcPasswordFallbackHash('QC-CLS|'+clsNorm);
+    const names=linkedRosters[cls]||[];
+    const groupByName=new Map();
+    names.forEach((rawName,idx)=>{
+      const cleanName=String(rawName||'').normalize('NFC').trim().replace(/\s+/g,' ');
+      const k=cleanName.toLocaleLowerCase();
+      if(!k)return;
+      const sKey=k+'|'+(cls||'CHƯA RÕ LỚP');
+      const dob=linkedExtras[sKey]?._dob||(Object.entries(linkedExtras[sKey]||{}).find(([col])=>/sinh|birth|dob/i.test(col))?.[1])||'';
+      if(!groupByName.has(k))groupByName.set(k,[]);
+      groupByName.get(k).push({stt:idx+1,name:cleanName,dob});
+    });
+    const stuBucket={};
+    for(const [nameKey,entries] of groupByName.entries()){
+      const nameHash=qcPasswordFallbackHash('QC-NAME|'+clsNorm+'|'+nameKey);
+      if(entries.length===1){
+        stuBucket[nameHash]=[{label:entries[0].name,val:entries[0].name}];
+      }else{
+        stuBucket[nameHash]=entries.map((it,i)=>{
+          const letter=String.fromCharCode(65+i);
+          const dobPart=it.dob?` (${it.dob})`:'';
+          return {label:`${it.stt}. ${it.name}${dobPart} ${letter}`,val:`${it.name} ${letter}`};
+        });
+      }
+    }
+    encryptedRoster[clsHash]=stuBucket;
+  }
+  const effectiveClassCode=pickedClasses.length===1?pickedClasses[0]:(pickedClasses.length>1?'':assignedClassCode);
   const safeTitle=escapeHtml(String(title||'Bài tập').normalize('NFC'));
-  const teacherMetaParts=[];if(teacherDisplayName)teacherMetaParts.push('Giáo viên: '+escapeHtml(teacherDisplayName));if(assignedClassCode)teacherMetaParts.push('Lớp: '+escapeHtml(assignedClassCode));
+  const teacherMetaParts=[];if(teacherDisplayName)teacherMetaParts.push('Giáo viên: '+escapeHtml(teacherDisplayName));if(effectiveClassCode)teacherMetaParts.push('Lớp: '+escapeHtml(effectiveClassCode));
   const teacherMetaHtml=teacherMetaParts.length?'<p class="student-exam-meta">'+teacherMetaParts.join(' · ')+'</p>':'';
   const stableProjectKey=String(config.projectKey||activeProjectId||createProjectId()).slice(0,100);
   const teacherSession=currentTeacherSession();
@@ -9366,18 +10191,21 @@ async function exportStudentFile(items,title,config){
         const om=validMedia(q.optionMedia?.[n]).url?'<img class="option-media" src="'+validMedia(q.optionMedia[n]).url+'">':'';
         return '<label class="choice"><input type="radio" name="q'+i+'" value="'+n+'"><span><span>'+LETTERS[n]+'. '+renderRichText(cleanOptionLabel(o,n))+'</span>'+om+'</span></label>';
       }).join('');
-      return '<fieldset class="question-card" data-card data-index="'+i+'" data-type="multiple" data-level="'+escapeHtml(q.level||'')+'" data-points="'+points.multiple+'" data-answer="'+q.answer+'" data-answer-text="'+answerText+'" data-exp="'+expJson+'" data-exp-media="'+escapeHtml(JSON.stringify(q.explanationMedia||[]))+'"><legend><span class="question-heading">'+prefix+' '+renderRichText(cleanQuestionPrompt(q.prompt)||'Quan sát hình ảnh và trả lời câu hỏi')+'</span><button type="button" class="star-button" data-star="'+i+'" aria-pressed="false">☆</button></legend>'+image+'<div class="choices">'+opts+'</div><div class="feedback" hidden></div></fieldset>';
+      const encAns=btoa(unescape(encodeURIComponent(JSON.stringify({a:q.answer,t:q.options[q.answer]||'',e:q.explanations||[]}))));
+      return '<fieldset class="question-card" data-card data-index="'+i+'" data-type="multiple" data-level="'+escapeHtml(q.level||'')+'" data-points="'+points.multiple+'" data-enc="'+encAns+'" data-exp-media="'+escapeHtml(JSON.stringify(q.explanationMedia||[]))+'"><legend><span class="question-heading">'+prefix+' '+renderRichText(cleanQuestionPrompt(q.prompt)||'Quan sát hình ảnh và trả lời câu hỏi')+'</span><button type="button" class="star-button" data-star="'+i+'" aria-pressed="false">☆</button></legend>'+image+'<div class="choices">'+opts+'</div><div class="feedback" hidden></div></fieldset>';
     }
     if(q.type==='truefalse'){
       const ansArr=q.statements.map(s=>s.correct);
+      const encTf=btoa(unescape(encodeURIComponent(JSON.stringify({a:ansArr,e:[q.explanation||'']}))));
       const rows=q.statements.map((s,j)=>{
         if(!s.text)return '';
         return '<div class="tf-st" data-st-index="'+j+'"><span class="tf-stt">'+TF_LETTERS[j]+'</span><span class="tf-st-text">'+renderRichText(s.text)+exportMediaListHtml(s.media)+'</span><span class="tf-toggle"><label><input type="radio" name="q'+i+'_s'+j+'" value="true"> Đúng</label><label><input type="radio" name="q'+i+'_s'+j+'" value="false"> Sai</label></span><small class="tf-st-note"></small></div>';
       }).join('');
-      return '<fieldset class="question-card" data-card data-index="'+i+'" data-type="truefalse" data-level="'+escapeHtml(q.level||'')+'" data-points="'+points.truefalse+'" data-answer="'+escapeHtml(JSON.stringify(ansArr))+'" data-exp="'+escapeHtml(JSON.stringify([q.explanation||'']))+'" data-exp-media="'+escapeHtml(JSON.stringify(q.explanationMedia||[]))+'"><legend><span class="question-heading">'+prefix+' '+renderRichText(cleanQuestionPrompt(q.prompt)||'Quan sát hình ảnh và trả lời câu hỏi')+'</span><button type="button" class="star-button" data-star="'+i+'" aria-pressed="false">☆</button></legend>'+image+'<div class="tf-statements">'+rows+'</div>'+(answerReveal==='per-question'?'<button type="button" class="confirm-answer tf-confirm-answer" data-confirm="'+i+'">Xác nhận câu trả lời</button>':'')+'<div class="feedback" hidden></div></fieldset>';
+      return '<fieldset class="question-card" data-card data-index="'+i+'" data-type="truefalse" data-level="'+escapeHtml(q.level||'')+'" data-points="'+points.truefalse+'" data-enc="'+encTf+'" data-exp-media="'+escapeHtml(JSON.stringify(q.explanationMedia||[]))+'"><legend><span class="question-heading">'+prefix+' '+renderRichText(cleanQuestionPrompt(q.prompt)||'Quan sát hình ảnh và trả lời câu hỏi')+'</span><button type="button" class="star-button" data-star="'+i+'" aria-pressed="false">☆</button></legend>'+image+'<div class="tf-statements">'+rows+'</div>'+(answerReveal==='per-question'?'<button type="button" class="confirm-answer tf-confirm-answer" data-confirm="'+i+'">Xác nhận câu trả lời</button>':'')+'<div class="feedback" hidden></div></fieldset>';
     }
     const isShort=q.type==='short';
-    return '<fieldset class="question-card" data-card data-index="'+i+'" data-type="'+q.type+'" data-level="'+escapeHtml(q.level||'')+'" data-points="'+points[q.type]+'" data-answer="'+escapeHtml(q.answer||'')+'" data-exp="'+escapeHtml(JSON.stringify([q.explanation||'']))+'" data-exp-media="'+escapeHtml(JSON.stringify(q.explanationMedia||[]))+'"><legend><span class="question-heading">'+prefix+' '+renderRichText(cleanQuestionPrompt(q.prompt)||'Quan sát hình ảnh và trả lời câu hỏi')+'</span><button type="button" class="star-button" data-star="'+i+'" aria-pressed="false">☆</button></legend>'+image+'<label class="response-label">'+(isShort?'Câu trả lời của bạn':'Bài tự luận của bạn')+(isShort?'<input class="short" type="text" name="q'+i+'">':'<textarea name="q'+i+'" rows="5"></textarea>')+'</label>'+(answerReveal==='per-question'?'<button type="button" class="confirm-answer" data-confirm="'+i+'">Xác nhận</button>':'')+'<div class="feedback" hidden></div></fieldset>';
+    const encTxt=btoa(unescape(encodeURIComponent(JSON.stringify({a:q.answer||'',e:[q.explanation||'']}))));
+    return '<fieldset class="question-card" data-card data-index="'+i+'" data-type="'+q.type+'" data-level="'+escapeHtml(q.level||'')+'" data-points="'+points[q.type]+'" data-enc="'+encTxt+'" data-exp-media="'+escapeHtml(JSON.stringify(q.explanationMedia||[]))+'"><legend><span class="question-heading">'+prefix+' '+renderRichText(cleanQuestionPrompt(q.prompt)||'Quan sát hình ảnh và trả lời câu hỏi')+'</span><button type="button" class="star-button" data-star="'+i+'" aria-pressed="false">☆</button></legend>'+image+'<label class="response-label">'+(isShort?'Câu trả lời của bạn':'Bài tự luận của bạn')+(isShort?'<input class="short" type="text" name="q'+i+'">':'<textarea name="q'+i+'" rows="5"></textarea>')+'</label>'+(answerReveal==='per-question'?'<button type="button" class="confirm-answer" data-confirm="'+i+'">Xác nhận</button>':'')+'<div class="feedback" hidden></div></fieldset>';
   }).join('');
 
   let css=':root{font-family:Inter,"Be Vietnam Pro","Segoe UI",Roboto,Arial,sans-serif;color:#18302e}*{box-sizing:border-box}[hidden]{display:none!important}.identity-gate[hidden]{display:none!important}body{margin:0;background:linear-gradient(135deg,#f4fbf8,#fff9ef);min-height:100vh}main{width:min(1180px,100%);margin:auto;padding:22px 16px 56px}.head,.sheet,.navigator{background:#fff;border:1px solid #dcebe4;border-radius:22px;box-shadow:0 16px 40px rgba(24,48,46,.09)}.head{padding:26px;margin-bottom:16px}.head h1{margin:0 0 8px;font:800 clamp(26px,4.5vw,40px)/1.22 Inter,"Be Vietnam Pro","Segoe UI",Roboto,Arial,sans-serif;letter-spacing:-.025em}.head p{margin:0;color:#687b75}.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}.toolbar label{font-size:13px;font-weight:750;color:#48615a}.toolbar select,.toolbar button,.submit-button,.sound-button{min-height:44px;border:1px solid #cfe2da;border-radius:11px;background:#fff;padding:0 13px;font:inherit;cursor:pointer}.toolbar select{margin-left:6px}.submit-button{background:#1d7a67!important;color:#fff!important;border-color:#1d7a67;font-weight:800}.timer{padding:8px 11px;border-radius:99px;background:#eef8f4;color:#1d7a67;font-weight:800}.streak-pill{padding:8px 11px;border-radius:99px;background:#edf4ff;color:#245b9b;font-weight:800}.dark .streak-pill{background:#1a2b45;color:#93c5fd}.layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}.sheet{padding:24px}.question-card{border:0;border-bottom:1px solid #e2ece7;padding:0 0 22px;margin:0 0 22px}.question-card:last-child{border-bottom:0;margin-bottom:0}.question-card legend{width:100%;display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;font-family:Inter,"Be Vietnam Pro","Segoe UI",Arial,sans-serif;font-size:clamp(18px,2.4vw,22px);font-weight:750;line-height:1.4;letter-spacing:normal;overflow-wrap:anywhere}.question-heading{flex:1;font-family:inherit}.star-button{flex:none;width:40px;height:40px;border:1px solid #d5e4de;border-radius:50%;background:#fff;color:#a18a39;font-size:22px;line-height:1;cursor:pointer}.star-button:hover,.star-button.is-starred{background:#fff5c7;border-color:#d8b83d}.media{display:block;max-width:100%;max-height:260px;border-radius:14px;margin:8px 0 14px}.choices{display:grid;gap:9px}.choice{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #dfeae5;border-radius:12px;background:#fbfdfc;cursor:pointer;transition:.2s}.choice:hover{border-color:#1d7a67;background:#eef8f4}.choice.correct{border-color:#238052;background:#e9f8ef}.choice.incorrect{border-color:#bd5252;background:#fff0ef}.choice input{margin-top:4px;accent-color:#1d7a67}.option-media{display:block;max-width:180px;max-height:110px;margin-top:8px;border-radius:8px}.tf-statements{display:grid;gap:10px}.tf-st{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 13px;border:1px solid #dfeae5;border-radius:13px;background:#fbfdfc}.tf-stt{width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:#edf6f2;color:#1d7a67;font-size:11.5px;font-weight:800}.tf-st-text{font-size:13.5px;line-height:1.45}.tf-st-note{grid-column:2;display:block;margin-top:4px;font-size:11px;color:#687b75}.tf-st-note.right{color:#227a52;font-weight:700}.tf-st-note.wrong{color:#b85454;font-weight:700}.tf-st.correct-st{border-color:#238052;background:#e9f8ef}.tf-st.wrong-st{border-color:#bd5252;background:#fff0ef}.tf-toggle{display:inline-flex;gap:6px;flex:none}.tf-toggle label{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border:1px solid #cfe2da;border-radius:9px;background:#fff;font-size:12px;font-weight:700;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.tf-toggle input{margin:0;accent-color:#1d7a67;-webkit-user-select:none;user-select:none}.response-label{display:grid;gap:8px;font-weight:750}.response-label input,.response-label textarea{width:100%;border:1px solid #cfe2da;border-radius:11px;padding:12px;font:inherit;resize:vertical}.feedback{margin-top:13px;padding:13px 15px;border-radius:12px;background:#eef8f4;color:#1d6959;line-height:1.5}.feedback.wrong{background:#fff0ef;color:#954545}.feedback strong{display:block;margin-bottom:3px}.navigator{padding:16px;position:sticky;top:16px}.navigator h2{font-size:16px;margin:0 0 12px}.nav-list{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.nav-button{min-height:42px;border:1px solid #d7e6df;border-radius:10px;background:#f9fcfa;color:#17252b!important;font-weight:850;cursor:pointer;position:relative;transition:background .18s,border-color .18s,transform .18s}.nav-button:hover{border-color:#1d7a67}.nav-button.is-answered{background:#d9f7e4;border-color:#55ad78;color:#145c35!important}.nav-button.is-flagged:not(.is-review-correct):not(.is-review-wrong):not(.is-review-pending){background:#fff0a8;border-color:#e0b52b;color:#624700!important}.nav-button.is-flagged:after{content:"★";position:absolute;right:4px;top:1px;color:#946b00;font-size:11px}.nav-help{display:block;margin:11px 0 0;color:#6b7d77;font-size:12px}.single-nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.all-submit{display:none;width:100%;margin-top:20px}.confirm-answer{margin-top:12px;min-height:40px;padding:0 15px;border:1px solid #1d7a67;border-radius:10px;background:#1d7a67;color:#fff;font-weight:800;cursor:pointer}.confirm-answer:disabled{opacity:.65;cursor:default}.all-mode .single-nav{display:none}.all-mode .all-submit{display:block}.single-nav button{flex:1;min-height:44px;border:1px solid #cfe2da;border-radius:11px;background:#fff;cursor:pointer}.single-nav button:last-child{background:#1d7a67;color:#fff;border-color:#1d7a67}.result{margin-top:18px;padding:16px;border-radius:12px;background:#eef8f4;font-size:17px}.muted{color:#687b75;font-size:13px}.identity-gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:rgba(10,18,25,.62);backdrop-filter:blur(8px)}.identity-card{width:min(440px,100%);padding:26px;border-radius:22px;background:#fff;border:1px solid #dcebe4;box-shadow:0 22px 70px rgba(7,28,20,.3)}.identity-card h2{margin:0 0 8px}.identity-card p{color:#687b75}.identity-card label{display:grid;gap:6px;margin:14px 0;font-weight:750}.identity-card input{width:100%;padding:12px;border:1px solid #cfe2da;border-radius:11px;font:inherit}.resume-hint{padding:10px 12px;border-radius:10px;background:#eaf8ef;color:#227a52;font-size:12.5px;line-height:1.5}.student-badge{margin-left:auto;color:#48615a;font-weight:750}.dark{color:#fff;background:linear-gradient(135deg,#03050a,#111827 46%,#1f2937)}.dark .head,.dark .sheet,.dark .navigator,.dark .identity-card{background:#151a27;border-color:#30384c;color:#fff}.dark .head p,.dark .muted,.dark .identity-card p,.dark .student-badge,.dark .tf-st-text,.dark .tf-st-note{color:#c5cad6}.dark .choice,.dark .star-button,.dark .toolbar select,.dark .toolbar button,.dark .single-nav button,.dark .sound-button,.dark .tf-st,.dark .tf-toggle label{background:#111827;color:#fff;border-color:#44516b}.dark .choice:hover{border-color:#7dd3fc;background:#1a2638}.dark .choice.correct,.dark .tf-st.correct-st{background:#153425;border-color:#6ee7a2}.dark .choice.incorrect,.dark .tf-st.wrong-st,.dark .feedback.wrong{background:#351d26;border-color:#ff8d8d}.dark .feedback{background:#153425;color:#d9ffe8}.dark .identity-card input{background:#0b0d14;color:#fff;border-color:#44516b}.dark .resume-hint{background:#153425;color:#a6f4c5}@media(max-width:760px){.layout{grid-template-columns:1fr}.navigator{position:static;order:-1}.nav-list{grid-template-columns:repeat(6,1fr)}.sheet{padding:18px}.tf-st{grid-template-columns:26px minmax(0,1fr)}.tf-toggle{grid-column:1/-1}}';
@@ -9720,7 +10548,12 @@ body.dark .timer{background:var(--qc-soft)!important;color:var(--qc-primary)!imp
 `;
 
   const js=
-  "var assignmentId="+safeJson(assignmentId)+",teacherId="+safeJson(TEACHER_CODE)+",appsScriptUrl="+safeJson(appsScriptUrl)+",assignedClassCode="+safeJson(assignedClassCode)+",requiredExamPasswordHash="+safeJson(examPasswordHash)+",questions="+data+",settings={points:"+safeJson(points)+",tfBreakdown:"+safeJson(config.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1})+",maxScore:"+max+",duration:"+duration+",view:"+safeJson(studentView)+",reveal:"+safeJson(answerReveal)+",allowRetake:"+allowRetake+",shuffle:"+shuffleEnabled+",antiCheat:"+antiCheatEnabled+",antiCopy:"+antiCopyEnabled+",antiScreenshot:"+antiScreenshotEnabled+",requireEmail:"+requireStudentEmail+",lockMode:"+safeJson(config.lockMode||'UNLOCKED')+",lockAt:"+safeJson(config.lockMode==='LOCKED'?(config.lockAt||''):'')+",accessMode:"+safeJson(config.accessMode||'PUBLIC')+"};"+
+    "var assignmentId="+safeJson(assignmentId)+",teacherId="+safeJson(TEACHER_CODE)+",appsScriptUrl="+safeJson(appsScriptUrl)+",assignedClassCode="+safeJson(effectiveClassCode)+",rosterClasses="+safeJson(pickedClasses.length>1?pickedClasses:[])+",encryptedRoster="+safeJson(hasActiveRoster?encryptedRoster:null)+",requiredExamPasswordHash="+safeJson(examPasswordHash)+",questions=[],settings={points:"+safeJson(points)+",tfBreakdown:"+safeJson(config.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1})+",maxScore:"+max+",duration:"+duration+",view:"+safeJson(studentView)+",reveal:"+safeJson(answerReveal)+",allowRetake:"+allowRetake+",shuffle:"+shuffleEnabled+",antiCheat:"+antiCheatEnabled+",antiCopy:"+antiCopyEnabled+",antiScreenshot:"+antiScreenshotEnabled+",requireStudentEmail:"+requireStudentEmail+",lockMode:"+safeJson(config.lockMode||'UNLOCKED')+",lockAt:"+safeJson(config.lockMode==='LOCKED'?(config.lockAt||''):'')+",accessMode:"+safeJson(config.accessMode||'PUBLIC')+"};"+
+  "document.querySelectorAll('[data-enc]').forEach(function(f){try{var d=JSON.parse(decodeURIComponent(escape(atob(f.getAttribute('data-enc')))));f.removeAttribute('data-enc');f.dataset.answer=typeof d.a==='object'?JSON.stringify(d.a):String(d.a);if(d.t!==undefined)f.dataset.answerText=String(d.t);f.dataset.exp=JSON.stringify(d.e||[]);}catch(e){}});"+
+  "if(Array.isArray(rosterClasses)&&rosterClasses.length>1){var oldCls=document.getElementById('studentClass');if(oldCls){var sel=document.createElement('select');sel.id='studentClass';sel.required=true;sel.style.cssText='width:100%;height:46px;padding:0 12px;border:1px solid #44516b;border-radius:11px;background:#0b0d14;color:#fff;font:inherit';var dOpt=document.createElement('option');dOpt.value='';dOpt.textContent='-- Chọn lớp của bạn --';sel.append(dOpt);rosterClasses.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent='Lớp '+c;sel.append(o);});oldCls.replaceWith(sel);if(typeof studentClassInput!=='undefined')studentClassInput=sel;}}"+
+  "function qcPickDuplicateStudentModal(matches,cls){return new Promise(function(resolve){var old=document.getElementById('qcDupStuModal');if(old)old.remove();var ov=document.createElement('div');ov.id='qcDupStuModal';ov.style.cssText='position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.82);backdrop-filter:blur(7px);font:14px/1.5 Inter,system-ui,sans-serif';var card=document.createElement('section');card.style.cssText='width:min(100%,440px);padding:24px;border:1px solid #38bdf8;border-radius:20px;background:#151a27;color:#f8fafc;box-shadow:0 24px 70px rgba(0,0,0,.6)';card.innerHTML='<h2 style=\"margin:0 0 8px;color:#7dd3fc;font-size:19px\">Phát hiện trùng tên trong lớp '+cls+'</h2><p style=\"margin:0 0 14px;color:#cbd5e1;font-size:13px\">Lớp bạn có nhiều bạn trùng tên. Hãy bấm chọn đúng <b>STT & Ngày sinh</b> của mình:</p>';var list=document.createElement('div');list.style.cssText='display:grid;gap:8px;margin-bottom:14px';matches.forEach(function(m){var b=document.createElement('button');b.type='button';b.textContent=m.label;b.style.cssText='min-height:44px;padding:10px 14px;border:1px solid #475569;border-radius:11px;background:#1e293b;color:#fff;font-weight:750;text-align:left;cursor:pointer';b.onmouseover=function(){b.style.borderColor='#38bdf8';};b.onmouseout=function(){b.style.borderColor='#475569';};b.onclick=function(){ov.remove();resolve(m.val);};list.append(b);});var cancel=document.createElement('button');cancel.type='button';cancel.textContent='Quay lại sửa tên';cancel.style.cssText='width:100%;min-height:40px;border:1px solid #475569;border-radius:10px;background:transparent;color:#94a3b8;cursor:pointer';cancel.onclick=function(){ov.remove();resolve(null);};card.append(list,cancel);ov.append(card);document.body.append(ov);});}"+
+  "function qcResetStudentIdentity(){window.__QC_PACK_AUTOSTART=false;qcStartingStudent=false;var ni=document.getElementById('studentName'),ci=document.getElementById('studentClass'),f=document.getElementById('identityForm');if(ni){ni.readOnly=false;ni.disabled=false;}if(ci&&!assignedClassCode){ci.readOnly=false;ci.disabled=false;}if(f){var sub=f.querySelector('button[type=\"submit\"]');if(sub){sub.disabled=false;sub.textContent='Bắt đầu làm bài';}var note=f.querySelector('p');if(note)note.textContent='Chỉnh sửa lại họ tên hoặc lớp của bạn rồi nhấn Bắt đầu làm bài.';}if(ni){ni.focus();ni.select();}}"+
+
   qcPasswordFallbackHash.toString()+";"+qcPasswordHash.toString()+";"+
   "var examPasswordWrap=document.querySelector('#examPasswordWrap'),examPasswordField=document.querySelector('#examPasswordInput');if(examPasswordWrap){examPasswordWrap.hidden=!requiredExamPasswordHash;if(examPasswordField)examPasswordField.required=!!requiredExamPasswordHash;}"+
   "var studentExamPasswordToggle=document.querySelector('#toggleStudentExamPasswordBtn');if(examPasswordField&&studentExamPasswordToggle){studentExamPasswordToggle.addEventListener('click',function(){var reveal=examPasswordField.type==='password';examPasswordField.type=reveal?'text':'password';studentExamPasswordToggle.classList.toggle('is-visible',reveal);studentExamPasswordToggle.setAttribute('aria-label',reveal?'Ẩn mật khẩu':'Hiện mật khẩu');studentExamPasswordToggle.title=reveal?'Ẩn mật khẩu':'Hiện mật khẩu';});}"+
@@ -10754,7 +11587,7 @@ retake=async function(){
   }
 };
 var _qcOldStartStudent=startStudent;
-var qcStartingStudent=false;startStudent=async function(event){if(event)event.preventDefault();if(qcStartingStudent)return;qcStartingStudent=true;try{if(requiredExamPasswordHash){var passInput=document.querySelector('#examPasswordInput'),passError=document.querySelector('#examPasswordError'),entered=String(passInput&&passInput.value||''),digest=await qcPasswordHash(entered),fallback=qcPasswordFallbackHash(entered),valid=!!(requiredExamPasswordHash.fallback&&requiredExamPasswordHash.fallback===fallback)||(digest.indexOf('sha256:')===0&&requiredExamPasswordHash.sha256&&requiredExamPasswordHash.sha256===digest.slice(7));if(!valid){if(passError){passError.hidden=false;passError.textContent='Mật khẩu bài thi chưa đúng. Hãy kiểm tra lại với giáo viên.';}if(passInput)passInput.focus();return;}if(passError){passError.hidden=true;passError.textContent='';}}if(settings.requireEmail&&!studentAccountSession){syncStudentAuthUI();if(studentAuthSection)studentAuthSection.hidden=false;if(studentAuthError){studentAuthError.hidden=false;studentAuthError.textContent='Bài thi yêu cầu xác thực tài khoản trước khi bắt đầu.';}return;}var name=(studentNameInput&&studentNameInput.value||'').normalize('NFC').trim().replace(/\s+/g,' '),klass=assignedClassCode||String(studentClassInput&&studentClassInput.value||'').normalize('NFC').trim(),email=(studentAccountSession&&studentAccountSession.email||studentEmailInput&&studentEmailInput.value||'').trim().toLowerCase();if(assignedClassCode&&studentClassInput)studentClassInput.value=assignedClassCode;if(studentAccountSession&&studentAccountSession.name)name=studentAccountSession.name;if(!name){qcShowDialog('alert','Hãy nhập họ tên học sinh.');if(studentNameInput)studentNameInput.focus();return;}if(!klass){qcShowDialog('alert','Hãy nhập mã lớp để bắt đầu bài thi.');if(studentClassInput)studentClassInput.focus();return;}if(!/^[\p{L}]+(?:\s+[\p{L}]+)*$/u.test(name)){qcShowDialog('alert','Tên chỉ được gồm chữ cái và khoảng trắng.');if(studentNameInput)studentNameInput.focus();return;}if(!validClassCode(klass)){qcShowDialog('alert','Tên lớp không hợp lệ. Hãy nhập tối đa 30 ký tự và không dùng ký tự điều khiển.');if(studentClassInput)studentClassInput.focus();return;}if(settings.requireEmail&&(!studentAccountSession||!email)){qcShowDialog('alert','Bài này yêu cầu đăng nhập bằng Email.');return;}if(studentPendingReauth){var acSt=readAntiCheatState();acSt.count=0;acSt.lockedUntil=0;acSt.needsReauth=false;acSt.lastEventAt=Date.now();writeAntiCheatState(acSt);studentPendingReauth=false;qcResetAttemptForReauth();}studentName=name;studentClass=klass;studentEmail=email;studentId=(studentAccountSession&&studentAccountSession.role==='HOCSINH'&&studentAccountSession.uuid)?studentAccountSession.uuid:createStudentId(name,klass);attemptId=attemptId||createAttemptId();storageKey=learnerStorageKey(name,klass);var entryKey='quizcraft-entry-'+assignmentId+'-'+encodeURIComponent(studentId)+'-'+encodeURIComponent(klass);var hasUnfinishedAttempt=false;try{var savedRaw=localStorage.getItem(storageKey),savedProgress=savedRaw?JSON.parse(savedRaw):null;if(savedProgress&&!savedProgress.submitted&&savedProgress.started){hasUnfinishedAttempt=true;if(savedProgress.entryToken)entryToken=String(savedProgress.entryToken);if(savedProgress.attemptId)attemptId=String(savedProgress.attemptId);entryToken=localStorage.getItem(entryKey)||entryToken||'';}else{entryToken='';attemptId=createAttemptId();try{localStorage.removeItem(entryKey);}catch(ex){}}}catch(e){}if(!navigator.onLine){
+var qcStartingStudent=false;startStudent=async function(event){if(event)event.preventDefault();if(qcStartingStudent)return;qcStartingStudent=true;try{if(requiredExamPasswordHash){var passInput=document.querySelector('#examPasswordInput'),passError=document.querySelector('#examPasswordError'),entered=String(passInput&&passInput.value||''),digest=await qcPasswordHash(entered),fallback=qcPasswordFallbackHash(entered),valid=!!(requiredExamPasswordHash.fallback&&requiredExamPasswordHash.fallback===fallback)||(digest.indexOf('sha256:')===0&&requiredExamPasswordHash.sha256&&requiredExamPasswordHash.sha256===digest.slice(7));if(!valid){if(passError){passError.hidden=false;passError.textContent='Mật khẩu bài thi chưa đúng. Hãy kiểm tra lại với giáo viên.';}if(passInput)passInput.focus();return;}if(passError){passError.hidden=true;passError.textContent='';}}if(settings.requireEmail&&!studentAccountSession){syncStudentAuthUI();if(studentAuthSection)studentAuthSection.hidden=false;if(studentAuthError){studentAuthError.hidden=false;studentAuthError.textContent='Bài thi yêu cầu xác thực tài khoản trước khi bắt đầu.';}return;}var name=(studentNameInput&&studentNameInput.value||'').normalize('NFC').trim().replace(/\s+/g,' '),klass=assignedClassCode||String(studentClassInput&&studentClassInput.value||'').normalize('NFC').trim(),email=(studentAccountSession&&studentAccountSession.email||studentEmailInput&&studentEmailInput.value||'').trim().toLowerCase();if(assignedClassCode&&studentClassInput)studentClassInput.value=assignedClassCode;if(studentAccountSession&&studentAccountSession.name)name=studentAccountSession.name;if(!name){qcShowDialog('alert','Hãy nhập họ tên học sinh.');if(studentNameInput)studentNameInput.focus();return;}if(!klass){qcShowDialog('alert','Hãy nhập mã lớp để bắt đầu bài thi.');if(studentClassInput)studentClassInput.focus();return;}if(!/^[\p{L}]+(?:\s+[\p{L}]+)*$/u.test(name)){qcShowDialog('alert','Tên chỉ được gồm chữ cái và khoảng trắng.');if(studentNameInput)studentNameInput.focus();return;}if(!validClassCode(klass)){qcShowDialog('alert','Tên lớp không hợp lệ. Hãy nhập tối đa 30 ký tự và không dùng ký tự điều khiển.');if(studentClassInput)studentClassInput.focus();return;}if(settings.requireEmail&&(!studentAccountSession||!email)){qcShowDialog('alert','Bài này yêu cầu đăng nhập bằng Email.');return;}if(encryptedRoster&&Object.keys(encryptedRoster).length>0){var qcShowRosterAlert=function(title,lines){qcResetStudentIdentity(false);return new Promise(function(resolve){var old=document.getElementById('qcRosterAlertModal');if(old)old.remove();var ov=document.createElement('div');ov.id='qcRosterAlertModal';ov.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.84);backdrop-filter:blur(8px);font:14px/1.55 Inter,system-ui,sans-serif';var card=document.createElement('section');card.style.cssText='width:min(100%,420px);padding:24px;border:1.5px solid #f43f5e;border-radius:20px;background:#151a27;color:#f8fafc;box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 32px rgba(244,63,94,.25)';card.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(244,63,94,.16);color:#fb7185;font-size:18px;font-weight:900">!</span><h2 style="margin:0;color:#fda4af;font-size:18px;line-height:1.3">'+title+'</h2></div><div style="margin:0 0 18px;color:#e2e8f0;font-size:13.5px;display:grid;gap:6px">'+lines.map(function(l){return '<div>'+l+'</div>';}).join('')+'</div>';var btn=document.createElement('button');btn.type='button';btn.textContent='🔄 Nhập lại thông tin';btn.style.cssText='width:100%;min-height:44px;border:0;border-radius:12px;background:#fb7185;color:#0f172a;font-weight:800;font-size:14px;cursor:pointer';btn.onclick=function(){ov.remove();qcResetStudentIdentity(true);resolve();};card.append(btn);ov.append(card);document.body.append(ov);setTimeout(function(){btn.focus();},30);});};var clsNorm=klass.normalize('NFC').trim().toLocaleLowerCase();var clsH=qcPasswordFallbackHash('QC-CLS|'+clsNorm);var stuMap=encryptedRoster[clsH];if(!stuMap){await qcShowRosterAlert('Lớp không hợp lệ!',['• Lớp <b>'+(klass||'(chưa chọn)')+'</b> không nằm trong danh sách dự thi.','• Vui lòng chọn lại đúng lớp của bạn.']);return;}var baseTyped=name.normalize('NFC').trim().replace(/\s+/g,' ').replace(/\s+[A-Z]$/i,'').toLocaleLowerCase();var nameH=qcPasswordFallbackHash('QC-NAME|'+clsNorm+'|'+baseTyped);var matches=stuMap[nameH];if(!Array.isArray(matches)||!matches.length){await qcShowRosterAlert('Bạn không phải học sinh lớp '+klass+'!',['• Tên <b>"'+name+'"</b> không có trong danh sách Excel của lớp <b>'+klass+'</b>.','• Hãy kiểm tra lại họ tên có dấu (không phân biệt HOA/thường) hoặc chọn lại đúng lớp của bạn.']);return;}if(matches.length===1){name=matches[0].val;}else{var chosenDup=await qcPickDuplicateStudentModal(matches,klass);if(!chosenDup){qcResetStudentIdentity(false);return;}name=chosenDup;}}if(studentPendingReauth){var acSt=readAntiCheatState();acSt.count=0;acSt.lockedUntil=0;acSt.needsReauth=false;acSt.lastEventAt=Date.now();writeAntiCheatState(acSt);studentPendingReauth=false;qcResetAttemptForReauth();}studentName=name;studentClass=klass;studentEmail=email;studentId=(studentAccountSession&&studentAccountSession.role==='HOCSINH'&&studentAccountSession.uuid)?studentAccountSession.uuid:createStudentId(name,klass);attemptId=attemptId||createAttemptId();storageKey=learnerStorageKey(name,klass);var entryKey='quizcraft-entry-'+assignmentId+'-'+encodeURIComponent(studentId)+'-'+encodeURIComponent(klass);var hasUnfinishedAttempt=false;try{var savedRaw=localStorage.getItem(storageKey),savedProgress=savedRaw?JSON.parse(savedRaw):null;if(savedProgress&&!savedProgress.submitted&&savedProgress.started){hasUnfinishedAttempt=true;if(savedProgress.entryToken)entryToken=String(savedProgress.entryToken);if(savedProgress.attemptId)attemptId=String(savedProgress.attemptId);entryToken=localStorage.getItem(entryKey)||entryToken||'';}else{entryToken='';attemptId=createAttemptId();try{localStorage.removeItem(entryKey);}catch(ex){}}}catch(e){}if(!navigator.onLine){
   if(String(settings.accessMode||'PUBLIC').toUpperCase()==='PRIVATE'){await qcShowPrivateAccessNotice();return;}
   var continueOffline=await qcShowOfflineChoice();
   if(!continueOffline)return;
@@ -11724,8 +12557,8 @@ function events(){
       rebalance(type);
     });
   });
-  el.maxScoreInput.addEventListener('input',rebalanceEssayForMaxScore);
-  el.maxScoreInput.addEventListener('change',finalizeMaxScoreEdit);
+  el.maxScoreInput.addEventListener('input',()=>{qcMultiPointOverrides={};rebalanceEssayForMaxScore();});
+  el.maxScoreInput.addEventListener('change',()=>{qcMultiPointOverrides={};finalizeMaxScoreEdit();});
   document.getElementById('toggleTfDetailBtn')?.addEventListener('click',()=>{
     const box=document.getElementById('tfDetailBox');
     if(box)box.hidden=!box.hidden;
@@ -11744,13 +12577,41 @@ function events(){
     });
   });
   el.loadExamStatsBtn.addEventListener('click',loadTeacherStats);
+  const statsLayoutSel=document.getElementById('statsLayoutSelect');
+  const applyStatsLayout=(mode)=>{
+    const grid=document.getElementById('statsWorkspaceGrid');
+    const ctrlPanel=grid?.querySelector('.sheet-analytics-controls-panel');
+    const resPanel=grid?.querySelector('.sheet-results-panel');
+    if(!grid||!ctrlPanel||!resPanel)return;
+    const valid=['horizontal','vertical','focus'].includes(mode)?mode:'horizontal';
+    if(statsLayoutSel)statsLayoutSel.value=valid;
+    ctrlPanel.hidden=(valid==='focus');
+    if(valid==='horizontal'){
+      grid.style.gridTemplateColumns='minmax(0,.88fr) minmax(0,1.12fr)';
+    }else{
+      grid.style.gridTemplateColumns='minmax(0,1fr)';
+    }
+    try{localStorage.setItem('qc-stats-layout-mode-v1',valid);}catch(e){}
+  };
+  if(statsLayoutSel){
+    let savedLayout='horizontal';
+    try{savedLayout=localStorage.getItem('qc-stats-layout-mode-v1')||'horizontal';}catch(e){}
+    applyStatsLayout(savedLayout);
+    statsLayoutSel.addEventListener('change',()=>applyStatsLayout(statsLayoutSel.value));
+  }
   // classStatsSelect is retained as a hidden compatibility element.
   if(el.teacherExamMulti)el.teacherExamMulti.addEventListener('change',()=>{captureTeacherExamSelection();teacherClassSelectionInitialized=false;if(currentTeacherSession())loadTeacherStats();});
   [el.teacherSortSelect,el.teacherChartSelect,el.teacherCompareBy,el.teacherClassMulti].forEach(node=>node&&node.addEventListener('change',()=>{if(currentTeacherSession())loadTeacherStats();}));
   [el.teacherExamClassFilter,el.teacherExamSort].forEach(node=>node&&node.addEventListener('change',renderTeacherExamOptions));
-  if(el.multiExportModeInput)el.multiExportModeInput.addEventListener('change',()=>{if(el.multiExportPanel)el.multiExportPanel.hidden=!el.multiExportModeInput.checked;updateMultiExportCount();const ids=el.multiExportList?[...el.multiExportList.querySelectorAll('.multi-export-project-check:checked')].map(box=>box.value):[];qcWriteExportSelection(el.multiExportModeInput.checked?'multi':'single',ids.length?ids:[activeProjectId]);if(!el.multiExportModeInput.checked)el.saveSettingsBtnExport.textContent=settings.assignmentId?'Cập nhật đề và tải file học sinh':'Tải file học sinh';});
-  if(el.multiExportList)el.multiExportList.addEventListener('change',()=>{updateMultiExportCount();if(el.multiExportModeInput?.checked){const ids=[...el.multiExportList.querySelectorAll('.multi-export-project-check:checked')].map(box=>box.value);qcWriteExportSelection('multi',ids);}});
-  if(el.multiExportSelectAll)el.multiExportSelectAll.addEventListener('change',()=>{if(el.multiExportList)el.multiExportList.querySelectorAll('.multi-export-project-check').forEach(box=>box.checked=el.multiExportSelectAll.checked);updateMultiExportCount();if(el.multiExportModeInput?.checked){const ids=[...el.multiExportList.querySelectorAll('.multi-export-project-check:checked')].map(box=>box.value);qcWriteExportSelection('multi',ids);}});
+  document.getElementById('teacherExamQuickSearch')?.addEventListener('input',renderTeacherExamOptions);
+  document.getElementById('openTeacherExamPickerBtn')?.addEventListener('click',openExpandedExamPickerModal);
+  if(el.multiExportModeInput)el.multiExportModeInput.addEventListener('change',()=>{if(el.multiExportPanel)el.multiExportPanel.hidden=!el.multiExportModeInput.checked;updateMultiExportCount();checkMultiScoreMismatches();const ids=el.multiExportList?[...el.multiExportList.querySelectorAll('.multi-export-project-check:checked')].map(box=>box.value):[];qcWriteExportSelection(el.multiExportModeInput.checked?'multi':'single',ids.length?ids:[activeProjectId]);if(!el.multiExportModeInput.checked)el.saveSettingsBtnExport.textContent=settings.assignmentId?'Cập nhật đề và tải file học sinh':'Tải file học sinh';});
+  if(el.multiExportList)el.multiExportList.addEventListener('change',(e)=>{if(e.target?.classList?.contains('multi-export-project-check')&&!e.target.checked)delete qcMultiPointOverrides[String(e.target.value)];updateMultiExportCount();checkMultiScoreMismatches();if(el.multiExportModeInput?.checked){const ids=[...el.multiExportList.querySelectorAll('.multi-export-project-check:checked')].map(box=>box.value);qcWriteExportSelection('multi',ids);}});
+  if(el.multiExportSelectAll)el.multiExportSelectAll.addEventListener('change',()=>{if(!el.multiExportSelectAll.checked)qcMultiPointOverrides={};if(el.multiExportList)el.multiExportList.querySelectorAll('.multi-export-project-check').forEach(box=>box.checked=el.multiExportSelectAll.checked);updateMultiExportCount();checkMultiScoreMismatches();if(el.multiExportModeInput?.checked){const ids=[...el.multiExportList.querySelectorAll('.multi-export-project-check:checked')].map(box=>box.value);qcWriteExportSelection('multi',ids);}});
+  el.exportModal.addEventListener('input',()=>setTimeout(checkMultiScoreMismatches,0));
+  el.exportModal.addEventListener('change',()=>setTimeout(checkMultiScoreMismatches,0));
+  document.getElementById('autoBalanceMultiScoreBtn')?.addEventListener('click',autoBalanceMultiScores);
+  document.getElementById('openMultiScoreEditorBtn')?.addEventListener('click',openMultiScoreEditorModal);
   el.saveSettingsBtnExport.addEventListener('click',saveExportSettings);
   if(el.exportProjectJsonBtn)el.exportProjectJsonBtn.addEventListener('click',downloadProjectJson);
   if(el.publishExamLinkBtn)el.publishExamLinkBtn.addEventListener('click',()=>saveExportSettings('online'));
@@ -12054,10 +12915,10 @@ async function qcSplitQuestionsToNewProject(listToSplit){
       <button type="button" class="modal-close" aria-label="Đóng">×</button>
       <h2 style="font-family:Georgia,serif">Tách ${listToSplit.length} câu hỏi</h2>
       <p class="auth-intro">Bạn muốn xử lý ${listToSplit.length} câu hỏi này ở dự án hiện tại như thế nào sau khi tách sang <strong>${escapeHtml(newName.trim())}</strong>?</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;justify-content:flex-end">
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:20px;justify-content:flex-end">
         <button type="button" class="button button-ghost" id="qcSplitAbortBtn">Hủy bỏ</button>
-        <button type="button" class="button button-primary" id="qcSplitKeepBtn">Giữ lại bản gốc</button>
         <button type="button" class="button" id="qcSplitMoveBtn" style="background:var(--danger);color:#fff;border:0">Xóa khỏi đề cũ</button>
+        <button type="button" class="button button-primary" id="qcSplitKeepBtn">Giữ lại bản gốc</button>
       </div>
     </section>`;
     document.body.append(ov);
@@ -12921,7 +13782,8 @@ document.addEventListener('DOMContentLoaded',()=>boot().catch(()=>toast(t('error
       lbl.textContent = activeDict[key] + ' ';
       if (s) lbl.append(s);
     };
-    setText('label[for="questionText"]', 'form.questionLabel');
+    const qLblDiv = document.querySelector('label[for="questionText"] > div:last-child');
+if (qLblDiv && activeDict['form.questionLabel']) qLblDiv.textContent = activeDict['form.questionLabel'];
     setLabelKeepInput('.question-media-dropzone', 'form.mediaLabel');
     setText('.paste-help', 'form.pasteHelp');
     setText('label[for="questionType"]', 'form.typeLabel');
@@ -13084,6 +13946,64 @@ document.addEventListener('DOMContentLoaded',()=>boot().catch(()=>toast(t('error
     if (typeof window.__qcSyncAntiCheatGuide === 'function') window.__qcSyncAntiCheatGuide();
 
 
+    // 8. Dịch các tính năng mới (v5+)
+    setText('.tab[data-view="stats"]', 'tabs.stats');
+    setText('#importFromProjectBtn', 'editor.importProjectBtn');
+    const themeGroupsAll = document.querySelectorAll('#themeSelect optgroup');
+    if (themeGroupsAll[2] && activeDict['themes.advancedGroup']) themeGroupsAll[2].label = activeDict['themes.advancedGroup'];
+
+    const subSel = document.getElementById('qcSubjectSelect');
+    if (subSel) {
+      if (subSel.previousElementSibling && activeDict['smartHint.title']) {
+        subSel.previousElementSibling.textContent = activeDict['smartHint.title'];
+      }
+      subSel.querySelectorAll('option').forEach(opt => {
+        if (activeDict['smartHint.' + opt.value]) opt.textContent = activeDict['smartHint.' + opt.value];
+      });
+    }
+
+    const dupQOpt = document.querySelector('#bankGroupMode option[value="dupQuestion"]');
+    const dupAOpt = document.querySelector('#bankGroupMode option[value="dupAnswer"]');
+    if (dupQOpt && activeDict['bank.groupDupQuestion']) dupQOpt.textContent = activeDict['bank.groupDupQuestion'];
+    if (dupAOpt && activeDict['bank.groupDupAnswer']) dupAOpt.textContent = activeDict['bank.groupDupAnswer'];
+
+    setText('#bulkSelectAllBtn', 'bulk.selectAll');
+    setText('#bulkDuplicateBtn', 'bulk.duplicate');
+    setText('#bulkShuffleBtn', 'bulk.shuffle');
+    setText('#bulkSplitProjectBtn', 'bulk.splitProject');
+    setText('#bulkDeleteBtn', 'bulk.delete');
+    setText('#bulkCancelSelectBtn', 'bulk.cancel');
+
+    setText('#statsView > div:first-child strong', 'statsQuick.title');
+    setText('#statsView > div:first-child span', 'statsQuick.desc');
+    const layoutOpts = document.querySelectorAll('#statsLayoutSelect option');
+    ['statsQuick.layoutHorizontal', 'statsQuick.layoutVertical', 'statsQuick.layoutFocus'].forEach((k, i) => {
+      if (layoutOpts[i] && activeDict[k]) layoutOpts[i].textContent = activeDict[k];
+    });
+    setText('#statsView > div:first-child a.button-primary', 'statsQuick.openExcel');
+    setText('#openTeacherExamPickerBtn', 'statsPanel.expandBtn');
+    setAttr('#teacherExamQuickSearch', 'placeholder', 'statsPanel.searchPlaceholder');
+
+    setText('#useExcelRosterInput + span', 'exportModal.excelRosterCheck');
+    setText('#excelRosterExpandBox > div:first-child span', 'exportModal.excelRosterLabel');
+    setText('#openExpandRosterModalBtn', 'statsPanel.expandBtn');
+    const pLabels = document.querySelectorAll('#exportModal .points-grid > label');
+if (pLabels[0] && activeDict['form.typeMultiple']) { const i = pLabels[0].querySelector('input'); pLabels[0].textContent = activeDict['form.typeMultiple'] + ' '; if (i) pLabels[0].append(i); }
+if (pLabels[1]?.querySelector('span > span') && activeDict['form.typeTrueFalse']) pLabels[1].querySelector('span > span').textContent = activeDict['form.typeTrueFalse'];
+if (pLabels[2] && activeDict['form.typeShort']) { const i = pLabels[2].querySelector('input'); pLabels[2].textContent = activeDict['form.typeShort'] + ' '; if (i) pLabels[2].append(i); }
+if (pLabels[3] && activeDict['form.typeEssay']) { const i = pLabels[3].querySelector('input'); pLabels[3].textContent = activeDict['form.typeEssay'] + ' '; if (i) pLabels[3].append(i); }
+setText('#toggleTfDetailBtn', 'exportModal.tfDetailBtn');
+    setText('#tfDetailBox > div:first-child strong', 'exportModal.tfDetailTitle');
+    setText('#splitTfEqualBtn', 'exportModal.tfSplitEqual');
+    [1, 2, 3, 4].forEach(step => {
+      const inp = document.getElementById('tfPoint' + step);
+      const lbl = inp?.parentElement;
+      if (lbl && activeDict['exportModal.tfStep' + step]) {
+        lbl.textContent = activeDict['exportModal.tfStep' + step] + ' ';
+        lbl.append(inp);
+      }
+    });
+
     // Tự động dịch tên các lựa chọn bên trong menu Ngôn ngữ theo ngôn ngữ đang chọn
     document.querySelectorAll('#langSelect option').forEach(opt => {
       const translatedName = activeDict['lang.' + opt.value];
@@ -13171,6 +14091,30 @@ document.addEventListener('DOMContentLoaded',()=>boot().catch(()=>toast(t('error
   window.addEventListener('DOMContentLoaded', initI18nMenu);
 })();
 </script>
+<script src="keywords.txt"></script>
+<script>
+  window._QC_ALL_KW = [];
+  Object.defineProperty(window, 'QC_KEYWORDS', {
+    set(v) { if (v) window._QC_ALL_KW.push(v); },
+    get() { return window._QC_ALL_KW.join('\n'); }
+  });
+</script>
+<script src="./theo_mon/keywords_all.txt"></script>
+<script src="./theo_mon/keywords_math.txt"></script>
+<script src="./theo_mon/keywords_phys.txt"></script>
+<script src="./theo_mon/keywords_chem.txt"></script>
+<script src="./theo_mon/keywords_bio.txt"></script>
+<script src="./theo_mon/keywords_hist.txt"></script>
+<script src="./theo_mon/keywords_geo.txt"></script>
+<script src="./theo_mon/keywords_eng.txt"></script>
+<script src="./theo_mon/keywords_lit.txt"></script>
+<script src="./theo_mon/keywords_tin.txt"></script>
+<script src="./theo_mon/keywords_tech.txt"></script>
+<script src="./theo_mon/keywords_civic.txt"></script>
+<script src="./theo_mon/keywords_pe.txt"></script>
+<script src="./theo_mon/keywords_art.txt"></script>
+<script src="./theo_mon/keywords_music.txt"></script>
+<script src="./theo_mon/keywords_defense.txt"></script>
 <script src="autocomplete.js"></script>
 </body>
 </html>

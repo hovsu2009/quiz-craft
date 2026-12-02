@@ -1,0 +1,75 @@
+window.QC_KEYWORDS = `
+# Cú pháp: [môn] Từ kích hoạt : Câu hoàn chỉnh
+# Mã môn: [all] Tổng hợp | [math] Toán | [phys] Vật lý | [chem] Hóa học | [bio] Sinh học | [hist] Lịch sử | [geo] Địa lí | [eng] Tiếng Anh | [lit] Ngữ văn | [tin] Tin học | [tech] Công nghệ | [civic] Giáo dục kinh tế và pháp luật / GDCD | [pe] Giáo dục thể chất | [art] Mĩ thuật | [music] Âm nhạc | [defense] Giáo dục quốc phòng và an ninh
+# Bộ từ khóa: Tin học
+
+[tin] Thuật toán : Cho thuật toán sau, hãy xác định kết quả đầu ra.
+[tin] Mô tả thuật toán : Mô tả các bước của thuật toán để giải quyết bài toán.
+[tin] Sơ đồ khối : Quan sát sơ đồ khối và xác định chức năng của thuật toán.
+[tin] Mã giả : Cho đoạn mã giả sau, hãy xác định kết quả thực hiện.
+[tin] Chương trình : Cho chương trình sau và cho biết màn hình hiển thị gì.
+[tin] Biến : Trong chương trình, biến được sử dụng để lưu trữ dữ liệu.
+[tin] Kiểu dữ liệu : Xác định kiểu dữ liệu phù hợp cho các biến trong chương trình.
+[tin] Hằng : Phân biệt biến và hằng trong lập trình.
+[tin] Toán tử : Xác định kết quả của biểu thức sử dụng các toán tử đã cho.
+[tin] Biểu thức logic : Đánh giá giá trị đúng hoặc sai của biểu thức logic.
+[tin] Câu lệnh gán : Cho câu lệnh gán sau, xác định giá trị của biến sau khi thực hiện.
+[tin] Câu lệnh điều kiện : Phân tích hoạt động của câu lệnh điều kiện trong chương trình.
+[tin] If else : Cho đoạn chương trình sử dụng cấu trúc if-else.
+[tin] Vòng lặp for : Xác định số lần lặp và kết quả của vòng lặp for.
+[tin] Vòng lặp while : Phân tích điều kiện dừng của vòng lặp while.
+[tin] Vòng lặp lồng nhau : Cho đoạn chương trình có vòng lặp lồng nhau.
+[tin] Hàm : Xác định chức năng và giá trị trả về của hàm.
+[tin] Tham số : Phân biệt tham số và đối số trong lời gọi hàm.
+[tin] Mảng : Cho mảng một chiều gồm các phần tử sau.
+[tin] Danh sách : Thực hiện các thao tác thêm, xóa hoặc cập nhật phần tử trong danh sách.
+[tin] Chuỗi : Cho xâu kí tự, hãy xác định kết quả của các thao tác xử lí xâu.
+[tin] Tìm kiếm tuần tự : Mô tả thuật toán tìm kiếm tuần tự trên dãy số.
+[tin] Tìm kiếm nhị phân : Nêu điều kiện áp dụng và cách hoạt động của tìm kiếm nhị phân.
+[tin] Sắp xếp nổi bọt : Mô tả các lượt đổi chỗ của thuật toán sắp xếp nổi bọt.
+[tin] Sắp xếp chọn : Phân tích cách hoạt động của thuật toán sắp xếp chọn.
+[tin] Độ phức tạp : So sánh độ phức tạp thời gian của các thuật toán.
+[tin] Cơ sở dữ liệu : Cơ sở dữ liệu là tập hợp dữ liệu có liên quan, được tổ chức để khai thác.
+[tin] Hệ quản trị cơ sở dữ liệu : Nêu chức năng của hệ quản trị cơ sở dữ liệu.
+[tin] Bảng dữ liệu : Cho bảng dữ liệu gồm các trường và bản ghi sau.
+[tin] Khóa chính : Xác định khóa chính phù hợp cho bảng dữ liệu.
+[tin] Khóa ngoại : Giải thích vai trò của khóa ngoại trong cơ sở dữ liệu quan hệ.
+[tin] Truy vấn SQL : Cho câu lệnh SQL sau, xác định dữ liệu được truy xuất.
+[tin] SELECT : Sử dụng câu lệnh SELECT để truy vấn dữ liệu từ bảng.
+[tin] WHERE : Sử dụng mệnh đề WHERE để lọc các bản ghi thỏa mãn điều kiện.
+[tin] JOIN : Cho hai bảng có liên kết, hãy viết truy vấn kết nối dữ liệu.
+[tin] Mạng máy tính : Trình bày khái niệm và lợi ích của mạng máy tính.
+[tin] LAN : Mạng LAN là mạng máy tính có phạm vi kết nối cục bộ.
+[tin] WAN : Phân biệt mạng LAN và WAN.
+[tin] Địa chỉ IP : Xác định vai trò của địa chỉ IP trong mạng máy tính.
+[tin] DNS : Trình bày chức năng của hệ thống phân giải tên miền DNS.
+[tin] HTTP : Nêu chức năng của giao thức HTTP trong hoạt động web.
+[tin] HTTPS : Giải thích vai trò của HTTPS trong bảo vệ dữ liệu truyền tải.
+[tin] Internet : Nêu các lợi ích và rủi ro khi sử dụng Internet.
+[tin] An toàn thông tin : Đề xuất biện pháp bảo vệ thông tin cá nhân trên môi trường số.
+[tin] Mật khẩu mạnh : Đặc điểm nào giúp tạo nên một mật khẩu mạnh và an toàn?
+[tin] Mã độc : Phân biệt virus, sâu máy tính và phần mềm gián điệp.
+[tin] Lừa đảo trực tuyến : Nhận diện dấu hiệu của một tình huống lừa đảo trực tuyến.
+[tin] Bản quyền phần mềm : Nêu ý nghĩa của việc tôn trọng bản quyền phần mềm.
+[tin] Trí tuệ nhân tạo : Trình bày một số ứng dụng và hạn chế của trí tuệ nhân tạo.
+[tin] Học máy : Giải thích khái niệm học máy và ví dụ ứng dụng.
+[tin] Dữ liệu lớn : Nêu đặc điểm và ứng dụng của dữ liệu lớn.
+[tin] HTML : Cho đoạn mã HTML sau, hãy xác định cấu trúc và nội dung hiển thị.
+[tin] Thẻ HTML : Nêu chức năng của các thẻ HTML được sử dụng.
+[tin] CSS : Cho đoạn mã CSS sau, xác định quy tắc định dạng được áp dụng.
+[tin] JavaScript : Cho đoạn mã JavaScript sau, xác định kết quả thực hiện.
+[tin] Python : Cho đoạn mã Python sau, hãy xác định kết quả đầu ra.
+[tin] Scratch : Quan sát các khối lệnh Scratch và xác định hành động của nhân vật.
+[tin] Hệ điều hành : Nêu vai trò của hệ điều hành đối với máy tính.
+[tin] Tệp và thư mục : Thực hiện các thao tác quản lí tệp và thư mục theo yêu cầu.
+[tin] Mã hóa : Phân biệt mã hóa dữ liệu và nén dữ liệu.
+[tin] Số nhị phân : Chuyển đổi số nhị phân đã cho sang hệ thập phân.
+[tin] Hệ thập lục phân : Chuyển đổi số giữa hệ nhị phân và hệ thập lục phân.
+[tin] Đơn vị thông tin : Đổi đơn vị dung lượng lưu trữ dữ liệu theo yêu cầu.
+[tin] Số hóa : Giải thích vai trò của số hóa trong đời sống và học tập.
+[tin] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[tin] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[tin] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[tin] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[tin] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+`;

@@ -410,3 +410,60 @@ antiCheatGuide.desc4Free = Vì bạn đang TẮT "Bắt buộc đăng nhập b�
 antiCheatGuide.stepIndicator = Bước {current} / 4
 antiCheatGuide.doneBtn = Hoàn tất ✓
 footer.copyright = © 2026 Quiz Craft · Bản quyền thuộc về Hồ Viết Sử (hovsu2009) · Xuất bản: 29/11/2026<br>Nghiêm cấm sao chép, đánh cắp mã nguồn hoặc mạo danh dưới mọi hình thức; nếu phát hiện vi phạm vui lòng báo về <a href="mailto:hosu2k9@gmail.com">hosu2k9@gmail.com</a>. Chân thành cảm ơn quý thầy cô và các bạn đã tin dùng Quiz Craft, chúc mọi người soạn đề và giảng dạy thật hiệu quả! 🌟
+# ==========================================
+# Bổ sung tính năng mới (v5+)
+# ==========================================
+tabs.stats = 📊 Bảng điểm & Thống kê
+editor.importProjectBtn = 📂 Nhập từ dự án khác
+themes.auto = Tự động (Thời gian thực)
+themes.custom = Tùy chọn
+themes.advancedGroup = Nâng cao
+
+# Gợi ý thông minh theo môn
+smartHint.title = 💡 Gợi ý thông minh
+smartHint.auto = 🤖 Tự động nhận diện
+smartHint.math = 📐 Toán học
+smartHint.phys = ⚡ Vật lý
+smartHint.chem = 🧪 Hóa học
+smartHint.bio = 🧬 Sinh học
+smartHint.lit = 📖 Ngữ văn
+smartHint.eng = 🔤 Tiếng Anh
+smartHint.hist = 🏛️ Lịch sử
+smartHint.geo = 🌍 Địa lí
+smartHint.civic = ⚖️ GDKT & PL
+smartHint.tin = 💻 Tin học
+smartHint.tech = ⚙️ Công nghệ
+smartHint.defense = 🛡️ GDQP & AN
+smartHint.music = 🎵 Âm nhạc
+smartHint.art = 🎨 Mỹ thuật
+smartHint.pe = ⚽ Thể dục
+
+# Lọc trùng lặp & Thao tác hàng loạt
+bank.groupDupQuestion = Các câu giống nhau
+bank.groupDupAnswer = Các câu có đáp án giống nhau
+bulk.selected = Đã chọn: {count}
+bulk.selectAll = ⬜ Chọn tất cả
+bulk.duplicate = 📋 Nhân bản
+bulk.shuffle = 🔀 Đảo câu & đáp án
+bulk.splitProject = 📤 Tách dự án
+bulk.delete = 🗑️ Xóa
+bulk.cancel = Hủy chọn
+
+# Thống kê nhanh & Xuất Excel / Đúng-Sai chi tiết
+statsQuick.title = 📊 Bảng điểm & Thống kê nhanh
+statsQuick.desc = Xem nhanh xếp hạng, biểu đồ lớp/đề hoặc mở sổ điểm ma trận chuẩn Excel (lưu tối đa 10 lượt/HS/đề).
+statsQuick.layoutHorizontal = ◫ Bảng ngang (Mặc định)
+statsQuick.layoutVertical = ▤ Bảng dọc (Trải rộng)
+statsQuick.layoutFocus = ⛶ Tập trung bảng điểm
+statsQuick.openExcel = ↗ Mở sổ điểm chi tiết (Excel)
+statsPanel.expandBtn = Mở rộng ⤢
+statsPanel.searchPlaceholder = 🔍 Tìm nhanh tên đề hoặc lớp...
+exportModal.excelRosterCheck = 📊 Chọn học sinh theo Excel (Khóa đúng tên & lớp)
+exportModal.excelRosterLabel = Danh sách lớp từ Excel:
+exportModal.tfDetailBtn = Chi tiết ý ▾
+exportModal.tfDetailTitle = Thang điểm theo số ý đúng (Đúng / Sai)
+exportModal.tfSplitEqual = Chia đều
+exportModal.tfStep1 = Đúng 1 ý
+exportModal.tfStep2 = Đúng 2 ý
+exportModal.tfStep3 = Đúng 3 ý
+exportModal.tfStep4 = Đúng 4 ý

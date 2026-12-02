@@ -1,0 +1,78 @@
+window.QC_KEYWORDS = `
+# Cú pháp: [môn] Từ kích hoạt : Câu hoàn chỉnh
+# Mã môn: [all] Tổng hợp | [math] Toán | [phys] Vật lý | [chem] Hóa học | [bio] Sinh học | [hist] Lịch sử | [geo] Địa lí | [eng] Tiếng Anh | [lit] Ngữ văn | [tin] Tin học | [tech] Công nghệ | [civic] Giáo dục kinh tế và pháp luật / GDCD | [pe] Giáo dục thể chất | [art] Mĩ thuật | [music] Âm nhạc | [defense] Giáo dục quốc phòng và an ninh
+# Bộ từ khóa: Tiếng Anh
+
+[eng] Choose the word : Choose the word whose underlined part is pronounced differently from the others.
+[eng] Choose the word with : Choose the word with a different stress pattern from the others.
+[eng] Choose the best answer : Choose the best answer to complete each sentence.
+[eng] Choose the correct option : Choose the correct option A, B, C, or D.
+[eng] Choose the word that : Choose the word that best completes the sentence.
+[eng] Choose the phrase : Choose the phrase that best completes the sentence.
+[eng] Fill in the blank : Fill in each blank with the correct form of the word in brackets.
+[eng] Complete the sentence : Complete the sentence using the word or phrase given.
+[eng] Rewrite the sentence : Rewrite the sentence without changing its meaning.
+[eng] Find the mistake : Find the underlined part that needs correction.
+[eng] Identify the error : Identify the error in the following sentence.
+[eng] Closest in meaning : Choose the word or phrase closest in meaning to the underlined word.
+[eng] Opposite in meaning : Choose the word or phrase opposite in meaning to the underlined word.
+[eng] Synonym : Choose the synonym of the underlined word.
+[eng] Antonym : Choose the antonym of the underlined word.
+[eng] Read the passage : Read the following passage and choose the best answer to each question.
+[eng] According to the passage : According to the passage, which of the following is true?
+[eng] The passage is mainly about : The passage is mainly about which of the following?
+[eng] What can be inferred : What can be inferred from the passage?
+[eng] The word refers to : The word in the passage refers to.
+[eng] The word means : The word in the passage is closest in meaning to.
+[eng] Which title : Which of the following would be the best title for the passage?
+[eng] Which is NOT mentioned : Which of the following is NOT mentioned in the passage?
+[eng] Put the sentences : Put the sentences in the correct order to make a meaningful paragraph.
+[eng] Arrange the sentences : Arrange the sentences to make a coherent conversation.
+[eng] Choose the response : Choose the most appropriate response to complete the conversation.
+[eng] Conversation : Complete the following conversation with the appropriate expressions.
+[eng] Reported speech : Rewrite the sentence in reported speech.
+[eng] Passive voice : Change the sentence into the passive voice.
+[eng] Conditional sentence : Complete the conditional sentence with the correct verb forms.
+[eng] Relative clause : Combine the sentences using a suitable relative pronoun.
+[eng] Gerund : Choose the correct gerund form to complete the sentence.
+[eng] Infinitive : Choose the correct infinitive form to complete the sentence.
+[eng] Tenses : Choose the correct tense of the verb in brackets.
+[eng] Present simple : Complete the sentence using the present simple tense.
+[eng] Present continuous : Complete the sentence using the present continuous tense.
+[eng] Present perfect : Complete the sentence using the present perfect tense.
+[eng] Past simple : Complete the sentence using the past simple tense.
+[eng] Past continuous : Complete the sentence using the past continuous tense.
+[eng] Past perfect : Complete the sentence using the past perfect tense.
+[eng] Future simple : Complete the sentence using the future simple tense.
+[eng] Be going to : Complete the sentence using be going to.
+[eng] Modal verbs : Choose the modal verb that best completes the sentence.
+[eng] Articles : Choose the correct article: a, an, the, or no article.
+[eng] Prepositions : Choose the correct preposition to complete the sentence.
+[eng] Conjunctions : Choose the conjunction that best connects the clauses.
+[eng] Word formation : Use the correct form of the word in brackets.
+[eng] Comparatives : Complete the sentence using the comparative form.
+[eng] Superlatives : Complete the sentence using the superlative form.
+[eng] Question tag : Choose the correct question tag.
+[eng] Phrasal verb : Choose the phrasal verb that best completes the sentence.
+[eng] Collocation : Choose the correct collocation to complete the sentence.
+[eng] Vocabulary : Choose the word that has the closest meaning in the context.
+[eng] Environment : Read the text about the environment and answer the questions.
+[eng] Education : Read the text about education and answer the questions.
+[eng] Technology : Read the text about technology and answer the questions.
+[eng] Health : Read the text about health and healthy habits.
+[eng] Culture : Read the text about culture and traditions.
+[eng] Travel : Read the text about travelling and tourism.
+[eng] Communication : Read the text about communication in modern life.
+[eng] Global warming : Read the text about global warming and its effects.
+[eng] Job interview : Complete the dialogue in a job interview.
+[eng] Email : Read the email and choose the correct answer.
+[eng] Notice : Read the notice and choose the correct answer.
+[eng] Advertisement : Read the advertisement and answer the questions.
+[eng] Cloze test : Read the passage and choose the option that best fits each blank.
+[eng] Sentence transformation : Choose the sentence that has the closest meaning to the given one.
+[eng] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[eng] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[eng] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[eng] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[eng] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+`;

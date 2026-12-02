@@ -1,0 +1,83 @@
+window.QC_KEYWORDS = `
+# Cú pháp: [môn] Từ kích hoạt : Câu hoàn chỉnh
+# Mã môn: [all] Tổng hợp | [math] Toán | [phys] Vật lý | [chem] Hóa học | [bio] Sinh học | [hist] Lịch sử | [geo] Địa lí | [eng] Tiếng Anh | [lit] Ngữ văn | [tin] Tin học | [tech] Công nghệ | [civic] Giáo dục kinh tế và pháp luật / GDCD | [pe] Giáo dục thể chất | [art] Mĩ thuật | [music] Âm nhạc | [defense] Giáo dục quốc phòng và an ninh
+# Bộ từ khóa: Sinh học
+
+[bio] Ở sinh vật : Ở sinh vật nhân thực, quá trình nhân đôi ADN diễn ra ở
+[bio] ADN : Phân tử ADN có cấu trúc xoắn kép gồm hai mạch polinucleotide.
+[bio] ARN : Phân tử ARN được cấu tạo từ các đơn phân là nucleotide.
+[bio] Nhân đôi ADN : Mô tả diễn biến của quá trình nhân đôi ADN.
+[bio] Phiên mã : Trình bày cơ chế phiên mã từ ADN tạo ra ARN.
+[bio] Dịch mã : Trình bày quá trình dịch mã tổng hợp chuỗi polypeptide.
+[bio] Mã di truyền : Mã di truyền có tính đặc hiệu, tính thoái hóa và tính phổ biến.
+[bio] Đột biến gen : Đột biến gen là những biến đổi trong cấu trúc của gen.
+[bio] Đột biến nhiễm sắc thể : Phân biệt đột biến cấu trúc và đột biến số lượng nhiễm sắc thể.
+[bio] Nguyên phân : Mô tả các kì của quá trình nguyên phân.
+[bio] Giảm phân : Mô tả các kì của quá trình giảm phân.
+[bio] So sánh nguyên phân : So sánh nguyên phân và giảm phân về diễn biến và ý nghĩa.
+[bio] Di truyền Mendel : Trình bày quy luật phân li của Mendel.
+[bio] Quy luật phân li : Ở một loài, xét phép lai một cặp tính trạng do một gene quy định.
+[bio] Phân li độc lập : Trình bày nội dung quy luật phân li độc lập của Mendel.
+[bio] Lai một cặp tính trạng : Cho phép lai giữa hai cá thể có kiểu gene đã biết.
+[bio] Lai hai cặp tính trạng : Xét phép lai hai cặp tính trạng phân li độc lập.
+[bio] Kiểu gene : Xác định kiểu gene của cá thể dựa vào kết quả phép lai.
+[bio] Kiểu hình : Xác định tỉ lệ kiểu hình ở đời con.
+[bio] Phả hệ : Dựa vào sơ đồ phả hệ, xác định quy luật di truyền của tính trạng.
+[bio] Di truyền liên kết : Trình bày hiện tượng di truyền liên kết gene.
+[bio] Hoán vị gene : Tính tần số hoán vị gene từ số liệu phép lai.
+[bio] Di truyền giới tính : Trình bày cơ chế xác định giới tính ở loài được nêu.
+[bio] Di truyền ngoài nhân : Nêu đặc điểm của di truyền ngoài nhân.
+[bio] Chọn lọc tự nhiên : Phân tích vai trò của chọn lọc tự nhiên trong tiến hóa.
+[bio] Biến dị di truyền : Phân biệt biến dị di truyền và biến dị không di truyền.
+[bio] Thường biến : Thường biến là những biến đổi kiểu hình phát sinh trong đời cá thể dưới ảnh hưởng của môi trường.
+[bio] Mức phản ứng : Mức phản ứng là tập hợp các kiểu hình của cùng một kiểu gene trong những môi trường khác nhau.
+[bio] Tiến hóa : Trình bày bằng chứng tiến hóa được sử dụng để giải thích nguồn gốc sinh giới.
+[bio] Học thuyết Darwin : Nêu những luận điểm cơ bản trong học thuyết tiến hóa của Darwin.
+[bio] Hình thành loài : Phân tích các con đường hình thành loài mới.
+[bio] Quần thể : Một quần thể sinh vật có cấu trúc di truyền được mô tả như sau.
+[bio] Tần số allele : Tính tần số allele trong quần thể.
+[bio] Cân bằng Hardy-Weinberg : Áp dụng định luật Hardy–Weinberg để xác định tần số kiểu gene.
+[bio] Quần xã : Cho các loài sinh vật cùng sống trong một khu vực xác định.
+[bio] Quan hệ sinh thái : Xác định mối quan hệ giữa các loài trong ví dụ sau.
+[bio] Chuỗi thức ăn : Cho lưới thức ăn của một hệ sinh thái.
+[bio] Lưới thức ăn : Dựa vào lưới thức ăn, xác định bậc dinh dưỡng của loài.
+[bio] Tháp sinh thái : Phân tích tháp số lượng, tháp sinh khối hoặc tháp năng lượng.
+[bio] Diễn thế sinh thái : Phân biệt diễn thế nguyên sinh và diễn thế thứ sinh.
+[bio] Chu trình carbon : Trình bày sự trao đổi carbon giữa sinh vật và môi trường.
+[bio] Chu trình nitơ : Mô tả các quá trình chính trong chu trình nitơ.
+[bio] Quang hợp : Quang hợp là quá trình sử dụng năng lượng ánh sáng để tổng hợp chất hữu cơ.
+[bio] Pha sáng : Trình bày các diễn biến chính của pha sáng trong quang hợp.
+[bio] Chu trình Calvin : Mô tả quá trình cố định CO2 trong chu trình Calvin.
+[bio] Hô hấp tế bào : Hô hấp tế bào là quá trình phân giải chất hữu cơ để giải phóng năng lượng.
+[bio] Đường phân : Đường phân diễn ra ở tế bào chất và tạo ra các sản phẩm nhất định.
+[bio] Chu trình Krebs : Trình bày các sản phẩm chính của chu trình Krebs.
+[bio] Chuỗi truyền electron : Mô tả vai trò của chuỗi truyền electron trong hô hấp tế bào.
+[bio] Enzyme : Enzyme là chất xúc tác sinh học có bản chất chủ yếu là protein.
+[bio] Tốc độ enzyme : Phân tích ảnh hưởng của nhiệt độ, pH và nồng độ cơ chất đến hoạt tính enzyme.
+[bio] Màng sinh chất : Màng sinh chất có cấu trúc khảm động.
+[bio] Vận chuyển thụ động : Phân biệt khuếch tán đơn giản, khuếch tán được hỗ trợ và thẩm thấu.
+[bio] Vận chuyển chủ động : Trình bày cơ chế vận chuyển chủ động qua màng sinh chất.
+[bio] Bào quan : Xác định chức năng của bào quan được mô tả.
+[bio] Ti thể : Ti thể là bào quan tham gia chủ yếu vào quá trình hô hấp tế bào.
+[bio] Lục lạp : Lục lạp là bào quan thực hiện quá trình quang hợp ở thực vật.
+[bio] Tế bào nhân sơ : Nêu đặc điểm cấu tạo cơ bản của tế bào nhân sơ.
+[bio] Tế bào nhân thực : Trình bày các đặc điểm đặc trưng của tế bào nhân thực.
+[bio] Miễn dịch : Phân biệt miễn dịch không đặc hiệu và miễn dịch đặc hiệu.
+[bio] Kháng nguyên : Kháng nguyên là chất có khả năng kích thích đáp ứng miễn dịch.
+[bio] Kháng thể : Kháng thể là protein đặc hiệu do tế bào plasma tạo ra.
+[bio] Homeostasis : Trình bày vai trò của cơ chế cân bằng nội môi ở cơ thể.
+[bio] Điều hòa đường huyết : Mô tả vai trò của insulin và glucagon trong điều hòa đường huyết.
+[bio] Sinh trưởng thực vật : Phân tích vai trò của hormone thực vật đối với sinh trưởng và phát triển.
+[bio] Auxin : Nêu tác động sinh lí chủ yếu của auxin ở thực vật.
+[bio] Hệ thần kinh : Trình bày cấu tạo và chức năng cơ bản của hệ thần kinh.
+[bio] Cung phản xạ : Mô tả đường đi của xung thần kinh trong một cung phản xạ.
+[bio] Tuần hoàn : So sánh hệ tuần hoàn đơn và hệ tuần hoàn kép.
+[bio] Hô hấp ở người : Trình bày quá trình trao đổi khí ở cơ quan hô hấp.
+[bio] Tiêu hóa : Mô tả quá trình tiêu hóa thức ăn ở người.
+[bio] Bài tiết : Nêu vai trò của thận trong quá trình bài tiết và điều hòa nội môi.
+[bio] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[bio] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[bio] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[bio] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[bio] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+`;

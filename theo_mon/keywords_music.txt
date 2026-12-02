@@ -1,0 +1,26 @@
+window.QC_KEYWORDS = `
+# Cú pháp: [môn] Từ kích hoạt : Câu hoàn chỉnh
+# Mã môn: [all] Tổng hợp | [math] Toán | [phys] Vật lý | [chem] Hóa học | [bio] Sinh học | [hist] Lịch sử | [geo] Địa lí | [eng] Tiếng Anh | [lit] Ngữ văn | [tin] Tin học | [tech] Công nghệ | [civic] Giáo dục kinh tế và pháp luật / GDCD | [pe] Giáo dục thể chất | [art] Mĩ thuật | [music] Âm nhạc | [defense] Giáo dục quốc phòng và an ninh
+# Bộ từ khóa: Âm nhạc
+
+[music] Cao độ : Cao độ là độ trầm bổng của âm thanh.
+[music] Trường độ : Trường độ là độ dài ngắn của âm thanh.
+[music] Cường độ âm nhạc : Cường độ biểu thị độ mạnh nhẹ của âm thanh.
+[music] Âm sắc : Âm sắc giúp phân biệt âm thanh của các nhạc cụ hoặc giọng hát.
+[music] Nhịp : Xác định số phách trong mỗi ô nhịp của bản nhạc.
+[music] Phách : Giải thích vai trò của phách mạnh và phách nhẹ trong nhịp.
+[music] Tempo : Xác định tốc độ nhanh chậm của bản nhạc.
+[music] Kí hiệu âm nhạc : Nêu ý nghĩa của kí hiệu âm nhạc được đánh dấu.
+[music] Khóa Sol : Xác định vị trí các nốt nhạc trên khuông nhạc khóa Sol.
+[music] Hóa biểu : Xác định các dấu hóa trong hóa biểu của bản nhạc.
+[music] Dấu hóa bất thường : Nêu tác dụng của dấu thăng, dấu giáng hoặc dấu bình.
+[music] Quãng : Xác định tên và tính chất của quãng nhạc.
+[music] Gam trưởng : Nêu đặc điểm cơ bản của gam trưởng.
+[music] Gam thứ : Nêu đặc điểm cơ bản của gam thứ.
+[music] Hợp âm : Xác định các nốt cấu thành hợp âm được cho.
+[music] Nhạc cụ : Nhận diện nhạc cụ dựa trên hình ảnh hoặc đặc điểm âm thanh.
+[music] Dân ca : Nêu đặc điểm của làn điệu dân ca được giới thiệu.
+[music] Tác giả âm nhạc : Nêu một số nét chính về tác giả và tác phẩm âm nhạc.
+[music] Hình thức âm nhạc : Xác định hình thức hoặc cấu trúc của đoạn nhạc.
+[music] Cảm thụ âm nhạc : Trình bày cảm nhận về giai điệu, tiết tấu và sắc thái của tác phẩm.
+`;

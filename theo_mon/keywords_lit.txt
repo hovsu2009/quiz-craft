@@ -1,0 +1,73 @@
+window.QC_KEYWORDS = `
+# Cú pháp: [môn] Từ kích hoạt : Câu hoàn chỉnh
+# Mã môn: [all] Tổng hợp | [math] Toán | [phys] Vật lý | [chem] Hóa học | [bio] Sinh học | [hist] Lịch sử | [geo] Địa lí | [eng] Tiếng Anh | [lit] Ngữ văn | [tin] Tin học | [tech] Công nghệ | [civic] Giáo dục kinh tế và pháp luật / GDCD | [pe] Giáo dục thể chất | [art] Mĩ thuật | [music] Âm nhạc | [defense] Giáo dục quốc phòng và an ninh
+# Bộ từ khóa: Ngữ văn
+
+[lit] Đọc hiểu : Đọc văn bản sau và thực hiện các yêu cầu:
+[lit] Đọc đoạn thơ : Đọc đoạn thơ sau và trả lời các câu hỏi.
+[lit] Đọc đoạn văn : Đọc đoạn văn sau và trả lời các câu hỏi.
+[lit] Xác định thể thơ : Xác định thể thơ được sử dụng trong đoạn trích.
+[lit] Phương thức biểu đạt : Xác định phương thức biểu đạt chính của văn bản.
+[lit] Phong cách ngôn ngữ : Xác định phong cách ngôn ngữ của văn bản.
+[lit] Thao tác lập luận : Xác định thao tác lập luận được sử dụng trong đoạn văn.
+[lit] Ngôi kể : Xác định ngôi kể trong văn bản tự sự.
+[lit] Điểm nhìn trần thuật : Xác định điểm nhìn trần thuật được sử dụng trong đoạn trích.
+[lit] Nhân vật trữ tình : Xác định nhân vật trữ tình trong đoạn thơ.
+[lit] Chủ thể trữ tình : Chỉ ra chủ thể trữ tình và cảm xúc chủ đạo của đoạn thơ.
+[lit] Nội dung chính : Nêu nội dung chính của đoạn trích.
+[lit] Chủ đề : Xác định chủ đề của văn bản.
+[lit] Thông điệp : Thông điệp có ý nghĩa nhất mà anh/chị rút ra từ văn bản là gì?
+[lit] Nhan đề : Nhận xét về ý nghĩa của nhan đề văn bản.
+[lit] Từ ngữ : Chỉ ra từ ngữ hoặc hình ảnh có ý nghĩa nổi bật trong đoạn trích.
+[lit] Biện pháp tu từ : Xác định và nêu tác dụng của biện pháp tu từ được sử dụng.
+[lit] So sánh : Phân tích tác dụng của biện pháp tu từ so sánh trong câu thơ.
+[lit] Ẩn dụ : Chỉ ra hình ảnh ẩn dụ và phân tích ý nghĩa.
+[lit] Hoán dụ : Nêu tác dụng của biện pháp hoán dụ trong đoạn văn.
+[lit] Nhân hóa : Phân tích hiệu quả biểu đạt của biện pháp nhân hóa.
+[lit] Điệp từ : Chỉ ra phép điệp từ hoặc điệp ngữ và tác dụng.
+[lit] Đối lập : Phân tích tác dụng của thủ pháp tương phản, đối lập.
+[lit] Liệt kê : Nêu hiệu quả của phép liệt kê trong văn bản.
+[lit] Câu hỏi tu từ : Phân tích tác dụng của câu hỏi tu từ.
+[lit] Hình ảnh thơ : Phân tích ý nghĩa của hình ảnh thơ được sử dụng.
+[lit] Mạch cảm xúc : Nhận xét về sự vận động của mạch cảm xúc trong đoạn thơ.
+[lit] Giọng điệu : Nhận xét giọng điệu của đoạn trích.
+[lit] Cảm hứng chủ đạo : Xác định cảm hứng chủ đạo của tác phẩm.
+[lit] Tình cảm tác giả : Nhận xét tình cảm, thái độ của tác giả được thể hiện.
+[lit] Từ láy : Phân tích giá trị biểu cảm của từ láy trong câu văn.
+[lit] Từ Hán Việt : Giải thích nghĩa của từ Hán Việt được sử dụng trong văn bản.
+[lit] Nghĩa của từ : Giải thích nghĩa của từ hoặc cụm từ trong ngữ cảnh.
+[lit] Liên kết câu : Chỉ ra phép liên kết được sử dụng giữa các câu.
+[lit] Phép thế : Xác định phép thế trong đoạn văn.
+[lit] Phép nối : Xác định phương tiện liên kết bằng phép nối.
+[lit] Lỗi diễn đạt : Chỉ ra lỗi diễn đạt và đề xuất cách sửa.
+[lit] Viết đoạn văn : Viết đoạn văn nghị luận khoảng 200 chữ về vấn đề được nêu.
+[lit] Nghị luận xã hội : Trình bày suy nghĩ của anh/chị về vấn đề xã hội được gợi ra từ văn bản.
+[lit] Nghị luận văn học : Phân tích đoạn trích để làm rõ nội dung và nghệ thuật của tác phẩm.
+[lit] Phân tích nhân vật : Phân tích nhân vật trong tác phẩm văn học.
+[lit] Phân tích tình huống truyện : Phân tích ý nghĩa của tình huống truyện.
+[lit] Giá trị hiện thực : Làm rõ giá trị hiện thực được thể hiện trong tác phẩm.
+[lit] Giá trị nhân đạo : Phân tích giá trị nhân đạo của tác phẩm.
+[lit] Giá trị nghệ thuật : Nhận xét những đặc sắc nghệ thuật của đoạn trích.
+[lit] So sánh tác phẩm : So sánh hai đoạn trích hoặc hai nhân vật trong các tác phẩm.
+[lit] Liên hệ tác phẩm : Liên hệ với một tác phẩm khác có cùng chủ đề.
+[lit] Mở bài : Viết mở bài cho đề nghị luận văn học sau.
+[lit] Kết bài : Viết kết bài cho đề nghị luận sau.
+[lit] Dàn ý : Lập dàn ý chi tiết cho đề văn sau.
+[lit] Luận điểm : Xác định các luận điểm chính cần triển khai trong bài viết.
+[lit] Dẫn chứng : Lựa chọn và phân tích dẫn chứng phù hợp để làm sáng tỏ luận điểm.
+[lit] Phong cách tác giả : Nhận xét nét đặc sắc trong phong cách nghệ thuật của tác giả.
+[lit] Bối cảnh sáng tác : Trình bày hoàn cảnh sáng tác và ý nghĩa của bối cảnh đối với tác phẩm.
+[lit] Tóm tắt tác phẩm : Tóm tắt nội dung chính của tác phẩm.
+[lit] Văn bản nghị luận : Xác định luận đề, luận điểm và lí lẽ trong văn bản nghị luận.
+[lit] Văn bản thông tin : Xác định thông tin chính và cách triển khai thông tin của văn bản.
+[lit] Chính tả : Phát hiện và sửa lỗi chính tả trong câu sau.
+[lit] Ngữ pháp : Phân tích cấu tạo ngữ pháp của câu.
+[lit] Câu đặc biệt : Xác định câu đặc biệt và nêu tác dụng.
+[lit] Thành phần biệt lập : Xác định thành phần biệt lập trong câu.
+[lit] Phong cách ngôn ngữ nghệ thuật : Nêu đặc điểm ngôn ngữ nghệ thuật được thể hiện trong đoạn trích.
+[lit] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[lit] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[lit] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[lit] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[lit] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+`;

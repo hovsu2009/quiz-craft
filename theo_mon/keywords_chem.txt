@@ -1,0 +1,98 @@
+window.QC_KEYWORDS = `
+# Cú pháp: [môn] Từ kích hoạt : Câu hoàn chỉnh
+# Mã môn: [all] Tổng hợp | [math] Toán | [phys] Vật lý | [chem] Hóa học | [bio] Sinh học | [hist] Lịch sử | [geo] Địa lí | [eng] Tiếng Anh | [lit] Ngữ văn | [tin] Tin học | [tech] Công nghệ | [civic] Giáo dục kinh tế và pháp luật / GDCD | [pe] Giáo dục thể chất | [art] Mĩ thuật | [music] Âm nhạc | [defense] Giáo dục quốc phòng và an ninh
+# Bộ từ khóa: Hóa học
+
+[chem] Hòa tan hoàn toàn : Hòa tan hoàn toàn m gam hỗn hợp X gồm
+[chem] Đốt cháy hoàn toàn : Đốt cháy hoàn toàn m gam chất hữu cơ X cần vừa đủ
+[chem] Cho m gam : Cho m gam chất X tác dụng hoàn toàn với chất Y.
+[chem] Sục khí : Sục từ từ khí X đến dư vào dung dịch Y.
+[chem] Dẫn khí : Dẫn khí X qua dung dịch Y, thu được hiện tượng hoặc sản phẩm.
+[chem] Nhỏ từ từ : Nhỏ từ từ dung dịch X vào dung dịch Y đến khi phản ứng vừa đủ.
+[chem] Thêm dung dịch : Thêm dung dịch X vào dung dịch Y và khuấy đều.
+[chem] Nung nóng : Nung nóng chất rắn X trong điều kiện thích hợp.
+[chem] Điện phân : Điện phân dung dịch X với điện cực trơ, có màng ngăn hoặc không có màng ngăn.
+[chem] Điện phân nóng chảy : Điện phân nóng chảy hợp chất X.
+[chem] Phản ứng nhiệt nhôm : Thực hiện phản ứng nhiệt nhôm hỗn hợp gồm Al và oxit kim loại.
+[chem] Nhiệt phân : Nhiệt phân hoàn toàn muối X, thu được các sản phẩm.
+[chem] Phản ứng tráng bạc : Cho chất X phản ứng với thuốc thử Tollens dư.
+[chem] Tráng bạc : Tiến hành phản ứng tráng bạc với dung dịch chứa chất X.
+[chem] Phản ứng với Na : Cho chất X tác dụng với kim loại Na dư.
+[chem] Phản ứng với NaOH : Cho chất X tác dụng với dung dịch NaOH.
+[chem] Phản ứng với HCl : Cho chất X tác dụng với dung dịch HCl.
+[chem] Phản ứng với H2SO4 : Cho chất X tác dụng với dung dịch H2SO4 loãng hoặc đặc.
+[chem] Phản ứng với brom : Cho chất X tác dụng với dung dịch brom.
+[chem] Làm mất màu : Chất nào sau đây làm mất màu dung dịch brom?
+[chem] Kết tủa : Cho các dung dịch sau lần lượt tác dụng với nhau, xác định kết tủa tạo thành.
+[chem] Khí thoát ra : Xác định chất khí thoát ra trong phản ứng sau.
+[chem] Màu sắc dung dịch : Nêu hiện tượng và sự thay đổi màu sắc của dung dịch.
+[chem] Nhận biết : Bằng phương pháp hóa học, hãy nhận biết các chất sau.
+[chem] Phân biệt : Trình bày phương pháp hóa học để phân biệt các dung dịch.
+[chem] Điều chế : Trong phòng thí nghiệm, có thể điều chế khí X bằng cách nào?
+[chem] Tách chất : Đề xuất phương pháp tách các chất ra khỏi hỗn hợp.
+[chem] Tinh chế : Trình bày phương pháp tinh chế chất X từ hỗn hợp.
+[chem] Công thức phân tử : Xác định công thức phân tử của hợp chất hữu cơ X.
+[chem] Công thức đơn giản nhất : Xác định công thức đơn giản nhất của hợp chất hữu cơ.
+[chem] Công thức cấu tạo : Viết công thức cấu tạo của các đồng phân ứng với công thức phân tử đã cho.
+[chem] Đồng phân : Liệt kê số đồng phân cấu tạo của chất có công thức phân tử.
+[chem] Danh pháp : Gọi tên thay thế của hợp chất có công thức cấu tạo sau.
+[chem] Este : Một este đơn chức, mạch hở có công thức phân tử.
+[chem] Xà phòng hóa : Đun nóng este X với dung dịch NaOH vừa đủ.
+[chem] Chất béo : Thủy phân hoàn toàn chất béo X trong môi trường kiềm.
+[chem] Lipid : Cho chất béo tác dụng với dung dịch kiềm, thu được xà phòng và glixerol.
+[chem] Glucose : Glucose có công thức phân tử C6H12O6.
+[chem] Fructose : Fructose là đồng phân của glucose và có tính chất hóa học đặc trưng.
+[chem] Saccarose : Saccarose có công thức phân tử C12H22O11.
+[chem] Tinh bột : Thủy phân hoàn toàn tinh bột trong môi trường axit hoặc nhờ enzyme.
+[chem] Cellulose : Cellulose là polisaccarit có cấu trúc mạch không phân nhánh.
+[chem] Amin : Cho amin X tác dụng với dung dịch axit.
+[chem] Amino axit : Cho amino axit X tác dụng với dung dịch HCl hoặc NaOH.
+[chem] Peptide : Thủy phân hoàn toàn peptide X trong môi trường thích hợp.
+[chem] Protein : Nêu hiện tượng khi đun nóng hoặc làm biến tính dung dịch protein.
+[chem] Polime : Cho các polime sau, hãy xác định monome tạo thành.
+[chem] Trùng hợp : Viết phương trình phản ứng trùng hợp monome đã cho.
+[chem] Trùng ngưng : Viết phương trình phản ứng trùng ngưng tạo polime.
+[chem] Ankan : Một ankan X có công thức phân tử CnH2n+2.
+[chem] Anken : Một anken X có một liên kết đôi C=C trong phân tử.
+[chem] Ankin : Một ankin X có một liên kết ba C≡C trong phân tử.
+[chem] Benzen : Benzen có công thức phân tử C6H6 và cấu trúc vòng đặc trưng.
+[chem] Ancol : Cho ancol đơn chức X tác dụng với Na.
+[chem] Phenol : Cho phenol tác dụng với dung dịch NaOH hoặc nước brom.
+[chem] Aldehyde : Cho aldehyde X tham gia phản ứng tráng bạc.
+[chem] Xeton : Xác định sản phẩm phản ứng của xeton với chất khử thích hợp.
+[chem] Axit cacboxylic : Cho axit cacboxylic X tác dụng với kim loại, bazơ hoặc muối cacbonat.
+[chem] Axit axetic : Axit axetic có công thức CH3COOH.
+[chem] Kim loại kiềm : Cho kim loại kiềm X tác dụng với nước.
+[chem] Kim loại kiềm thổ : Cho kim loại kiềm thổ X tác dụng với nước hoặc axit.
+[chem] Nhôm : Cho Al tác dụng với dung dịch axit hoặc kiềm.
+[chem] Sắt : Cho Fe tác dụng với dung dịch axit hoặc muối.
+[chem] Oxit : Xác định tính chất hóa học của oxit sau.
+[chem] Axit : Cho các chất sau, xác định chất có tính axit.
+[chem] Bazơ : Cho các chất sau, xác định chất có tính bazơ.
+[chem] Muối : Xác định sản phẩm của phản ứng trao đổi ion trong dung dịch.
+[chem] Phản ứng oxi hóa khử : Xác định số oxi hóa và cân bằng phản ứng oxi hóa – khử.
+[chem] Số oxi hóa : Tính số oxi hóa của nguyên tố được đánh dấu trong hợp chất.
+[chem] Cân bằng phương trình : Cân bằng phương trình hóa học sau.
+[chem] Bảo toàn khối lượng : Áp dụng định luật bảo toàn khối lượng để tính khối lượng chất.
+[chem] Bảo toàn nguyên tố : Áp dụng phương pháp bảo toàn nguyên tố để giải bài toán.
+[chem] Bảo toàn electron : Áp dụng phương pháp bảo toàn electron trong phản ứng oxi hóa – khử.
+[chem] Số mol : Tính số mol của chất từ khối lượng, thể tích hoặc nồng độ.
+[chem] Nồng độ mol : Tính nồng độ mol của dung dịch sau phản ứng.
+[chem] Nồng độ phần trăm : Tính nồng độ phần trăm của dung dịch.
+[chem] Hiệu suất phản ứng : Tính hiệu suất của phản ứng theo lượng sản phẩm thực tế.
+[chem] Thể tích khí : Tính thể tích khí ở điều kiện được nêu trong đề bài.
+[chem] pH : Tính pH của dung dịch axit hoặc bazơ mạnh.
+[chem] Môi trường dung dịch : Xác định môi trường axit, bazơ hoặc trung tính của dung dịch.
+[chem] Tốc độ phản ứng : Phân tích các yếu tố ảnh hưởng đến tốc độ phản ứng hóa học.
+[chem] Cân bằng hóa học : Xét sự chuyển dịch cân bằng khi thay đổi nồng độ, áp suất hoặc nhiệt độ.
+[chem] Nguyên lí Le Chatelier : Vận dụng nguyên lí Le Chatelier để dự đoán chiều chuyển dịch cân bằng.
+[chem] Pin điện hóa : Mô tả quá trình oxi hóa và khử xảy ra tại hai điện cực của pin điện hóa.
+[chem] Thế điện cực : So sánh tính oxi hóa và tính khử dựa vào thế điện cực chuẩn.
+[chem] Ăn mòn kim loại : Phân tích điều kiện và cơ chế ăn mòn kim loại.
+[chem] Hợp kim : Nêu thành phần và ứng dụng của hợp kim được đề cập.
+[chem] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[chem] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[chem] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[chem] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[chem] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+`;

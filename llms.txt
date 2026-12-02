@@ -119,6 +119,16 @@ Quiz Craft là dự án có bản quyền riêng của Hồ Viết Sử (hovsu20
 Việc công khai repository hoặc tài liệu không đồng nghĩa với việc cấp quyền sao chép, chỉnh sửa, phân phối lại hoặc sử dụng thương mại.
 
 Tham khảo tệp [LICENSE](LICENSE) để biết các quy định về quyền sử dụng.
+- [Sổ điểm chi tiết](stats.html): Bảng ma trận quản lý danh sách lớp từ Excel, theo dõi chi tiết lượt làm và xuất báo cáo `.xls`.
+### Giáo viên và người biên soạn
+
+- Tạo và quản lý ngân hàng câu hỏi với gợi ý từ khóa thông minh theo 16 môn học.
+- Biên soạn nhiều dạng câu hỏi, hỗ trợ định dạng nhanh công thức Toán – Lý – Hóa.
+- Nhập dữ liệu câu hỏi bằng JSON.
+- Sử dụng AI bên ngoài để hỗ trợ tạo câu hỏi.
+- Thiết lập bài tập và xuất tệp HTML dành cho học sinh.
+- Theo dõi kết quả, thống kê biểu đồ và quản lý sổ điểm ma trận chi tiết (nhập/xuất Excel).
+
 
 ## Developer Links
 

@@ -1,0 +1,61 @@
+window.QC_KEYWORDS = `
+# Cú pháp: [môn] Từ kích hoạt : Câu hoàn chỉnh
+# Mã môn: [all] Tổng hợp | [math] Toán | [phys] Vật lý | [chem] Hóa học | [bio] Sinh học | [hist] Lịch sử | [geo] Địa lí | [eng] Tiếng Anh | [lit] Ngữ văn | [tin] Tin học | [tech] Công nghệ | [civic] Giáo dục kinh tế và pháp luật / GDCD | [pe] Giáo dục thể chất | [art] Mĩ thuật | [music] Âm nhạc | [defense] Giáo dục quốc phòng và an ninh
+# Bộ từ khóa: Lịch sử
+
+[hist] Sau Chiến tranh thế giới thứ hai : Sau Chiến tranh thế giới thứ hai, trật tự thế giới có những biến đổi quan trọng.
+[hist] Sau năm 1945 : Tình hình thế giới sau năm 1945 có những đặc điểm nổi bật nào?
+[hist] Chiến tranh lạnh : Chiến tranh lạnh là trạng thái đối đầu căng thẳng giữa hai phe sau Chiến tranh thế giới thứ hai.
+[hist] Trật tự hai cực : Trình bày sự hình thành và tồn tại của trật tự thế giới hai cực Ianta.
+[hist] Liên hợp quốc : Nêu mục đích và nguyên tắc hoạt động cơ bản của Liên hợp quốc.
+[hist] Phong trào giải phóng dân tộc : Phân tích những nhân tố thúc đẩy phong trào giải phóng dân tộc sau năm 1945.
+[hist] Đông Nam Á : Trình bày quá trình giành độc lập của các quốc gia Đông Nam Á.
+[hist] ASEAN : Nêu hoàn cảnh ra đời, mục tiêu và quá trình phát triển của ASEAN.
+[hist] Trung Quốc năm 1949 : Nước Cộng hòa Nhân dân Trung Hoa ra đời năm 1949 có ý nghĩa như thế nào?
+[hist] Ấn Độ : Trình bày những nét chính về cuộc đấu tranh giành độc lập của Ấn Độ.
+[hist] Cách mạng Cuba : Nêu nguyên nhân thắng lợi và ý nghĩa lịch sử của cách mạng Cuba.
+[hist] Cách mạng tháng Tám : Trình bày thời cơ, diễn biến chính và ý nghĩa của Cách mạng tháng Tám năm 1945.
+[hist] Tổng khởi nghĩa : Phân tích những điều kiện dẫn tới Tổng khởi nghĩa tháng Tám năm 1945.
+[hist] Tuyên ngôn độc lập : Ngày 2/9/1945, Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn Độc lập.
+[hist] Nước Việt Nam Dân chủ Cộng hòa : Nêu những khó khăn của nước Việt Nam Dân chủ Cộng hòa sau ngày thành lập.
+[hist] Toàn quốc kháng chiến : Trình bày nguyên nhân và đường lối kháng chiến toàn quốc chống thực dân Pháp.
+[hist] Chiến dịch Việt Bắc : Nêu mục tiêu và kết quả của chiến dịch Việt Bắc thu – đông năm 1947.
+[hist] Chiến dịch Biên giới : Trình bày hoàn cảnh, diễn biến và ý nghĩa của chiến dịch Biên giới thu – đông năm 1950.
+[hist] Điện Biên Phủ : Phân tích ý nghĩa lịch sử của chiến thắng Điện Biên Phủ năm 1954.
+[hist] Hiệp định Giơ-ne-vơ : Nêu nội dung cơ bản và ý nghĩa của Hiệp định Giơ-ne-vơ năm 1954 về Đông Dương.
+[hist] Sau Hiệp định Giơ-ne-vơ : Một trong những đặc điểm nổi bật của tình hình nước ta sau Hiệp định Giơ-ne-vơ năm 1954 là gì?
+[hist] Phong trào Đồng khởi : Trình bày nguyên nhân, diễn biến và ý nghĩa của phong trào Đồng khởi.
+[hist] Chiến tranh đặc biệt : Nêu âm mưu và thủ đoạn của chiến lược Chiến tranh đặc biệt.
+[hist] Chiến tranh cục bộ : Phân tích đặc điểm của chiến lược Chiến tranh cục bộ của Mỹ ở miền Nam Việt Nam.
+[hist] Việt Nam hóa chiến tranh : Trình bày nội dung chính của chiến lược Việt Nam hóa chiến tranh.
+[hist] Tổng tiến công Tết Mậu Thân : Nêu hoàn cảnh và tác động của cuộc Tổng tiến công và nổi dậy Xuân Mậu Thân 1968.
+[hist] Hiệp định Paris : Trình bày nội dung cơ bản và ý nghĩa của Hiệp định Paris năm 1973.
+[hist] Đại thắng mùa Xuân : Nêu diễn biến chính của cuộc Tổng tiến công và nổi dậy mùa Xuân năm 1975.
+[hist] Chiến dịch Hồ Chí Minh : Trình bày ý nghĩa lịch sử của chiến dịch Hồ Chí Minh.
+[hist] Thống nhất đất nước : Nêu những nhiệm vụ cơ bản của Việt Nam sau năm 1975.
+[hist] Đổi mới năm 1986 : Trình bày hoàn cảnh lịch sử và nội dung đường lối Đổi mới được đề ra năm 1986.
+[hist] Công cuộc Đổi mới : Phân tích những thành tựu và hạn chế của công cuộc Đổi mới ở Việt Nam.
+[hist] Bảo vệ chủ quyền : Trình bày những hoạt động đấu tranh bảo vệ chủ quyền biển đảo của Việt Nam.
+[hist] Lịch sử địa phương : Nêu một sự kiện hoặc nhân vật tiêu biểu trong lịch sử địa phương.
+[hist] Nguyên nhân thắng lợi : Phân tích nguyên nhân thắng lợi của cuộc kháng chiến được đề cập.
+[hist] Ý nghĩa lịch sử : Phân tích ý nghĩa lịch sử của sự kiện được nêu.
+[hist] Bài học kinh nghiệm : Rút ra bài học kinh nghiệm từ sự kiện lịch sử trên.
+[hist] So sánh hai chiến dịch : So sánh điểm giống và khác nhau giữa hai chiến dịch lịch sử.
+[hist] Niên đại : Xác định mốc thời gian của sự kiện lịch sử sau.
+[hist] Trình tự sự kiện : Sắp xếp các sự kiện lịch sử theo trình tự thời gian.
+[hist] Nhân vật lịch sử : Nhân vật lịch sử nào gắn liền với sự kiện được mô tả?
+[hist] Phong trào Cần Vương : Trình bày bối cảnh, diễn biến và ý nghĩa của phong trào Cần Vương.
+[hist] Khởi nghĩa Yên Thế : Nêu đặc điểm và ý nghĩa của cuộc khởi nghĩa Yên Thế.
+[hist] Phong trào yêu nước đầu thế kỉ XX : So sánh khuynh hướng cứu nước đầu thế kỉ XX ở Việt Nam.
+[hist] Đảng Cộng sản Việt Nam : Trình bày hoàn cảnh và ý nghĩa của sự ra đời Đảng Cộng sản Việt Nam.
+[hist] Xô viết Nghệ Tĩnh : Nêu những biểu hiện chính quyền cách mạng trong phong trào Xô viết Nghệ Tĩnh.
+[hist] Mặt trận Việt Minh : Nêu vai trò của Mặt trận Việt Minh trong thắng lợi của Cách mạng tháng Tám.
+[hist] Lịch sử thế giới cổ đại : Trình bày thành tựu văn hóa tiêu biểu của một nền văn minh cổ đại.
+[hist] Cách mạng công nghiệp : Phân tích tác động của các cuộc cách mạng công nghiệp đối với xã hội.
+[hist] Cách mạng tư sản : Nêu nguyên nhân, diễn biến và ý nghĩa của cuộc cách mạng tư sản được đề cập.
+[hist] Câu hỏi vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống sau.
+[hist] Câu hỏi thực tiễn : Liên hệ kiến thức với thực tiễn đời sống và giải thích.
+[hist] Cho hình ảnh : Quan sát hình ảnh sau và xác định nội dung được thể hiện.
+[hist] Cho bảng : Dựa vào bảng thông tin sau, hãy chọn nhận định phù hợp.
+[hist] Xét các nhận định : Xét các nhận định sau và cho biết nhận định nào đúng.
+`;

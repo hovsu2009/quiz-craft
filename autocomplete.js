@@ -14,29 +14,46 @@
     'v': 'ᵛ', 'w': 'ʷ', 'x': 'ˣ', 'y': 'ʸ', 'z': 'ᶻ'
   };
 
-  let activeSubject = 'all'; // 'all' | 'chem' | 'math' | 'phys'
+  let activeSubject = 'all';
   let isSubjectLocked = false;
 
-  function detectSubjectAuto(token, fullLine) {
+  function detectSubjectFromContext(token, fullLine) {
     if (isSubjectLocked) return;
-    const line = fullLine || token;
-    // 1. Dấu hiệu Vật lý đặc trưng
-    if (/^(Wđ|Wt|lambda|Lambda|omega|Omega|phi|Phi|rho|tau|mu|Hz|kWh|eV)$/i.test(token) || /\b(Wđ|Wt|lambda|omega|Hz|m\/s)\b/i.test(line)) {
-      activeSubject = 'phys';
-      return;
+    const currentInputTxt = (activeInput?.value || '') + ' ' + (fullLine || '') + ' ' + (token || '');
+    const bgSamples = [];
+    document.querySelectorAll('input[placeholder*="tên đề" i], input[placeholder*="tiêu đề" i], #quizTitle, .quiz-title, .question-list, .question-item, .q-card').forEach(el => {
+      const txt = el.value || el.textContent || '';
+      if (txt.trim()) bgSamples.push(txt.slice(0, 250));
+    });
+    const bgBlob = bgSamples.join(' ');
+
+    const isChemFormula = /^[A-Z][a-z]?\d+(?:[A-Z\(][A-Za-z0-9\)]*)*$/.test((token || '').trim());
+    const rules = {
+      chem: /(->|<=>|\bmol\b|hòa tan|đốt cháy|este|axit|bazơ|muối|polime|kim loại|phi kim|dung dịch|kết tủa|khí|hiđrocacbon|ancol|andehit|amin|peptit|fe|cu|zn|al|mg|naoh|hcl|h2so4|hno3|caco3|ch3cooh)/gi,
+      phys: /(sóng|từ thông|dao động|con lắc|điện xoay chiều|mạch điện|tần số|bước sóng|vận tốc|gia tốc|công suất|điện trở|cảm ứng|từ trường|điện trường|quang|hạt nhân|phóng xạ|wđ|wt|lambda|omega|hz|kwh|ev)/gi,
+      math: /(hình chóp|lăng trụ|hàm số|đạo hàm|tích phân|nguyên hàm|logarit|mũ|phương trình|bất phương trình|tọa độ|vectơ|xác suất|tổ hợp|chỉnh hợp|diện tích|thể tích|tam giác|đường tròn|mặt cầu|log|ln|lim|sin|cos|tan|cot|sqrt)/gi,
+      bio: /(nhân đôi|phiên mã|dịch mã|gen|alen|nhiễm sắc thể|nst|quần thể|quần xã|hệ sinh thái|tiến hóa|sinh quyển|adn|arn|protein|nguyên phân|giảm phân|đột biến|menđen|di truyền|quang hợp|hô hấp tế bào)/gi
+    };
+
+    const scores = { chem: 0, math: 0, phys: 0, bio: 0 };
+    for (const [sub, regex] of Object.entries(rules)) {
+      const curHits = (currentInputTxt.match(regex) || []).length;
+      const bgHits = (bgBlob.match(regex) || []).length;
+      scores[sub] = curHits * 5 + Math.min(bgHits, 4);
     }
-    // 2. Dấu hiệu Toán học đặc trưng
-    if (/^(log|ln|lim|sin|cos|tan|cot|can|sqrt|Delta|Sigma|alpha|beta|gamma|theta|pi|inf|vocung)/i.test(token) || /[xyz]\^|\b(log|ln|lim|can|sqrt)\b/i.test(line)) {
-      activeSubject = 'math';
-      return;
+
+    if (isChemFormula) scores.chem += 5; if (/(^|[\s\(])(E\s*=|F\s*=|P\s*=|U\s*=|I\s*=|Wđ|Wt|λ|ω|Ω|Φ)/i.test(currentInputTxt)) scores.phys += 5; if (/(^|[\s\(])(y\s*=|f\(x\)|∫|lim|log|ln|sin|cos|tan|√|Δ\s*=)/i.test(currentInputTxt)) scores.math += 5; const matchedKw = KEYWORD_LIST.find(it => it.subject !== 'all' && currentInputTxt.trim().toLowerCase().endsWith(it.key.toLowerCase())); if (matchedKw && scores[matchedKw.subject] !== undefined) scores[matchedKw.subject] += 6;
+    let bestSub = 'all', maxScore = 0;
+    for (const [sub, sc] of Object.entries(scores)) {
+      if (sc > maxScore) { maxScore = sc; bestSub = sub; }
     }
-    // 3. Dấu hiệu Hóa học đặc trưng (phản ứng ->, <=>, công thức nguyên tố + số, hoặc công thức tổng quát CxHy, CnH2n)
-    if (/(->|<=>)/.test(line) || /^(C[xn\d]|H[ym\d]|O[z\d]|N[t\d]|Fe|Cu|Na|Cl|Al|Mg|Ca|Ba|Zn|Ag|Mn|Cr|CH3|C2H5|C6H|H2SO|HNO|NaOH|KOH)/i.test(token)) {
-      activeSubject = 'chem';
-      return;
+    activeSubject = maxScore >= 2 ? bestSub : 'all';
+    const sel = document.getElementById('qcSubjectSelect');
+    if (sel && !isSubjectLocked) {
+      const labels = { all: '🤖 Tự động', math: '📐 Toán (Tự động)', phys: '⚡ Vật lý (Tự động)', chem: '🧪 Hóa (Tự động)', bio: '🧬 Sinh (Tự động)' };
+      sel.options[0].text = labels[activeSubject] || '🤖 Tự động';
+      sel.value = 'auto';
     }
-    // Không thuộc riêng môn nào -> sáng đèn Tổng hợp
-    activeSubject = 'all';
   }
 
   const ATOMIC_MASS = {
@@ -51,66 +68,41 @@
 
   const TWO_LETTER_ELEMENTS = Object.keys(ATOMIC_MASS).filter(k => k.length === 2);
 
-  // Chuyển chữ thường thành đúng ký hiệu nguyên tố Hóa học (VD: ch3cooch3 -> CH3COOCH3, fe2(so4)3 -> Fe2(SO4)3)
   function normalizeChemCase(raw) {
-    if (!raw || activeSubject === 'math' || activeSubject === 'phys') return raw;
-    // Bỏ qua các từ khóa toán/tiếng Việt thông dụng
+    if (!raw || (activeSubject !== 'all' && activeSubject !== 'chem')) return raw;
     if (/^(can|sqrt|log|ln|lim|sin|cos|tan|cot|spb|spbs|pbd|pbs|pt|inf|vocung)$/i.test(raw)) return raw;
-    // Chỉ xử lý chuỗi có cấu trúc giống công thức hóa học (chứa số, ngoặc, dấu chấm ngậm nước hoặc gồm các nguyên tố hợp lệ)
     if (!/[0-9\(\)\.]/.test(raw) && raw.length > 4) return raw;
-
-    let i = 0;
-    let out = '';
+    let i = 0, out = '';
     while (i < raw.length) {
       const ch = raw.at(i);
       if (/[a-zA-Z]/.test(ch)) {
         const two = raw.slice(i, i + 2);
         const matchedTwo = TWO_LETTER_ELEMENTS.find(el => el.toLowerCase() === two.toLowerCase());
-        // Ưu tiên tách 2 nguyên tố đơn nếu phổ biến như CH, CO, CS, NO, SO, PO, HO, HN, CN
         const isCommonPair = /^(ch|co|cs|no|so|po|ho|hn|cn|nh|sh|ph)$/i.test(two);
-        if (matchedTwo && !isCommonPair) {
-          out += matchedTwo;
-          i += 2;
-        } else {
+        if (matchedTwo && !isCommonPair) { out += matchedTwo; i += 2; }
+        else {
           const oneUpper = ch.toUpperCase();
           if (ATOMIC_MASS[oneUpper] || /^[nmkxyzR]$/.test(ch)) {
             out += /^[nmkxyz]$/.test(ch) ? ch.toLowerCase() : oneUpper;
             i += 1;
-          } else {
-            return raw; // Gặp chữ cái không phải nguyên tố -> giữ nguyên văn bản gốc
-          }
+          } else return raw;
         }
-      } else {
-        out += ch;
-        i += 1;
-      }
+      } else { out += ch; i += 1; }
     }
     return out;
   }
 
   function calcMolarMass(rawFormula) {
-    if (activeSubject === 'math' || activeSubject === 'phys') return null;
+    if (activeSubject !== 'all' && activeSubject !== 'chem') return null;
     if (!rawFormula || typeof rawFormula !== 'string') return null;
-
     const subToNorm = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9' };
-    let clean = rawFormula
-      .replace(/[₀-₉]/g, c => subToNorm[c] || c)
-      .replace(/\^[0-9+-]+$/, '')
-      .trim();
-
+    let clean = rawFormula.replace(/[₀-₉]/g, c => subToNorm[c] || c).replace(/\^[0-9+-]+$/, '').trim();
     let polySuffix = '';
     const polyMatch = clean.match(/^(\(.+\))([nmk])$/);
-    if (polyMatch) {
-      clean = polyMatch.at(1);
-      polySuffix = polyMatch.at(2);
-    }
-
-    if (!/^[A-Z\(]/.test(clean)) return null;
-    if (/^[A-Z][a-z]?$/.test(clean)) return null;
-
+    if (polyMatch) { clean = polyMatch.at(1); polySuffix = polyMatch.at(2); }
+    if (!/^[A-Z\(]/.test(clean) || /^[A-Z][a-z]?$/.test(clean)) return null;
     const parts = clean.split(/[\.·]/);
     let totalMass = 0;
-
     for (const part of parts) {
       if (!part) return null;
       const multMatch = part.match(/^(\d+)(.+)$/);
@@ -120,7 +112,6 @@
       if (mass === null) return null;
       totalMass += partMult * mass;
     }
-
     if (totalMass <= 0) return null;
     const finalVal = Number.isInteger(totalMass) ? totalMass : Number(totalMass.toFixed(1));
     return polySuffix ? `${finalVal}${polySuffix}` : finalVal;
@@ -128,169 +119,163 @@
 
   function parseFormulaBlock(str) {
     const stack = Array.of(0);
-    let i = 0;
-    let hasElement = false;
-
+    let i = 0, hasElement = false;
     while (i < str.length) {
       const ch = str[i];
-
-      if (ch === '(' || ch === '[') {
-        stack.push(0);
-        i++;
-      } else if (ch === ')' || ch === ']') {
+      if (ch === '(' || ch === '[') { stack.push(0); i++; }
+      else if (ch === ')' || ch === ']') {
         if (stack.length <= 1) return null;
         i++;
         let numStr = '';
-        while (i < str.length && /\d/.test(str[i])) {
-          numStr += str[i++];
-        }
+        while (i < str.length && /\d/.test(str[i])) numStr += str[i++];
         const mult = numStr ? parseInt(numStr, 10) : 1;
-        const groupMass = stack.pop();
-        stack[stack.length - 1] += groupMass * mult;
+        stack[stack.length - 1] += stack.pop() * mult;
       } else if (/[A-Z]/.test(ch)) {
-        let symbol = ch;
-        i++;
-        if (i < str.length && /[a-z]/.test(str[i])) {
-          symbol += str[i++];
-        }
-        if (!Object.prototype.hasOwnProperty.call(ATOMIC_MASS, symbol)) {
-          return null;
-        }
+        let symbol = ch; i++;
+        if (i < str.length && /[a-z]/.test(str[i])) symbol += str[i++];
+        if (!Object.prototype.hasOwnProperty.call(ATOMIC_MASS, symbol)) return null;
         let numStr = '';
-        while (i < str.length && /\d/.test(str[i])) {
-          numStr += str[i++];
-        }
-        const count = numStr ? parseInt(numStr, 10) : 1;
-        stack[stack.length - 1] += ATOMIC_MASS[symbol] * count;
+        while (i < str.length && /\d/.test(str[i])) numStr += str[i++];
+        stack[stack.length - 1] += ATOMIC_MASS[symbol] * (numStr ? parseInt(numStr, 10) : 1);
         hasElement = true;
-      } else {
-        return null;
-      }
+      } else return null;
     }
-
-    if (stack.length !== 1 || !hasElement) return null;
-    return stack.at(0);
+    return stack.length === 1 && hasElement ? stack.at(0) : null;
   }
-  // Tự động bù dấu ngoặc mở "(" nếu gõ thiếu (VD: C12H22O11)n -> (C12H22O11)n, Fe2SO4)3 -> Fe2(SO4)3)
-  function autoFixBrackets(raw) {
+    function autoFixBrackets(raw) {
     let s = String(raw || '');
     if (!s.includes(')') || s.includes('(')) return s;
-    // 1. Polime thiếu ngoặc đầu: C12H22O11)n -> (C12H22O11)n
-    if (/^[A-Za-z0-9]+\)[nmk]$/i.test(s)) {
-      return '(' + s;
-    }
-    // 2. Nhóm gốc axit / hidroxit thiếu ngoặc mở: Fe2SO4)3 -> Fe2(SO4)3, CaOH)2 -> Ca(OH)2
+    if (/^[A-Za-z0-9]+\)[nmk]$/i.test(s)) return '(' + s;
     s = s.replace(/^([A-Za-z]{1,2}\d*)(OH|NO3|SO4|CO3|PO4|HCO3|HSO4|NH4)\)(\d+)$/i, '$1($2)$3');
-    // 3. Nhóm đứng đầu thiếu ngoặc: NH4)2SO4 -> (NH4)2SO4
     s = s.replace(/^(NH4)\)(\d+[A-Za-z0-9]+)$/i, '($1)$2');
     return s;
   }
 
   function formatScientificText(text) {
-    let out = autoFixBrackets(text);
-
-    out = out
-      .replace(/<=>/g, '⇌')
-      .replace(/->/g, '→')
-      .replace(/=>/g, '⇒')
-      .replace(/<=/g, '≤')
-      .replace(/>=/g, '≥')
-      .replace(/!=/g, '≠')
-      .replace(/\+-/g, '±');
-
-    // Góc độ & nhiệt độ (VD: 90do -> 90°, 25oC -> 25°C)
-    out = out
+    return autoFixBrackets(text)
+      .replace(/<=>/g, '⇌').replace(/->/g, '→').replace(/=>/g, '⇒')
+      .replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/!=/g, '≠').replace(/\+-/g, '±')
       .replace(/(\d+(?:[.,]\d+)?)\s*oC\b/g, '$1°C')
-      .replace(/(\d+(?:[.,]\d+)?)\s*do\b/gi, '$1°');
-
-    // Đơn vị diện tích, thể tích, gia tốc (VD: m/s2 -> m/s², cm3 -> cm³)
-    out = out.replace(/\b(m\/s|cm|dm|mm|km|m)([23])\b/g, (_, unit, p) => unit + (SUP_MAP[p] || p));
-
-    out = out.replace(/(^|[^A-Za-zÀ-ỹ])(can|sqrt)(?=[0-9(a-zA-Z]|$)/gi, '$1√');
-
-    out = out.replace(/_([0-9a-zA-Z+-]+)/g, (_, sub) =>
-      sub.split('').map(c => SUB_MAP[c] || SUB_MAP[c.toLowerCase()] || c).join('')
-    );
-
-    out = out.replace(/\^([0-9a-zA-Z+-]+)/g, (_, exp) =>
-      exp.split('').map(c => SUP_MAP[c] || SUP_MAP[c.toLowerCase()] || c).join('')
-    );
-
-    // Ion hóa học viết tắt không cần dấu ^ (VD: Fe3+ -> Fe³⁺, Cu2+ -> Cu²⁺, Cl- -> Cl⁻)
-    out = out.replace(/([A-Za-z\)])(\d?)([+-])$/g, (_, prefix, chargeNum, sign) =>
-      prefix + (SUP_MAP[chargeNum] || '') + (SUP_MAP[sign] || sign)
-    );
-
-    // Công thức tổng quát hữu cơ (VD: CxHyOzNt -> CₓHᵧO₂Nₜ, CnH2n+2 -> CₙH₂ₙ₊₂, CnH2n-1COOH -> CₙH₂ₙ₋₁COOH)
-    out = out.replace(/([CHON])((?:\d*[xynmtz](?:[+-]\d+)?)+)(?=[A-Z\(\)]|$)/g, (_, el, subExpr) => {
-      const subMapExt = Object.assign({}, SUB_MAP, { 'z': '₂', 'y': 'ᵧ' });
-      return el + subExpr.split('').map(c => subMapExt[c] || c).join('');
-    });
-
-    out = out
+      .replace(/(\d+(?:[.,]\d+)?)\s*do\b/gi, '$1°')
+      .replace(/\b(m\/s|cm|dm|mm|km|m)([23])\b/g, (_, unit, p) => unit + (SUP_MAP[p] || p))
+      .replace(/(^|[^A-Za-zÀ-ỹ])(can|sqrt)(?=[0-9(a-zA-Z]|$)/gi, '$1√')
+      .replace(/_([0-9a-zA-Z+-]+)/g, (_, sub) => sub.split('').map(c => SUB_MAP[c] || SUB_MAP[c.toLowerCase()] || c).join(''))
+      .replace(/\^([0-9a-zA-Z+-]+)/g, (_, exp) => exp.split('').map(c => SUP_MAP[c] || SUP_MAP[c.toLowerCase()] || c).join(''))
+      .replace(/([A-Za-z\)])(\d?)([+-])$/g, (_, prefix, chargeNum, sign) => prefix + (SUP_MAP[chargeNum] || '') + (SUP_MAP[sign] || sign))
+      .replace(/([CHON])((?:\d*[xynmtz](?:[+-]\d+)?)+)(?=[A-Z\(\)]|$)/g, (_, el, subExpr) => {
+        const subMapExt = Object.assign({}, SUB_MAP, { 'z': '₂', 'y': 'ᵧ' });
+        return el + subExpr.split('').map(c => subMapExt[c] || c).join('');
+      })
       .replace(/\)([nmk])(?![A-Za-z])/g, (_, sub) => ')' + (SUB_MAP[sub] || sub))
       .replace(/([A-Za-z\)\]])(\d+)/g, (full, prefix, nums, offset, str) => {
         if (offset >= 2 && str.slice(offset - 2, offset + 1).toLowerCase() === 'log') return full;
         return prefix + nums.split('').map(d => SUB_MAP[d] || d).join('');
       });
-
-    return out;
   }
 
-  const SHORTCUTS = {
-    'C6H12': 'C6H12O6',
-    'C12': 'C12H22O11',
-    'C6H10': '(C6H10O5)n',
-    'CH3COO': 'CH3COOH',
-    'CH3COOC': 'CH3COOC2H5',
-    'HCOO': 'HCOOH',
-    'C2H5': 'C2H5OH',
-    'CH3O': 'CH3OH',
-    'C3H5': 'C3H5(OH)3',
-    'C6H5': 'C6H5OH',
-    'C6H5N': 'C6H5NH2',
-    'H2N': 'H2NCH2COOH',
-    'H2SO': 'H2SO4',
-    'HNO': 'HNO3',
-    'H3PO': 'H3PO4',
-    'Fe2(': 'Fe2(SO4)3',
-    'Fe(': 'Fe(OH)3',
-    'Cu(': 'Cu(OH)2',
-    'Ca(': 'Ca(OH)2',
-    'Ba(': 'Ba(OH)2',
-    'Al(': 'Al(OH)3',
-    'NaHCO': 'NaHCO3',
-    'Na2CO': 'Na2CO3',
-    'CaCO': 'CaCO3',
-    'BaSO': 'BaSO4',
-    'KMn': 'KMnO4',
-    'K2Cr': 'K2Cr2O7',
-    'lambda': 'λ', 'omega': 'ω', 'Omega': 'Ω', 'phi': 'φ', 'Delta': 'Δ',
-    'alpha': 'α', 'beta': 'β', 'gamma': 'γ', 'sigma': 'σ', 'Sigma': 'Σ', 'pi': 'π',
-    'Wđ': 'Wđ = 1/2.m.v^2', 'Wt': 'Wt = m.g.h', 'T=': 'T = 2π√(l/g)',
-    'pt': '⇌',
-    'spb': 'Số phát biểu đúng là:',
-    'spbs': 'Số phát biểu sai là:',
-    'pbd': 'Phát biểu nào sau đây đúng?',
-    'pbs': 'Phát biểu nào sau đây sai?'
-  };
+  const KEYWORD_LIST = [
+    { key: 'C6H12', value: 'C6H12O6', subject: 'chem' },
+    { key: 'C12', value: 'C12H22O11', subject: 'chem' },
+    { key: 'C6H10', value: '(C6H10O5)n', subject: 'chem' },
+    { key: 'CH3COO', value: 'CH3COOH', subject: 'chem' },
+    { key: 'CH3COOC', value: 'CH3COOC2H5', subject: 'chem' },
+    { key: 'HCOO', value: 'HCOOH', subject: 'chem' },
+    { key: 'C2H5', value: 'C2H5OH', subject: 'chem' },
+    { key: 'H2SO', value: 'H2SO4', subject: 'chem' },
+    { key: 'HNO', value: 'HNO3', subject: 'chem' },
+    { key: 'CaCO', value: 'CaCO3', subject: 'chem' },
+    { key: 'BaSO', value: 'BaSO4', subject: 'chem' },
+    { key: 'KMn', value: 'KMnO4', subject: 'chem' },
+    { key: 'lambda', value: 'λ', subject: 'phys' },
+    { key: 'omega', value: 'ω', subject: 'phys' },
+    { key: 'Omega', value: 'Ω', subject: 'phys' },
+    { key: 'phi', value: 'φ', subject: 'phys' },
+    { key: 'Delta', value: 'Δ', subject: 'all' },
+    { key: 'alpha', value: 'α', subject: 'all' },
+    { key: 'beta', value: 'β', subject: 'all' },
+    { key: 'gamma', value: 'γ', subject: 'all' },
+    { key: 'pi', value: 'π', subject: 'all' },
+    { key: 'Wđ', value: 'Wđ = 1/2.m.v^2', subject: 'phys' },
+    { key: 'Wt', value: 'Wt = m.g.h', subject: 'phys' },
+    { key: 'spb', value: 'Số phát biểu đúng là:', subject: 'all' },
+    { key: 'spbs', value: 'Số phát biểu sai là:', subject: 'all' },
+    { key: 'pbd', value: 'Phát biểu nào sau đây đúng?', subject: 'all' },
+    { key: 'pbs', value: 'Phát biểu nào sau đây sai?', subject: 'all' }
+  ];
 
-  fetch('./keywords.txt?v=' + Date.now(), { cache: 'no-store' })
-    .then(r => (r.ok ? r.text() : ''))
-    .then(txt => {
-      if (!txt) return;
-      String(txt).split(/\r?\n/).forEach(line => {
-        const clean = line.trim();
-        if (!clean || clean.startsWith('#') || clean.startsWith('//')) return;
-        const idx = clean.indexOf(':');
-        if (idx > 0) {
-          const k = clean.slice(0, idx).trim();
-          const v = clean.slice(idx + 1).trim();
-          if (k && v) SHORTCUTS[k] = v;
-        }
-      });
-    })
-    .catch(() => {});
+  function parseKeywordsText(txt) {
+    if (!txt) return;
+    const customItems = [];
+    String(txt).split(/\r?\n/).forEach(line => {
+      const clean = line.normalize('NFC').trim();
+      if (!clean || clean.startsWith('#') || clean.startsWith('//')) return;
+      let subject = 'all';
+      let body = clean;
+      const tagMatch = clean.match(/^\[(all|math|phys|chem|bio|hist|geo|eng|lit|tin|tech|civic|pe|art|music|defense)\]\s*(.+)$/i);
+      if (tagMatch) {
+        subject = tagMatch.at(1).toLowerCase();
+        body = tagMatch.at(2).trim();
+      }
+      const idx = body.indexOf(':');
+      if (idx > 0) {
+        const k = body.slice(0, idx).trim();
+        const v = body.slice(idx + 1).trim();
+        if (k && v) customItems.push({ key: k, value: v, subject });
+      }
+    });
+    KEYWORD_LIST.unshift(...customItems);
+  }
+
+  const SUBJECT_FILES = {
+    all: './theo_mon/keywords_all.txt',
+    math: './theo_mon/keywords_math.txt',
+    phys: './theo_mon/keywords_phys.txt',
+    chem: './theo_mon/keywords_chem.txt',
+    bio: './theo_mon/keywords_bio.txt',
+    lit: './theo_mon/keywords_lit.txt',
+    eng: './theo_mon/keywords_eng.txt',
+    hist: './theo_mon/keywords_hist.txt',
+    geo: './theo_mon/keywords_geo.txt',
+    civic: './theo_mon/keywords_civic.txt',
+    tin: './theo_mon/keywords_tin.txt',
+    tech: './theo_mon/keywords_tech.txt',
+    defense: './theo_mon/keywords_defense.txt',
+    music: './theo_mon/keywords_music.txt',
+    art: './theo_mon/keywords_art.txt',
+    pe: './theo_mon/keywords_pe.txt'
+  };
+  const loadedSubjectFiles = new Set();
+
+  function loadSubjectKeywords(sub) {
+    const file = SUBJECT_FILES[sub];
+    if (!file || loadedSubjectFiles.has(file)) return;
+    loadedSubjectFiles.add(file);
+
+    const sc = document.createElement('script');
+    sc.src = file;
+    sc.onload = () => {
+      if (window.QC_KEYWORDS) {
+        parseKeywordsText(window.QC_KEYWORDS);
+        window.QC_KEYWORDS = '';
+        if (activeInput) findMatches(activeInput);
+      }
+    };
+    sc.onerror = () => {
+      // Dự phòng nếu trình duyệt chặn tag script cục bộ thì dùng fetch
+      fetch(file)
+        .then(r => (r.ok ? r.text() : ''))
+        .then(txt => {
+          const match = txt.match(/window\.QC_KEYWORDS\s*=\s*`([\s\S]*?)`/);
+          parseKeywordsText(match ? match[1] : txt);
+          if (activeInput) findMatches(activeInput);
+        })
+        .catch(err => console.warn('Không tải được từ khóa:', file, err));
+    };
+    document.head.append(sc);
+  }
+
+  if (window.QC_KEYWORDS) parseKeywordsText(window.QC_KEYWORDS);
+  loadSubjectKeywords('all');
 
   const style = document.createElement('style');
   style.textContent = `
@@ -304,7 +289,7 @@
     .qc-ghost-mass { color: #38bdf8; opacity: 0.85; font-weight: 700; font-style: italic; }
     .qc-ac-popup {
       position: fixed; z-index: 99999; display: flex; flex-wrap: wrap; gap: 6px;
-      max-width: min(460px, calc(100vw - 24px)); padding: 6px 8px;
+      max-width: min(480px, calc(100vw - 24px)); padding: 6px 8px;
       border-radius: 11px; border: 1px solid var(--primary, #38bdf8);
       background: var(--surface, #151a27); color: var(--ink, #f8fafc);
       box-shadow: 0 12px 30px rgba(0,0,0,.45); font-size: 12.5px;
@@ -332,11 +317,55 @@
   popup.className = 'qc-ac-popup';
   popup.hidden = true;
   document.body.append(popup);
-
   let activeInput = null;
   let currentMatches = [];
   let currentPrefixStart = 0;
   let selectedIndex = 0;
+
+  function hideAll() {
+    mirror.hidden = true;
+    popup.hidden = true;
+    currentMatches = [];
+  }
+
+  function renderGhostText(input, startIdx, matchObj) {
+    const val = input.value || '';
+    const caret = input.selectionStart ?? val.length;
+    if (caret !== input.selectionEnd || !matchObj) { mirror.hidden = true; return; }
+
+    const displayWord = matchObj.word;
+    const massHint = matchObj.mass ? ` (M = ${matchObj.mass})` : '';
+    const typedPart = val.slice(startIdx, caret);
+    const typedFormatted = formatScientificText(typedPart);
+
+    let suffix = '';
+    if (displayWord.toLowerCase().startsWith(typedPart.toLowerCase())) {
+      suffix = displayWord.slice(typedPart.length);
+    } else if (displayWord.toLowerCase().startsWith(typedFormatted.toLowerCase()) && typedFormatted.length === typedPart.length) {
+      suffix = displayWord.slice(typedFormatted.length);
+    }
+
+    if (!suffix && !massHint) { mirror.hidden = true; return; }
+
+    const cs = getComputedStyle(input);
+    const rect = input.getBoundingClientRect();
+    Object.assign(mirror.style, {
+      left: rect.left + 'px', top: rect.top + 'px',
+      width: rect.width + 'px', height: rect.height + 'px',
+      padding: cs.padding, borderWidth: cs.borderWidth, borderStyle: 'solid',
+      font: cs.font, letterSpacing: cs.letterSpacing, lineHeight: cs.lineHeight,
+      textAlign: cs.textAlign, whiteSpace: input.tagName === 'INPUT' ? 'pre' : 'pre-wrap'
+    });
+
+    const nodes = [document.createTextNode(val.slice(0, caret))];
+    if (suffix) nodes.push(Object.assign(document.createElement('span'), { className: 'qc-ghost-suffix', textContent: suffix }));
+    if (massHint) nodes.push(Object.assign(document.createElement('span'), { className: 'qc-ghost-mass', textContent: massHint }));
+
+    mirror.replaceChildren(...nodes);
+    mirror.hidden = false;
+    mirror.scrollTop = input.scrollTop;
+    mirror.scrollLeft = input.scrollLeft;
+  }
 
   function renderPopupSelection() {
     if (!activeInput || !currentMatches.length) return;
@@ -357,318 +386,36 @@
     });
   }
 
-  const TARGET_SELECTOR = '#questionText, .option-copy, .tf-st-input, #textAnswer, #explanation, .option-explanation';
-  const PRECIPITATES = new Set(['BaSO4', 'CaCO3', 'BaCO3', 'SrSO4', 'AgCl', 'AgBr', 'AgI', 'Ag3PO4', 'Fe(OH)3', 'Fe(OH)2', 'Cu(OH)2', 'Al(OH)3', 'Mg(OH)2', 'Zn(OH)2', 'CuS', 'FeS', 'Ag2S', 'PbS']);
-  const GASES = new Set(['H2', 'O2', 'N2', 'Cl2', 'CO2', 'SO2', 'H2S', 'NH3', 'NO', 'NO2', 'CH4', 'C2H4', 'C2H2']);
-
-  function getComposition(formula) {
-    const subToNorm = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9' };
-    const clean = formula.replace(/[₀-₉]/g, c => subToNorm[c] || c).replace(/^\d+/, '').trim();
-    const counts = {};
-    const stack = Array.of(counts);
-    let i = 0;
-    while (i < clean.length) {
-      const ch = clean.at(i);
-      if (ch === '(' || ch === '[') {
-        stack.push({});
-        i++;
-      } else if (ch === ')' || ch === ']') {
-        if (stack.length <= 1) return null;
-        i++;
-        let num = '';
-        while (i < clean.length && /\d/.test(clean.at(i))) num += clean.at(i++);
-        const mult = num ? parseInt(num, 10) : 1;
-        const top = stack.pop();
-        const parent = stack.at(-1);
-        for (const el in top) parent[el] = (parent[el] || 0) + top[el] * mult;
-      } else if (/[A-Z]/.test(ch)) {
-        let sym = ch;
-        i++;
-        if (i < clean.length && /[a-z]/.test(clean.at(i))) sym += clean.at(i++);
-        if (!ATOMIC_MASS[sym]) return null;
-        let num = '';
-        while (i < clean.length && /\d/.test(clean.at(i))) num += clean.at(i++);
-        const cnt = num ? parseInt(num, 10) : 1;
-        const parent = stack.at(-1);
-        parent[sym] = (parent[sym] || 0) + cnt;
-      } else {
-        return null;
-      }
-    }
-    return stack.length === 1 && Object.keys(counts).length ? counts : null;
-  }
-
-  function predictProducts(lhsList) {
-    const norm = lhsList.map(s => s.replace(/^\d+/, '').trim());
-    if (norm.length === 2) {
-      const a = norm.at(0), b = norm.at(1);
-      const pair = Array.of(a, b);
-      // 1. Thủy phân tinh bột / xenlulozơ
-      if (pair.includes('(C6H10O5)n') && pair.includes('H2O')) {
-        return { arrow: '→', rhs: Array.of('nC6H12O6'), rawText: '(C₆H₁₀O₅)ₙ + nH₂O → nC₆H₁₂O₆' };
-      }
-      // 2. Este hóa
-      if ((a.endsWith('COOH') && b.endsWith('OH')) || (b.endsWith('COOH') && a.endsWith('OH'))) {
-        const acid = a.endsWith('COOH') ? a : b;
-        const alc = a.endsWith('OH') && !a.endsWith('COOH') ? a : b;
-        const ester = acid.slice(0, -1) + alc.slice(0, -2);
-        return { arrow: '⇌', rhs: Array.of(ester, 'H2O') };
-      }
-      // 3. Đốt cháy hữu cơ / đơn chất với O2
-      if (pair.includes('O2')) {
-        const fuel = a === 'O2' ? b : a;
-        if (/^C\d*H\d*(O\d*)?$/.test(fuel)) return { arrow: '→', rhs: Array.of('CO2', 'H2O') };
-        if (fuel === 'H2') return { arrow: '→', rhs: Array.of('H2O') };
-        if (fuel === 'S') return { arrow: '→', rhs: Array.of('SO2') };
-        if (fuel === 'SO2') return { arrow: '⇌', rhs: Array.of('SO3') };
-        if (fuel === 'Fe') return { arrow: '→', rhs: Array.of('Fe3O4') };
-        if (fuel === 'Al') return { arrow: '→', rhs: Array.of('Al2O3') };
-        if (fuel === 'Cu' || fuel === 'Mg' || fuel === 'Ca' || fuel === 'Zn') return { arrow: '→', rhs: Array.of(fuel + 'O') };
-      }
-      // 4. Tổng hợp NH3, HI, HCl
-      if (pair.includes('N2') && pair.includes('H2')) return { arrow: '⇌', rhs: Array.of('NH3') };
-      if (pair.includes('H2') && pair.includes('I2')) return { arrow: '⇌', rhs: Array.of('HI') };
-      if (pair.includes('H2') && pair.includes('Cl2')) return { arrow: '→', rhs: Array.of('HCl') };
-      // 5. Kim loại + Axit HCl / H2SO4 loãng
-      const valences = { Na: 1, K: 1, Li: 1, Ag: 1, Mg: 2, Ca: 2, Ba: 2, Zn: 2, Fe: 2, Cu: 2, Al: 3 };
-      const metal = pair.find(x => valences[x]);
-      const acid = pair.find(x => x === 'HCl' || x === 'H2SO4');
-      if (metal && acid && metal !== 'Cu' && metal !== 'Ag') {
-        const v = valences[metal];
-        if (acid === 'HCl') {
-          const salt = v === 1 ? `${metal}Cl` : `${metal}Cl${v}`;
-          return { arrow: '→', rhs: Array.of(salt, 'H2') };
-        }
-        if (acid === 'H2SO4') {
-          const salt = v === 1 ? `${metal}2SO4` : (v === 2 ? `${metal}SO4` : `${metal}2(SO4)3`);
-          return { arrow: '→', rhs: Array.of(salt, 'H2') };
-        }
-      }
-      // 6. Muối cacbonat + Axit
-      const carb = pair.find(x => x.endsWith('CO3'));
-      if (carb && acid) {
-        const mPart = carb.replace(/CO3$/, '');
-        if (acid === 'HCl') {
-          const is2 = /^(Ca|Ba|Mg|Fe|Zn|Cu)$/.test(mPart);
-          const salt = mPart === 'Na2' ? 'NaCl' : (mPart === 'K2' ? 'KCl' : (is2 ? `${mPart}Cl2` : `${mPart}Cl`));
-          return { arrow: '→', rhs: Array.of(salt, 'CO2', 'H2O') };
-        }
-      }
-    }
-    return null;
-  }
-
-  function balanceChem(lhsList, rhsList) {
-    const all = lhsList.concat(rhsList);
-    const comps = all.map(getComposition);
-    if (comps.some(c => !c)) return null;
-
-    const elements = Array.from(new Set(comps.flatMap(c => Object.keys(c))));
-    const nCols = all.length;
-    const nRows = elements.length;
-    if (nCols < 2 || nRows < 1) return null;
-
-    // Ma trận phân số [num, den]
-    const gcd = (a, b) => (b === 0 ? Math.abs(a) : gcd(b, a % b));
-    const normFrac = (n, d) => {
-      if (n === 0) return Array.of(0, 1);
-      const s = d < 0 ? -1 : 1;
-      const g = gcd(n, d);
-      return Array.of((s * n) / g, (s * d) / g);
-    };
-    const subFrac = (a, b) => normFrac(a.at(0) * b.at(1) - b.at(0) * a.at(1), a.at(1) * b.at(1));
-    const mulFrac = (a, b) => normFrac(a.at(0) * b.at(0), a.at(1) * b.at(1));
-    const divFrac = (a, b) => normFrac(a.at(0) * b.at(1), a.at(1) * b.at(0));
-
-    const mat = elements.map(el =>
-      comps.map((c, j) => Array.of((j < lhsList.length ? 1 : -1) * (c[el] || 0), 1))
-    );
-
-    let r = 0;
-    const pivots = [];
-    for (let c = 0; c < nCols - 1 && r < nRows; c++) {
-      let piv = r;
-      while (piv < nRows && mat.at(piv).at(c).at(0) === 0) piv++;
-      if (piv === nRows) continue;
-      const tmp = mat.at(r);
-      mat[r] = mat.at(piv);
-      mat[piv] = tmp;
-      pivots.push(c);
-
-      const divVal = mat.at(r).at(c);
-      for (let j = c; j < nCols; j++) mat[r][j] = divFrac(mat.at(r).at(j), divVal);
-
-      for (let i = 0; i < nRows; i++) {
-        if (i !== r && mat.at(i).at(c).at(0) !== 0) {
-          const factor = mat.at(i).at(c);
-          for (let j = c; j < nCols; j++) {
-            mat[i][j] = subFrac(mat.at(i).at(j), mulFrac(factor, mat.at(r).at(j)));
-          }
-        }
-      }
-      r++;
-    }
-
-    if (pivots.length !== nCols - 1) return null;
-    const sol = new Array(nCols).fill(null).map(() => Array.of(0, 1));
-    sol[nCols - 1] = Array.of(1, 1);
-    for (let i = pivots.length - 1; i >= 0; i--) {
-      const col = pivots.at(i);
-      sol[col] = normFrac(-mat.at(i).at(nCols - 1).at(0), mat.at(i).at(nCols - 1).at(1));
-    }
-
-    if (sol.some(f => f.at(0) <= 0)) return null;
-    const lcm = (a, b) => (a * b) / gcd(a, b);
-    const commonDen = sol.reduce((acc, f) => lcm(acc, f.at(1)), 1);
-    return sol.map(f => (f.at(0) * commonDen) / f.at(1));
-  }
-
-  function solveAndFormatReaction(lhsRaw, arrowRaw, rhsRaw) {
-    if (activeSubject === 'math') return null;
-    const lhsParts = lhsRaw.split('+').map(s => normalizeChemCase(s.replace(/^\d+/, '').trim())).filter(Boolean);
-    if (!lhsParts.length) return null;
-
-    let rhsParts = rhsRaw ? rhsRaw.split('+').map(s => s.replace(/^\d+/, '').replace(/[↓↑]$/, '').trim()).filter(Boolean) : [];
-    let arrow = arrowRaw === '<=>' || arrowRaw === '⇌' ? '⇌' : '→';
-
-    if (!rhsParts.length) {
-      const pred = predictProducts(lhsParts);
-      if (!pred) return null;
-      if (pred.rawText) return pred.rawText;
-      rhsParts = pred.rhs;
-      arrow = pred.arrow;
-    }
-
-    const coeffs = balanceChem(lhsParts, rhsParts);
-    if (!coeffs) return null;
-
-    const fmtSide = (list, offset, isRhs) =>
-      list.map((sp, idx) => {
-        const c = coeffs.at(offset + idx);
-        const prefix = c > 1 ? String(c) : '';
-        const mark = isRhs ? (PRECIPITATES.has(sp) ? '↓' : (GASES.has(sp) ? '↑' : '')) : '';
-        return prefix + formatScientificText(sp) + mark;
-      }).join(' + ');
-
-    return `${fmtSide(lhsParts, 0, false)} ${arrow} ${fmtSide(rhsParts, lhsParts.length, true)}`;
-  }
-
-  function hideAll() {
-    mirror.hidden = true;
-    popup.hidden = true;
-    currentMatches = [];
-  }
-
-  function renderGhostText(input, startIdx, matchObj) {
-    const val = input.value || '';
-    const caret = input.selectionStart ?? val.length;
-    if (caret !== input.selectionEnd || !matchObj) {
-      mirror.hidden = true;
-      return;
-    }
-    const displayWord = matchObj.word;
-    const massHint = matchObj.mass ? ` (M = ${matchObj.mass})` : '';
-    const typedPart = val.slice(startIdx, caret);
-    const typedFormatted = formatScientificText(typedPart);
-
-    let suffix = '';
-    if (displayWord.toLowerCase().startsWith(typedPart.toLowerCase())) {
-      suffix = displayWord.slice(typedPart.length);
-    } else if (displayWord.toLowerCase().startsWith(typedFormatted.toLowerCase()) && typedFormatted.length === typedPart.length) {
-      suffix = displayWord.slice(typedFormatted.length);
-    }
-
-    if (!suffix && !massHint) {
-      mirror.hidden = true;
-      return;
-    }
-
-    const cs = getComputedStyle(input);
-    const rect = input.getBoundingClientRect();
-
-    mirror.style.left = rect.left + 'px';
-    mirror.style.top = rect.top + 'px';
-    mirror.style.width = rect.width + 'px';
-    mirror.style.height = rect.height + 'px';
-    mirror.style.padding = cs.padding;
-    mirror.style.borderWidth = cs.borderWidth;
-    mirror.style.borderStyle = 'solid';
-    mirror.style.font = cs.font;
-    mirror.style.letterSpacing = cs.letterSpacing;
-    mirror.style.lineHeight = cs.lineHeight;
-    mirror.style.textAlign = cs.textAlign;
-    mirror.style.whiteSpace = input.tagName === 'INPUT' ? 'pre' : 'pre-wrap';
-
-    const nodes = [document.createTextNode(val.slice(0, caret))];
-    if (suffix) {
-      nodes.push(Object.assign(document.createElement('span'), {
-        className: 'qc-ghost-suffix',
-        textContent: suffix
-      }));
-    }
-    if (massHint) {
-      nodes.push(Object.assign(document.createElement('span'), {
-        className: 'qc-ghost-mass',
-        textContent: massHint
-      }));
-    }
-
-    mirror.replaceChildren(...nodes);
-    mirror.hidden = false;
-    mirror.scrollTop = input.scrollTop;
-    mirror.scrollLeft = input.scrollLeft;
-  }
-
-  let lastAppliedInfo = null;
-
   function applySuggestion(word) {
     if (!activeInput || !word) return;
+    isApplying = true;
     const target = activeInput;
-    const val = target.value;
-    const caret = target.selectionStart ?? val.length;
-    const rawTyped = val.slice(currentPrefixStart, caret);
-    const before = val.slice(0, currentPrefixStart);
-    const after = val.slice(caret);
-
-    // Ngắt bộ đệm gạch chân IME (Unikey/EVKey) để không bị xả lặp từ gốc
-    target.blur();
-    target.focus();
-
-    const finalValue = before + word + after;
-    const nextPos = before.length + word.length;
-    target.value = finalValue;
-    target.setSelectionRange(nextPos, nextPos);
-
-    lastAppliedInfo = {
-      el: target,
-      word: word,
-      raw: rawTyped,
-      pos: nextPos,
-      time: Date.now()
-    };
-
-    target.dispatchEvent(new Event('input', { bubbles: true }));
-    hideAll();
+    const wasComposing = isComposing;
+    if (wasComposing) {
+      target.blur();
+      target.focus();
+    }
+    setTimeout(() => {
+      const val = target.value;
+      const caret = target.selectionStart ?? val.length;
+      const start = Math.min(currentPrefixStart, caret);
+      const before = val.slice(0, start);
+      const after = val.slice(caret);
+      const nextPos = before.length + word.length;
+      target.value = before + word + after;
+      target.setSelectionRange(nextPos, nextPos);
+      hideAll();
+      setTimeout(() => {
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        isApplying = false;
+        isComposing = false;
+      }, 40);
+    }, wasComposing ? 15 : 0);
   }
 
-  // Dọn sạch phần chữ thô nếu Unikey vẫn xả thêm sau khi bấm Tab
-  document.addEventListener('compositionend', e => {
-    if (!lastAppliedInfo || e.target !== lastAppliedInfo.el) return;
-    if (Date.now() - lastAppliedInfo.time > 150) return;
-    const el = lastAppliedInfo.el;
-    const val = el.value;
-    const dupPattern = lastAppliedInfo.word + lastAppliedInfo.raw;
-    if (val.includes(dupPattern)) {
-      const cleanVal = val.replace(dupPattern, lastAppliedInfo.word);
-      const fixPos = cleanVal.indexOf(lastAppliedInfo.word) + lastAppliedInfo.word.length;
-      el.value = cleanVal;
-      el.setSelectionRange(fixPos, fixPos);
-    }
-    lastAppliedInfo = null;
-  });
+  const TARGET_SELECTOR = 'textarea, input[type="text"], #questionText, .option-copy, .tf-st-input, #textAnswer, #explanation, .option-explanation';
 
   function findMatches(input) {
-    if (activeSubject === 'off') return hideAll();
     const val = input.value || '';
     const caret = input.selectionStart ?? val.length;
     if (caret !== input.selectionEnd) return hideAll();
@@ -676,121 +423,62 @@
     const textBefore = val.slice(0, caret);
     const tokenMatch = textBefore.match(/([^\s\n]+)$/);
     const token = tokenMatch ? tokenMatch.at(0) : '';
-    // Lấy thêm cụm 2-4 từ cuối cùng để khớp các từ khóa tiếng Việt có dấu cách trong keywords.txt (VD: "căn 2", "số mol")
-    const phraseMatch = textBefore.match(/([^\n,.;:!?()]{2,35})$/);
-    const phrase = phraseMatch ? phraseMatch.at(0).trimStart() : token;
-    if (token.length < 2 && phrase.length < 3) return hideAll();
+    const currentLine = textBefore.split('\n').pop();
+    const lineTrimStart = currentLine.trimStart();
 
-    const lowTok = token.toLowerCase();
-    const lowPhrase = phrase.toLowerCase();
+    if (token.length < 1 && lineTrimStart.length < 1) return hideAll();
+
+    detectSubjectFromContext(token, currentLine);
+
     const results = [];
     const startIdx = caret - token.length;
 
-    // Tự động nhận diện môn học đang gõ nếu chưa khóa cứng
-    detectSubjectAuto(token, textBefore.split('\n').pop());
-
-    // A. Tính nhanh số mol khi gõ khối lượng/công thức (VD: 11.2/Fe -> 0,2 mol, 17.1/C12H22O11 -> 0,05 mol)
-    const molMatch = token.match(/^(\d+(?:[.,]\d+)?)\/([A-Za-z0-9\(\)₀-₉\.·]+)$/);
-    if (molMatch) {
-      const mVal = parseFloat(molMatch.at(1).replace(',', '.'));
-      const formulaPart = molMatch.at(2);
-      const molarMass = calcMolarMass(formulaPart) || ATOMIC_MASS[formulaPart];
-      if (molarMass && mVal > 0) {
-        const mol = Number((mVal / molarMass).toFixed(4));
-        results.push({
-          word: `${mol} mol`,
-          mass: null,
-          start: startIdx
-        });
+    for (const item of KEYWORD_LIST) {
+      if (activeSubject !== 'all' && item.subject !== 'all' && item.subject !== activeSubject) {
+        continue;
       }
-    }
 
-    // B1. Cân bằng phương trình tự động khi gõ cả dòng có dấu -> hoặc <=> (VD: Fe + HCl -> hoặc Fe3O4 + HNO3 -> Fe(NO3)3 + NO + H2O)
-    const lineBeforeCursor = textBefore.split('\n').pop();
-    const rxnMatch = lineBeforeCursor.match(/([A-Za-z0-9\(\)₀-₉\s\+\.·]+?)\s*(->|<=>|→|⇌)\s*([A-Za-z0-9\(\)₀-₉\s\+\.·]*)$/);
-    if (rxnMatch) {
-      const lhsRaw = rxnMatch.at(1).trim();
-      const arrowRaw = rxnMatch.at(2);
-      const rhsRaw = rxnMatch.at(3).trim();
-      const rxnStart = caret - lineBeforeCursor.length + lineBeforeCursor.indexOf(lhsRaw);
+      const formatted = formatScientificText(item.value);
+      const expMass = calcMolarMass(item.value);
+      const keyLow = item.key.toLowerCase();
 
-      const solved = solveAndFormatReaction(lhsRaw, arrowRaw, rhsRaw);
-      if (solved && solved !== lineBeforeCursor.slice(lineBeforeCursor.indexOf(lhsRaw))) {
-        results.push({
-          word: solved,
-          mass: null,
-          start: rxnStart
-        });
+      let matchedTyped = null;
+      if (currentLine.length >= item.key.length) {
+        const tail = currentLine.slice(-item.key.length);
+        const isMatch = item.key.length === 1
+          ? tail === item.key
+          : tail.toLowerCase() === keyLow;
+
+        if (isMatch) matchedTyped = tail;
       }
-    }
 
-    // B2. Tự động đoán mũi tên 2 chiều (⇌) hay 1 chiều (→) dựa vào chất đứng trước
-    if (token === '->') {
-      const lineBefore = textBefore.slice(0, startIdx).split('\n').pop().trim();
-      const isReversible =
-        /(CH3COOH|HCOOH|C2H5COOH|RCOOH).*?(CH3OH|C2H5OH|ROH)/i.test(lineBefore) ||
-        /(CH3OH|C2H5OH|ROH).*?(CH3COOH|HCOOH|C2H5COOH|RCOOH)/i.test(lineBefore) ||
-        /\b(N2|H2)\b.*\+\s*\b(N2|H2)\b/i.test(lineBefore) ||
-        /\b(SO2|O2)\b.*\+\s*\b(SO2|O2)\b/i.test(lineBefore) ||
-        /\b(H2|I2)\b.*\+\s*\b(H2|I2)\b/i.test(lineBefore) ||
-        /\b(Cl2|H2O)\b.*\+\s*\b(Cl2|H2O)\b/i.test(lineBefore) ||
-        /(CaCO3.*CO2.*H2O|NH3\s*\+\s*H2O)/i.test(lineBefore) ||
-        /^(CH3COOH|HF|H2S|H2SO3|H3PO4|HNO2|HClO)$/i.test(lineBefore);
-
-      if (isReversible) {
-        results.push({ word: '⇌', mass: null, start: startIdx });
-        results.push({ word: '→', mass: null, start: startIdx });
-      } else {
-        results.push({ word: '→', mass: null, start: startIdx });
-        results.push({ word: '⇌', mass: null, start: startIdx });
+      if (!matchedTyped && lineTrimStart.length > item.key.length && formatted.toLowerCase().startsWith(lineTrimStart.toLowerCase())) {
+        matchedTyped = lineTrimStart;
       }
-    }
 
-    // C0. Gợi ý phân số đẹp (1/2 -> ½, 3/4 -> ¾...)
-    const FRACTIONS = { '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/5': '⅕', '2/5': '⅖', '3/5': '⅗', '4/5': '⅘' };
-    if (FRACTIONS[token]) {
-      results.push({ word: FRACTIONS[token], mass: null, start: startIdx });
-    }
+      if (matchedTyped && formatted !== matchedTyped) {
+        const finalWord = formatted.toLowerCase().startsWith(matchedTyped.toLowerCase())
+          ? matchedTyped + formatted.slice(matchedTyped.length)
+          : formatted;
 
-    // C. Định dạng công thức hóa/toán & hiển thị phân tử khối M
-    const bracketFixedToken = autoFixBrackets(token);
-    const normalizedToken = activeSubject !== 'math' && activeSubject !== 'phys'
-      ? normalizeChemCase(bracketFixedToken)
-      : bracketFixedToken;
-    const directFormatted = formatScientificText(normalizedToken);
-    const directMass = calcMolarMass(normalizedToken);
-
-    if ((directFormatted !== token || directMass !== null) && !results.some(r => r.word === directFormatted)) {
-      results.push({
-        word: directFormatted,
-        mass: directMass,
-        start: startIdx
-      });
-    }
-
-    for (const [key, rawExpansion] of Object.entries(SHORTCUTS)) {
-      const hasSpace = key.includes(' ');
-      const queryStr = hasSpace ? phrase : token;
-      const lowQuery = hasSpace ? lowPhrase : lowTok;
-      if (queryStr.length < 2) continue;
-
-      const isCaseExact = !hasSpace && key !== key.toLowerCase() && !/[0-9]/.test(key);
-      const matched = isCaseExact
-        ? (key.startsWith(queryStr) || rawExpansion.startsWith(queryStr))
-        : (key.toLowerCase().startsWith(lowQuery) || rawExpansion.toLowerCase().startsWith(lowQuery));
-
-      if (matched) {
-        const formatted = formatScientificText(rawExpansion);
-        const expMass = calcMolarMass(rawExpansion);
-        const matchStart = caret - queryStr.length;
-        if ((formatted !== queryStr || expMass !== null) && !results.some(r => r.word === formatted)) {
-          results.push({
-            word: formatted,
-            mass: expMass,
-            start: matchStart
-          });
-          if (results.length >= 4) break;
+        const mStart = caret - matchedTyped.length;
+        if (!results.some(r => r.word === finalWord)) {
+          results.push({ word: finalWord, mass: expMass, start: mStart });
+          if (results.length >= 8) break;
         }
+      }
+    }
+
+    if (token.length >= 2) {
+      const bracketFixed = autoFixBrackets(token);
+      const normalizedToken = (activeSubject === 'all' || activeSubject === 'chem')
+        ? normalizeChemCase(bracketFixed)
+        : bracketFixed;
+      const directFormatted = formatScientificText(normalizedToken);
+      const directMass = calcMolarMass(normalizedToken);
+
+      if ((directFormatted !== token || directMass !== null) && !results.some(r => r.word === directFormatted)) {
+        results.push({ word: directFormatted, mass: directMass, start: startIdx });
       }
     }
 
@@ -801,31 +489,31 @@
 
     popup.replaceChildren();
 
-    // Thanh chọn nhanh 4 chế độ (Tự động nhảy môn khi gõ, bấm chọn để khóa cứng)
-    const modeBar = document.createElement('div');
-    modeBar.style.cssText = 'width:100%;display:flex;align-items:center;gap:5px;padding-bottom:5px;margin-bottom:3px;border-bottom:1px solid rgba(148,163,184,0.22);font-size:11.5px;';
+    const modeBar = document.createElement('div'); modeBar.style.display = 'none';
+    modeBar.style.cssText = 'width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding-bottom:5px;margin-bottom:3px;border-bottom:1px solid rgba(148,163,184,0.22);font-size:11.5px;';
     [
       { id: 'all', label: '✨ Tổng hợp' },
-      { id: 'chem', label: '🧪 Hóa học' },
       { id: 'math', label: '📐 Toán' },
-      { id: 'phys', label: '⚡ Vật lý' }
+      { id: 'phys', label: '⚡ Vật lý' },
+      { id: 'chem', label: '🧪 Hóa' },
+      { id: 'bio', label: '🧬 Sinh' }
     ].forEach(tab => {
       const tag = document.createElement('span');
-      tag.textContent = tab.label;
       const isCur = activeSubject === tab.id;
+      const lockIcon = (isCur && isSubjectLocked) ? ' 🔒' : '';
+      tag.textContent = tab.label + lockIcon;
       tag.style.cssText = `padding:3px 8px;border-radius:6px;cursor:pointer;font-weight:700;user-select:none;${isCur ? 'background:#38bdf8;color:#0b0d14;' : 'background:rgba(15,23,42,0.6);color:#cbd5e1;'}`;
       tag.addEventListener('mousedown', e => {
         e.preventDefault();
         activeSubject = tab.id;
-        isSubjectLocked = tab.id !== 'all';
-        localStorage.setItem('qc_ac_subject', tab.id);
+        isSubjectLocked = true;
         if (activeInput) findMatches(activeInput);
       });
       modeBar.append(tag);
     });
-    popup.append(modeBar);
+    //
 
-    results.forEach((m, idx) => {
+    results.forEach(m => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'qc-ac-chip';
@@ -848,12 +536,23 @@
     popup.style.top = top + 'px';
   }
 
+  let isComposing = false;
+  let isApplying = false;
+  document.addEventListener('compositionstart', () => { isComposing = true; });
+  document.addEventListener('compositionend', e => {
+    isComposing = false;
+    if (isApplying) return;
+    if (e.target.matches?.(TARGET_SELECTOR)) {
+      activeInput = e.target;
+      findMatches(e.target);
+    }
+  });
   document.addEventListener('input', e => {
+    if (isApplying) return;
     if (!e.target.matches?.(TARGET_SELECTOR)) return;
     activeInput = e.target;
     findMatches(e.target);
   });
-
   document.addEventListener('scroll', e => {
     if (activeInput && e.target === activeInput && !mirror.hidden) {
       mirror.scrollTop = activeInput.scrollTop;
@@ -863,8 +562,7 @@
 
   document.addEventListener('keydown', e => {
     if (mirror.hidden && popup.hidden) return;
-    if (!activeInput || e.target !== activeInput) return;
-    if (!currentMatches.length) return;
+    if (!activeInput || e.target !== activeInput || !currentMatches.length) return;
 
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       if (currentMatches.length > 1 && activeInput.selectionStart === activeInput.value.length) {
@@ -885,4 +583,60 @@
   });
 
   document.addEventListener('focusout', () => setTimeout(hideAll, 150));
+  function syncSubjectToolbarUI() {
+    const sel = document.getElementById('qcSubjectSelect');
+    if (!sel) return;
+    const baseNames = {
+      math: '📐 Toán học', phys: '⚡ Vật lý', chem: '🧪 Hóa học', bio: '🧬 Sinh học',
+      lit: '📖 Ngữ văn', eng: '🔤 Tiếng Anh', hist: '🏛️ Lịch sử', geo: '🌍 Địa lí',
+      civic: '⚖️ GDKT & PL', tin: '💻 Tin học', tech: '⚙️ Công nghệ',
+      defense: '🛡️ GDQP & AN', music: '🎵 Âm nhạc', art: '🎨 Mỹ thuật', pe: '⚽ Thể dục'
+    };
+    Array.from(sel.options).forEach(opt => {
+      if (opt.value !== 'auto' && baseNames[opt.value]) {
+        opt.text = (isSubjectLocked && activeSubject === opt.value) ? (baseNames[opt.value] + ' 🔒') : baseNames[opt.value];
+      }
+    });
+    if (!isSubjectLocked) {
+      const autoLabels = {
+        all: '🤖 Tự động nhận diện', math: '📐 Toán học (Tự động)', phys: '⚡ Vật lý (Tự động)',
+        chem: '🧪 Hóa học (Tự động)', bio: '🧬 Sinh học (Tự động)'
+      };
+      sel.options[0].text = autoLabels[activeSubject] || '🤖 Tự động nhận diện';
+      sel.value = 'auto';
+    } else {
+      sel.value = activeSubject;
+    }
+  }
+  document.addEventListener('change', e => {
+    if (e.target?.id !== 'qcSubjectSelect') return;
+    const val = e.target.value;
+    if (val === 'auto') {
+      isSubjectLocked = false;
+      activeSubject = 'all';
+    } else {
+      activeSubject = val;
+      isSubjectLocked = true;
+      loadSubjectKeywords(val);
+    }
+    syncSubjectToolbarUI();
+    if (activeInput) findMatches(activeInput);
+  });
+
+  function syncFromDOM() {
+    const sel = document.getElementById('qcSubjectSelect');
+    if (sel && sel.value) {
+      if (sel.value === 'auto') {
+        isSubjectLocked = false;
+      } else if (activeSubject !== sel.value || !isSubjectLocked) {
+        activeSubject = sel.value;
+        isSubjectLocked = true;
+        loadSubjectKeywords(sel.value);
+        syncSubjectToolbarUI();
+      }
+    }
+  }
+
+  document.addEventListener('click', () => setTimeout(syncFromDOM, 50));
+  setTimeout(syncFromDOM, 150);
 })();
