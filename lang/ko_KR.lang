@@ -490,3 +490,34 @@ auth.emailLabel = 이메일
 auth.passwordLabel = 비밀번호
 auth.forgotBtn = 비밀번호를 잊으셨나요?
 auth.switchToReg = 계정이 없으신가요? 회원가입
+# ==========================================
+# 새로운 기능 추가 (v6 - 내보내기 옵션 및 생년월일 인증)
+# ==========================================
+exportModal.allowRetakeHelp = 제출 후 '다시 풀기' 버튼을 눌러 여러 번 연습할 수 있습니다(학생당 시험별 최대 10회 저장).
+exportModal.retakeTargetCheck = 목표 점수에 도달할 때까지 재응시 허용
+exportModal.retakeTargetLabel = 결과 확정을 위한 목표 점수(예: 8.0)
+exportModal.retakeTargetHelp = 목표 점수 미만일 경우 다시 풀기 버튼이 유지되며, 목표 점수 이상을 달성하면 결과가 자동으로 확정됩니다.
+exportModal.perQTimerCheck = 문항별 제한 시간 설정
+exportModal.perQTimerHelp = 기본값은 0초(개별 제한 없음)입니다. 0초 초과 설정 시 '한 문항씩 보기'로 고정되며, 시간이 종료되면 답안이 자동 확정되고 다음 문항으로 넘어가며 이전 문항으로 돌아갈 수 없습니다.
+exportModal.perQDefaultLabel = 공통 시간(초) / 문항
+exportModal.perQDetailBtn = 유형별 상세 설정 ▾
+exportModal.perQMultiple = 객관식 (초)
+exportModal.perQTruefalse = O / X 문항 (초)
+exportModal.perQShort = 단답형 (초)
+exportModal.perQEssay = 서술형 (초)
+exportModal.perQDistributeBtn = ➗ 전체 시간에서 균등 배분
+exportModal.perQSyncTotalBtn = 🔄 전체 시험 시간 업데이트
+exportModal.trackSpeedCheck = 풀이 속도 측정 및 찍기(초고속 응답) 감지
+exportModal.trackSpeedHelp = 각 문항에 머문 시간을 기록하여 제출 후 '2초 미만 초고속 응답 문항 수'와 '가장 오래 고민한 문항' 통계를 표시합니다.
+exportModal.shuffleExamHelp = 시험 시작 시 문항 순서와 선택지(A, B, C, D) 배치를 학생별로 무작위 섞기 합니다.
+exportModal.antiCheatHelp = 활성화 시 화면 이탈 3회까지는 각각 10초, 30초, 60초간 일시 잠금되며, 4회 위반 시 재로그인 후 처음부터 다시 응시해야 합니다.
+exportModal.afkWarnCheck = 한 문항에 오래 머무를 때 경고 표시(AI 검색 방지)
+exportModal.afkWarnLabel = 문항당 최대 무조작 시간(초)
+exportModal.afkWarnHelp = 설정된 시간 동안 문항에서 아무 조작이 없으면 집중을 유도하는 안내 알림을 표시합니다(가벼운 알림만 표시되며 시험이 잠기지 않습니다).
+exportModal.antiCopyHelp = 시험 전체 내용에 대해 텍스트 드래그 선택, 마우스 우클릭 및 복사 단축키(Ctrl+C)를 차단합니다.
+exportModal.antiScreenshotHelp = 창 이탈 또는 캡처 키 입력 시 화면 가림, 인쇄 차단, 이름/반 워터마크 표시 및 AI 풀이 방지 문구를 삽입합니다. 참고: 외부 기기 촬영은 완전히 막을 수 없으며 워터마크로 인해 가독성이 약간 낮아질 수 있습니다.
+exportModal.requireEmailHelp = 인증된 이메일 계정으로 로그인해야 시험에 응시할 수 있으며 성적 기록이 영구 저장됩니다.
+exportModal.multiExportNote = 다중 시험 선택이 켜져 있으면 선택한 모든 시험을 하나의 JSON(projects 배열)으로 내보냅니다. 꺼져 있으면 현재 프로젝트만 내보냅니다.
+exportModal.excelGradebookLink = 📊 Excel 성적부 ↗
+exportModal.excelImportLink = 📥 성적부에서 Excel 학급 명단 가져오기 ↗
+student.dobLabel = 생년월일(명단 본인 확인)

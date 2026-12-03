@@ -490,3 +490,34 @@ auth.emailLabel = Email
 auth.passwordLabel = Mật khẩu
 auth.forgotBtn = Quên mật khẩu?
 auth.switchToReg = Chưa có tài khoản? Đăng ký
+# ==========================================
+# Bổ sung tính năng mới (v6 - Tùy chọn xuất đề & Xác thực ngày sinh)
+# ==========================================
+exportModal.allowRetakeHelp = Học sinh có thể nhấn nút "Làm lại bài" sau khi nộp để luyện tập nhiều lần (hệ thống lưu tối đa 10 lượt/học sinh/đề).
+exportModal.retakeTargetCheck = Làm lại cho đến khi đạt điểm mục tiêu
+exportModal.retakeTargetLabel = Mức điểm mục tiêu để chốt sổ (ví dụ: 8.0)
+exportModal.retakeTargetHelp = Nếu chưa đạt mức điểm này, học sinh vẫn thấy nút Làm lại. Ngay khi đạt từ mức điểm này trở lên, hệ thống tự động chốt kết quả.
+exportModal.perQTimerCheck = Giới hạn thời gian cho từng câu hỏi
+exportModal.perQTimerHelp = Mặc định 0s (không giới hạn riêng từng câu). Khi đặt số giây > 0, bài thi tự khóa ở chế độ xem Từng câu; hết giờ của câu nào hệ thống tự chốt và chuyển sang câu tiếp theo, không cho quay lại.
+exportModal.perQDefaultLabel = Giây chung / câu
+exportModal.perQDetailBtn = Chi tiết từng loại ▾
+exportModal.perQMultiple = Trắc nghiệm (s)
+exportModal.perQTruefalse = Đúng / Sai (s)
+exportModal.perQShort = Trả lời ngắn (s)
+exportModal.perQEssay = Tự luận (s)
+exportModal.perQDistributeBtn = ➗ Chia đều từ tổng thời gian
+exportModal.perQSyncTotalBtn = 🔄 Cập nhật tổng thời gian
+exportModal.trackSpeedCheck = Đo tốc độ làm bài & Phát hiện khoanh bừa
+exportModal.trackSpeedHelp = Âm thầm ghi lại số giây học sinh dừng lại ở từng câu. Khi nộp bài sẽ hiển thị thêm thống kê số câu khoanh siêu nhanh (< 2 giây) và câu suy nghĩ lâu nhất.
+exportModal.shuffleExamHelp = Tự động xáo trộn thứ tự các câu hỏi và đảo vị trí các đáp án A, B, C, D của từng học sinh khi mở đề.
+exportModal.antiCheatHelp = Khi bật sẽ có 3 lần nhắc nhở, 3 lần đều cấm thi lần lượt là 10s, 30s và 60s, đến lần thứ 4 học sinh sẽ phải đăng nhập và thi lại
+exportModal.afkWarnCheck = Cảnh báo khi dừng lại quá lâu ở một câu (Chống tra AI)
+exportModal.afkWarnLabel = Thời gian đứng yên tối đa trên 1 câu (giây)
+exportModal.afkWarnHelp = Nếu học sinh không thao tác trên câu hỏi quá số giây này, hệ thống sẽ hiện thông báo nhắc nhở tập trung (chỉ nhắc nhở nhẹ nhàng, không khóa bài).
+exportModal.antiCopyHelp = Khóa thao tác bôi đen văn bản, chuột phải và phím tắt sao chép (Ctrl+C) trên toàn bộ nội dung đề thi.
+exportModal.antiScreenshotHelp = Tự động che đen màn hình khi rời cửa sổ hoặc bấm phím chụp, chặn in trang, phủ mờ tên/lớp định danh và chèn lớp răn đe ngăn trợ lý AI giải hộ. Lưu ý: Không thể chặn tuyệt đối việc dùng thiết bị khác chụp lại và lớp phủ mờ có thể làm giảm nhẹ độ tương phản khi đọc đề.
+exportModal.requireEmailHelp = Học sinh bắt buộc đăng nhập tài khoản đã xác thực Email để làm bài và lưu lịch sử điểm vĩnh viễn.
+exportModal.multiExportNote = Khi bật chọn nhiều đề, nút này sẽ xuất tất cả đề đang chọn vào một JSON (mảng projects). Khi tắt, chỉ xuất dự án hiện tại. JSON giữ câu hỏi, đáp án và media để nhập sang Quiz Craft khác.
+exportModal.excelGradebookLink = 📊 Sổ điểm Excel ↗
+exportModal.excelImportLink = 📥 Nhập danh sách lớp Excel tại Sổ điểm ↗
+student.dobLabel = Ngày tháng năm sinh (xác thực danh sách)

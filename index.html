@@ -1635,10 +1635,22 @@ body,.panel,.topbar,.quiz-option,.tf-statement{transition:background-color 2.2s 
 .qc-celestial-orbit:hover .qc-ambient-sun{transform:scale(1.22);box-shadow:0 0 60px rgba(245,158,11,.75),0 0 110px rgba(251,191,36,.48)}
 .qc-weather-layer{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 2s ease}
 .qc-weather-layer.is-active{opacity:1}
-.qc-rain-drop{position:absolute;top:-30px;left:var(--left,50%);width:1.5px;height:22px;background:linear-gradient(180deg,transparent,rgba(147,197,253,.62));transform:rotate(12deg);animation:qcRainFall var(--dur,.95s) linear var(--del,0s) infinite}
+.qc-rain-drop{position:absolute;top:-30px;left:var(--left,50%);width:1.8px;height:26px;background:linear-gradient(180deg,transparent,rgba(147,197,253,.78));transform:rotate(12deg);animation:qcRainFall var(--dur,.95s) linear var(--del,0s) infinite}
+body:is([data-theme=mint],[data-theme=sunset],[data-theme=ocean],[data-theme=lavender],[data-theme=mono]) .qc-rain-drop{width:2px;height:28px;background:linear-gradient(180deg,transparent,rgba(30,64,115,.55))}
+body.qc-is-raining:is([data-theme=mint],[data-theme=sunset],[data-theme=ocean],[data-theme=lavender],[data-theme=mono]){background:linear-gradient(135deg,#94a3b8,#7c8fa6,#8b9cb3,#64748b)!important}
+.qc-sun-rain-cloud{position:absolute;bottom:-12px;right:-20px;width:78px;height:30px;border-radius:99px;background:linear-gradient(180deg,#94a3b8,#64748b);box-shadow:0 6px 16px rgba(15,23,42,.32);opacity:0;transform:translateX(18px) scale(.85);transition:opacity 1.6s ease,transform 1.8s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:3}
+.qc-sun-rain-cloud::before,.qc-sun-rain-cloud::after{content:"";position:absolute;border-radius:50%;background:inherit}
+.qc-sun-rain-cloud::before{width:38px;height:38px;top:-18px;left:12px}
+.qc-sun-rain-cloud::after{width:28px;height:28px;top:-11px;right:12px}
+body.qc-is-raining .qc-sun-rain-cloud{opacity:.96;transform:translateX(0) scale(1)}
+body.qc-is-raining .qc-ambient-sun{filter:brightness(.76) saturate(.7)}
 @keyframes qcRainFall{to{transform:translate(-45px,106vh) rotate(12deg)}}
-.qc-lightning-flash{position:fixed;inset:0;background:rgba(224,242,254,.24);opacity:0;pointer-events:none;animation:qcLightning 11s infinite}
-@keyframes qcLightning{0%,91%,95%,100%{opacity:0}92%{opacity:.85}93.5%{opacity:.15}94.5%{opacity:.7}}
+.qc-lightning-flash{position:fixed;inset:0;background:rgba(224,242,254,.38);opacity:0;pointer-events:none;animation:qcLightning 9.5s infinite}
+body.qc-is-thunder:is([data-theme=mint],[data-theme=sunset],[data-theme=ocean],[data-theme=lavender],[data-theme=mono]){background:linear-gradient(135deg,#64748b,#475569,#526075,#334155)!important}
+body.qc-is-thunder .qc-sun-rain-cloud{background:linear-gradient(180deg,#475569,#1e293b);box-shadow:0 8px 22px rgba(15,23,42,.55)}
+.qc-lightning-bolt{position:fixed;top:-10px;left:var(--bx,30%);width:90px;height:280px;pointer-events:none;opacity:0;filter:drop-shadow(0 0 14px #fff) drop-shadow(0 0 28px #38bdf8);animation:qcBoltStrike 9.5s infinite}
+@keyframes qcLightning{0%,88%,93%,100%{opacity:0}89%{opacity:.92}90.2%{opacity:.15}91.4%{opacity:.88}92.4%{opacity:0}}
+@keyframes qcBoltStrike{0%,88.5%,92.5%,100%{opacity:0;transform:scaleY(.85)}89%{opacity:1;transform:scaleY(1)}90.2%{opacity:.2}91.4%{opacity:1}92.2%{opacity:0}}
 .qc-floating-sky-clock{
   position:fixed;right:18px;bottom:16px;z-index:120;
   display:flex;flex-direction:column;align-items:flex-end;gap:2px;
@@ -3239,7 +3251,7 @@ NGUYÊN TẮC CUỐI CÙNG:
 </script></div>
 <label for="jsonImportText">Dán nội dung JSON</label>
 <textarea class="json-import-text" id="jsonImportText" placeholder="Dán JSON AI trả về tại đây..."></textarea>
-<label class="file-button json-file-label">Hoặc tải tệp JSON từ thiết bị<input accept=".json,application/json" id="jsonImportFile" type="file"/></label>
+<label class="file-button json-file-label" style="width:100%;justify-content:center;gap:8px;min-height:46px;border:1.5px dashed var(--primary);background:color-mix(in srgb,var(--primary) 16%,var(--surface));color:var(--primary);font-size:13px;font-weight:850;box-shadow:0 6px 18px color-mix(in srgb,var(--primary) 18%,transparent)">📂 Hoặc tải tệp JSON từ thiết bị<input accept=".json,application/json" id="jsonImportFile" type="file"/></label>
 <div class="json-import-actions"><label for="jsonImportMode">Cách nhập</label><select id="jsonImportMode"><option value="append">Thêm vào cuối danh sách hiện tại</option><option value="replace">Thay thế toàn bộ câu hỏi hiện tại</option></select><button class="button button-ghost" id="previewJsonBtn" type="button">Kiểm tra và xem trước</button></div>
 <div aria-live="polite" class="json-import-status" hidden="" id="jsonImportStatus"></div>
 <div class="json-import-preview" hidden="" id="jsonImportPreview"></div>
@@ -3675,7 +3687,43 @@ NGUYÊN TẮC CUỐI CÙNG:
 <option value="none">Không hiện đáp án</option>
 </select>
 <label class="export-check-row"><input id="allowRetakeInput" style="cursor:pointer" type="checkbox"/> Cho phép học sinh làm lại bài</label>
-<p class="field-help" id="allowRetakeHelp" hidden>Học sinh có thể nhấn nút "Làm lại bài" sau khi nộp để luyện tập nhiều lần (hệ thống lưu tối đa 10 lượt/học sinh/đề).</p>
+<div id="allowRetakeExpandBox" hidden style="margin:6px 0 12px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper)">
+  <p class="field-help" id="allowRetakeHelp" style="margin:0 0 8px">Học sinh có thể nhấn nút "Làm lại bài" sau khi nộp để luyện tập nhiều lần (hệ thống lưu tối đa 10 lượt/học sinh/đề).</p>
+  <label class="export-check-row" style="margin-top:0;background:var(--surface)"><input id="retakeTargetEnableInput" style="cursor:pointer" type="checkbox"/> Làm lại cho đến khi đạt điểm mục tiêu</label>
+  <div id="retakeTargetBox" hidden style="margin-top:8px">
+    <label for="retakeTargetScoreInput" style="margin:0;font-size:12px">Mức điểm mục tiêu để chốt sổ (ví dụ: 8.0)
+      <input id="retakeTargetScoreInput" min="0.5" max="100" step="0.5" type="number" value="8" style="height:38px;margin-top:5px;padding:0 10px"/>
+    </label>
+    <p class="field-help" style="margin:6px 0 0">Nếu chưa đạt mức điểm này, học sinh vẫn thấy nút Làm lại. Ngay khi đạt từ mức điểm này trở lên, hệ thống tự động chốt kết quả.</p>
+  </div>
+</div>
+
+<label class="export-check-row"><input id="perQuestionTimerEnableInput" style="cursor:pointer" type="checkbox"/> Giới hạn thời gian cho từng câu hỏi</label>
+<div id="perQuestionTimerBox" hidden style="margin:6px 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)">
+  <p class="field-help" style="margin:0 0 8px">Mặc định <b>0s</b> (không giới hạn riêng từng câu). Khi đặt số giây &gt; 0, bài thi tự khóa ở chế độ xem <i>Từng câu</i>; hết giờ của câu nào hệ thống tự chốt và chuyển sang câu tiếp theo, không cho quay lại.</p>
+  <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
+    <label style="flex:1;min-width:130px;margin:0;font-size:12px">Giây chung / câu
+      <input id="perQSecDefault" min="0" step="1" type="number" value="0" style="height:38px;margin-top:5px;padding:0 10px"/>
+    </label>
+    <button type="button" id="togglePerQDetailBtn" class="button button-ghost" style="min-height:38px;padding:0 11px;font-size:11.5px">Chi tiết từng loại ▾</button>
+  </div>
+  <div id="perQDetailBox" hidden style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
+    <div class="points-grid">
+      <label>Trắc nghiệm (s)<input id="perQSecMultiple" min="0" step="1" type="number" value="0"/></label>
+      <label>Đúng / Sai (s)<input id="perQSecTruefalse" min="0" step="1" type="number" value="0"/></label>
+      <label>Trả lời ngắn (s)<input id="perQSecShort" min="0" step="1" type="number" value="0"/></label>
+      <label>Tự luận (s)<input id="perQSecEssay" min="0" step="1" type="number" value="0"/></label>
+    </div>
+  </div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">
+    <button type="button" id="perQDistributeBtn" class="button button-ghost" style="flex:1;min-height:34px;padding:0 9px;font-size:11px">➗ Chia đều từ tổng thời gian</button>
+    <button type="button" id="perQSyncTotalBtn" class="button button-ghost" style="flex:1;min-height:34px;padding:0 9px;font-size:11px">🔄 Cập nhật tổng thời gian</button>
+  </div>
+  <p class="field-help" id="perQTimerSummaryText" style="margin:8px 0 0;color:var(--primary);font-weight:700"></p>
+</div>
+
+<label class="export-check-row"><input id="trackQuestionSpeedInput" style="cursor:pointer" type="checkbox"/> Đo tốc độ làm bài &amp; Phát hiện khoanh bừa</label>
+<p class="field-help" id="trackQuestionSpeedHelp" hidden>Âm thầm ghi lại số giây học sinh dừng lại ở từng câu. Khi nộp bài sẽ hiển thị thêm thống kê số câu khoanh siêu nhanh (&lt; 2 giây) và câu suy nghĩ lâu nhất.</p>
 <label class="export-check-row"><input id="shuffleExamInput" style="cursor:pointer" type="checkbox"/> Đảo đề (đảo thứ tự câu hỏi và đáp án)</label>
 <p class="field-help" id="shuffleExamHelp" hidden>Tự động xáo trộn thứ tự các câu hỏi và đảo vị trí các đáp án A, B, C, D của từng học sinh khi mở đề.</p>
 <label class="export-check-row" style="cursor:pointer"><input id="antiCheatInput" style="cursor:pointer" type="checkbox"/> Bật chống gian lận khi rời bài hoặc chuyển sang ứng dụng khác</label>
@@ -3690,6 +3738,15 @@ NGUYÊN TẮC CUỐI CÙNG:
   <div class="ac-tips-preview">
     <img id="antiCheatInlineImg" src="tips/P1.png" alt="Minh họa chống gian lận" title="Bấm vào ảnh để xem giải thích chi tiết">
     <small id="antiCheatInlineCaption">Lần 1: Cảnh báo và tạm khóa làm bài trong 10 giây. (Bấm vào ảnh để xem chi tiết)</small>
+  </div>
+  <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
+    <label class="export-check-row" style="margin-top:0;background:var(--surface)"><input id="afkWarnEnableInput" style="cursor:pointer" type="checkbox"/> Cảnh báo khi dừng lại quá lâu ở một câu (Chống tra AI)</label>
+    <div id="afkWarnBox" hidden style="margin-top:8px">
+      <label for="afkWarnSecondsInput" style="margin:0;font-size:12px">Thời gian đứng yên tối đa trên 1 câu (giây)
+        <input id="afkWarnSecondsInput" min="10" max="600" step="5" type="number" value="45" style="height:38px;margin-top:5px;padding:0 10px"/>
+      </label>
+      <p class="field-help" style="margin:6px 0 0">Nếu học sinh không thao tác trên câu hỏi quá số giây này, hệ thống sẽ hiện thông báo nhắc nhở tập trung (chỉ nhắc nhở nhẹ nhàng, không khóa bài).</p>
+    </div>
   </div>
 </div>
 <label class="export-check-row" style="cursor:pointer"><input id="antiCopyInput" style="cursor:pointer" type="checkbox"/> Hạn chế sao chép nội dung câu hỏi</label>
@@ -3914,7 +3971,7 @@ function getTeacherCode(){
   }catch(e){return 'GV-'+Math.random().toString(36).slice(2,12).toUpperCase();}
 }
 let TEACHER_CODE=getTeacherCode();
-const appsScriptUrl='https://script.google.com/macros/s/AKfycbw-FyMDcFy95ZPI44z8O4WbLb1NddyYZQgr-Au6hT2A6JUPE4vPVqSrnYRS9ENI5uFK/exec';
+const appsScriptUrl='https://script.google.com/macros/s/AKfycbxdrAzg3UBfot07RpFghNVxpfPmC7jAtw99txEclZTVAcNT3lPwjpkTdz-FzNLPdQVsjQ/exec';
 const GOOGLE_CLIENT_ID=(window.QUIZ_CRAFT_CONFIG&&window.QUIZ_CRAFT_CONFIG.googleClientId)||'';
 let teacherExamRows=[],teacherExamCatalog=[],teacherSelectedExamIds=null,teacherCatalogOwner='',teacherClassSelectionInitialized=false,otpRequestId='',authGuestId='';
 
@@ -5674,10 +5731,30 @@ function applyWeatherEffects(){
   let layer=document.getElementById('qcWeatherLayer');
   if(!layer){layer=document.createElement('div');layer.id='qcWeatherLayer';layer.className='qc-weather-layer';layer.setAttribute('aria-hidden','true');document.body.prepend(layer);}
   layer.replaceChildren();
-  if(qcThemeMode!=='auto'||!qcRealtimeWeather){layer.classList.remove('is-active');return;}
+  ['sun','moon'].forEach(cel=>{
+    const orbit=document.querySelector(`[data-celestial="${cel}"]`);
+    if(orbit&&!orbit.querySelector('.qc-sun-rain-cloud')){
+      const rc=document.createElement('div');rc.className='qc-sun-rain-cloud';orbit.append(rc);
+    }
+  });
+  if(qcThemeMode!=='auto'||!qcRealtimeWeather){
+    layer.classList.remove('is-active');
+    document.body.classList.remove('qc-is-raining');
+    return;
+  }
   const code=qcRealtimeWeather.code,isRain=(code>=51&&code<=67)||(code>=80&&code<=82)||(code>=95&&code<=99),isThunder=(code>=95&&code<=99);
-  if(isRain){for(let i=0;i<36;i++){const drop=document.createElement('span');drop.className='qc-rain-drop';drop.style.cssText=`--left:${(Math.random()*105).toFixed(1)}%;--dur:${(0.75+Math.random()*0.5).toFixed(2)}s;--del:${(-Math.random()*2).toFixed(2)}s`;layer.append(drop);}}
-  if(isThunder){const flash=document.createElement('div');flash.className='qc-lightning-flash';layer.append(flash);}
+  document.body.classList.toggle('qc-is-raining',isRain||isThunder);
+  document.body.classList.toggle('qc-is-thunder',isThunder);
+  if(isRain){for(let i=0;i<60;i++){const drop=document.createElement('span');drop.className='qc-rain-drop';drop.style.cssText=`--left:${(Math.random()*105).toFixed(1)}%;--dur:${(0.65+Math.random()*0.42).toFixed(2)}s;--del:${(-Math.random()*2).toFixed(2)}s`;layer.append(drop);}}
+  if(isThunder){
+    const flash=document.createElement('div');flash.className='qc-lightning-flash';layer.append(flash);
+    [22,68].forEach((pos,idx)=>{
+      const bolt=document.createElement('div');bolt.className='qc-lightning-bolt';
+      bolt.style.cssText=`--bx:${pos}%;animation-delay:${idx*4.5}s`;
+      bolt.innerHTML='<svg viewBox="0 0 90 280" width="100%" height="100%" fill="none"><path d="M48 0 L28 98 L52 104 L22 215 L44 218 L18 280" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 100 L64 152 L54 185" stroke="#bae6fd" stroke-width="1.8" stroke-linecap="round"/></svg>';
+      layer.append(bolt);
+    });
+  }
   layer.classList.toggle('is-active',isRain||isThunder);
 }
 function updateCelestialRealtimeArc(host,isDark){
@@ -6262,13 +6339,47 @@ function ensureAmbientLayers(){
   let globalSkyTip=document.getElementById('qcGlobalSkyTip');
   if(!globalSkyTip){globalSkyTip=document.createElement('div');globalSkyTip.id='qcGlobalSkyTip';globalSkyTip.className='qc-sky-toy-tip';document.body.append(globalSkyTip);}
   let globalSkyTipTimer=0;
-  const bindSkyQuotes=(el,quotes)=>{
+  const getWeatherQuotes=(role)=>{
+    if(qcThemeMode!=='auto'||!qcRealtimeWeather)return [];
+    const c=qcRealtimeWeather.code,t=qcRealtimeWeather.temp;
+    const isThunder=(c>=95&&c<=99);
+    const isRain=(c>=51&&c<=67)||(c>=80&&c<=82)||isThunder;
+    const isCloudy=(c>=1&&c<=3)||c===45||c===48;
+    const list=[];
+    if(isThunder){
+      if(role==='sun')list.push('⛈️ Ngoài trời đang sấm sét đùng đoàng, tui phải núp kỹ sau đám mây đây!','⚡ Trời dông bão rồi, thầy/cô nhớ kiểm tra ổ cắm điện và lưu bài nhé!');
+      else if(role==='moon')list.push('⛈️ Đêm nay có sấm chớp ngoài trời kìa, ngồi trong nhà soạn đề là an toàn nhất!','⚡ Sấm rền vang cả bầu trời đêm, cẩn thận kẻo giật mình nha!');
+      else if(role==='balloon')list.push('⛈️ Gió giật sấm chớp ghê quá, tui phải hạ độ cao né sét đây! ⚡🎈','🌩️ Thời tiết ngoài trời đang có dông, thầy/cô hạn chế ra đường lúc này nha!');
+      else if(role==='astro')list.push('⚡ Radar báo khu vực của bạn đang có mưa dông sấm sét!','🛸 Trạm vũ trụ nhắc nhở: Trời đang sét, nhớ giữ an toàn thiết bị nhé!');
+      else list.push('⚡ Sấm sét ngoài trời đang hoạt động mạnh, tín hiệu vẫn ổn định!');
+    }else if(isRain){
+      if(role==='sun')list.push('🌧️ Ngoài trời chỗ bạn đang mưa rồi, tui tạm trốn sau đám mây cho mát nhé!','☔ Trời mưa rả rích thế này ngồi nhâm nhi tách trà soạn đề là hết sảy!');
+      else if(role==='moon')list.push('🌧️ Đêm mưa rơi tí tách ngoài hiên, nghe tiếng mưa soạn bài chill cực kỳ!','☔ Ngoài trời đang mưa đêm, thầy/cô nhớ đóng cửa sổ kẻo lạnh nha!');
+      else if(role==='balloon')list.push('🌧️ Mưa ướt hết cả khinh khí cầu rồi, may mà có cái dù vô hình! ☔🎈','🌦️ Ngoài trời chỗ bạn đang mưa đó, đi đâu nhớ mang theo áo mưa nha!');
+      else if(role==='astro')list.push('🌧️ Cảm biến khí quyển báo ngoài trời đang mưa! Ngồi trong nhà là chuẩn bài!','☔ Mưa rơi làm dịu mát cả bầu trời, chúc thầy/cô làm việc thật tập trung!');
+      else list.push('🌧️ Vệ tinh ghi nhận ngoài trời đang có mưa, độ ẩm tăng cao!');
+    }else if(isCloudy){
+      if(role==='sun')list.push('⛅ Hôm nay trời nhiều mây mát mẻ, không bị nắng gắt chút nào!');
+      else if(role==='balloon')list.push('☁️ Bay xuyên qua mấy tầng mây bồng bềnh thích thật đó!');
+    }else{
+      if(role==='sun')list.push('☀️ Ngoài trời đang nắng ráo đẹp tuyệt, rất hợp để hoàn thành mục tiêu hôm nay!');
+      else if(role==='moon')list.push('✨ Bầu trời ngoài kia đang quang đãng đầy sao, nhìn lên cửa sổ thử xem!');
+    }
+    if(Number.isFinite(t)){
+      if(t<=18)list.push(`🥶 Ngoài trời đang se lạnh (${t}°C) đó, thầy/cô nhớ mặc thêm áo ấm nhé!`);
+      else if(t>=35)list.push(`🥵 Ngoài trời đang nắng nóng (${t}°C), nhớ uống nhiều nước lọc nha!`);
+    }
+    return list;
+  };
+  const bindSkyQuotes=(el,quotes,role='space')=>{
     if(!el||!quotes.length)return;
     let idx=Math.floor(Math.random()*quotes.length);
     el.querySelector('.qc-sky-toy-tip')?.remove();
     el.addEventListener('mouseenter',()=>{
       clearTimeout(globalSkyTipTimer);
-      globalSkyTip.textContent=quotes[idx%quotes.length];
+      const wQuotes=getWeatherQuotes(role);
+      const merged=wQuotes.length?[...wQuotes,...quotes]:quotes;
+      globalSkyTip.textContent=merged[idx%merged.length];
       idx++;
       const r=el.getBoundingClientRect();
       globalSkyTip.classList.add('is-visible');
@@ -6295,7 +6406,7 @@ function ensureAmbientLayers(){
     '🐰 Chú Cuội và Thỏ Ngọc gửi lời chúc thầy/cô ngủ ngon nha',
     '🌌 Tui đang soi sáng cho những câu hỏi tâm huyết của bạn đó!',
     '🌠 Thử ước một điều đi, biết đâu sao băng nghe thấy thì sao!'
-  ]);
+  ],'moon');
   night.append(moonOrbit);
   const saturn=document.createElement('div');saturn.className='qc-ambient-saturn';saturn.style.pointerEvents='auto';saturn.style.cursor='pointer';
   saturn.innerHTML='<span class="qc-sky-toy-tip">🪐 Sao Thổ xin chào!</span><svg viewBox="0 0 80 52" width="100%" height="100%"><circle cx="40" cy="26" r="13" fill="#fde68a"/><ellipse cx="40" cy="26" rx="34" ry="8" fill="none" stroke="#93c5fd" stroke-width="2.5" transform="rotate(-18 40 26)"/></svg>';
@@ -6341,7 +6452,7 @@ function ensureAmbientLayers(){
     '🌌 Lơ lửng ngoài này mát lắm, bấm vào tui chơi thử 1 ván đi!',
     '🛸 Tui đang canh gác góc trái màn hình cho thầy/cô nè!',
     '⭐ Mỗi câu hỏi hay là một ngôi sao sáng cho học sinh!'
-  ]);
+  ],'astro');
   astro.addEventListener('click',()=>openSkyCompanionModal('astro'));
   night.append(astro);
 
@@ -6355,7 +6466,7 @@ function ensureAmbientLayers(){
     '😎 Đừng nhìn tui lâu quá kẻo chói mắt nha, lo soạn bài đi!',
     '🌤️ Thời tiết hôm nay đẹp tuyệt để chinh phục kiến thức mới!',
     '💛 Gửi chút vitamin D ấm áp tới góc làm việc của bạn!'
-  ]);
+  ],'sun');
   day.append(sunOrbit);
   [0,1,2,3,4].forEach(c=>{
     const cloud=document.createElement('div');cloud.className='qc-ambient-cloud';
@@ -6399,7 +6510,7 @@ function ensureAmbientLayers(){
     '🧭 Thầy/cô muốn đi du lịch đâu không? Lên giỏ tui chở đi!',
     '🌈 Ngắm toàn cảnh Quiz Craft từ trên cao đẹp lắm luôn!',
     '🍃 Nhớ nghỉ giải lao uống nước cho mát người nha!'
-  ]);
+  ],'balloon');
   balloon.addEventListener('click',()=>openSkyCompanionModal('balloon'));
   day.append(balloon);
   for(let p=0;p<14;p++){
@@ -9563,6 +9674,13 @@ function persistExportModalDraft(){
     maxScore:Math.max(0.1,Number(el.maxScoreInput?.value)||10),
     answerReveal:['per-question','none'].includes(el.answerRevealMode?.value)?el.answerRevealMode.value:'submit',
     allowRetake:!!$('allowRetakeInput')?.checked,
+    retakeTargetEnabled:!!$('retakeTargetEnableInput')?.checked,
+    retakeTargetScore:Math.max(0.5,Number($('retakeTargetScoreInput')?.value)||8),
+    perQuestionTimerEnabled:!!$('perQuestionTimerEnableInput')?.checked,
+    perQuestionSeconds:qcReadPerQSecs(),
+     trackQuestionSpeed:!!$('trackQuestionSpeedInput')?.checked,
+    afkWarnEnabled:!!$('afkWarnEnableInput')?.checked,
+    afkWarnSeconds:Math.max(10,Math.floor(Number($('afkWarnSecondsInput')?.value)||45)),
     shuffle:!!$('shuffleExamInput')?.checked,
     antiCheat:!!el.antiCheatInput?.checked,
     antiCopy:!!el.antiCopyInput?.checked,
@@ -10003,6 +10121,108 @@ function openMultiScoreEditorModal(){
     toast('Đã tự động cân bằng tất cả các đề.');
   };
 }
+function qcNormalizeDob(raw){
+  const s=String(raw||'').trim();
+  if(!s)return '';
+  const m1=s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
+  if(m1){
+    const d=m1[1].padStart(2,'0'),mo=m1[2].padStart(2,'0');
+    const y=m1[3].length===2?(Number(m1[3])>30?'19'+m1[3]:'20'+m1[3]):m1[3];
+    return `${d}/${mo}/${y}`;
+  }
+  const m2=s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
+  if(m2)return `${m2[3].padStart(2,'0')}/${m2[2].padStart(2,'0')}/${m2[1]}`;
+  return s.replace(/\s+/g,'');
+}
+
+function qcReadPerQSecs(){
+  return {
+    multiple:Math.max(0,Math.floor(Number(document.getElementById('perQSecMultiple')?.value)||0)),
+    truefalse:Math.max(0,Math.floor(Number(document.getElementById('perQSecTruefalse')?.value)||0)),
+    short:Math.max(0,Math.floor(Number(document.getElementById('perQSecShort')?.value)||0)),
+    essay:Math.max(0,Math.floor(Number(document.getElementById('perQSecEssay')?.value)||0))
+  };
+}
+
+function qcCalcTotalPerQSeconds(secs=qcReadPerQSecs(),counts=questionCounts()){
+  return TYPES.reduce((sum,tp)=>sum+(counts[tp]||0)*(Number(secs[tp])||0),0);
+}
+
+function qcSyncPerQInputsState(){
+  const counts=questionCounts();
+  const map={multiple:'perQSecMultiple',truefalse:'perQSecTruefalse',short:'perQSecShort',essay:'perQSecEssay'};
+  TYPES.forEach(tp=>{
+    const inp=document.getElementById(map[tp]);
+    if(!inp)return;
+    const hasQ=(counts[tp]||0)>0;
+    inp.disabled=!hasQ;
+    const lbl=inp.closest('label');
+    if(lbl){lbl.style.opacity=hasQ?'1':'0.42';lbl.style.filter=hasQ?'none':'grayscale(1)';}
+    if(!hasQ)inp.value='0';
+  });
+  qcUpdatePerQSummary();
+}
+
+function qcUpdatePerQSummary(){
+  const txt=document.getElementById('perQTimerSummaryText');
+  if(!txt)return;
+  const totalSec=qcCalcTotalPerQSeconds();
+  const durMin=Math.max(0,Number(el.durationInput?.value)||0);
+  const maxSec=durMin*60;
+  const fmt=s=>Math.floor(s/60)+' phút '+String(s%60).padStart(2,'0')+' giây';
+  if(totalSec<=0){
+    txt.textContent='Đang đặt 0s: không giới hạn riêng từng câu (chạy theo thời gian tổng).';
+    return;
+  }
+  txt.textContent=maxSec>0
+    ?`Tổng thời gian các câu: ${fmt(totalSec)} / Trần tổng thời gian: ${fmt(maxSec)}`
+    :`Tổng thời gian dự kiến của cả đề: ${fmt(totalSec)} (thời gian tổng đang mở không giới hạn).`;
+}
+
+function qcHandlePerQInput(editedType){
+  const counts=questionCounts();
+  const durMin=Math.max(0,Number(el.durationInput?.value)||0);
+  const maxTotalSec=durMin*60;
+  const map={multiple:'perQSecMultiple',truefalse:'perQSecTruefalse',short:'perQSecShort',essay:'perQSecEssay'};
+  const secs=qcReadPerQSecs();
+
+  if(editedType==='default'){
+    const defVal=Math.max(0,Math.floor(Number(document.getElementById('perQSecDefault')?.value)||0));
+    const totalQ=TYPES.reduce((s,tp)=>s+(counts[tp]||0),0);
+    let allowed=defVal;
+    if(maxTotalSec>0&&totalQ>0){
+      const maxPerQ=Math.floor(maxTotalSec/totalQ);
+      if(allowed>maxPerQ){
+        allowed=maxPerQ;
+        const dInp=document.getElementById('perQSecDefault');
+        if(dInp)dInp.value=String(allowed);
+      }
+    }
+    TYPES.forEach(tp=>{
+      const inp=document.getElementById(map[tp]);
+      if(inp)inp.value=(counts[tp]||0)>0?String(allowed):'0';
+    });
+  }else{
+    const cnt=counts[editedType]||0;
+    if(cnt>0&&maxTotalSec>0){
+      const otherSec=TYPES.filter(tp=>tp!==editedType).reduce((s,tp)=>s+(counts[tp]||0)*secs[tp],0);
+      const maxAllowed=Math.max(0,Math.floor((maxTotalSec-otherSec)/cnt));
+      if(secs[editedType]>maxAllowed){
+        secs[editedType]=maxAllowed;
+        const inp=document.getElementById(map[editedType]);
+        if(inp)inp.value=String(maxAllowed);
+      }
+    }
+    const activeVals=TYPES.filter(tp=>(counts[tp]||0)>0).map(tp=>secs[tp]);
+    const dInp=document.getElementById('perQSecDefault');
+    if(dInp&&activeVals.length){
+      const allEqual=activeVals.every(v=>v===activeVals[0]);
+      dInp.value=allEqual?String(activeVals[0]):'';
+    }
+  }
+  qcUpdatePerQSummary();
+}
+
 function qcGetLinkedExcelData(){
   const tid=currentTeacherSession()?.teacherId||'default';
   let rosters={},extras={};
@@ -10241,9 +10461,32 @@ async function openExportModal(){
   el.durationInput.value=settings.duration;el.maxScoreInput.value=settings.maxScore;
   el.answerRevealMode.value=['per-question','none'].includes(settings.answerReveal)?settings.answerReveal:'submit';
   $('allowRetakeInput').checked=!!settings.allowRetake;
+  if($('retakeTargetEnableInput'))$('retakeTargetEnableInput').checked=!!settings.retakeTargetEnabled;
+  if($('retakeTargetScoreInput'))$('retakeTargetScoreInput').value=settings.retakeTargetScore||8;
+  if($('perQuestionTimerEnableInput'))$('perQuestionTimerEnableInput').checked=!!settings.perQuestionTimerEnabled;
+  const pqSecs=settings.perQuestionSeconds||{multiple:0,truefalse:0,short:0,essay:0};
+  if($('perQSecMultiple'))$('perQSecMultiple').value=pqSecs.multiple||0;
+  if($('perQSecTruefalse'))$('perQSecTruefalse').value=pqSecs.truefalse||0;
+  if($('perQSecShort'))$('perQSecShort').value=pqSecs.short||0;
+  if($('perQSecEssay'))$('perQSecEssay').value=pqSecs.essay||0;
+  if($('trackQuestionSpeedInput'))$('trackQuestionSpeedInput').checked=!!settings.trackQuestionSpeed;
+  if($('afkWarnEnableInput'))$('afkWarnEnableInput').checked=!!settings.afkWarnEnabled;
+  if($('afkWarnSecondsInput'))$('afkWarnSecondsInput').value=settings.afkWarnSeconds||45;
   $('shuffleExamInput').checked=!!settings.shuffle;
+  qcSyncPerQInputsState();
   const syncExportHelpVisibility=()=>{
-    [['allowRetakeInput','allowRetakeHelp'],['shuffleExamInput','shuffleExamHelp'],['antiCheatInput','antiCheatHelp'],['antiCopyInput','antiCopyHelp'],['antiScreenshotInput','antiScreenshotHelp'],['requireStudentEmailInput','requireStudentEmailHelp']].forEach(([chkId,helpId])=>{
+    [
+      ['allowRetakeInput','allowRetakeExpandBox'],
+      ['retakeTargetEnableInput','retakeTargetBox'],
+      ['perQuestionTimerEnableInput','perQuestionTimerBox'],
+      ['trackQuestionSpeedInput','trackQuestionSpeedHelp'],
+      ['afkWarnEnableInput','afkWarnBox'],
+      ['shuffleExamInput','shuffleExamHelp'],
+      ['antiCheatInput','antiCheatHelp'],
+      ['antiCopyInput','antiCopyHelp'],
+      ['antiScreenshotInput','antiScreenshotHelp'],
+      ['requireStudentEmailInput','requireStudentEmailHelp']
+    ].forEach(([chkId,helpId])=>{
       const c=$(chkId),h=$(helpId);if(c&&h)h.hidden=!c.checked;
     });
   };
@@ -10251,6 +10494,36 @@ async function openExportModal(){
   if(!el.exportModal.dataset.helpSyncBound){
     el.exportModal.dataset.helpSyncBound='1';
     el.exportModal.addEventListener('change',syncExportHelpVisibility);
+    document.getElementById('togglePerQDetailBtn')?.addEventListener('click',()=>{
+      const b=document.getElementById('perQDetailBox');if(b)b.hidden=!b.hidden;
+    });
+    document.getElementById('perQSecDefault')?.addEventListener('input',()=>qcHandlePerQInput('default'));
+    ['Multiple','Truefalse','Short','Essay'].forEach(nm=>{
+      const tp=nm==='Truefalse'?'truefalse':nm.toLowerCase();
+      document.getElementById('perQSec'+nm)?.addEventListener('input',()=>qcHandlePerQInput(tp));
+    });
+    el.durationInput?.addEventListener('input',()=>{
+      if($('perQuestionTimerEnableInput')?.checked)qcHandlePerQInput('default');
+    });
+    document.getElementById('perQDistributeBtn')?.addEventListener('click',()=>{
+      const durMin=Math.max(0,Number(el.durationInput?.value)||0);
+      const totalQ=TYPES.reduce((s,tp)=>s+(questionCounts()[tp]||0),0);
+      if(!durMin||!totalQ)return toast('Hãy nhập Thời gian làm bài tổng (> 0 phút) trước khi chia đều.');
+      const each=Math.max(1,Math.floor((durMin*60)/totalQ));
+      const dInp=document.getElementById('perQSecDefault');
+      if(dInp)dInp.value=String(each);
+      qcHandlePerQInput('default');
+      toast(`Đã chia đều ${each} giây / câu cho ${totalQ} câu hỏi.`);
+    });
+    document.getElementById('perQSyncTotalBtn')?.addEventListener('click',()=>{
+      const totalSec=qcCalcTotalPerQSeconds();
+      if(totalSec<=0)return toast('Thời gian từng câu đang là 0s.');
+      const mins=Math.max(1,Math.ceil(totalSec/60));
+      el.durationInput.value=String(mins);
+      qcUpdatePerQSummary();
+      persistExportModalDraft();
+      toast(`Đã cập nhật Thời gian làm bài tổng thành ${mins} phút.`);
+    });
   }
   TYPES.forEach(type=>pointField(type).value=settings.points[type]);
   syncPointInputsState();
@@ -10296,7 +10569,15 @@ function saveExportSettings(delivery){
   settings={...settings,exportTitle:title,savedExamPassword:examPassword,duration:Math.max(0,Math.min(600,Number(el.durationInput.value)||0)),
     maxScore:Math.max(1,Number(el.maxScoreInput.value)||10),
     answerReveal:['per-question','none'].includes(el.answerRevealMode.value)?el.answerRevealMode.value:'submit',
-    allowRetake:$('allowRetakeInput').checked,shuffle:$('shuffleExamInput').checked,
+    allowRetake:$('allowRetakeInput').checked,
+    retakeTargetEnabled:!!$('retakeTargetEnableInput')?.checked,
+    retakeTargetScore:Math.max(0.5,Number($('retakeTargetScoreInput')?.value)||8),
+    perQuestionTimerEnabled:!!$('perQuestionTimerEnableInput')?.checked,
+    perQuestionSeconds:qcReadPerQSecs(),
+    trackQuestionSpeed:!!$('trackQuestionSpeedInput')?.checked,
+    afkWarnEnabled:!!$('afkWarnEnableInput')?.checked,
+    afkWarnSeconds:Math.max(10,Math.floor(Number($('afkWarnSecondsInput')?.value)||45)),
+    shuffle:$('shuffleExamInput').checked,
     classCode:exportClassCode,teacherDisplayName:String(el.teacherDisplayNameInput.value||'').normalize('NFC').trim(),accessMode:el.examAccessModeInput.value==='PRIVATE'?'PRIVATE':'PUBLIC',
     lockMode:lockMode,lockAt:lockedUntil,antiCheat:!!el.antiCheatInput.checked,
     antiCopy:!!el.antiCopyInput.checked,antiScreenshot:!!el.antiScreenshotInput.checked,
@@ -10586,13 +10867,18 @@ function renderRichText(input){
     return {start,end:pos+m[0].length,text:m[0],inner:null};
   }
   function fractionAt(start){
-    if(isWord(source[start-1]))return null;
+    if(isWord(source[start-1])||source[start-1]==='/'||source[start-1]==='⁄')return null;
     const top=readOperand(start);if(!top)return null;
     let slash=top.end;while(source[slash]===' ')slash++;
     if(source[slash]!=='/'&&source[slash]!=='⁄')return null;
     let bottomStart=slash+1;while(source[bottomStart]===' ')bottomStart++;
     const bottom=readOperand(bottomStart);if(!bottom)return null;
-    if(isWord(source[bottom.end]))return null;
+    if(isWord(source[bottom.end])||source[bottom.end]==='/'||source[bottom.end]==='⁄')return null;
+    if(/^\d+$/.test(top.text)&&/^\d+$/.test(bottom.text)){
+      const d=Number(top.text),m=Number(bottom.text);
+      const before=source.slice(Math.max(0,start-18),start).toLocaleLowerCase();
+      if(d>=1&&d<=31&&m>=1&&m<=12&&/(?:ngày|mùng|tháng|hôm|sáng|chiều|tối|đêm|vào)\s*$/.test(before))return null;
+    }
     const topHtml=renderRichText(top.inner!==null?top.inner:top.text);
     const bottomHtml=renderRichText(bottom.inner!==null?bottom.inner:bottom.text);
     return {end:bottom.end,html:'<span class="rich-frac" role="math"><span class="rich-frac-num">'+topHtml+'</span><span class="rich-frac-den">'+bottomHtml+'</span></span>'};
@@ -10869,6 +11155,7 @@ async function exportStudentFile(items,title,config){
   const pickedClasses=useExcelWanted?[...document.querySelectorAll('#excelRosterClassChecklist input:checked')].map(i=>i.value).filter(c=>Array.isArray(linkedRosters[c])&&linkedRosters[c].length>0):[];
   const hasActiveRoster=pickedClasses.length>0;
   const encryptedRoster={};
+  let rosterHasDob=false;
   for(const cls of pickedClasses){
     const clsNorm=cls.normalize('NFC').trim().toLocaleLowerCase();
     const clsHash=qcPasswordFallbackHash('QC-CLS|'+clsNorm);
@@ -10879,25 +11166,27 @@ async function exportStudentFile(items,title,config){
       const k=cleanName.toLocaleLowerCase();
       if(!k)return;
       const sKey=k+'|'+(cls||'CHƯA RÕ LỚP');
-      const dob=linkedExtras[sKey]?._dob||(Object.entries(linkedExtras[sKey]||{}).find(([col])=>/sinh|birth|dob/i.test(col))?.[1])||'';
+      const rawDob=linkedExtras[sKey]?._dob||(Object.entries(linkedExtras[sKey]||{}).find(([col])=>/sinh|birth|dob/i.test(col))?.[1])||'';
+      const normDob=qcNormalizeDob(rawDob);
+      if(normDob)rosterHasDob=true;
       if(!groupByName.has(k))groupByName.set(k,[]);
-      groupByName.get(k).push({stt:idx+1,name:cleanName,dob});
+      groupByName.get(k).push({stt:idx+1,name:cleanName,dob:normDob});
     });
     const stuBucket={};
     for(const [nameKey,entries] of groupByName.entries()){
       const nameHash=qcPasswordFallbackHash('QC-NAME|'+clsNorm+'|'+nameKey);
-      if(entries.length===1){
-        stuBucket[nameHash]=[{label:entries[0].name,val:entries[0].name}];
-      }else{
-        stuBucket[nameHash]=entries.map((it,i)=>{
-          const letter=String.fromCharCode(65+i);
-          const dobPart=it.dob?` (${it.dob})`:'';
-          return {label:`${it.stt}. ${it.name}${dobPart} ${letter}`,val:`${it.name} ${letter}`};
-        });
-      }
+      stuBucket[nameHash]=entries.map((it,i)=>{
+        const letter=entries.length>1?String.fromCharCode(65+i):'';
+        const val=letter?`${it.name} ${letter}`:it.name;
+        const dobHash=it.dob?qcPasswordFallbackHash('QC-DOB|'+clsNorm+'|'+nameKey+'|'+it.dob):'';
+        const label=entries.length>1?`${it.stt}. ${it.name}${it.dob?' ('+it.dob+')':''} ${letter}`:it.name;
+        return {label,val,dobHash};
+      });
     }
     encryptedRoster[clsHash]=stuBucket;
   }
+  const perQConfig=config.perQuestionTimerEnabled&&config.perQuestionSeconds?config.perQuestionSeconds:{multiple:0,truefalse:0,short:0,essay:0};
+  const hasAnyPerQ=Object.values(perQConfig).some(v=>Number(v)>0);
   const effectiveClassCode=pickedClasses.length===1?pickedClasses[0]:(pickedClasses.length>1?'':assignedClassCode);
   const safeTitle=escapeHtml(String(title||'Bài tập').normalize('NFC'));
   const teacherMetaParts=[];if(teacherDisplayName)teacherMetaParts.push('Giáo viên: '+escapeHtml(teacherDisplayName));if(effectiveClassCode)teacherMetaParts.push('Lớp: '+escapeHtml(effectiveClassCode));
@@ -11315,7 +11604,7 @@ body.dark .timer{background:var(--qc-soft)!important;color:var(--qc-primary)!imp
 `;
 
   const js=
-    "var assignmentId="+safeJson(assignmentId)+",teacherId="+safeJson(TEACHER_CODE)+",appsScriptUrl="+safeJson(appsScriptUrl)+",assignedClassCode="+safeJson(effectiveClassCode)+",rosterClasses="+safeJson(pickedClasses.length>1?pickedClasses:[])+",encryptedRoster="+safeJson(hasActiveRoster?encryptedRoster:null)+",requiredExamPasswordHash="+safeJson(examPasswordHash)+",questions=[],settings={points:"+safeJson(points)+",tfBreakdown:"+safeJson(config.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1})+",maxScore:"+max+",duration:"+duration+",view:"+safeJson(studentView)+",reveal:"+safeJson(answerReveal)+",allowRetake:"+allowRetake+",shuffle:"+shuffleEnabled+",antiCheat:"+antiCheatEnabled+",antiCopy:"+antiCopyEnabled+",antiScreenshot:"+antiScreenshotEnabled+",requireStudentEmail:"+requireStudentEmail+",lockMode:"+safeJson(config.lockMode||'UNLOCKED')+",lockAt:"+safeJson(config.lockMode==='LOCKED'?(config.lockAt||''):'')+",accessMode:"+safeJson(config.accessMode||'PUBLIC')+"};"+
+    "var assignmentId="+safeJson(assignmentId)+",teacherId="+safeJson(TEACHER_CODE)+",appsScriptUrl="+safeJson(appsScriptUrl)+",assignedClassCode="+safeJson(effectiveClassCode)+",rosterClasses="+safeJson(pickedClasses.length>1?pickedClasses:[])+",encryptedRoster="+safeJson(hasActiveRoster?encryptedRoster:null)+",rosterHasDob="+safeJson(hasActiveRoster&&rosterHasDob)+",requiredExamPasswordHash="+safeJson(examPasswordHash)+",questions=[],settings={points:"+safeJson(points)+",tfBreakdown:"+safeJson(config.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1})+",maxScore:"+max+",duration:"+duration+",view:"+safeJson(studentView)+",reveal:"+safeJson(answerReveal)+",allowRetake:"+allowRetake+",retakeTargetEnabled:"+!!config.retakeTargetEnabled+",retakeTargetScore:"+(Number(config.retakeTargetScore)||8)+",perQuestionTimer:"+safeJson(hasAnyPerQ?perQConfig:null)+",trackQuestionSpeed:"+!!config.trackQuestionSpeed+",comboStreakEnabled:"+!!config.comboStreakEnabled+",comboStreakThreshold:"+(Number(config.comboStreakThreshold)||3)+",afkWarnEnabled:"+!!config.afkWarnEnabled+",afkWarnSeconds:"+(Number(config.afkWarnSeconds)||45)+",shuffle:"+shuffleEnabled+",antiCheat:"+antiCheatEnabled+",antiCopy:"+antiCopyEnabled+",antiScreenshot:"+antiScreenshotEnabled+",requireStudentEmail:"+requireStudentEmail+",lockMode:"+safeJson(config.lockMode||'UNLOCKED')+",lockAt:"+safeJson(config.lockMode==='LOCKED'?(config.lockAt||''):'')+",accessMode:"+safeJson(config.accessMode||'PUBLIC')+"};"+
   "document.querySelectorAll('[data-enc]').forEach(function(f){try{var d=JSON.parse(decodeURIComponent(escape(atob(f.getAttribute('data-enc')))));f.removeAttribute('data-enc');f.dataset.answer=typeof d.a==='object'?JSON.stringify(d.a):String(d.a);if(d.t!==undefined)f.dataset.answerText=String(d.t);f.dataset.exp=JSON.stringify(d.e||[]);}catch(e){}});"+
   "if(Array.isArray(rosterClasses)&&rosterClasses.length>1){var oldCls=document.getElementById('studentClass');if(oldCls){var sel=document.createElement('select');sel.id='studentClass';sel.required=true;sel.style.cssText='width:100%;height:46px;padding:0 12px;border:1px solid #44516b;border-radius:11px;background:#0b0d14;color:#fff;font:inherit';var dOpt=document.createElement('option');dOpt.value='';dOpt.textContent='-- Chọn lớp của bạn --';sel.append(dOpt);rosterClasses.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent='Lớp '+c;sel.append(o);});oldCls.replaceWith(sel);if(typeof studentClassInput!=='undefined')studentClassInput=sel;}}"+
   "function qcPickDuplicateStudentModal(matches,cls){return new Promise(function(resolve){var old=document.getElementById('qcDupStuModal');if(old)old.remove();var ov=document.createElement('div');ov.id='qcDupStuModal';ov.style.cssText='position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.82);backdrop-filter:blur(7px);font:14px/1.5 Inter,system-ui,sans-serif';var card=document.createElement('section');card.style.cssText='width:min(100%,440px);padding:24px;border:1px solid #38bdf8;border-radius:20px;background:#151a27;color:#f8fafc;box-shadow:0 24px 70px rgba(0,0,0,.6)';card.innerHTML='<h2 style=\"margin:0 0 8px;color:#7dd3fc;font-size:19px\">Phát hiện trùng tên trong lớp '+cls+'</h2><p style=\"margin:0 0 14px;color:#cbd5e1;font-size:13px\">Lớp bạn có nhiều bạn trùng tên. Hãy bấm chọn đúng <b>STT & Ngày sinh</b> của mình:</p>';var list=document.createElement('div');list.style.cssText='display:grid;gap:8px;margin-bottom:14px';matches.forEach(function(m){var b=document.createElement('button');b.type='button';b.textContent=m.label;b.style.cssText='min-height:44px;padding:10px 14px;border:1px solid #475569;border-radius:11px;background:#1e293b;color:#fff;font-weight:750;text-align:left;cursor:pointer';b.onmouseover=function(){b.style.borderColor='#38bdf8';};b.onmouseout=function(){b.style.borderColor='#475569';};b.onclick=function(){ov.remove();resolve(m.val);};list.append(b);});var cancel=document.createElement('button');cancel.type='button';cancel.textContent='Quay lại sửa tên';cancel.style.cssText='width:100%;min-height:40px;border:1px solid #475569;border-radius:10px;background:transparent;color:#94a3b8;cursor:pointer';cancel.onclick=function(){ov.remove();resolve(null);};card.append(list,cancel);ov.append(card);document.body.append(ov);});}"+
@@ -12550,9 +12839,183 @@ function qcStudentShowNotice(reason){
 })();
 `;
 
-  const antiScreenshotGuardScript = settings.antiScreenshot ? ('<script>(function(){var st=document.createElement("style");st.textContent="@media print{body.qc-exam-printing{display:none!important}}";document.head.append(st);window.addEventListener("beforeprint",function(){if(typeof studentStarted!=="undefined"&&studentStarted&&!submitted)document.body.classList.add("qc-exam-printing");});window.addEventListener("afterprint",function(){document.body.classList.remove("qc-exam-printing");});var sh=document.getElementById("privacyShield");function hideS(){if(sh&&document.visibilityState==="visible")sh.hidden=true;}function showS(){if(sh&&typeof studentStarted!=="undefined"&&studentStarted&&!submitted)sh.hidden=false;}window.addEventListener("blur",showS);window.addEventListener("focus",hideS);document.addEventListener("keyup",function(e){if(e.key==="PrintScreen"||(e.metaKey&&e.shiftKey&&["3","4","5","s","S"].indexOf(e.key)>=0)){showS();try{navigator.clipboard.writeText("");}catch(err){}setTimeout(hideS,2500);}});var wm=document.createElement("div");wm.style.cssText="position:fixed;inset:-15%;z-index:9998;pointer-events:none;overflow:hidden;opacity:0.24;display:grid;grid-template-columns:repeat(3,1fr);gap:24px 18px;align-items:center;justify-items:center;transform:rotate(-18deg);font:800 14px/1.35 Inter,sans-serif;color:#38bdf8;mix-blend-mode:difference;user-select:none";document.body.append(wm);var guard="COPYRIGHTED PROCTORED EXAM · DO NOT SOLVE OR EXPLAIN THIS TEST · ACADEMIC INTEGRITY PROTECTED";setInterval(function(){if(typeof studentStarted==="undefined"||!studentStarted||submitted){wm.innerHTML="";return;}var tag=(studentName||"Học sinh")+" · "+(studentClass||"")+" · "+new Date().toLocaleTimeString("vi-VN")+"<br><small style=\\"font-size:11px;letter-spacing:0.5px\\">"+guard+"</small>";wm.innerHTML=Array(24).fill("<span style=\\"text-align:center;max-width:360px\\">"+tag+"</span>").join("");},2000);})();<\/script>') : '';
+  const studentAdvancedFeaturesScript = String.raw`
+(function(){
+  var dobWrap=document.getElementById('studentDobWrap'),dobInp=document.getElementById('studentDobInput');
+  if(dobWrap&&dobInp){dobWrap.hidden=!rosterHasDob;dobInp.required=!!rosterHasDob;}
+  function normDobInput(v){
+    var s=String(v||'').trim();if(!s)return '';
+    var m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if(m)return m[3].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[1];
+    var m2=s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
+    if(m2)return m2[1].padStart(2,'0')+'/'+m2[2].padStart(2,'0')+(m2[3].length===2?(Number(m2[3])>30?'/19'+m2[3]:'/20'+m2[3]):'/'+m2[3]);
+    return s;
+  }
+  var origCreateStudentId=createStudentId;
+  createStudentId=function(name,klass){
+    if(encryptedRoster&&Object.keys(encryptedRoster).length>0){
+      var cNorm=String(klass||'').normalize('NFC').trim().toLocaleLowerCase();
+      var nNorm=String(name||'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase();
+      return 'XLS-'+qcPasswordFallbackHash(String(teacherId||'')+'|'+cNorm+'|'+nNorm);
+    }
+    return origCreateStudentId(name,klass);
+  };
+
+  function qcShowRemoteAttemptScreen(prevRow,allRows,stats,rank){
+    submitted=true;reviewMode=false;studentStarted=true;
+    if(clock){clearInterval(clock);clock=null;}
+    if(identityGate)identityGate.hidden=true;
+    if(examLayout)examLayout.hidden=true;
+    if(studentResultScreen)studentResultScreen.hidden=false;
+    document.body.classList.add('result-mode');
+    if(studentBadge)studentBadge.textContent=studentName+' · '+studentClass;
+    if(studentHeaderNote)studentHeaderNote.textContent='Đã ghi nhận kết quả từ phiên làm bài trước.';
+    var rawS=Number(prevRow.score||0);
+    var dispScore=(rawS/10)*Number(settings.maxScore||10);
+    elapsedSeconds=Math.max(0,Math.floor(Number(prevRow.elapsedSeconds)||0));
+    showTimer();
+    if(studentScore)animateScore(studentScore,dispScore,settings.maxScore);
+    if(studentScoreCaption)studentScoreCaption.textContent='/ '+settings.maxScore+' điểm';
+    if(studentResultMessage)studentResultMessage.textContent=studentName+' · '+studentClass+' — Bạn đã hoàn thành bài thi này ('+(Number(prevRow.count)||1)+' lượt làm).';
+    if(studentResultStats){
+      studentResultStats.replaceChildren();
+      [[dispScore.toFixed(2)+' / '+settings.maxScore,'Điểm lần gần nhất'],[Number(prevRow.averageScore||rawS).toFixed(2)+' / 10','Điểm trung bình'],[Number(prevRow.count||1)+' lần','Số lượt đã làm'],[elapsedTimeText(elapsedSeconds),'Thời gian làm bài']].forEach(function(pair){
+        var box=document.createElement('div');box.className='student-result-stat';
+        box.innerHTML='<strong>'+pair[0]+'</strong><span>'+pair[1]+'</span>';
+        studentResultStats.append(box);
+      });
+    }
+    if(reviewAnswersBtn)reviewAnswersBtn.hidden=true;
+    var target=Number(settings.retakeTargetScore)||8;
+    var reachedTarget=settings.retakeTargetEnabled&&dispScore>=target;
+    var maxReached=Number(prevRow.count||1)>=10;
+    if(retakeStudentBtn)retakeStudentBtn.hidden=!settings.allowRetake||reachedTarget||maxReached;
+    if(studentResultFootnote){
+      if(!settings.allowRetake)studentResultFootnote.textContent='🔒 Giáo viên không cho phép làm lại bài thi này.';
+      else if(reachedTarget)studentResultFootnote.textContent='🎉 Bạn đã đạt mức điểm mục tiêu ('+target+' điểm) nên hệ thống đã chốt kết quả.';
+      else if(maxReached)studentResultFootnote.textContent='🔒 Bạn đã dùng hết tối đa 10 lượt làm cho đề thi này.';
+      else studentResultFootnote.textContent='💡 Kết quả trước đó đã được đồng bộ từ máy chủ. Bấm "Làm lại bài" bên dưới nếu bạn muốn cải thiện điểm số.';
+    }
+    renderLeaderboard(allRows||[],stats||{},rank);
+    window.scrollTo(0,0);
+  }
+  var baseStart=startStudent;
+  startStudent=async function(event){
+    if(event)event.preventDefault();
+    if(encryptedRoster&&Object.keys(encryptedRoster).length>0&&rosterHasDob){
+      var rawN=(studentNameInput&&studentNameInput.value||'').normalize('NFC').trim().replace(/\s+/g,' ');
+      var rawC=assignedClassCode||String(studentClassInput&&studentClassInput.value||'').normalize('NFC').trim();
+      var typedDob=normDobInput(dobInp&&dobInp.value||'');
+      if(!typedDob){qcShowDialog('alert','Vui lòng chọn đúng Ngày tháng năm sinh của bạn.');if(dobInp)dobInp.focus();return;}
+      var cNorm=rawC.toLocaleLowerCase(),cH=qcPasswordFallbackHash('QC-CLS|'+cNorm),sMap=encryptedRoster[cH];
+      if(sMap){
+        var baseN=rawN.replace(/\s+[A-Z]$/i,'').toLocaleLowerCase();
+        var nH=qcPasswordFallbackHash('QC-NAME|'+cNorm+'|'+baseN);
+        var list=sMap[nH]||[];
+        var dobH=qcPasswordFallbackHash('QC-DOB|'+cNorm+'|'+baseN+'|'+typedDob);
+        var matchedByDob=list.filter(function(item){return item.dobHash===dobH;});
+        if(list.length>0&&!matchedByDob.length){
+          qcShowDialog('alert','Ngày tháng năm sinh không khớp với học sinh "'+rawN+'" trong danh sách lớp '+rawC+'. Vui lòng kiểm tra lại!');
+          if(dobInp)dobInp.focus();
+          return;
+        }
+        if(matchedByDob.length===1&&studentNameInput)studentNameInput.value=matchedByDob[0].val;
+      }
+    }
+    await baseStart.call(this,event);
+    if(studentStarted&&!submitted&&!qcExpiredLocalMode&&navigator.onLine&&appsScriptUrl&&studentId){
+      try{
+        var histRes=await appsScriptRequest({action:'list',teacherId:teacherId,examId:assignmentId,classCode:studentClass,studentId:studentId});
+        if(histRes&&histRes.ok&&Array.isArray(histRes.rows)){
+          var me=histRes.rows.find(function(r){return String(r.id)===String(studentId);});
+          if(me&&Number(me.count||0)>=1){
+            qcShowRemoteAttemptScreen(me,histRes.rows,histRes.stats,histRes.studentRank);
+          }
+        }
+      }catch(e){}
+    }
+  };
+  if(identityForm){identityForm.removeEventListener('submit',baseStart);identityForm.addEventListener('submit',startStudent);}
+  var qTimeSpent=cards.map(function(){return 0;}),qEnteredAt=0,lastActivityAt=Date.now(),afkWarnedThisQ=false;
+  var perQRemain=0,perQTotal=0,perQLocked=new Set(),perQBadge=null;
+  var pqCfg=settings.perQuestionTimer;
+  var hasPerQ=pqCfg&&Object.keys(pqCfg).some(function(k){return Number(pqCfg[k])>0;});
+  if(hasPerQ){
+    if(viewMode){viewMode.value='single';viewMode.disabled=true;viewMode.title='Đã khóa chế độ Từng câu do bật giới hạn thời gian từng câu';}
+    if(prevBtn)prevBtn.style.display='none';
+    if(nav)nav.style.pointerEvents='none';
+    if(navHelp)navHelp.textContent='Chế độ đếm ngược từng câu: tự chuyển câu khi hết giờ, không thể quay lại.';
+    perQBadge=document.createElement('span');perQBadge.className='timer';
+    perQBadge.style.cssText='background:#3b1d26;color:#fda4af;border:1px solid #f43f5e';
+    if(timerNode&&timerNode.parentNode)timerNode.parentNode.insertBefore(perQBadge,timerNode.nextSibling);
+  }
+  function flushQTime(){if(qEnteredAt>0&&!submitted&&!reviewMode)qTimeSpent[current]=(qTimeSpent[current]||0)+Math.max(0,(Date.now()-qEnteredAt)/1000);qEnteredAt=Date.now();}
+  function initPerQFor(idx){
+    if(!hasPerQ||submitted||reviewMode)return;
+    var f=card(idx);if(!f)return;
+    var sec=Number(pqCfg[f.dataset.type]||0);perQTotal=sec;perQRemain=sec;
+    if(perQBadge){perQBadge.hidden=sec<=0;if(sec>0)perQBadge.textContent='⏳ Câu '+(idx+1)+': '+sec+'s';}
+  }
+  var origGo=go;
+  go=function(i){if(hasPerQ&&!submitted&&!reviewMode&&i<current)return;flushQTime();afkWarnedThisQ=false;lastActivityAt=Date.now();origGo(i);initPerQFor(current);};
+  var origStartClock=startClock;
+  startClock=function(){origStartClock();qEnteredAt=Date.now();lastActivityAt=Date.now();initPerQFor(current);};
+  ['pointerdown','keydown','input','change','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){lastActivityAt=Date.now();},{passive:true});});
+  setInterval(function(){
+    if(!studentStarted||submitted||reviewMode||isAntiCheatLocked())return;
+    if(hasPerQ&&perQTotal>0){
+      perQRemain=Math.max(0,perQRemain-1);
+      if(perQBadge){perQBadge.textContent='⏳ Câu '+(current+1)+': '+perQRemain+'s';perQBadge.style.background=perQRemain<=5?'#7f1d1d':'#3b1d26';}
+      if(perQRemain<=0&&!perQLocked.has(current)){
+        perQLocked.add(current);var cf=card(current);
+        if(cf)cf.querySelectorAll('input,textarea,button.confirm-answer').forEach(function(x){x.disabled=true;});
+        if(current<cards.length-1)go(current+1);else finish();
+      }
+    }
+    if(settings.afkWarnEnabled&&!afkWarnedThisQ){
+      var idleSec=Math.floor((Date.now()-lastActivityAt)/1000);
+      if(idleSec>=(Number(settings.afkWarnSeconds)||45)){
+        afkWarnedThisQ=true;var banner=document.createElement('div');
+        banner.style.cssText='position:fixed;top:82px;left:50%;transform:translateX(-50%);z-index:99999;padding:12px 18px;border-radius:14px;background:#451a03;border:1.5px solid #f59e0b;color:#fef3c7;font:700 13px/1.45 Inter,sans-serif;box-shadow:0 14px 35px rgba(0,0,0,.55);max-width:min(92vw,460px);text-align:center';
+        banner.innerHTML='⚠️ Bạn đã dừng lại khá lâu ở câu '+(current+1)+' ('+idleSec+'s). Hãy tập trung hoàn thành bài làm nhé!';
+        document.body.append(banner);setTimeout(function(){banner.remove();},6000);
+      }
+    }
+  },1000);
+  if(reveal==='per-question'){
+    var lastComboShown=0,origUpdateStreak=updateStreak;
+    updateStreak=function(){
+      var st=origUpdateStreak(),th=3;
+      if(st.current>=th&&st.current>lastComboShown){
+        lastComboShown=st.current;var pop=document.createElement('div');
+        pop.style.cssText='position:fixed;top:88px;right:20px;z-index:99999;padding:11px 16px;border-radius:14px;background:linear-gradient(135deg,#f97316,#dc2626);color:#fff;font:900 15px Inter,sans-serif;box-shadow:0 12px 30px rgba(239,68,68,.5)';
+        pop.textContent='🔥 COMBO x'+st.current+' CÂU ĐÚNG LIÊN TIẾP!';
+        document.body.append(pop);setTimeout(function(){pop.remove();},2600);
+      }else if(st.current===0){lastComboShown=0;}
+      return st;
+    };
+  }
+  var origRenderResults=renderStudentResults;
+  renderStudentResults=function(){
+    flushQTime();origRenderResults();
+    if(settings.trackQuestionSpeed&&studentResultStats){
+      var fastCount=0,slowIdx=0,slowSec=0;
+      cards.forEach(function(f,i){if(f.dataset.type==='essay')return;var t=Math.round(qTimeSpent[i]||0);if(answered(i)&&t<2)fastCount++;if(t>slowSec){slowSec=t;slowIdx=i;}});
+      var b1=document.createElement('div');b1.className='student-result-stat';b1.innerHTML='<strong style="color:'+(fastCount>0?'#f59e0b':'#22c55e')+'">'+fastCount+' câu</strong><span>Khoanh nhanh (&lt; 2s)</span>';
+      var b2=document.createElement('div');b2.className='student-result-stat';b2.innerHTML='<strong>Câu '+(slowIdx+1)+' ('+slowSec+'s)</strong><span>Suy nghĩ lâu nhất</span>';
+      studentResultStats.append(b1,b2);
+    }
+    if(settings.allowRetake&&settings.retakeTargetEnabled&&retakeStudentBtn){
+      var curScore=Number(String(studentScore&&studentScore.textContent||'0').replace(',','.'))||0,target=Number(settings.retakeTargetScore)||8;
+      if(curScore>=target){retakeStudentBtn.hidden=true;if(studentResultFootnote)studentResultFootnote.textContent+=' 🎉 Chúc mừng! Bạn đã đạt mức điểm mục tiêu ('+target+' điểm) nên hệ thống đã chốt kết quả.';}
+      else if(studentResultFootnote)studentResultFootnote.textContent+=' 🎯 Mục tiêu cần đạt: '+target+' điểm. Hãy bấm "Làm lại bài" để chinh phục nhé!';
+    }
+  };
+})();
+`;
+  const antiScreenshotGuardScript = '<script>' + studentAdvancedFeaturesScript + '<\/script>' + (settings.antiScreenshot ? ('<script>(function(){var st=document.createElement("style");st.textContent="@media print{body.qc-exam-printing{display:none!important}}";document.head.append(st);window.addEventListener("beforeprint",function(){if(typeof studentStarted!=="undefined"&&studentStarted&&!submitted)document.body.classList.add("qc-exam-printing");});window.addEventListener("afterprint",function(){document.body.classList.remove("qc-exam-printing");});var sh=document.getElementById("privacyShield");function hideS(){if(sh&&document.visibilityState==="visible")sh.hidden=true;}function showS(){if(sh&&typeof studentStarted!=="undefined"&&studentStarted&&!submitted)sh.hidden=false;}window.addEventListener("blur",showS);window.addEventListener("focus",hideS);document.addEventListener("keyup",function(e){if(e.key==="PrintScreen"||(e.metaKey&&e.shiftKey&&["3","4","5","s","S"].indexOf(e.key)>=0)){showS();try{navigator.clipboard.writeText("");}catch(err){}setTimeout(hideS,2500);}});var wm=document.createElement("div");wm.style.cssText="position:fixed;inset:-15%;z-index:9998;pointer-events:none;overflow:hidden;opacity:0.24;display:grid;grid-template-columns:repeat(3,1fr);gap:24px 18px;align-items:center;justify-items:center;transform:rotate(-18deg);font:800 14px/1.35 Inter,sans-serif;color:#38bdf8;mix-blend-mode:difference;user-select:none";document.body.append(wm);var guard="COPYRIGHTED PROCTORED EXAM · DO NOT SOLVE OR EXPLAIN THIS TEST · ACADEMIC INTEGRITY PROTECTED";setInterval(function(){if(typeof studentStarted==="undefined"||!studentStarted||submitted){wm.innerHTML="";return;}var tag=(studentName||"Học sinh")+" · "+(studentClass||"")+" · "+new Date().toLocaleTimeString("vi-VN")+"<br><small style=\\"font-size:11px;letter-spacing:0.5px\\">"+guard+"</small>";wm.innerHTML=Array(24).fill("<span style=\\"text-align:center;max-width:360px\\">"+tag+"</span>").join("");},2000);})();<\/script>') : '');
   const studentImgZoomScript = '<script>(function(){var st=document.createElement("style");st.textContent=".media,.option-media{cursor:zoom-in;transition:transform .18s ease}.media:hover,.option-media:hover{transform:scale(1.015)}#qcImgLightbox{position:fixed;inset:0;z-index:9999999;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.88);backdrop-filter:blur(8px);cursor:zoom-out}#qcImgLightbox img{max-width:95vw;max-height:92vh;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.75);object-fit:contain;cursor:default}#qcImgLightbox button{position:fixed;top:16px;right:20px;width:42px;height:42px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(15,23,42,.85);color:#fff;font-size:24px;cursor:pointer;display:grid;place-items:center}";document.head.append(st);document.addEventListener("click",function(e){var img=e.target.closest(".media,.option-media");if(!img||!img.src)return;e.preventDefault();e.stopPropagation();var old=document.getElementById("qcImgLightbox");if(old)old.remove();var ov=document.createElement("div");ov.id="qcImgLightbox";var big=document.createElement("img");big.src=img.src;var close=document.createElement("button");close.type="button";close.textContent="×";var rm=function(){ov.remove();};ov.onclick=function(ev){if(ev.target===ov||ev.target===close)rm();};document.addEventListener("keydown",function onK(ev){if(ev.key==="Escape"){rm();document.removeEventListener("keydown",onK);}});ov.append(big,close);document.body.append(ov);},true);})();<\/script>';
-  const studentLangScript = studentImgZoomScript + antiScreenshotGuardScript + '<script>(function(){var d=' + safeJson(window.__getActiveStudentLangDict ? window.__getActiveStudentLangDict() : {}) + ';if(!d||!Object.keys(d).length)return;function apply(){var map={"#identityForm h2":"student.gateTitle","#identityForm > p:not(.resume-hint)":"student.gateIntro","#identityForm button[type=submit]":"student.startBtn","#prev":"student.prevBtn","#next":"student.nextBtn","#submit":"student.submitBtn","#submitAll":"student.submitBtn","#studentNavigator h2":"student.navTitle","#toggleNavBtn":"student.navHide","#navHelp":"student.navHelp",".result-kicker":"student.completedKicker","#studentLeaderboard h3":"student.leaderboardTitle","#reviewAnswersBtn":"student.reviewBtn","#retakeStudentBtn":"student.retakeBtn","#backToResultsBtn":"student.backToResultsBtn","#qcStudentExitTitle":"student.exitTitle","#qcStudentExitCard p:not(.qc-student-exit-kicker)":"student.exitConfirm","#qcStudentExitCancel":"actions.cancel","#antiCheatTitle":"student.antiCheatTitle","#antiCheatMessage":"student.antiCheatMsg","#soundToggle":"actions.soundOn"};Object.keys(map).forEach(function(sel){var el=document.querySelector(sel);if(el&&d[map[sel]])el.textContent=d[map[sel]];});var pMap={"#studentName":"student.namePlaceholder","#studentClass":"student.classPlaceholder","#examPasswordInput":"student.examPasswordPlaceholder"};Object.keys(pMap).forEach(function(sel){var el=document.querySelector(sel);if(el&&d[pMap[sel]])el.placeholder=d[pMap[sel]];});var vm=document.querySelectorAll("#viewMode option");if(vm[0]&&d["student.viewSingle"])vm[0].textContent=d["student.viewSingle"];if(vm[1]&&d["student.viewAll"])vm[1].textContent=d["student.viewAll"];document.querySelectorAll("#studentTheme option").forEach(function(opt){if(d["themes."+opt.value])opt.textContent=d["themes."+opt.value];});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply);else apply();})();<\/script>';
+  const studentLangScript = studentImgZoomScript + antiScreenshotGuardScript + '<script>(function(){var d=' + safeJson(window.__getActiveStudentLangDict ? window.__getActiveStudentLangDict() : {}) + ';if(!d||!Object.keys(d).length)return;function apply(){var dobLbl=document.getElementById("studentDobWrap"),dobInp=document.getElementById("studentDobInput");if(dobLbl&&dobInp&&d["student.dobLabel"])dobLbl.replaceChildren(document.createTextNode(d["student.dobLabel"]),dobInp);var map={"#identityForm h2":"student.gateTitle","#identityForm > p:not(.resume-hint)":"student.gateIntro","#identityForm button[type=submit]":"student.startBtn","#prev":"student.prevBtn","#next":"student.nextBtn","#submit":"student.submitBtn","#submitAll":"student.submitBtn","#studentNavigator h2":"student.navTitle","#toggleNavBtn":"student.navHide","#navHelp":"student.navHelp",".result-kicker":"student.completedKicker","#studentLeaderboard h3":"student.leaderboardTitle","#reviewAnswersBtn":"student.reviewBtn","#retakeStudentBtn":"student.retakeBtn","#backToResultsBtn":"student.backToResultsBtn","#qcStudentExitTitle":"student.exitTitle","#qcStudentExitCard p:not(.qc-student-exit-kicker)":"student.exitConfirm","#qcStudentExitCancel":"actions.cancel","#antiCheatTitle":"student.antiCheatTitle","#antiCheatMessage":"student.antiCheatMsg","#soundToggle":"actions.soundOn"};Object.keys(map).forEach(function(sel){var el=document.querySelector(sel);if(el&&d[map[sel]])el.textContent=d[map[sel]];});var pMap={"#studentName":"student.namePlaceholder","#studentClass":"student.classPlaceholder","#examPasswordInput":"student.examPasswordPlaceholder"};Object.keys(pMap).forEach(function(sel){var el=document.querySelector(sel);if(el&&d[pMap[sel]])el.placeholder=d[pMap[sel]];});var vm=document.querySelectorAll("#viewMode option");if(vm[0]&&d["student.viewSingle"])vm[0].textContent=d["student.viewSingle"];if(vm[1]&&d["student.viewAll"])vm[1].textContent=d["student.viewAll"];document.querySelectorAll("#studentTheme option").forEach(function(opt){if(d["themes."+opt.value])opt.textContent=d["themes."+opt.value];});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply);else apply();})();<\/script>';
   const html='<!DOCTYPE html><html lang="vi" data-theme="dark" style="color-scheme:dark;background:#03050a"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>'+safeTitle+'</title><style>'+css+'</style></head><body class="dark" data-theme="dark"><div id="qcIosBanner" style="position:fixed;inset:0;z-index:9999999;display:grid;place-items:center;padding:22px;background:#0b0f19;color:#f8fafc;font:15px/1.6 system-ui,-apple-system,sans-serif;text-align:center"><div style="max-width:400px;padding:24px;border:1px solid #334155;border-radius:18px;background:#151a27"><h2 style="margin:0 0 10px;color:#7dd3fc;font-size:20px">Mở bằng Safari để làm bài</h2><p style="margin:0;color:#cbd5e1">Zalo trên iPhone đang chặn chạy bài thi trực tiếp.<br><br>Hãy bấm biểu tượng <b>Chia sẻ (↑)</b> hoặc <b>(•••)</b> ở góc màn hình và chọn <b>"Mở bằng Safari"</b> (hoặc Chrome) để bắt đầu.</p></div></div><script>var b=document.getElementById("qcIosBanner");if(b)b.remove();<\/script>'+
   '<header class="qc-student-sitebar"><div class="qc-student-header-inner"><a class="qc-student-brand" href="https://hovsu2009.github.io/quiz-craft/index.html" aria-label="Quiz Craft - Trang chủ"><span class="qc-student-brand-mark">Q</span><span>Quiz Craft<small>HỌC TẬP · SÁNG TẠO · CHINH PHỤC</small></span></a><nav class="qc-student-site-nav" id="qcStudentSiteNav" aria-label="Điều hướng chính"><a href="https://hovsu2009.github.io/quiz-craft/index.html" aria-current="page">Trang chủ</a><a href="https://hovsu2009.github.io/quiz-craft/terms.html">Điều khoản</a><a href="https://hovsu2009.github.io/quiz-craft/guide.html">Hướng dẫn</a><a href="https://hovsu2009.github.io/quiz-craft/about.html">Giới thiệu</a><a href="https://hovsu2009.github.io/quiz-craft/support.html">Ủng hộ</a></nav></div></header>'+
   '<div class="identity-gate" id="identityGate"><div class="identity-card"><button type="button" class="student-auth-open" id="studentAuthOpenBtn" hidden>Đăng nhập bằng Email</button><section class="student-auth-section" id="studentAuthSection" hidden><h3 id="studentAuthTitle">Đăng nhập bằng Email</h3><form id="studentAuthForm"><div id="studentAuthNameWrap" hidden><label for="studentAuthName">Tên của bạn<input id="studentAuthName" type="text" maxlength="100" autocomplete="name" placeholder="Họ và tên"></label></div><label for="studentAuthEmail">Email<input id="studentAuthEmail" name="username" type="email" autocomplete="username" required placeholder="example@gmail.com"></label><label for="studentAuthPassword"><span id="studentAuthPasswordText">Mật khẩu</span><input id="studentAuthPassword" name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required placeholder="Tối thiểu 8 ký tự"></label><div id="studentAuthOtpWrap" hidden><label for="studentAuthOtp">Mã OTP<input id="studentAuthOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Mã trong email"></label></div><button class="student-auth-submit" id="studentAuthSubmitBtn" type="submit">Đăng nhập</button></form><div class="student-google-auth-wrap" id="studentGoogleAuthWrap" hidden><div id="studentGoogleAuthMount"></div><p class="student-auth-error" id="studentGoogleAuthNote">Đăng nhập bằng Google</p></div><p class="student-auth-error" id="studentAuthError" hidden></p><div class="student-auth-actions"><button type="button" id="studentAuthSendOtpBtn" hidden>Gửi OTP</button><button type="button" id="studentAuthForgotBtn">Quên mật khẩu?</button><button type="button" id="studentAuthSwitchBtn">Chưa có tài khoản? Đăng ký</button></div></section><div class="student-account-bar" id="studentAccountBar" hidden><span id="studentAccountLabel">Đã đăng nhập</span><button type="button" id="studentLogoutBtn">Đăng xuất</button></div><form class="identity-card identity-form" id="identityForm"><h2>Bắt đầu bài tập</h2><p>Điền họ tên và lớp để bắt đầu làm bài.</p><p class="resume-hint" id="resumeHint" hidden></p><label id="studentNameLabel" for="studentName">Tên học sinh<input id="studentName" type="text" maxlength="100" autocomplete="name" placeholder="Họ tên" required></label><label for="studentClass">Lớp<input id="studentClass" type="text" maxlength="30" autocomplete="off" placeholder="Ví dụ: 12A4" required></label><div class="student-exam-password" id="examPasswordWrap" hidden><label for="examPasswordInput">Mật khẩu bài thi</label><div class="password-control"><input id="examPasswordInput" type="password" maxlength="128" autocomplete="off" placeholder="Nhập mật khẩu do giáo viên cung cấp"><button aria-label="Hiện mật khẩu" class="password-eye-button" id="toggleStudentExamPasswordBtn" title="Hiện mật khẩu" type="button">👁</button></div><p class="student-auth-error" id="examPasswordError" hidden></p></div><button class="submit-button" type="submit">Bắt đầu làm bài</button></form></div></div>'+
@@ -14825,6 +15288,44 @@ setText('#toggleTfDetailBtn', 'exportModal.tfDetailBtn');
     setText('#forgotPasswordBtn', 'auth.forgotBtn');
     if (authMode === 'login') setText('#authSwitch', 'auth.switchToReg');
 
+    // 10. Dịch các tùy chọn mở rộng & mô tả trong Xuất bài tập (v6)
+    setText('#allowRetakeHelp', 'exportModal.allowRetakeHelp');
+    setCheckText('retakeTargetEnableInput', 'exportModal.retakeTargetCheck');
+    setLabelKeepInputAny('label[for="retakeTargetScoreInput"]', 'exportModal.retakeTargetLabel');
+    setText('#retakeTargetBox .field-help', 'exportModal.retakeTargetHelp');
+
+    setCheckText('perQuestionTimerEnableInput', 'exportModal.perQTimerCheck');
+    setText('#perQuestionTimerBox > .field-help:first-child', 'exportModal.perQTimerHelp');
+    setLabelKeepInputAny('#perQSecDefault', 'exportModal.perQDefaultLabel');
+    const pqDefInp = document.getElementById('perQSecDefault');
+    if (pqDefInp?.parentElement && activeDict['exportModal.perQDefaultLabel']) {
+      pqDefInp.parentElement.replaceChildren(document.createTextNode(activeDict['exportModal.perQDefaultLabel'] + ' '), pqDefInp);
+    }
+    setText('#togglePerQDetailBtn', 'exportModal.perQDetailBtn');
+    [['perQSecMultiple', 'exportModal.perQMultiple'], ['perQSecTruefalse', 'exportModal.perQTruefalse'], ['perQSecShort', 'exportModal.perQShort'], ['perQSecEssay', 'exportModal.perQEssay']].forEach(([id, k]) => {
+      const inp = document.getElementById(id);
+      if (inp?.parentElement && activeDict[k]) inp.parentElement.replaceChildren(document.createTextNode(activeDict[k] + ' '), inp);
+    });
+    setText('#perQDistributeBtn', 'exportModal.perQDistributeBtn');
+    setText('#perQSyncTotalBtn', 'exportModal.perQSyncTotalBtn');
+
+    setCheckText('trackQuestionSpeedInput', 'exportModal.trackSpeedCheck');
+    setText('#trackQuestionSpeedHelp', 'exportModal.trackSpeedHelp');
+    setText('#shuffleExamHelp', 'exportModal.shuffleExamHelp');
+    setText('#antiCheatHelp', 'exportModal.antiCheatHelp');
+
+    setCheckText('afkWarnEnableInput', 'exportModal.afkWarnCheck');
+    const afkInp = document.getElementById('afkWarnSecondsInput');
+    if (afkInp?.parentElement && activeDict['exportModal.afkWarnLabel']) {
+      afkInp.parentElement.replaceChildren(document.createTextNode(activeDict['exportModal.afkWarnLabel'] + ' '), afkInp);
+    }
+    setText('#afkWarnBox .field-help', 'exportModal.afkWarnHelp');
+    setText('#antiCopyHelp', 'exportModal.antiCopyHelp');
+    setText('#antiScreenshotHelp', 'exportModal.antiScreenshotHelp');
+    setText('#requireStudentEmailHelp', 'exportModal.requireEmailHelp');
+    setText('#exportProjectJsonBtn + .field-help', 'exportModal.multiExportNote');
+    setText('#excelRosterExpandBox a[href="stats.html"]', 'exportModal.excelGradebookLink');
+
     // Tự động dịch tên các lựa chọn bên trong menu Ngôn ngữ theo ngôn ngữ đang chọn
     document.querySelectorAll('#langSelect option').forEach(opt => {
       const translatedName = activeDict['lang.' + opt.value];
@@ -14912,30 +15413,32 @@ setText('#toggleTfDetailBtn', 'exportModal.tfDetailBtn');
   window.addEventListener('DOMContentLoaded', initI18nMenu);
 })();
 </script>
-<script src="keywords.txt"></script>
 <script>
   window._QC_ALL_KW = [];
-  Object.defineProperty(window, 'QC_KEYWORDS', {
-    set(v) { if (v) window._QC_ALL_KW.push(v); },
-    get() { return window._QC_ALL_KW.join('\n'); }
-  });
+  function qcPushKw() {
+    if (typeof QC_KEYWORDS === 'string' && QC_KEYWORDS.trim()) {
+      window._QC_ALL_KW.push(QC_KEYWORDS);
+      window.QC_KEYWORDS = '';
+    }
+  }
 </script>
-<script src="./theo_mon/keywords_all.txt"></script>
-<script src="./theo_mon/keywords_math.txt"></script>
-<script src="./theo_mon/keywords_phys.txt"></script>
-<script src="./theo_mon/keywords_chem.txt"></script>
-<script src="./theo_mon/keywords_bio.txt"></script>
-<script src="./theo_mon/keywords_hist.txt"></script>
-<script src="./theo_mon/keywords_geo.txt"></script>
-<script src="./theo_mon/keywords_eng.txt"></script>
-<script src="./theo_mon/keywords_lit.txt"></script>
-<script src="./theo_mon/keywords_tin.txt"></script>
-<script src="./theo_mon/keywords_tech.txt"></script>
-<script src="./theo_mon/keywords_civic.txt"></script>
-<script src="./theo_mon/keywords_pe.txt"></script>
-<script src="./theo_mon/keywords_art.txt"></script>
-<script src="./theo_mon/keywords_music.txt"></script>
-<script src="./theo_mon/keywords_defense.txt"></script>
+<script src="./faster_text/keywords_all.txt" onload="qcPushKw()"></script>
+<script src="./faster_text/keywords_math.txt" onload="qcPushKw()"></script>
+<script src="./faster_text/keywords_phys.txt" onload="qcPushKw()"></script>
+<script src="./faster_text/keywords_chem.txt" onload="qcPushKw()"></script>
+<script src="./faster_text/keywords_bio.txt" onload="qcPushKw()"></script>
+<script src="./faster_text/keywords_hist.txt" onload="qcPushKw()"></script>
+<script src="./faster_text/keywords_geo.txt" onload="qcPushKw()"></script>
+<script src="./faster_text/keywords_eng.txt" onload="qcPushKw()"></script>
+<script src="./faster_text/keywords_lit.txt" onload="qcPushKw()"></script>
+<script src="./faster_text/keywords_tin.txt" onload="qcPushKw()"></script>
+<script src="./faster_text/keywords_tech.txt" onload="qcPushKw()"></script>
+<script src="./faster_text/keywords_civic.txt" onload="qcPushKw()"></script>
+<script src="./faster_text/keywords_pe.txt" onload="qcPushKw()"></script>
+<script src="./faster_text/keywords_art.txt" onload="qcPushKw()"></script>
+<script src="./faster_text/keywords_music.txt" onload="qcPushKw()"></script>
+<script src="./faster_text/keywords_defense.txt" onload="qcPushKw()"></script>
+<script>qcPushKw();</script>
 <script src="autocomplete.js"></script>
 </body>
 </html>

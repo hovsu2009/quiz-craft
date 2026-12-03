@@ -490,3 +490,34 @@ auth.emailLabel = 电子邮箱
 auth.passwordLabel = 密码
 auth.forgotBtn = 忘记密码？
 auth.switchToReg = 还没有账号？立即注册
+# ==========================================
+# 新增功能 (v6 - 导出选项与出生日期验证)
+# ==========================================
+exportModal.allowRetakeHelp = 学生提交后可点击“重新作答”进行多次练习（系统最多记录每人每卷 10 次作答）。
+exportModal.retakeTargetCheck = 允许重考直至达到目标分数
+exportModal.retakeTargetLabel = 锁定成绩的目标分数（例如：8.0）
+exportModal.retakeTargetHelp = 未达到此分数时仍显示“重新作答”按钮；一旦达到或超过该分数，系统将自动锁定最终成绩。
+exportModal.perQTimerCheck = 限制每道题的作答时间
+exportModal.perQTimerHelp = 默认 0 秒（不单独限时）。设置大于 0 秒时，考试自动锁定为“单题模式”；单题倒计时结束将自动锁定答案并跳至下一题，不可返回修改。
+exportModal.perQDefaultLabel = 通用秒数 / 题
+exportModal.perQDetailBtn = 按题型设置 ▾
+exportModal.perQMultiple = 选择题 (秒)
+exportModal.perQTruefalse = 判断题 (秒)
+exportModal.perQShort = 简答题 (秒)
+exportModal.perQEssay = 论述题 (秒)
+exportModal.perQDistributeBtn = ➗ 按总时长平均分配
+exportModal.perQSyncTotalBtn = 🔄 同步更新总时长
+exportModal.trackSpeedCheck = 记录作答速度并检测盲猜
+exportModal.trackSpeedHelp = 后台静默记录每道题的停留秒数。交卷后将额外显示“极速作答（< 2秒）”题数及耗时最长的题目。
+exportModal.shuffleExamHelp = 学生打开试卷时，自动打乱题目顺序及 A、B、C、D 选项排列。
+exportModal.antiCheatHelp = 开启后前 3 次切屏将分别触发 10秒、30秒、60秒 临时锁定；第 4 次违规将强制重新登录并重考。
+exportModal.afkWarnCheck = 单题停留过久提醒（防 AI 搜题）
+exportModal.afkWarnLabel = 单题最大静止时间（秒）
+exportModal.afkWarnHelp = 若学生在单题上超过设定秒数无任何操作，系统将弹出专注提醒（仅温和提示，不锁定试卷）。
+exportModal.antiCopyHelp = 禁用全卷文本选中、鼠标右键及复制快捷键（Ctrl+C）。
+exportModal.antiScreenshotHelp = 离开窗口或按下截屏键时自动黑屏遮挡、禁止打印、覆盖学生姓名/班级水印并插入防 AI 代答提示。注：无法完全阻止外部设备拍照，水印可能略微降低阅读对比度。
+exportModal.requireEmailHelp = 强制学生使用已验证的邮箱账号登录后方可答题并永久保存成绩记录。
+exportModal.multiExportNote = 开启多卷选择时，将把所有选中试卷导出为一个 JSON 文件（projects 数组）；关闭时仅导出当前项目。JSON 保留题目、答案及媒体文件。
+exportModal.excelGradebookLink = 📊 Excel 成绩册 ↗
+exportModal.excelImportLink = 📥 在成绩册中导入 Excel 班级名单 ↗
+student.dobLabel = 出生日期（名单身份验证）

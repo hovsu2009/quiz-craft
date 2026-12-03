@@ -490,3 +490,34 @@ auth.emailLabel = メールアドレス
 auth.passwordLabel = パスワード
 auth.forgotBtn = パスワードをお忘れですか？
 auth.switchToReg = アカウントをお持ちでないですか？新規登録
+# ==========================================
+# 新機能追加 (v6 - 出力オプション・生年月日認証)
+# ==========================================
+exportModal.allowRetakeHelp = 提出後に「再挑戦」ボタンから何度でも練習できます（生徒1人・1テストにつき最大10回まで保存）。
+exportModal.retakeTargetCheck = 目標点数に達するまで再挑戦を許可
+exportModal.retakeTargetLabel = 結果を確定する目標点数（例：8.0）
+exportModal.retakeTargetHelp = この点数未満の場合は再挑戦ボタンが表示されます。目標点数以上に達すると自動的に成績が確定します。
+exportModal.perQTimerCheck = 1問ごとの制限時間を設定
+exportModal.perQTimerHelp = 初期値は0秒（個別制限なし）。0秒より大きく設定すると「1問ずつ表示」に固定され、時間切れになると自動的に解答を確定して次の問題へ進み、戻れなくなります。
+exportModal.perQDefaultLabel = 共通秒数 / 問
+exportModal.perQDetailBtn = 問題形式別の詳細 ▾
+exportModal.perQMultiple = 選択問題 (秒)
+exportModal.perQTruefalse = 正誤問題 (秒)
+exportModal.perQShort = 短答問題 (秒)
+exportModal.perQEssay = 記述問題 (秒)
+exportModal.perQDistributeBtn = ➗ 合計時間から均等配分
+exportModal.perQSyncTotalBtn = 🔄 合計試験時間を更新
+exportModal.trackSpeedCheck = 解答速度の計測と勘頼み（即答）の検出
+exportModal.trackSpeedHelp = 各問題での滞在秒数を記録し、提出後に「2秒未満の超高速解答数」と「最も長く考えた問題」を表示します。
+exportModal.shuffleExamHelp = テスト開始時に問題順と選択肢（A・B・C・D）の並びを生徒ごとに自動でシャッフルします。
+exportModal.antiCheatHelp = 有効にすると、タブ移動などの違反3回までは順に10秒・30秒・60秒の一時ロックがかかり、4回目で再ログインとやり直しになります。
+exportModal.afkWarnCheck = 1問での長時間放置を警告（AI検索対策）
+exportModal.afkWarnLabel = 1問あたりの最大無操作時間（秒）
+exportModal.afkWarnHelp = 設定秒数を超えて操作がない場合、集中を促す通知を表示します（注意喚起のみでロックはされません）。
+exportModal.antiCopyHelp = テスト全体でテキスト選択、右クリック、コピー操作（Ctrl+C）を制限します。
+exportModal.antiScreenshotHelp = ウィンドウ離脱やスクリーンショットキー押下時の黒塗り保護、印刷禁止、氏名・クラスの透かし表示、AI解答防止プロンプトを有効にします。※外部カメラでの撮影は完全に防げず、透かしによりコントラストがわずかに下がる場合があります。
+exportModal.requireEmailHelp = メール認証済みアカウントでのログインを必須とし、成績履歴を永続的に保存します。
+exportModal.multiExportNote = 複数選択がオンの場合、選択したすべてのテストを1つのJSON（projects配列）に出力します。オフの場合は現在のプロジェクトのみ出力します。
+exportModal.excelGradebookLink = 📊 Excel成績表 ↗
+exportModal.excelImportLink = 📥 成績表でExcelクラス名簿を取り込む ↗
+student.dobLabel = 生年月日（名簿本人確認）

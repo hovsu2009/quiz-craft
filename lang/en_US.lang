@@ -490,3 +490,34 @@ auth.emailLabel = Email
 auth.passwordLabel = Password
 auth.forgotBtn = Forgot password?
 auth.switchToReg = Don't have an account? Sign up
+# ==========================================
+# New Features (v6 - Export Options & DOB Verification)
+# ==========================================
+exportModal.allowRetakeHelp = Students can click "Retake Exam" after submitting to practice multiple times (up to 10 attempts per student per exam).
+exportModal.retakeTargetCheck = Allow retakes until target score is reached
+exportModal.retakeTargetLabel = Target score to lock result (e.g., 8.0)
+exportModal.retakeTargetHelp = If below this score, the Retake button remains available. Once reached or exceeded, the result is automatically finalized.
+exportModal.perQTimerCheck = Set time limit per question
+exportModal.perQTimerHelp = Default is 0s (no individual question limit). When set > 0, the exam locks to Single Question view; when time runs out, the answer is locked and moves to the next question with no going back.
+exportModal.perQDefaultLabel = Seconds / question
+exportModal.perQDetailBtn = Details by type ▾
+exportModal.perQMultiple = Multiple choice (s)
+exportModal.perQTruefalse = True / False (s)
+exportModal.perQShort = Short answer (s)
+exportModal.perQEssay = Essay (s)
+exportModal.perQDistributeBtn = ➗ Distribute from total time
+exportModal.perQSyncTotalBtn = 🔄 Update total time
+exportModal.trackSpeedCheck = Track answering speed & detect random guessing
+exportModal.trackSpeedHelp = Silently records seconds spent on each question. Upon submission, displays the count of ultra-fast answers (< 2s) and the longest-thought question.
+exportModal.shuffleExamHelp = Automatically randomizes question order and shuffles A, B, C, D options for each student when opening the exam.
+exportModal.antiCheatHelp = When enabled, triggers 3 warnings with temporary locks of 10s, 30s, and 60s; on the 4th violation, the student must sign in and restart the exam.
+exportModal.afkWarnCheck = Warn when idle too long on a question (Anti-AI lookup)
+exportModal.afkWarnLabel = Max idle time per question (seconds)
+exportModal.afkWarnHelp = If no interaction occurs on a question beyond this limit, a gentle reminder popup appears (warning only, does not lock the exam).
+exportModal.antiCopyHelp = Disables text selection, right-click, and copy shortcuts (Ctrl+C) across the entire exam content.
+exportModal.antiScreenshotHelp = Automatically blacks out the screen on window blur or screenshot keys, blocks printing, overlays student identity watermarks, and adds anti-AI prompts. Note: Cannot completely prevent external camera photos and watermarks may slightly reduce reading contrast.
+exportModal.requireEmailHelp = Requires students to sign in with a verified Email account to take the exam and permanently save score history.
+exportModal.multiExportNote = When multi-exam selection is enabled, exports all selected exams into a single JSON (projects array). When off, exports only the current project. JSON preserves questions, answers, and media.
+exportModal.excelGradebookLink = 📊 Excel Gradebook ↗
+exportModal.excelImportLink = 📥 Import Excel class roster in Gradebook ↗
+student.dobLabel = Date of birth (roster verification)

@@ -265,6 +265,12 @@
     '1/7': '⅐', '1/8': '⅛', '3/8': '⅜', '5/8': '⅝', '7/8': '⅞', '1/9': '⅑', '1/10': '⅒'
   };
 
+  function hasRealMathFraction(text) {
+    if (!text || !text.includes('/')) return false;
+    const cleaned = String(text).replace(/(?:ngày|mùng|tháng|hôm|sáng|chiều|tối|đêm|vào)?\s*\b\d{1,2}\s*\/\s*\d{1,2}(?:\s*\/\s*\d{2,4})?\b/gi, ' ');
+    return /(\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹ⁿ]+)\s*\/\s*(\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹ⁿ]+)/.test(cleaned);
+  }
+
   function formatCleanFractionText(text) {
     if (!text || !text.includes('/')) return text;
     return text.replace(/(\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹⁰¹ⁿ]+)\s*\/\s*(\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹⁰¹ⁿ]+)/g, (full, num, den) => {
@@ -480,13 +486,21 @@
       .replace(/(^|[^A-Za-zÀ-ỹ])(căn|can|sqrt)\s*(?=[0-9(a-zA-Z]|$)/gi, '$1√')
       .replace(/_([0-9a-zA-Z+-]+)/g, (_, sub) => sub.split('').map(c => SUB_MAP[c] || SUB_MAP[c.toLowerCase()] || c).join(''))
       .replace(/\^([0-9a-zA-Z+-]+)/g, (_, exp) => exp.split('').map(c => SUP_MAP[c] || SUP_MAP[c.toLowerCase()] || c).join(''))
-      .replace(/([A-Za-z\)])(\d?)([+-])$/g, (_, prefix, chargeNum, sign) => prefix + (SUP_MAP[chargeNum] || '') + (SUP_MAP[sign] || sign))
-      .replace(/([CHON])((?:\d*[xynmtz](?:[+-]\d+)?)+)(?=[A-Z\(\)]|$)/g, (_, el, subExpr) => {
+      .replace(/([A-Za-z\)])(\d?)([+-])$/g, (full, prefix, chargeNum, sign) => {
+        if (activeSubject !== 'chem' && activeSubject !== 'all') return full;
+        return prefix + (SUP_MAP[chargeNum] || '') + (SUP_MAP[sign] || sign);
+      })
+      .replace(/([CHON])((?:\d*[xynmtz](?:[+-]\d+)?)+)(?=[A-Z\(\)]|$)/g, (full, el, subExpr) => {
+        if (activeSubject !== 'chem' && activeSubject !== 'all') return full;
         const subMapExt = Object.assign({}, SUB_MAP, { 'z': '₂', 'y': 'ᵧ' });
         return el + subExpr.split('').map(c => subMapExt[c] || c).join('');
       })
-      .replace(/\)([nmk])(?![A-Za-z])/g, (_, sub) => ')' + (SUB_MAP[sub] || sub))
+      .replace(/\)([nmk])(?![A-Za-z])/g, (full, sub) => {
+        if (activeSubject !== 'chem' && activeSubject !== 'all') return full;
+        return ')' + (SUB_MAP[sub] || sub);
+      })
       .replace(/([A-Za-z\)\]])(\d+)/g, (full, prefix, nums, offset, str) => {
+        if (activeSubject !== 'chem' && activeSubject !== 'all') return full;
         if (offset >= 2 && str.slice(offset - 2, offset + 1).toLowerCase() === 'log') return full;
         return prefix + nums.split('').map(d => SUB_MAP[d] || d).join('');
       });
@@ -546,22 +560,22 @@
   }
 
   const SUBJECT_FILES = {
-    all: './theo_mon/keywords_all.txt',
-    math: './theo_mon/keywords_math.txt',
-    phys: './theo_mon/keywords_phys.txt',
-    chem: './theo_mon/keywords_chem.txt',
-    bio: './theo_mon/keywords_bio.txt',
-    lit: './theo_mon/keywords_lit.txt',
-    eng: './theo_mon/keywords_eng.txt',
-    hist: './theo_mon/keywords_hist.txt',
-    geo: './theo_mon/keywords_geo.txt',
-    civic: './theo_mon/keywords_civic.txt',
-    tin: './theo_mon/keywords_tin.txt',
-    tech: './theo_mon/keywords_tech.txt',
-    defense: './theo_mon/keywords_defense.txt',
-    music: './theo_mon/keywords_music.txt',
-    art: './theo_mon/keywords_art.txt',
-    pe: './theo_mon/keywords_pe.txt'
+    all: './faster_text/keywords_all.txt',
+    math: './faster_text/keywords_math.txt',
+    phys: './faster_text/keywords_phys.txt',
+    chem: './faster_text/keywords_chem.txt',
+    bio: './faster_text/keywords_bio.txt',
+    lit: './faster_text/keywords_lit.txt',
+    eng: './faster_text/keywords_eng.txt',
+    hist: './faster_text/keywords_hist.txt',
+    geo: './faster_text/keywords_geo.txt',
+    civic: './faster_text/keywords_civic.txt',
+    tin: './faster_text/keywords_tin.txt',
+    tech: './faster_text/keywords_tech.txt',
+    defense: './faster_text/keywords_defense.txt',
+    music: './faster_text/keywords_music.txt',
+    art: './faster_text/keywords_art.txt',
+    pe: './faster_text/keywords_pe.txt'
   };
   const loadedSubjectFiles = new Set();
 
@@ -569,18 +583,18 @@
     const file = SUBJECT_FILES[sub];
     if (!file || loadedSubjectFiles.has(file)) return;
     loadedSubjectFiles.add(file);
+    if (Array.isArray(window._QC_ALL_KW) && window._QC_ALL_KW.length > 0) return;
 
     const sc = document.createElement('script');
     sc.src = file;
     sc.onload = () => {
       if (window.QC_KEYWORDS) {
         parseKeywordsText(window.QC_KEYWORDS);
-        window.QC_KEYWORDS = '';
+        if (Array.isArray(window._QC_ALL_KW)) window._QC_ALL_KW.length = 0;
         if (activeInput) findMatches(activeInput);
       }
     };
     sc.onerror = () => {
-      // Dự phòng nếu trình duyệt chặn tag script cục bộ thì dùng fetch
       fetch(file)
         .then(r => (r.ok ? r.text() : ''))
         .then(txt => {
@@ -593,7 +607,11 @@
     document.head.append(sc);
   }
 
-  if (window.QC_KEYWORDS) parseKeywordsText(window.QC_KEYWORDS);
+  if (Array.isArray(window._QC_ALL_KW) && window._QC_ALL_KW.length) {
+    parseKeywordsText(window._QC_ALL_KW.join('\n'));
+  } else if (window.QC_KEYWORDS) {
+    parseKeywordsText(window.QC_KEYWORDS);
+  }
   loadSubjectKeywords('all');
 
   const style = document.createElement('style');
@@ -916,7 +934,7 @@
     input.value = finalVal;
     input.setSelectionRange(finalVal.length, finalVal.length);
     hideAll();
-    if (finalVal.includes('⁄') || finalVal.includes('/') || finalVal.includes('√')) {
+    if (finalVal.includes('⁄') || hasRealMathFraction(finalVal) || finalVal.includes('√')) {
       activateInline2FloorView(input);
     }
     input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -924,7 +942,7 @@
 
   function updateStackedFractionPreview(input) {
     const val = String(input?.value || '');
-    const hasFormula = /(\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹ⁿ]+)\s*\/\s*(\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹ⁿ]+)/.test(val) || /(?:√|(?:căn|can|sqrt)(?![A-Za-zÀ-ỹ]))\s*(?:\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹⁰¹ⁿ₀₁₂₃₄₅₆₇₈₉]+)/i.test(val) || /[\^_]|->|<=>|<->/.test(val);
+    const hasFormula = hasRealMathFraction(val) || /(?:√|(?:căn|can|sqrt)(?![A-Za-zÀ-ỹ]))\s*(?:\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹⁰¹ⁿ₀₁₂₃₄₅₆₇₈₉]+)/i.test(val) || /[\^_]|->|<=>|<->/.test(val);
     if (!hasFormula || typeof window.renderRichText !== 'function') {
       livePreview.hidden = true;
       return;
@@ -966,6 +984,9 @@
       suffix = displayWord.slice(typedPart.length);
     } else if (displayWord.toLowerCase().startsWith(typedFormatted.toLowerCase()) && typedFormatted.length === typedPart.length) {
       suffix = displayWord.slice(typedFormatted.length);
+    } else if (typedPart.trim().length >= 3) {
+      const shortPreview = displayWord.length > 42 ? displayWord.slice(0, 42) + '...' : displayWord;
+      suffix = ' → ' + shortPreview;
     }
 
     if (!suffix && !massHint) { mirror.hidden = true; return; }
@@ -1028,7 +1049,7 @@
       target.value = before + word + after;
       target.setSelectionRange(nextPos, nextPos);
       hideAll();
-      if (word.includes('⁄') || word.includes('/') || word.includes('√')) {
+      if (word.includes('⁄') || hasRealMathFraction(word) || word.includes('√')) {
         activateInline2FloorView(target);
       }
       setTimeout(() => {
@@ -1074,7 +1095,9 @@
     // (Đã chuyển sang ưu tiên hiển thị chip nguyên tố/công thức kèm M và cấu hình e)
 
     for (const item of KEYWORD_LIST) {
-      if (activeSubject !== 'all' && item.subject !== 'all' && item.subject !== activeSubject) {
+      if (isSubjectLocked) {
+        if (item.subject !== activeSubject && item.subject !== 'all') continue;
+      } else if (activeSubject !== 'all' && item.subject !== 'all' && item.subject !== activeSubject) {
         continue;
       }
 
@@ -1092,7 +1115,11 @@
         if (isMatch) matchedTyped = tail;
       }
 
-      if (!matchedTyped && lineTrimStart.length > item.key.length && formatted.toLowerCase().startsWith(lineTrimStart.toLowerCase())) {
+      if (!matchedTyped && lineTrimStart.length >= 3 && item.key.length > 2 && keyLow.startsWith(lineTrimStart.toLowerCase())) {
+        matchedTyped = lineTrimStart;
+      }
+
+      if (!matchedTyped && lineTrimStart.length >= 3 && formatted.toLowerCase().startsWith(lineTrimStart.toLowerCase())) {
         matchedTyped = lineTrimStart;
       }
 
@@ -1104,12 +1131,13 @@
         const mStart = caret - matchedTyped.length;
         if (!results.some(r => r.word === finalWord)) {
           results.push({ word: finalWord, mass: expMass, start: mStart });
-          if (results.length >= 8) break;
+          if (results.length >= 4) break;
         }
       }
     }
 
-    if ((activeSubject === 'chem' && token.length >= 1) || token.length >= 2) {
+    const isLikelyFormula = /[0-9\(\)\+\-\^_]/.test(token) || /^[A-Z]/.test(token) || activeSubject === 'chem';
+    if (isLikelyFormula && ((activeSubject === 'chem' && token.length >= 1) || token.length >= 2)) {
       const bracketFixed = autoFixBrackets(token);
       const normalizedToken = (activeSubject === 'all' || activeSubject === 'chem')
         ? normalizeChemCase(bracketFixed)
@@ -1117,7 +1145,7 @@
       const directFormatted = formatCleanFractionText(formatScientificText(normalizedToken));
       const directMass = calcMolarMass(normalizedToken);
 
-      const isFractionToken = /\/|⁄/.test(directFormatted);
+      const isFractionToken = /⁄/.test(directFormatted) || hasRealMathFraction(directFormatted);
       const isSqrtToken = /√/.test(directFormatted);
       if ((directFormatted !== token || directMass !== null || isFractionToken || isSqrtToken) && !results.some(r => r.word === directFormatted)) {
         results.push({ word: directFormatted, mass: directMass, start: startIdx });

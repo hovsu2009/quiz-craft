@@ -1,0 +1,138 @@
+window.QC_KEYWORDS = `
+# Cú pháp: [môn] Từ kích hoạt : Câu hoàn chỉnh
+# Mã môn: [all] Tổng hợp | [math] Toán | [phys] Vật lý | [chem] Hóa học | [bio] Sinh học | [hist] Lịch sử | [geo] Địa lí | [eng] Tiếng Anh | [lit] Ngữ văn | [tin] Tin học | [tech] Công nghệ | [civic] Giáo dục kinh tế và pháp luật | [pe] Giáo dục thể chất | [art] Mĩ thuật | [music] Âm nhạc | [defense] Giáo dục quốc phòng và an ninh
+# Bộ từ khóa: Tổng hợp
+
+[all] Đọc đoạn tư liệu : Đọc đoạn tư liệu sau đây và trả lời các câu hỏi.
+[all] Đọc văn bản : Đọc văn bản sau đây và thực hiện các yêu cầu.
+[all] Đọc thông tin : Đọc thông tin sau đây và trả lời câu hỏi.
+[all] Quan sát hình : Quan sát hình ảnh sau đây và trả lời câu hỏi.
+[all] Quan sát biểu đồ : Quan sát biểu đồ sau đây và trả lời các câu hỏi.
+[all] Quan sát bảng số liệu : Quan sát bảng số liệu sau đây và nhận xét các đặc điểm nổi bật.
+[all] Cho bảng số liệu : Cho bảng số liệu sau đây và nhận xét các đặc điểm nổi bật.
+[all] Cho sơ đồ : Cho sơ đồ sau đây và xác định nội dung được thể hiện.
+[all] Cho hình vẽ : Cho hình vẽ sau đây và thực hiện các yêu cầu.
+[all] Cho đoạn trích : Cho đoạn trích sau đây và trả lời các câu hỏi.
+[all] Căn cứ vào : Căn cứ vào thông tin đã cho, hãy trả lời câu hỏi.
+[all] Dựa vào : Dựa vào kiến thức đã học, hãy trả lời câu hỏi sau.
+[all] Phát biểu nào : Phát biểu nào sau đây đúng?
+[all] Phát biểu sau : Phát biểu sau đây đúng hay sai?
+[all] Số phát biểu : Số phát biểu đúng trong các phát biểu sau đây là bao nhiêu?
+[all] Có bao nhiêu phát biểu : Có bao nhiêu phát biểu sau đây đúng?
+[all] Nhận định nào : Nhận định nào sau đây chính xác?
+[all] Ý nào sau đây : Ý nào sau đây không đúng?
+[all] Nội dung nào : Nội dung nào sau đây phản ánh đúng nhất?
+[all] Nguyên nhân chủ yếu : Nguyên nhân chủ yếu dẫn đến hiện tượng trên là gì?
+[all] Hệ quả chủ yếu : Hệ quả chủ yếu của hiện tượng trên là gì?
+[all] Mục đích của : Mục đích của hoạt động trên là gì?
+[all] Vai trò của : Vai trò của yếu tố trên là gì?
+[all] Đặc điểm nổi bật : Đặc điểm nổi bật của đối tượng được đề cập là gì?
+[all] Biện pháp quan trọng : Biện pháp quan trọng nhất để giải quyết vấn đề trên là gì?
+[all] Giải pháp phù hợp : Giải pháp phù hợp nhất để giải quyết vấn đề trên là gì?
+[all] Ví dụ nào : Ví dụ nào sau đây minh họa cho nội dung trên?
+[all] Trường hợp nào : Trường hợp nào sau đây vận dụng đúng kiến thức đã học?
+[all] Kết luận nào : Kết luận nào sau đây được rút ra từ dữ liệu đã cho?
+[all] Từ thông tin trên : Từ thông tin trên, có thể suy ra điều gì?
+[all] Từ kết quả : Từ kết quả trên, hãy xác định kết luận phù hợp.
+[all] So sánh : So sánh các đối tượng sau theo tiêu chí được nêu.
+[all] Sắp xếp : Sắp xếp các sự kiện hoặc bước sau theo đúng trình tự.
+[all] Ghép cột : Ghép cột A với cột B theo các nội dung có quan hệ tương ứng.
+[all] Điền vào chỗ trống : Điền vào chỗ trống bằng từ hoặc cụm từ thích hợp.
+[all] Chọn đáp án đúng : Chọn đáp án đúng nhất.
+[all] Chọn phương án : Chọn phương án trả lời phù hợp nhất.
+[all] Tìm phát biểu sai : Tìm phát biểu sai trong các phát biểu sau.
+[all] Nội dung nào không phải là : Nội dung nào không phải là đặc điểm của đối tượng đang xét?
+[all] Ngoại trừ : Ngoại trừ phương án nào sau đây, các phương án còn lại đều đúng?
+[all] Giải thích vì sao : Giải thích vì sao hiện tượng hoặc kết quả trên xảy ra.
+[all] Trình bày : Trình bày nội dung chính của vấn đề được nêu.
+[all] Nêu nhận xét : Nêu nhận xét về số liệu hoặc hiện tượng được cung cấp.
+[all] Tính toán : Tính toán giá trị cần tìm dựa trên các dữ kiện đã cho.
+[all] Xác định : Xác định đối tượng, đại lượng hoặc kết quả phù hợp.
+[all] Chứng minh : Chứng minh nhận định sau bằng kiến thức đã học.
+[all] Phân tích : Phân tích nguyên nhân, biểu hiện và kết quả của vấn đề.
+[all] Liên hệ thực tế : Liên hệ thực tế với kiến thức đã học bằng một tình huống phù hợp.
+[all] Đúng hay sai : Đúng hay sai đối với từng nhận định sau đây? Hãy giải thích lựa chọn.
+[all] Trả lời ngắn : Trả lời ngắn gọn câu hỏi sau.
+[all] Tự luận : Tự luận, hãy trình bày câu trả lời theo các yêu cầu sau.
+[all] Nêu khái niệm : Nêu khái niệm và trình bày nội dung cơ bản của vấn đề được đề cập.
+[all] Trình bày định nghĩa : Trình bày định nghĩa, đặc điểm và phạm vi áp dụng của khái niệm được nêu.
+[all] Nêu đặc điểm : Nêu đặc điểm cơ bản, dấu hiệu nhận biết và ý nghĩa của đối tượng được đề cập.
+[all] Giải thích : Giải thích bản chất, nguyên nhân và ý nghĩa của hiện tượng hoặc vấn đề được nêu.
+[all] Tính : Tính giá trị đại lượng cần tìm, trình bày công thức, phép biến đổi và kết quả.
+[all] Nhận xét : Nhận xét số liệu hoặc hiện tượng, chỉ ra xu hướng và đặc điểm nổi bật.
+[all] Đánh giá : Đánh giá vai trò, tác động và ý nghĩa của vấn đề dựa trên các tiêu chí phù hợp.
+[all] Trình bày nguyên nhân : Trình bày nguyên nhân — Trình bày các nguyên nhân chủ yếu dẫn đến hiện tượng hoặc sự kiện được đề cập.
+[all] Trình bày hệ quả : Trình bày hệ quả — Trình bày những hệ quả trực tiếp và lâu dài của hiện tượng hoặc sự kiện được đề cập.
+[all] Nêu ví dụ : Nêu ví dụ thực tiễn minh họa cho khái niệm hoặc quy luật được đề cập.
+[all] Vận dụng : Vận dụng kiến thức đã học để giải quyết tình huống thực tiễn được nêu.
+[all] Rút ra kết luận : Rút ra kết luận từ dữ kiện, lập luận và kết quả phân tích.
+[all] Chọn phát biểu đúng : Chọn phát biểu đúng về kiến thức, quy luật hoặc hiện tượng được đề cập.
+[all] Phát biểu nào sau đây sai : Phát biểu nào sau đây sai khi nói về kiến thức hoặc hiện tượng được đề cập?
+[all] Liên hệ thực tiễn : Liên hệ thực tiễn — Liên hệ kiến thức đã học với một tình huống hoặc vấn đề trong thực tiễn.
+# Bộ từ khóa mở rộng: Tổng hợp [all]
+[all] Câu nào sau đây : Câu nào sau đây phản ánh đúng nhất nội dung được đề cập?
+[all] Phương án nào : Phương án nào sau đây là chính xác nhất?
+[all] Lựa chọn nào : Lựa chọn nào sau đây phù hợp với yêu cầu của đề bài?
+[all] Đặc điểm nào : Đặc điểm nào sau đây không thuộc về đối tượng đang xét?
+[all] Yếu tố nào : Yếu tố nào sau đây đóng vai trò quyết định đến sự biến đổi trên?
+[all] Điều kiện nào : Điều kiện nào sau đây cần thiết để hiện tượng trên xảy ra?
+[all] Biểu hiện nào : Biểu hiện nào sau đây phản ánh rõ nét nhất quy luật được nêu?
+[all] Ý nghĩa của : Ý nghĩa quan trọng nhất của sự kiện hoặc hiện tượng trên là gì?
+[all] Tác động của : Tác động chủ yếu của yếu tố trên đối với thực tiễn là gì?
+[all] Hạn chế của : Hạn chế cơ bản của phương pháp hoặc mô hình trên là gì?
+[all] Ưu điểm của : Ưu điểm nổi bật của giải pháp trên so với phương án khác là gì?
+[all] Điểm giống nhau : Điểm giống nhau cơ bản giữa các đối tượng được đề cập là gì?
+[all] Điểm khác nhau : Điểm khác nhau căn bản giữa hai khái niệm hoặc hiện tượng trên là gì?
+[all] Mối quan hệ giữa : Mối quan hệ giữa hai yếu tố được đề cập trong bài là gì?
+[all] Xu hướng biến đổi : Xu hướng biến đổi chủ yếu của đại lượng trên theo thời gian là gì?
+[all] Tỉ trọng của : Tỉ trọng của thành phần trên thay đổi như thế nào trong giai đoạn đã cho?
+[all] Tốc độ tăng trưởng : Tốc độ tăng trưởng của đối tượng nào đạt mức cao nhất trong bảng số liệu?
+[all] Nhận xét nào đúng : Nhận xét nào sau đây đúng khi phân tích biểu đồ đã cho?
+[all] Nhận xét nào không đúng : Nhận xét nào sau đây không đúng với bảng số liệu trên?
+[all] Biểu đồ thích hợp : Biểu đồ nào sau đây thích hợp nhất để thể hiện bảng số liệu trên?
+[all] Căn cứ vào biểu đồ : Căn cứ vào biểu đồ trên, hãy cho biết nhận định nào sau đây chính xác.
+[all] Căn cứ vào bảng số liệu : Căn cứ vào bảng số liệu trên, hãy xác định giá trị phù hợp.
+[all] Dựa vào đoạn trích : Dựa vào đoạn trích trên, hãy xác định nội dung chính được tác giả đề cập.
+[all] Theo đoạn tư liệu : Theo đoạn tư liệu trên, yếu tố nào được nhấn mạnh hàng đầu?
+[all] Thông tin nào : Thông tin nào sau đây không được đề cập trong văn bản trên?
+[all] Từ ngữ nào : Từ ngữ nào trong đoạn văn có ý nghĩa tương đương với khái niệm trên?
+[all] Quan điểm của : Quan điểm của tác giả về vấn đề được nêu trong văn bản là gì?
+[all] Thái độ của : Thái độ của người viết được thể hiện qua đoạn trích trên là gì?
+[all] Thông điệp chính : Thông điệp chính mà văn bản hoặc tư liệu trên muốn truyền tải là gì?
+[all] Bối cảnh lịch sử : Bối cảnh nào dẫn đến sự ra đời của sự kiện hoặc hiện tượng trên?
+[all] Giai đoạn nào : Giai đoạn nào đánh dấu bước ngoặt quan trọng nhất của quá trình trên?
+[all] Trình tự đúng : Trình tự đúng của các bước thực hiện quy trình trên là gì?
+[all] Bước đầu tiên : Bước đầu tiên cần thực hiện khi giải quyết tình huống trên là gì?
+[all] Bước tiếp theo : Bước tiếp theo trong quy trình xử lí vấn đề trên là gì?
+[all] Hệ quả tất yếu : Hệ quả tất yếu nào sẽ xảy ra nếu điều kiện trên bị thay đổi?
+[all] Nguyên tắc cơ bản : Nguyên tắc cơ bản cần tuân thủ khi thực hiện hoạt động trên là gì?
+[all] Tiêu chí đánh giá : Tiêu chí quan trọng nhất để đánh giá hiệu quả của quá trình trên là gì?
+[all] Phân loại : Phân loại các đối tượng sau thành các nhóm có cùng đặc điểm cơ bản.
+[all] Hoàn thành sơ đồ : Hoàn thành sơ đồ sau bằng cách điền các nội dung còn thiếu vào vị trí tương ứng.
+[all] Hoàn thành bảng : Hoàn thành bảng tổng hợp sau dựa trên kiến thức đã học và dữ liệu đã cho.
+[all] Xác định từ khóa : Xác định từ khóa thích hợp nhất để hoàn thiện phát biểu sau.
+[all] Ghép nối thông tin : Ghép nối thông tin ở cột bên trái với nội dung tương ứng ở cột bên phải.
+[all] Đánh dấu đúng sai : Đánh dấu đúng hoặc sai vào ô tương ứng với mỗi nhận định dưới đây.
+[all] Sửa lại cho đúng : Sửa lại các nội dung chưa chính xác trong phát biểu sau đây cho đúng.
+[all] Tóm tắt nội dung : Tóm tắt nội dung cốt lõi của đoạn văn bản hoặc tài liệu trên bằng 3 đến 5 câu.
+[all] Lập dàn ý : Lập dàn ý chi tiết cho bài trình bày về vấn đề được nêu.
+[all] Lập bảng so sánh : Lập bảng so sánh sự giống và khác nhau giữa các đối tượng được yêu cầu.
+[all] Đề xuất giải pháp : Đề xuất một số giải pháp khả thi nhằm khắc phục tình trạng trên.
+[all] Rút ra bài học : Rút ra bài học kinh nghiệm từ sự kiện hoặc tình huống thực tiễn trên.
+[all] Phê phán quan điểm : Phê phán những biểu hiện lệch lạc liên quan đến vấn đề đang xét.
+[all] Bảo vệ quan điểm : Đưa ra lí lẽ và dẫn chứng thuyết phục để bảo vệ quan điểm của em.
+[all] Xử lí tình huống : Nếu ở trong tình huống trên, em sẽ lựa chọn cách ứng xử như thế nào và vì sao?
+[all] Dự đoán kết quả : Dự đoán kết quả có thể xảy ra nếu áp dụng biện pháp trên vào thực tế.
+[all] Kiểm chứng giả thuyết : Thiết kế phương án kiểm chứng nhận định khoa học được nêu ở trên.
+[all] Tính giá trị trung bình : Tính giá trị trung bình cộng của mẫu số liệu được cung cấp trong bảng.
+[all] Tính tỉ lệ phần trăm : Tính tỉ lệ phần trăm của từng thành phần so với tổng thể đã cho.
+[all] Tính chênh lệch : Tính mức độ chênh lệch giữa giá trị cao nhất và giá trị thấp nhất.
+[all] Quy đổi đơn vị : Quy đổi các đại lượng sau về cùng một đơn vị đo chuẩn trước khi tính toán.
+[all] Viết công thức : Viết công thức tổng quát biểu diễn mối liên hệ giữa các đại lượng trong bài.
+[all] Lập phương trình : Lập phương trình biểu diễn mối quan hệ giữa các dữ kiện của bài toán.
+[all] Biện luận kết quả : Biện luận các trường hợp có thể xảy ra của nghiệm hoặc kết quả vừa tìm được.
+[all] Kết luận chung : Rút ra kết luận chung nhất sau khi hoàn thành các bước phân tích trên.
+[all] Câu hỏi mở rộng : Từ kết quả bài toán trên, hãy giải quyết vấn đề mở rộng sau đây.
+[all] Tổng hợp kiến thức : Tổng hợp các kiến thức trọng tâm liên quan đến chủ đề vừa tìm hiểu.
+[all] Ôn tập chương : Hệ thống hóa toàn bộ kiến thức cơ bản và nâng cao của chương học này.
+`;

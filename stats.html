@@ -188,6 +188,9 @@ table.excel-table tbody tr:hover td{background:color-mix(in srgb,var(--primary) 
       </div>
 
       <div class="controls-grid">
+        <label class="field">Chọn khối
+          <select id="gradeFilter"><option value="">Tất cả các khối</option></select>
+        </label>
         <label class="field">Chọn lớp hiển thị
           <select id="classFilter"><option value="">Tất cả các lớp</option></select>
         </label>
@@ -236,6 +239,10 @@ table.excel-table tbody tr:hover td{background:color-mix(in srgb,var(--primary) 
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
         <span style="font-size:12px;color:var(--muted)">💡 <strong>Mẹo:</strong> Bấm vào ô điểm để xem chi tiết từng lần thi · Bấm vào cột Ghi chú để nhập trực tiếp.</span>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <select aria-label="Chọn nhanh khối" hidden id="fullscreenGradeFilter" style="width:auto;min-width:135px;height:32px;padding:0 10px;font-size:12px;font-weight:750"></select>
+          <select aria-label="Chọn nhanh lớp" hidden id="fullscreenClassFilter" style="width:auto;min-width:140px;height:32px;padding:0 10px;font-size:12px;font-weight:750"></select>
+          <input aria-label="Tìm nhanh học sinh" hidden id="fullscreenStudentSearch" placeholder="🔍 Tìm học sinh..." style="width:165px;height:32px;padding:0 10px;font-size:12px" type="search"/>
+          <button class="btn btn-primary" hidden id="fullscreenExportBtn" style="min-height:32px;padding:0 10px;font-size:11.5px" type="button">📤 Xuất Excel</button>
           <span class="pill" id="tableStatusPill">Sẵn sàng</span>
           <button class="btn" id="statsUndoBtn" type="button" disabled title="Hoàn tác (Ctrl + Z)" style="min-height:32px;padding:0 9px;font-size:12px">↩️</button>
           <button class="btn" id="statsRedoBtn" type="button" disabled title="Làm lại (Ctrl + Y / Ctrl + Shift + Z)" style="min-height:32px;padding:0 9px;font-size:12px">↪️</button>
@@ -661,34 +668,79 @@ async function handleExcelUpload(file) {
   }
 }
 
+const getGradeFromClass = cls => {
+  const m = normClass(cls).match(/^(\d{1,2})/);
+  return m ? m[1] : '';
+};
+
 function rebuildClassFilter() {
-  const sel = $('classFilter'), prev = sel.value;
+  const gradeSel = $('gradeFilter'), clsSel = $('classFilter');
+  const prevGrade = gradeSel ? gradeSel.value : '';
+  const prevCls = clsSel.value;
+
   const classes = new Set(Object.keys(classRosters));
   allHistory.forEach(h => { if (h.ma_lop) classes.add(normClass(h.ma_lop)); });
   allExams.forEach(e => { if (e.ma_lop) classes.add(normClass(e.ma_lop)); });
 
-  sel.replaceChildren();
-  const allOpt = document.createElement('option');
-  allOpt.value = ''; allOpt.textContent = `Tất cả các lớp (${classes.size} lớp)`;
-  sel.append(allOpt);
+  const grades = new Set();
+  classes.forEach(c => { const g = getGradeFromClass(c); if (g) grades.add(g); });
 
-  [...classes].sort((a, b) => a.localeCompare(b, 'vi')).forEach(cls => {
-    const o = document.createElement('option'); o.value = cls; o.textContent = cls ? ('Lớp ' + cls) : 'Chưa gắn lớp'; sel.append(o);
+  if (gradeSel) {
+    gradeSel.replaceChildren();
+    const allG = document.createElement('option');
+    allG.value = ''; allG.textContent = `Tất cả các khối (${grades.size} khối)`;
+    gradeSel.append(allG);
+    [...grades].sort((a, b) => Number(a) - Number(b)).forEach(g => {
+      const o = document.createElement('option'); o.value = g; o.textContent = 'Khối ' + g; gradeSel.append(o);
+    });
+    if ([...grades].includes(prevGrade)) gradeSel.value = prevGrade;
+  }
+
+  const activeGrade = gradeSel ? gradeSel.value : '';
+  const filteredClasses = [...classes]
+    .filter(c => !activeGrade || getGradeFromClass(c) === activeGrade)
+    .sort((a, b) => a.localeCompare(b, 'vi'));
+
+  clsSel.replaceChildren();
+  const allOpt = document.createElement('option');
+  allOpt.value = ''; allOpt.textContent = activeGrade ? `Tất cả lớp Khối ${activeGrade} (${filteredClasses.length} lớp)` : `Tất cả các lớp (${filteredClasses.length} lớp)`;
+  clsSel.append(allOpt);
+
+  filteredClasses.forEach(cls => {
+    const o = document.createElement('option'); o.value = cls; o.textContent = cls ? ('Lớp ' + cls) : 'Chưa gắn lớp'; clsSel.append(o);
   });
-  if ([...classes].includes(prev)) sel.value = prev;
+  if (filteredClasses.includes(prevCls)) clsSel.value = prevCls;
 }
+const isExamAssignedToClass = (col, stuClass) => {
+  const c = normClass(stuClass);
+  if (!col.classCodes || !col.classCodes.size) return true;
+  if (!c || c === 'CHƯA RÕ LỚP') return true;
+  return col.classCodes.has(c);
+};
+
 function buildMatrixData(ignoreFilters = false) {
+  const selectedGrade = ignoreFilters ? '' : ($('gradeFilter')?.value || '');
   const selectedClass = ignoreFilters ? '' : normClass($('classFilter').value);
   const keyword = ignoreFilters ? '' : normKey($('studentSearch').value);
   const statusMode = ignoreFilters ? 'all' : $('statusFilter').value;
 
+  const matchClassFilter = cls => {
+    const c = normClass(cls);
+    if (selectedClass) return c === selectedClass;
+    if (selectedGrade) return getGradeFromClass(c) === selectedGrade;
+    return true;
+  };
+
   const examColsMap = new Map();
   allExams.forEach(e => {
-    const key = e.project_key ? 'P:' + e.project_key : 'E:' + e.id_de;
+    const cls = normClass(e.ma_lop);
+    const key = (e.project_key ? 'P:' + e.project_key : 'E:' + e.id_de) + '|' + cls;
     if (!examColsMap.has(key)) {
-      examColsMap.set(key, { key, title: e.ten_de || 'Đề chưa đặt tên', classCode: normClass(e.ma_lop), createdAt: e.ngay_tao || '', examIds: new Set() });
+      examColsMap.set(key, { key, title: e.ten_de || 'Đề chưa đặt tên', classCode: cls, classCodes: new Set(), createdAt: e.ngay_tao || '', examIds: new Set() });
     }
-    examColsMap.get(key).examIds.add(String(e.id_de));
+    const col = examColsMap.get(key);
+    col.examIds.add(String(e.id_de));
+    if (cls) col.classCodes.add(cls);
   });
 
   const examIdToColKey = new Map();
@@ -705,9 +757,10 @@ function buildMatrixData(ignoreFilters = false) {
 
   const examCols = [...examColsMap.values()].filter(col => {
     if (selectedExamColKeys && !selectedExamColKeys.has(col.key)) return false;
-    if (!selectedClass) return true;
-    if (col.classCode === selectedClass || !col.classCode) return true;
-    return cappedHist.some(h => col.examIds.has(String(h.id_de)) && normClass(h.ma_lop) === selectedClass);
+    if (!selectedClass && !selectedGrade) return true;
+    if (!col.classCodes.size) return true;
+    if ([...col.classCodes].some(c => matchClassFilter(c))) return true;
+    return cappedHist.some(h => col.examIds.has(String(h.id_de)) && matchClassFilter(h.ma_lop));
   }).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
 
   const studentRowsMap = new Map();
@@ -718,12 +771,12 @@ function buildMatrixData(ignoreFilters = false) {
   };
 
   Object.entries(classRosters).forEach(([cls, names]) => {
-    if (!selectedClass || normClass(cls) === selectedClass) (names || []).forEach(n => ensureStudent(n, cls));
+    if (matchClassFilter(cls)) (names || []).forEach(n => ensureStudent(n, cls));
   });
 
   cappedHist.forEach(r => {
     const cls = normClass(r.ma_lop);
-    if (selectedClass && cls !== selectedClass) return;
+    if (!matchClassFilter(cls)) return;
     const stu = ensureStudent(r.ten_hoc_sinh, cls);
     const colKey = examIdToColKey.get(String(r.id_de)) || ('E:' + r.id_de);
     if (!stu.cells[colKey]) stu.cells[colKey] = [];
@@ -737,9 +790,11 @@ function buildMatrixData(ignoreFilters = false) {
   let students = [...studentRowsMap.values()];
   if (keyword) students = students.filter(s => normKey(s.name).includes(keyword));
   if (statusMode === 'done') students = students.filter(s => Object.keys(s.cells).length > 0);
-  else if (statusMode === 'missing') students = students.filter(s => examCols.some(c => !(s.cells[c.key]?.length)));
+  else if (statusMode === 'missing') {
+    students = students.filter(s => examCols.filter(c => isExamAssignedToClass(c, s.classCode)).some(c => !(s.cells[c.key]?.length)));
+  }
 
-  return { examCols, students, totalAttempts: cappedHist.length };
+  return { examCols, students, totalAttempts: cappedHist.filter(h => matchClassFilter(h.ma_lop)).length };
 }
 
 let hiddenCols = new Set();
@@ -951,20 +1006,22 @@ function renderMatrixTable() {
     tr.append(td); tbody.append(tr);
   }
 
-  // Tính điểm TB và xếp hạng trước khi vẽ từng dòng (Điểm TB chung luôn tính trung bình thực tế tất cả các lượt thi)
+  // Tính điểm TB và xếp hạng trước khi vẽ từng dòng (Chỉ tính trên các đề thuộc lớp của HS đó)
   const computedRows = students.map((stu, idx) => {
-    let doneExams = 0, allAttemptsSum = 0, allAttemptsCount = 0;
+    let doneExams = 0, assignedExams = 0, allAttemptsSum = 0, allAttemptsCount = 0;
     examCols.forEach(col => {
       const atts = stu.cells[col.key] || [];
+      const assigned = isExamAssignedToClass(col, stu.classCode) || atts.length > 0;
+      if (assigned) assignedExams++;
       if (atts.length) {
         doneExams++;
         atts.forEach(a => { allAttemptsSum += a.score; allAttemptsCount++; });
       }
     });
-    if (examCols.length > 0 && doneExams < examCols.length) missingCount++;
+    if (assignedExams > 0 && doneExams < assignedExams) missingCount++;
     const overallAvg = allAttemptsCount ? (allAttemptsSum / allAttemptsCount) : null;
     if (overallAvg !== null) { allAvgSum += overallAvg; allAvgCount++; }
-    return { stu, idx, doneExams, overallAvg, rank: null };
+    return { stu, idx, doneExams, assignedExams, overallAvg, rank: null };
   });
 
   const rankedSorted = computedRows.filter(r => r.overallAvg !== null).slice().sort((a, b) => b.overallAvg - a.overallAvg);
@@ -990,7 +1047,7 @@ function renderMatrixTable() {
     });
   }
 
-  computedRows.forEach(({ stu, idx, doneExams, overallAvg, rank }) => {
+  computedRows.forEach(({ stu, idx, doneExams, assignedExams, overallAvg, rank }) => {
     const tr = document.createElement('tr');
     visibleCols.forEach(colDef => {
       const td = document.createElement('td');
@@ -1010,7 +1067,7 @@ function renderMatrixTable() {
         td.textContent = stu.classCode;
       } else if (colDef.id === 'done') {
         td.style.textAlign = 'center';
-        td.innerHTML = `<span class="badge-ok">${doneExams} / ${examCols.length} đề</span>`;
+        td.innerHTML = `<span class="badge-ok">${doneExams} / ${assignedExams} đề</span>`;
       } else if (colDef.id === 'avg') {
         td.style.textAlign = 'center';
         td.innerHTML = overallAvg !== null ? `<strong style="color:var(--primary)">${overallAvg.toFixed(2)}</strong>` : '<span style="color:var(--muted)">—</span>';
@@ -1025,7 +1082,9 @@ function renderMatrixTable() {
         const atts = stu.cells[colDef.examObj.key] || [];
         if (!atts.length) {
           td.style.textAlign = 'center';
-          td.innerHTML = '<span class="badge-missing">Chưa làm</span>';
+          td.innerHTML = isExamAssignedToClass(colDef.examObj, stu.classCode)
+            ? '<span class="badge-missing">Chưa làm</span>'
+            : '<span style="color:var(--muted);font-size:11px">—</span>';
         } else {
           td.className = 'cell-score';
           const latest = atts[0].score, highest = Math.max(...atts.map(a => a.score)), avg = atts.reduce((s, a) => s + a.score, 0) / atts.length;
@@ -1138,16 +1197,18 @@ function openRosterManagerModal() {
 }
 
 function exportMatrixToExcel() {
-  const { examCols, students } = buildMatrixData(true);
+  const { examCols, students } = buildMatrixData(false);
   if (!students.length) return toast('Chưa có dữ liệu để xuất.');
   const metric = $('scoreMetricMode').value;
-  const headers = ['STT', 'Họ và tên', 'Lớp', ...extraColHeaders, ...examCols.map(c => c.title), 'Số đề đã làm', 'Điểm TB chung', 'Ghi chú', 'Xếp hạng'];
+  const headers = ['STT', 'Họ và tên', 'Lớp', ...extraColHeaders, ...examCols.map(c => c.title + (c.classCode ? ` (${c.classCode})` : '')), 'Số đề đã làm', 'Điểm TB chung', 'Ghi chú', 'Xếp hạng'];
   const calcList = students.map((stu, idx) => {
-    let done = 0, allAttSum = 0, allAttCount = 0;
+    let done = 0, assigned = 0, allAttSum = 0, allAttCount = 0;
     const extraVals = extraColHeaders.map(h => (studentExtras[stu.key] && studentExtras[stu.key][h]) || '');
     const examVals = examCols.map(col => {
       const atts = stu.cells[col.key] || [];
-      if (!atts.length) return 'Chưa làm';
+      const isAssigned = isExamAssignedToClass(col, stu.classCode) || atts.length > 0;
+      if (isAssigned) assigned++;
+      if (!atts.length) return isAssigned ? 'Chưa làm' : '—';
       done++;
       atts.forEach(a => { allAttSum += a.score; allAttCount++; });
       const latest = atts[0].score, highest = Math.max(...atts.map(a => a.score)), avg = atts.reduce((s, a) => s + a.score, 0) / atts.length;
@@ -1156,13 +1217,13 @@ function exportMatrixToExcel() {
       return `${val.toFixed(2)} (${detail})`;
     });
     const avgAll = allAttCount ? (allAttSum / allAttCount) : null;
-    return { stu, idx, done, extraVals, examVals, avgAll, rank: '' };
+    return { stu, idx, done, assigned, extraVals, examVals, avgAll, rank: '' };
   });
   const sortedForRank = calcList.filter(x => x.avgAll !== null).slice().sort((a, b) => b.avgAll - a.avgAll);
   sortedForRank.forEach((item, i) => {
     item.rank = (i > 0 && Math.abs(item.avgAll - sortedForRank[i - 1].avgAll) < 0.0001) ? sortedForRank[i - 1].rank : (i + 1);
   });
-  const rows = calcList.map(x => [x.idx + 1, x.stu.name, x.stu.classCode, ...x.extraVals, ...x.examVals, `${x.done}/${examCols.length}`, x.avgAll !== null ? x.avgAll.toFixed(2) : '', studentNotes[x.stu.key] || '', x.rank]);
+  const rows = calcList.map(x => [x.idx + 1, x.stu.name, x.stu.classCode, ...x.extraVals, ...x.examVals, `${x.done}/${x.assigned}`, x.avgAll !== null ? x.avgAll.toFixed(2) : '', studentNotes[x.stu.key] || '', x.rank]);
   const escXml = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const thHtml = headers.map(h => `<th style="background:#176b5a;color:#ffffff;font-weight:bold;border:1px solid #94a3b8;padding:8px">${escXml(h)}</th>`).join('');
   const trHtml = rows.map(r => '<tr>' + r.map((cell, cIdx) => {
@@ -1278,6 +1339,7 @@ $('excelRosterInput')?.addEventListener('change', e => { handleExcelUpload(e.tar
 $('manageRosterBtn')?.addEventListener('click', openRosterManagerModal);
 $('exportExcelBtn')?.addEventListener('click', exportMatrixToExcel);
 $('reloadDataBtn')?.addEventListener('click', fetchTeacherDashboard);
+$('gradeFilter')?.addEventListener('change', () => { rebuildClassFilter(); syncFullscreenClassSelect(); renderMatrixTable(); });
 ['classFilter', 'scoreMetricMode', 'statusFilter', 'sortOrderFilter'].forEach(id => $(id)?.addEventListener('change', renderMatrixTable));
 $('studentSearch')?.addEventListener('input', renderMatrixTable);
 function openStudentEditModal(stu = null) {
@@ -1323,8 +1385,9 @@ let selectedExamColKeys = null;
 function getAllExamColumnGroups() {
   const m = new Map();
   allExams.forEach(e => {
-    const key = e.project_key ? 'P:' + e.project_key : 'E:' + e.id_de;
-    if (!m.has(key)) m.set(key, { key, title: e.ten_de || 'Đề chưa đặt tên', classCode: normClass(e.ma_lop), createdAt: e.ngay_tao || '' });
+    const cls = normClass(e.ma_lop);
+    const key = (e.project_key ? 'P:' + e.project_key : 'E:' + e.id_de) + '|' + cls;
+    if (!m.has(key)) m.set(key, { key, title: e.ten_de || 'Đề chưa đặt tên', classCode: cls, createdAt: e.ngay_tao || '' });
   });
   return [...m.values()].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
@@ -1530,16 +1593,55 @@ $('deleteExamsBtn')?.addEventListener('click', openDeleteExamsModal);
 $('openExamFilterBtn')?.addEventListener('click', openExamFilterModal);
 $('rePickExcelColBtn')?.addEventListener('click', () => openExcelColumnPickerModal(lastExcelMatrix));
 $('addStudentBtn')?.addEventListener('click', () => openStudentEditModal(null));
+const syncFullscreenClassSelect = () => {
+  const mainGrade = $('gradeFilter'), fsGrade = $('fullscreenGradeFilter');
+  const mainSel = $('classFilter'), fsSel = $('fullscreenClassFilter');
+  const mainSearch = $('studentSearch'), fsSearch = $('fullscreenStudentSearch');
+  const fsExport = $('fullscreenExportBtn'), panel = $('matrixPanel');
+  if (!mainSel || !fsSel || !panel) return;
+  const isFull = panel.classList.contains('is-fullscreen');
+  if (mainGrade && fsGrade) {
+    fsGrade.innerHTML = mainGrade.innerHTML;
+    fsGrade.value = mainGrade.value;
+    fsGrade.hidden = !isFull;
+  }
+  fsSel.innerHTML = mainSel.innerHTML;
+  fsSel.value = mainSel.value;
+  fsSel.hidden = !isFull;
+  if (mainSearch && fsSearch) {
+    fsSearch.value = mainSearch.value;
+    fsSearch.hidden = !isFull;
+  }
+  if (fsExport) fsExport.hidden = !isFull;
+};
+$('fullscreenGradeFilter')?.addEventListener('change', e => {
+  if ($('gradeFilter')) $('gradeFilter').value = e.target.value;
+  rebuildClassFilter();
+  syncFullscreenClassSelect();
+  renderMatrixTable();
+});
+$('fullscreenClassFilter')?.addEventListener('change', e => {
+  if ($('classFilter')) $('classFilter').value = e.target.value;
+  renderMatrixTable();
+});
+$('fullscreenStudentSearch')?.addEventListener('input', e => {
+  if ($('studentSearch')) $('studentSearch').value = e.target.value;
+  renderMatrixTable();
+});
+$('fullscreenExportBtn')?.addEventListener('click', exportMatrixToExcel);
+$('classFilter')?.addEventListener('change', syncFullscreenClassSelect);
 $('toggleMatrixExpandBtn')?.addEventListener('click', () => {
   const p = $('matrixPanel'), b = $('toggleMatrixExpandBtn');
   if (!p || !b) return;
   const full = p.classList.toggle('is-fullscreen');
   b.textContent = full ? '✕ Thu nhỏ bảng' : '⛶ Mở rộng bảng';
+  syncFullscreenClassSelect();
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('matrixPanel')?.classList.contains('is-fullscreen')) {
     $('matrixPanel').classList.remove('is-fullscreen');
     $('toggleMatrixExpandBtn').textContent = '⛶ Mở rộng bảng';
+    syncFullscreenClassSelect();
   }
 });
 
@@ -1571,7 +1673,8 @@ function showStudentProfileModal(stu, examCols, overallAvg, rank) {
   const ov = document.createElement('div'); ov.id = 'qcStuProfileModal'; ov.className = 'modal';
   const metric = $('scoreMetricMode').value;
   let allScores = [], totalTries = 0;
-  const barsHtml = examCols.map(col => {
+  const assignedCols = examCols.filter(col => isExamAssignedToClass(col, stu.classCode) || (stu.cells[col.key]?.length));
+  const barsHtml = assignedCols.map(col => {
     const atts = stu.cells[col.key] || [];
     totalTries += atts.length;
     if (!atts.length) {
@@ -1641,12 +1744,57 @@ function openColContextMenu(x, y, colDef) {
 }
 
 $('addCustomColBtn')?.addEventListener('click', () => {
-  const name = normName(prompt('Nhập tên cột mới muốn thêm (ví dụ: SBD, Số điện thoại, Điểm cộng...):'));
-  if (!name) return;
-  if (extraColHeaders.includes(name)) return toast('Cột này đã tồn tại trên bảng.');
-  extraColHeaders.push(name);
-  saveNotes(); renderMatrixTable(); pushStatsHistory();
-  toast(`Đã thêm cột "${name}". Bấm vào từng ô để nhập dữ liệu!`);
+  document.getElementById('qcAddColModal')?.remove();
+  const ov = document.createElement('div');
+  ov.id = 'qcAddColModal';
+  ov.className = 'modal';
+  ov.style.zIndex = '270';
+  ov.innerHTML = `<div class="modal-card" style="max-width:420px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 style="margin:0">➕ Thêm cột dữ liệu mới</h3>
+      <button class="btn" id="closeAddColBtn" type="button" style="min-height:32px;padding:0 10px">×</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">Nhập tên cột bạn muốn thêm vào bảng sổ điểm (hoặc chọn nhanh gợi ý bên dưới):</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn" type="button" data-col-preset="SBD" style="min-height:30px;padding:0 10px;font-size:11.5px">SBD</button>
+      <button class="btn" type="button" data-col-preset="Ngày sinh" style="min-height:30px;padding:0 10px;font-size:11.5px">Ngày sinh</button>
+      <button class="btn" type="button" data-col-preset="Số điện thoại" style="min-height:30px;padding:0 10px;font-size:11.5px">Số điện thoại</button>
+      <button class="btn" type="button" data-col-preset="Điểm cộng" style="min-height:30px;padding:0 10px;font-size:11.5px">Điểm cộng</button>
+    </div>
+    <label class="field">Tên cột mới
+      <input id="newCustomColInput" type="text" maxlength="50" placeholder="Ví dụ: SBD, Điểm cộng, Hạnh kiểm..."/>
+    </label>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+      <button class="btn" id="cancelAddColBtn" type="button">Hủy</button>
+      <button class="btn btn-primary" id="confirmAddColBtn" type="button">Thêm cột</button>
+    </div>
+  </div>`;
+  document.body.append(ov);
+
+  const inp = ov.querySelector('#newCustomColInput');
+  const close = () => ov.remove();
+  const submit = () => {
+    const name = normName(inp.value);
+    if (!name) { inp.focus(); return toast('Vui lòng nhập tên cột.'); }
+    if (extraColHeaders.includes(name)) { inp.focus(); return toast('Cột này đã tồn tại trên bảng.'); }
+    extraColHeaders.push(name);
+    saveNotes(); renderMatrixTable(); pushStatsHistory();
+    close();
+    toast(`Đã thêm cột "${name}". Bấm vào từng ô để nhập dữ liệu!`);
+  };
+
+  ov.querySelectorAll('[data-col-preset]').forEach(btn => {
+    btn.onclick = () => { inp.value = btn.dataset.colPreset; inp.focus(); };
+  });
+  ov.querySelector('#closeAddColBtn').onclick = close;
+  ov.querySelector('#cancelAddColBtn').onclick = close;
+  ov.querySelector('#confirmAddColBtn').onclick = submit;
+  ov.onclick = e => { if (e.target === ov) close(); };
+  inp.onkeydown = e => {
+    if (e.key === 'Enter') { e.preventDefault(); submit(); }
+    else if (e.key === 'Escape') close();
+  };
+  setTimeout(() => inp.focus(), 30);
 });
 
 $('showHiddenColsBtn')?.addEventListener('click', () => {
