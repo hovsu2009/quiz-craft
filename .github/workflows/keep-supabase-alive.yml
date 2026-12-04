@@ -1,0 +1,28 @@
+name: Keep Both Supabase Projects Alive
+
+on:
+  schedule:
+    # Tự động chạy vào 03:00 UTC (10:00 sáng giờ Việt Nam) mỗi 3 ngày/lần
+    - cron: '0 3 */3 * *'
+  # Cho phép bấm chạy thử bằng tay bất cứ lúc nào
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase Chinh
+        run: |
+          STATUS1=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC" \
+            "https://hxcyjzjzkjxkaodrxlvm.supabase.co/rest/v1/")
+          echo "Supabase Chinh HTTP Status: $STATUS1"
+          test "$STATUS1" -eq 200
+
+      - name: Ping Supabase Phu
+        run: |
+          STATUS2=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu" \
+            "https://supabase.co")
+          echo "Supabase Phu HTTP Status: $STATUS2"
+          test "$STATUS2" -eq 200
