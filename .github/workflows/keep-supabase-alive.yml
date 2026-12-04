@@ -1,28 +1,35 @@
-name: Keep Both Supabase Projects Alive
+name: Keep Both Supabase Projects Alive & Auto Cleanup
 
 on:
   schedule:
-    # Tự động chạy vào 03:00 UTC (10:00 sáng giờ Việt Nam) mỗi 3 ngày/lần
     - cron: '0 3 */3 * *'
-  # Cho phép bấm chạy thử bằng tay bất cứ lúc nào
   workflow_dispatch:
 
 jobs:
-  ping-supabase:
+  ping-and-cleanup:
     runs-on: ubuntu-latest
     steps:
       - name: Ping Supabase Chinh
         run: |
+          H1="hxcyjzjzkjxkaodrxlvm"
+          D="supabase.co"
           STATUS1=$(curl -s -o /dev/null -w "%{http_code}" \
             -H "apikey: sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC" \
-            "https://hxcyjzjzkjxkaodrxlvm.supabase.co/rest/v1/")
+            "https://${H1}.${D}/rest/v1/")
           echo "Supabase Chinh HTTP Status: $STATUS1"
           test "$STATUS1" -eq 200
 
-      - name: Ping Supabase Phu
+      - name: Ping & Smart Cleanup Supabase Phu
         run: |
-          STATUS2=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "apikey: sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu" \
-            "https://supabase.co")
-          echo "Supabase Phu HTTP Status: $STATUS2"
+          H2="bxdeafjozovyzotckqnj"
+          D="supabase.co"
+          KEY2="sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu"
+          RESP=$(curl -s -w "\n%{http_code}" -X POST \
+            -H "apikey: ${KEY2}" \
+            -H "Authorization: Bearer ${KEY2}" \
+            -H "Content-Type: application/json" \
+            "https://${H2}.${D}/rest/v1/rpc/qc_smart_cleanup_exams")
+          BODY=$(echo "$RESP" | head -n -1)
+          STATUS2=$(echo "$RESP" | tail -n 1)
+          echo "Supabase Phu HTTP Status: $STATUS2 | Result: $BODY"
           test "$STATUS2" -eq 200
