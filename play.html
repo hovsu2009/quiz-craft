@@ -3,77 +3,19 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Quiz Craft — Phòng thi trực tuyến</title>
-<style>
-:root{font-family:Inter,system-ui,-apple-system,sans-serif;color:#f2f5fa}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:linear-gradient(135deg,#03050a,#111827 50%,#1e293b);color:#f2f5fa;padding:18px 14px 48px}
-.wrap{max-width:760px;margin:0 auto}
-.card{background:#151a27;border:1px solid #30384c;border-radius:20px;padding:22px;box-shadow:0 18px 48px rgba(0,0,0,.45);margin-bottom:16px}
-h1{margin:0 0 6px;font-size:clamp(22px,4vw,32px);color:#f8fafc}
-.meta{color:#94a3b8;font-size:13px;margin:0 0 14px}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid #2c3549}
-.pill{padding:6px 12px;border-radius:99px;background:#1a2638;color:#7dd3fc;font-size:12.5px;font-weight:800}
-.btn{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#10b981;color:#fff;font-weight:800;font-size:14px;cursor:pointer}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn-ghost{background:#1e293b;border:1px solid #475569;color:#e2e8f0}
-input[type=text],textarea{width:100%;padding:12px;border:1px solid #44516b;border-radius:11px;background:#0b0d14;color:#fff;font:inherit;margin-top:6px}
-label.fld{display:block;margin:12px 0;font-weight:750;font-size:13.5px}
-.q-title{font-size:17px;font-weight:750;line-height:1.5;margin:0 0 14px}
-.opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #334155;border-radius:12px;background:#0f172a;margin-bottom:9px;cursor:pointer}
-.opt:hover{border-color:#38bdf8}
-.opt input{margin-top:4px;accent-color:#10b981}
-.opt.ok{border-color:#22c55e;background:#14532d}
-.opt.no{border-color:#ef4444;background:#450a0a}
-.tf-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;border:1px solid #334155;border-radius:12px;background:#0f172a;margin-bottom:8px;flex-wrap:wrap}
-.tf-btns{display:flex;gap:8px}
-.tf-btns label{padding:7px 14px;border:1px solid #475569;border-radius:9px;background:#1e293b;font-size:13px;font-weight:700;cursor:pointer}
-.fb{margin-top:12px;padding:11px 13px;border-radius:11px;background:#153425;color:#a7f3d0;font-size:13px;line-height:1.5}
-.fb.err{background:#351d26;color:#fecaca}
-.score-big{font-size:56px;font-weight:900;color:#22c55e;text-align:center;margin:10px 0}
-[hidden]{display:none!important}
-</style>
+<title>Quiz Craft — Đang tải phòng thi...</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#03050a;color:#e2e8f0;font:15px/1.6 system-ui,sans-serif;text-align:center;padding:20px}</style>
 </head>
 <body>
-<div class="wrap">
-  <div id="loadingBox" class="card" style="text-align:center;padding:36px 20px">⏳ Đang giải nén và khởi tạo phòng thi...</div>
-  <form id="gateBox" class="card" hidden>
-    <h1 id="gateTitle">Bài thi Quiz Craft</h1>
-    <p class="meta" id="gateMeta">Nhập họ tên và lớp để bắt đầu làm bài.</p>
-    <label class="fld">Họ và tên học sinh<input id="stuName" type="text" placeholder="Ví dụ: Nguyễn Văn A" required></label>
-    <label class="fld">Lớp<input id="stuClass" type="text" placeholder="Ví dụ: 12A1" required></label>
-    <button type="submit" class="btn" style="width:100%;margin-top:10px">🚀 Bắt đầu làm bài</button>
-  </form>
-  <div id="examBox" hidden>
-    <div class="card">
-      <h1 id="examTitle"></h1>
-      <p class="meta" id="examMeta"></p>
-      <div class="bar">
-        <span class="pill" id="stuTag"></span>
-        <span class="pill" id="timerTag">⏱️ 00:00</span>
-        <button type="button" id="submitBtn" class="btn">Nộp bài</button>
-      </div>
-    </div>
-    <div id="qHost"></div>
-  </div>
-  <div id="resultBox" class="card" hidden style="text-align:center">
-    <p style="color:#38bdf8;font-weight:800;letter-spacing:.1em;margin:0">ĐÃ HOÀN THÀNH</p>
-    <div class="score-big" id="finalScore">0.00</div>
-    <p class="meta" id="resultDesc"></p>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
-      <button type="button" id="reviewBtn" class="btn btn-ghost">Xem lại đáp án</button>
-      <button type="button" id="retakeBtn" class="btn" hidden>Làm lại bài</button>
-    </div>
-  </div>
-</div>
+<div id="st">⏳ Đang giải nén và khởi tạo phòng thi...</div>
 <script>
 (async function(){
-  const loadBox = document.getElementById('loadingBox');
+  const st = document.getElementById('st');
   try {
     const hash = location.hash.slice(1);
     if (!hash) throw new Error('Liên kết bài thi bị trống hoặc thiếu dữ liệu.');
-    const isQr = hash.startsWith('q.');
-    const rawB64 = isQr ? hash.slice(2) : hash;
+    const isJsonPkg = hash.startsWith('q.');
+    const rawB64 = isJsonPkg ? hash.slice(2) : hash;
     const b64 = rawB64.replace(/-/g, '+').replace(/_/g, '/');
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
@@ -82,164 +24,59 @@ label.fld{display:block;margin:12px 0;font-weight:750;font-size:13.5px}
     const stream = new Blob([bytes]).stream().pipeThrough(ds);
     const text = await new Response(stream).text();
 
-    if (!isQr) {
-      const iframe = document.createElement('iframe');
-      iframe.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:0;margin:0;padding:0;background:#03050a';
-      iframe.setAttribute('allow', 'clipboard-read; clipboard-write');
-      document.body.innerHTML = '';
-      document.body.style.margin = '0';
-      document.body.style.overflow = 'hidden';
-      document.body.appendChild(iframe);
-      iframe.srcdoc = text;
-      return;
-    }
+    let finalHtml = text;
+    if (isJsonPkg) {
+      st.textContent = '⏳ Đang nạp giao diện phòng thi...';
+      const shellRes = await fetch('./exam-shell.html');
+      if (!shellRes.ok) throw new Error('Không tìm thấy file vỏ exam-shell.html trên máy chủ.');
+      const shellHtml = await shellRes.text();
+      const pkg = JSON.parse(text);
+      const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const letters = ['A','B','C','D'], tfL = ['a','b','c','d'];
+      const pts = pkg.p || { multiple: 0.25, truefalse: 0.5, short: 1, essay: 2 };
 
-    const pkg = JSON.parse(text);
-    const letters = ['A','B','C','D'], tfL = ['a','b','c','d'];
-    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const rand = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
-
-    let questions = (pkg.q || []).map(q => {
-      const copy = JSON.parse(JSON.stringify(q));
-      if (pkg.sh && copy.t === 'multiple' && Array.isArray(copy.o)) {
-        const pairs = copy.o.map((txt, idx) => ({ txt, ok: idx === Number(copy.a), exp: copy.e?.[idx] || '' }));
-        rand(pairs);
-        copy.o = pairs.map(x => x.txt);
-        copy.a = pairs.findIndex(x => x.ok);
-        copy.e = pairs.map(x => x.exp);
-      }
-      return copy;
-    });
-    if (pkg.sh) rand(questions);
-
-    loadBox.hidden = true;
-    const gateBox = document.getElementById('gateBox');
-    document.getElementById('gateTitle').textContent = pkg.n || 'Bài thi Quiz Craft';
-    const metaParts = [pkg.tn ? 'GV: ' + pkg.tn : '', pkg.c ? 'Lớp: ' + pkg.c : '', questions.length + ' câu hỏi'].filter(Boolean);
-    document.getElementById('gateMeta').textContent = metaParts.join(' · ');
-    if (pkg.c) { const ci = document.getElementById('stuClass'); ci.value = pkg.c; ci.readOnly = true; }
-    gateBox.hidden = false;
-
-    let clock = null, sec = Number(pkg.d || 0) * 60, elapsed = 0, submitted = false;
-    const fmt = s => String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
-
-    function renderQuestions() {
-      const host = document.getElementById('qHost');
-      host.innerHTML = questions.map((q, i) => {
-        const tp = q.t || 'multiple';
+      const itemsHtml = (pkg.q || []).map((q, i) => {
+        const tp = q.t || 'multiple', pr = (i + 1) + (q.l ? ' [' + esc(q.l.toUpperCase()) + ']' : '') + '.';
+        const imgs = (q.m || []).map(u => '<img class="media" src="' + esc(u) + '" alt="">').join('');
         if (tp === 'multiple') {
-          const optsHtml = (q.o || []).map((o, n) => '<label class="opt" data-opt="' + n + '"><input type="radio" name="q_' + i + '" value="' + n + '"><span><b>' + letters[n] + '.</b> ' + esc(o) + '</span></label>').join('');
-          return '<div class="card" data-qi="' + i + '"><p class="q-title">Câu ' + (i+1) + '. ' + esc(q.p) + '</p>' + optsHtml + '<div class="fb" hidden></div></div>';
+          const opts = (q.o || []).map((o, n) => {
+            const om = q.om?.[n] ? '<img class="option-media" src="' + esc(q.om[n]) + '">' : '';
+            return '<label class="choice"><input type="radio" name="q' + i + '" value="' + n + '"><span><span>' + letters[n] + '. ' + esc(o) + '</span>' + om + '</span></label>';
+          }).join('');
+          const enc = btoa(unescape(encodeURIComponent(JSON.stringify({ a: q.a, t: q.o[q.a] || '', e: q.e || [] }))));
+          return '<fieldset class="question-card" data-card data-index="' + i + '" data-type="multiple" data-level="' + esc(q.l || '') + '" data-points="' + (pts.multiple || 0.25) + '" data-enc="' + enc + '"><legend><span class="question-heading">' + pr + ' ' + esc(q.p) + '</span><button type="button" class="star-button" data-star="' + i + '">☆</button></legend>' + imgs + '<div class="choices">' + opts + '</div><div class="feedback" hidden></div></fieldset>';
         }
         if (tp === 'truefalse') {
-          const tfHtml = (q.s || []).map((s, j) => '<div class="tf-row" data-si="' + j + '"><span><b>' + tfL[j] + ')</b> ' + esc(s[0]) + '</span><span class="tf-btns"><label><input type="radio" name="q_' + i + '_' + j + '" value="1"> Đúng</label><label><input type="radio" name="q_' + i + '_' + j + '" value="0"> Sai</label></span></div>').join('');
-          return '<div class="card" data-qi="' + i + '"><p class="q-title">Câu ' + (i+1) + '. ' + esc(q.p) + '</p>' + tfHtml + '<div class="fb" hidden></div></div>';
+          const enc = btoa(unescape(encodeURIComponent(JSON.stringify({ a: (q.s || []).map(x => !!x[1]), e: [q.ex || ''] }))));
+          const rows = (q.s || []).map((s, j) => s[0] ? '<div class="tf-st" data-st-index="' + j + '"><span class="tf-stt">' + tfL[j] + '</span><span class="tf-st-text">' + esc(s[0]) + '</span><span class="tf-toggle"><label><input type="radio" name="q' + i + '_s' + j + '" value="true"> Đúng</label><label><input type="radio" name="q' + i + '_s' + j + '" value="false"> Sai</label></span><small class="tf-st-note"></small></div>' : '').join('');
+          return '<fieldset class="question-card" data-card data-index="' + i + '" data-type="truefalse" data-level="' + esc(q.l || '') + '" data-points="' + (pts.truefalse || 0.5) + '" data-enc="' + enc + '"><legend><span class="question-heading">' + pr + ' ' + esc(q.p) + '</span><button type="button" class="star-button" data-star="' + i + '">☆</button></legend>' + imgs + '<div class="tf-statements">' + rows + '</div>' + (pkg.r === 'per-question' ? '<button type="button" class="confirm-answer tf-confirm-answer" data-confirm="' + i + '">Xác nhận câu trả lời</button>' : '') + '<div class="feedback" hidden></div></fieldset>';
         }
-        const fieldHtml = tp === 'short' ? '<input type="text" name="q_' + i + '" placeholder="Nhập đáp án ngắn...">' : '<textarea name="q_' + i + '" rows="4" placeholder="Nhập bài tự luận..."></textarea>';
-        return '<div class="card" data-qi="' + i + '"><p class="q-title">Câu ' + (i+1) + '. ' + esc(q.p) + '</p>' + fieldHtml + '<div class="fb" hidden></div></div>';
+        const isShort = tp === 'short';
+        const enc = btoa(unescape(encodeURIComponent(JSON.stringify({ a: q.a || '', e: [q.ex || ''] }))));
+        return '<fieldset class="question-card" data-card data-index="' + i + '" data-type="' + tp + '" data-level="' + esc(q.l || '') + '" data-points="' + (pts[tp] || 1) + '" data-enc="' + enc + '"><legend><span class="question-heading">' + pr + ' ' + esc(q.p) + '</span><button type="button" class="star-button" data-star="' + i + '">☆</button></legend>' + imgs + '<label class="response-label">' + (isShort ? 'Câu trả lời của bạn' : 'Bài tự luận của bạn') + (isShort ? '<input class="short" type="text" name="q' + i + '">' : '<textarea name="q' + i + '" rows="5"></textarea>') + '</label>' + (pkg.r === 'per-question' ? '<button type="button" class="confirm-answer" data-confirm="' + i + '">Xác nhận</button>' : '') + '<div class="feedback" hidden></div></fieldset>';
       }).join('');
-    }
-    function gradeExam() {
-      if (submitted) return;
-      submitted = true;
-      clearInterval(clock);
-      let rawGot = 0, rawMax = 0, correctCnt = 0;
-      const ptsMap = pkg.p || { multiple: 0.25, truefalse: 0.5, short: 1, essay: 2 };
 
-      questions.forEach((q, i) => {
-        const card = document.querySelector('[data-qi="' + i + '"]');
-        const fb = card.querySelector('.fb');
-        const tp = q.t || 'multiple';
-        const pts = Number(ptsMap[tp] || 0);
-        rawMax += pts;
-        let isOk = false, msg = '';
+      const navBtns = (pkg.q || []).map((_, i) => '<button type="button" class="nav-button" data-jump="' + i + '">' + (i + 1) + '</button>').join('');
+      const bootPatch = '<script>window.__QC_SHELL_PKG=' + JSON.stringify(pkg).replace(/</g, '\\u003c') + ';<\/script>';
 
-        if (tp === 'multiple') {
-          const picked = card.querySelector('input:checked');
-          const val = picked ? Number(picked.value) : -1;
-          isOk = val === Number(q.a);
-          if (isOk) { rawGot += pts; correctCnt++; }
-          if (pkg.r !== 'none') {
-            card.querySelectorAll('.opt').forEach(el => {
-              const idx = Number(el.dataset.opt);
-              if (idx === Number(q.a)) el.classList.add('ok');
-              else if (idx === val) el.classList.add('no');
-            });
-            const expTxt = q.e?.[val] || q.ex;
-            msg = (isOk ? '✓ Chính xác!' : '× Đáp án đúng: ' + letters[q.a]) + (expTxt ? '<br>Giải thích: ' + esc(expTxt) : '');
-          }
-        } else if (tp === 'truefalse') {
-          let okSt = 0, totSt = (q.s || []).length;
-          (q.s || []).forEach((s, j) => {
-            const c = card.querySelector('input[name="q_' + i + '_' + j + '"]:checked');
-            if (c && Number(c.value) === Number(s[1])) okSt++;
-          });
-          isOk = totSt > 0 && okSt === totSt;
-          if (isOk) correctCnt++;
-          if (okSt > 0 && totSt > 0) {
-            const ratio = totSt === 4 ? ([0, 0.1, 0.25, 0.5, 1][okSt] || 0) : (okSt / totSt);
-            rawGot += pts * ratio;
-          }
-          if (pkg.r !== 'none') {
-            msg = 'Đúng ' + okSt + '/' + totSt + ' ý.' + (q.ex ? '<br>Giải thích: ' + esc(q.ex) : '');
-          }
-        } else if (tp === 'short') {
-          const val = (card.querySelector('input')?.value || '').trim().toLowerCase().replace(/\s+/g, '');
-          const ans = String(q.a || '').trim().toLowerCase().replace(/\s+/g, '');
-          isOk = val !== '' && val === ans;
-          if (isOk) { rawGot += pts; correctCnt++; }
-          if (pkg.r !== 'none') msg = (isOk ? '✓ Chính xác!' : '× Đáp án: ' + esc(q.a)) + (q.ex ? '<br>Giải thích: ' + esc(q.ex) : '');
-        } else {
-          if (pkg.r !== 'none') msg = 'Câu tự luận giáo viên tự chấm.' + (q.ex ? '<br>Gợi ý: ' + esc(q.ex) : '');
-        }
-
-        card.querySelectorAll('input,textarea').forEach(x => x.disabled = true);
-        if (pkg.r !== 'none' && msg) { fb.innerHTML = msg; fb.classList.toggle('err', !isOk && tp !== 'essay'); fb.hidden = false; }
-      });
-
-      const maxScore = Number(pkg.m || 10);
-      const finalScore = rawMax > 0 ? Math.min(maxScore, (rawGot / rawMax) * maxScore) : 0;
-      document.getElementById('finalScore').textContent = finalScore.toFixed(2) + ' / ' + maxScore;
-      document.getElementById('resultDesc').textContent = document.getElementById('stuTag').textContent + ' · Đúng ' + correctCnt + '/' + questions.length + ' câu · Thời gian: ' + fmt(elapsed);
-      document.getElementById('reviewBtn').hidden = pkg.r === 'none';
-      document.getElementById('retakeBtn').hidden = !pkg.rt;
-      document.getElementById('examBox').hidden = true;
-      document.getElementById('resultBox').hidden = false;
-      window.scrollTo(0, 0);
+      finalHtml = shellHtml
+        .replace('<!--QC_SHELL_BOOT-->', bootPatch)
+        .replace(/__QC_SHELL_TITLE__/g, esc(pkg.n || 'Bài thi Quiz Craft'))
+        .replace(/<div class="questions">[\s\S]*?<\/div><div class="single-nav">/, '<div class="questions">' + itemsHtml + '</div><div class="single-nav">')
+        .replace(/<div class="nav-list">[\s\S]*?<\/div><span class="muted" id="status">[\s\S]*?<\/span>/, '<div class="nav-list">' + navBtns + '</div><span class="muted" id="status">Đã làm 0/' + (pkg.q || []).length + ' câu</span>')
+        .replace('var assignmentId=', 'if(window.__QC_SHELL_PKG){var _p=window.__QC_SHELL_PKG;setTimeout(function(){if(_p.id)assignmentId=_p.id;if(_p.tid)teacherId=_p.tid;if(_p.c){assignedClassCode=_p.c;var ci=document.getElementById("studentClass");if(ci){ci.value=_p.c;ci.readOnly=true;}}settings.points=_p.p||settings.points;settings.maxScore=Number(_p.m)||10;settings.duration=Number(_p.d)||0;settings.reveal=_p.r||"submit";settings.allowRetake=!!_p.rt;settings.shuffle=!!_p.sh;settings.antiCheat=!!_p.ac;settings.antiCopy=!!_p.cp;settings.antiScreenshot=!!_p.ss;settings.requireEmail=!!_p.em;if(typeof reveal!=="undefined")reveal=settings.reveal;if(typeof timer!=="undefined")timer=settings.duration*60;},0);}var assignmentId=');
     }
 
-    gateBox.addEventListener('submit', e => {
-      e.preventDefault();
-      const sName = document.getElementById('stuName').value.trim();
-      const sClass = document.getElementById('stuClass').value.trim();
-      if (!sName || !sClass) return;
-      gateBox.hidden = true;
-      document.getElementById('examTitle').textContent = pkg.n || 'Bài thi Quiz Craft';
-      document.getElementById('examMeta').textContent = metaParts.join(' · ');
-      document.getElementById('stuTag').textContent = sName + ' · ' + sClass;
-      renderQuestions();
-      document.getElementById('examBox').hidden = false;
-      const tTag = document.getElementById('timerTag');
-      tTag.textContent = sec > 0 ? '⏱️ ' + fmt(sec) : '⏱️ 00:00';
-      clock = setInterval(() => {
-        elapsed++;
-        if (sec > 0) { sec--; tTag.textContent = '⏱️ ' + fmt(sec); if (sec <= 0) gradeExam(); }
-        else tTag.textContent = '⏱️ ' + fmt(elapsed);
-      }, 1000);
-    });
-
-    document.getElementById('submitBtn').addEventListener('click', () => {
-      if (confirm('Bạn chắc chắn muốn nộp bài chứ?')) gradeExam();
-    });
-    document.getElementById('reviewBtn').addEventListener('click', () => {
-      document.getElementById('resultBox').hidden = true;
-      document.getElementById('examBox').hidden = false;
-      document.getElementById('submitBtn').disabled = true;
-      document.getElementById('submitBtn').textContent = 'Đã nộp bài';
-    });
-    document.getElementById('retakeBtn').addEventListener('click', () => location.reload());
+    const iframe = document.createElement('iframe');
+    iframe.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:0;margin:0;padding:0;background:#03050a';
+    iframe.setAttribute('allow', 'clipboard-read; clipboard-write');
+    document.body.innerHTML = '';
+    document.body.style.margin = '0';
+    document.body.style.overflow = 'hidden';
+    document.body.appendChild(iframe);
+    iframe.srcdoc = finalHtml;
   } catch (e) {
-    loadBox.innerHTML = '<b style="color:#f87171;font-size:17px">❌ Không thể mở bài thi từ liên kết này</b><br><small style="color:#94a3b8">' + (e.message || 'Liên kết bị cắt ngắn.') + '</small>';
+    st.innerHTML = '<b style="color:#f87171;font-size:17px">❌ Không thể mở bài thi từ liên kết này</b><br><small style="color:#94a3b8">' + (e.message || 'Liên kết bị cắt ngắn.') + '</small>';
   }
 })();
 </script>
