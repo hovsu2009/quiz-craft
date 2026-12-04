@@ -10442,23 +10442,25 @@ function openExpandExcelRosterModal(){
   const grades=[...new Set(classes.map(getGrade).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
   const gradeOptsHtml='<option value="">Tất cả khối</option>'+grades.map(g=>`<option value="${g}">Khối ${g}</option>`).join('');
 
+  const tr=(k,fb,v={})=>{const res=t(k,v);return res===k?fb:res;};
+  const gradeOptsLocalized='<option value="">'+escapeHtml(tr('exportModal.rosterGradeAll','Tất cả khối'))+'</option>'+grades.map(g=>`<option value="${g}">${escapeHtml(tr('exportModal.rosterGradeItem','Khối '+g,{grade:g}))}</option>`).join('');
   const ov=document.createElement('div');ov.id='qcExpandExcelRosterModal';ov.className='modal';ov.style.zIndex='265000';
   ov.innerHTML=`<div class="modal-backdrop"></div><section class="settings-card qc-orbit-card" role="dialog" aria-modal="true" style="width:min(100%,640px);max-height:86vh;display:flex;flex-direction:column;isolation:isolate">
     <button type="button" class="modal-close" aria-label="Đóng">×</button>
-    <h2 style="font-family:'Be Vietnam Pro',sans-serif;margin-bottom:4px">Chọn lớp từ danh sách Excel</h2>
-    <p class="auth-intro" style="margin-bottom:12px">Tích chọn 1 hoặc nhiều lớp tham gia làm bài thi này.</p>
+    <h2 style="font-family:'Be Vietnam Pro',sans-serif;margin-bottom:4px">${escapeHtml(tr('exportModal.rosterPickerTitle','Chọn lớp từ danh sách Excel'))}</h2>
+    <p class="auth-intro" style="margin-bottom:12px">${escapeHtml(tr('exportModal.rosterPickerIntro','Tích chọn 1 hoặc nhiều lớp tham gia làm bài thi này.'))}</p>
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
-      <select id="qcExpRosterGrade" aria-label="Lọc theo khối" style="width:auto;min-width:128px;height:40px;margin:0;padding:0 28px 0 11px;font-size:12.5px;font-weight:750">${gradeOptsHtml}</select>
-      <input id="qcExpRosterSearch" type="search" placeholder="🔍 Tìm nhanh tên lớp hoặc tên học sinh..." style="flex:1;min-width:170px;height:40px;margin:0;padding:0 12px"/>
+      <select id="qcExpRosterGrade" aria-label="Lọc theo khối" style="width:auto;min-width:128px;height:40px;margin:0;padding:0 28px 0 11px;font-size:12.5px;font-weight:750">${gradeOptsLocalized}</select>
+      <input id="qcExpRosterSearch" type="search" placeholder="${escapeHtml(tr('exportModal.rosterSearchPlaceholder','Tìm nhanh tên lớp hoặc tên học sinh...'))}" style="flex:1;min-width:170px;height:40px;margin:0;padding:0 12px"/>
       <label class="button button-ghost" style="min-height:40px;padding:0 12px;font-size:12px;display:inline-flex;align-items:center;gap:7px;margin:0;cursor:pointer">
-        <input id="qcExpRosterAll" type="checkbox" style="width:16px;height:16px;margin:0;accent-color:var(--primary)"/><span>Chọn tất cả</span>
+        <input id="qcExpRosterAll" type="checkbox" style="width:16px;height:16px;margin:0;accent-color:var(--primary)"/><span>${escapeHtml(tr('exportModal.rosterSelectAll','Chọn tất cả'))}</span>
       </label>
-      <button type="button" class="button button-ghost" id="qcExpRosterDelBtn" style="min-height:40px;padding:0 12px;font-size:12px;border-color:rgba(239,68,68,.5);color:#fca5a5">🗑️ Xóa lớp</button>
+      <button type="button" class="button button-ghost" id="qcExpRosterDelBtn" style="min-height:40px;padding:0 12px;font-size:12px;border-color:rgba(239,68,68,.5);color:#fca5a5">${escapeHtml(tr('exportModal.rosterDeleteBtn','🗑️ Xóa lớp'))}</button>
     </div>
     <div id="qcExpRosterGrid" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px;padding-right:4px"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px">
-      <span class="count-pill" id="qcExpRosterCount">Đã chọn: 0 lớp</span>
-      <button type="button" class="button button-primary" id="qcExpRosterDoneBtn">Xác nhận chọn lớp</button>
+      <span class="count-pill" id="qcExpRosterCount"></span>
+      <button type="button" class="button button-primary" id="qcExpRosterDoneBtn">${escapeHtml(tr('exportModal.rosterConfirmBtn','Xác nhận chọn lớp'))}</button>
     </div>
   </section>`;
   document.body.append(ov);
@@ -10472,14 +10474,14 @@ function openExpandExcelRosterModal(){
     const filtered=getFilteredClasses();
     allChk.checked=filtered.length>0&&filtered.every(c=>draft.has(c));
     allChk.indeterminate=filtered.some(c=>draft.has(c))&&!allChk.checked;
-    cntEl.textContent='Đã chọn: '+draft.size+' / '+classes.length+' lớp';
+    cntEl.textContent=tr('exportModal.rosterSelectedCount',`Đã chọn: ${draft.size} / ${classes.length} lớp`,{selected:draft.size,total:classes.length});
     if(delBtn){
       delBtn.disabled=draft.size===0;
       delBtn.style.opacity=draft.size===0?'0.45':'1';
-      delBtn.textContent=draft.size>0?`🗑️ Xóa lớp (${draft.size})`:'🗑️ Xóa lớp';
+      delBtn.textContent=draft.size>0?tr('exportModal.rosterDeleteBtnCount',`🗑️ Xóa lớp (${draft.size})`,{count:draft.size}):tr('exportModal.rosterDeleteBtn','🗑️ Xóa lớp');
     }
     grid.replaceChildren();
-    if(!filtered.length){grid.innerHTML='<p class="field-help" style="grid-column:1/-1;text-align:center;padding:20px">Không tìm thấy lớp phù hợp.</p>';return;}
+    if(!filtered.length){grid.innerHTML='<p class="field-help" style="grid-column:1/-1;text-align:center;padding:20px">'+escapeHtml(tr('exportModal.rosterEmptySearch','Không tìm thấy lớp phù hợp.'))+'</p>';return;}
     filtered.forEach(cls=>{
       const checked=draft.has(cls),names=rosters[cls]||[];
       const card=document.createElement('label');
@@ -10488,7 +10490,9 @@ function openExpandExcelRosterModal(){
       cb.style.cssText='width:17px;height:17px;margin:2px 0 0;flex:none;accent-color:var(--primary)';
       cb.onchange=()=>{if(cb.checked)draft.add(cls);else draft.delete(cls);render();};
       const info=document.createElement('div');info.style.cssText='min-width:0;flex:1';
-      info.innerHTML='<strong style="display:block;font-size:13px;color:var(--ink)">'+escapeHtml(cls?'Lớp '+cls:'Chưa gắn lớp')+'</strong><small style="display:block;margin-top:3px;color:var(--muted);font-size:11px">'+names.length+' học sinh</small>';
+      const clsTitle=cls?tr('exportModal.rosterClassLabel','Lớp '+cls,{name:cls}):tr('exportModal.rosterUnassigned','Chưa gắn lớp');
+      const stuCnt=tr('exportModal.rosterStudentsCount',names.length+' học sinh',{count:names.length});
+      info.innerHTML='<strong style="display:block;font-size:13px;color:var(--ink)">'+escapeHtml(clsTitle)+'</strong><small style="display:block;margin-top:3px;color:var(--muted);font-size:11px">'+escapeHtml(stuCnt)+'</small>';
       card.append(cb,info);grid.append(card);
     });
   };
@@ -10505,14 +10509,18 @@ function openExpandExcelRosterModal(){
     if(!targets.length)return;
     const ok=await new Promise(resolve=>{
       const cOv=document.createElement('div');cOv.className='modal';cOv.style.zIndex='275000';
-      const listHtml=targets.map(c=>'<p>• '+escapeHtml(c?('Lớp '+c):'Chưa gắn lớp')+' ('+(rosters[c]?.length||0)+' học sinh)</p>').join('');
-      cOv.innerHTML='<div class="modal-backdrop"></div><section class="settings-card project-delete-card" role="dialog" aria-modal="true" style="max-width:450px"><button type="button" class="modal-close" aria-label="Đóng">×</button><h2>Xác nhận xóa lớp Excel</h2><p class="project-delete-intro">Bạn đang chọn <strong>'+targets.length+' lớp</strong> để xóa khỏi danh sách Excel:</p><div class="project-delete-confirm-list">'+listHtml+'</div><p class="project-delete-warning">Thao tác này sẽ xóa toàn bộ danh sách học sinh của các lớp trên và không thể hoàn tác.</p><div class="project-delete-actions"><button type="button" class="button button-ghost" id="qcDelClsBack">Hủy bỏ</button><button type="button" class="button button-primary" id="qcDelClsOk" disabled style="background:#dc2626;border-color:#ef4444;color:#fff;opacity:.45;cursor:not-allowed">Xác nhận xóa (5s)</button></div></section>';
+      const listHtml=targets.map(c=>{
+        const cName=c?tr('exportModal.rosterClassLabel','Lớp '+c,{name:c}):tr('exportModal.rosterUnassigned','Chưa gắn lớp');
+        const cStu=tr('exportModal.rosterStudentsCount',(rosters[c]?.length||0)+' học sinh',{count:rosters[c]?.length||0});
+        return '<p>• '+escapeHtml(cName)+' ('+escapeHtml(cStu)+')</p>';
+      }).join('');
+      cOv.innerHTML='<div class="modal-backdrop"></div><section class="settings-card project-delete-card" role="dialog" aria-modal="true" style="max-width:450px"><button type="button" class="modal-close" aria-label="Đóng">×</button><h2>'+escapeHtml(tr('rosterDelete.modalTitle','Xác nhận xóa lớp Excel'))+'</h2><p class="project-delete-intro">'+escapeHtml(tr('rosterDelete.intro',`Bạn đang chọn ${targets.length} lớp để xóa khỏi danh sách Excel:`,{count:targets.length}))+'</p><div class="project-delete-confirm-list">'+listHtml+'</div><p class="project-delete-warning">'+escapeHtml(tr('rosterDelete.warning','Thao tác này sẽ xóa toàn bộ danh sách học sinh của các lớp trên và không thể hoàn tác.'))+'</p><div class="project-delete-actions"><button type="button" class="button button-ghost" id="qcDelClsBack">'+escapeHtml(tr('rosterDelete.cancelBtn','Hủy bỏ'))+'</button><button type="button" class="button button-primary" id="qcDelClsOk" disabled style="background:#dc2626;border-color:#ef4444;color:#fff;opacity:.45;cursor:not-allowed">'+escapeHtml(tr('rosterDelete.confirmCountdown','Xác nhận xóa (5s)',{sec:5}))+'</button></div></section>';
       document.body.append(cOv);
       const okBtn=cOv.querySelector('#qcDelClsOk');let sec=5;
       const tId=setInterval(()=>{
         sec--;
-        if(sec>0)okBtn.textContent='Xác nhận xóa ('+sec+'s)';
-        else{clearInterval(tId);okBtn.disabled=false;okBtn.style.opacity='1';okBtn.style.cursor='pointer';okBtn.textContent='Xác nhận xóa';okBtn.focus();}
+        if(sec>0)okBtn.textContent=tr('rosterDelete.confirmCountdown','Xác nhận xóa ('+sec+'s)',{sec});
+        else{clearInterval(tId);okBtn.disabled=false;okBtn.style.opacity='1';okBtn.style.cursor='pointer';okBtn.textContent=tr('rosterDelete.confirmReady','Xác nhận xóa');okBtn.focus();}
       },1000);
       const done=v=>{clearInterval(tId);cOv.remove();resolve(v);};
       cOv.querySelector('.modal-close').onclick=()=>done(false);
@@ -13358,6 +13366,7 @@ function authModeSet(mode){
   el.authOtp.value='';el.authOtp.disabled=true;el.authOtp.style.opacity='0.45';el.authOtp.style.cursor='not-allowed';el.authOtp.placeholder='Bấm Gửi mã OTP trước';
   el.authPassword.value='';el.authPassword.type='password';const authEye=$('toggleAuthPasswordBtn');if(authEye){authEye.classList.remove('is-visible');authEye.setAttribute('aria-label','Hiện mật khẩu');authEye.title='Hiện mật khẩu';}if(el.authName)el.authName.value='';
   el.authError.hidden=true;otpRequestId='';
+  if(typeof window.__qcResetHumanCaptcha==='function')window.__qcResetHumanCaptcha();
   (function renderAuthCaptcha(tries){
     if(window.turnstile){
       document.querySelectorAll('#authModal .cf-turnstile').forEach(w=>{
@@ -13484,6 +13493,7 @@ async function authSubmit(event){
   const remember=document.getElementById('authRememberMe')?.checked!==false;
   try{
     if(!email)throw new Error('Hãy nhập email.');
+    if(!window.__qcHumanToken)throw new Error('Vui lòng tích chọn "Tôi không phải là người máy" trước khi tiếp tục.');
     if(authMode==='login'){
       if(!password)throw new Error('Hãy nhập mật khẩu.');
       const result=await appsScriptJsonp({action:'login',email,password,guestId});
