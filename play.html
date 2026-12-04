@@ -83,9 +83,14 @@ label.fld{display:block;margin:12px 0;font-weight:750;font-size:13.5px}
     const text = await new Response(stream).text();
 
     if (!isQr) {
-      document.open();
-      document.write(text);
-      document.close();
+      const iframe = document.createElement('iframe');
+      iframe.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:0;margin:0;padding:0;background:#03050a';
+      iframe.setAttribute('allow', 'clipboard-read; clipboard-write');
+      document.body.innerHTML = '';
+      document.body.style.margin = '0';
+      document.body.style.overflow = 'hidden';
+      document.body.appendChild(iframe);
+      iframe.srcdoc = text;
       return;
     }
 
