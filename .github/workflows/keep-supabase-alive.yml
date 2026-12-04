@@ -9,27 +9,32 @@ jobs:
   ping-and-cleanup:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase Chinh
+      - name: Ping & Cleanup 30d Supabase Chinh
         run: |
           H1="hxcyjzjzkjxkaodrxlvm"
           D="supabase.co"
-          STATUS1=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "apikey: sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC" \
-            "https://${H1}.${D}/rest/v1/")
-          echo "Supabase Chinh HTTP Status: $STATUS1"
+          KEY1="sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC"
+          RESP1=$(curl -s -w "\n%{http_code}" -X POST \
+            -H "apikey: ${KEY1}" \
+            -H "Authorization: Bearer ${KEY1}" \
+            -H "Content-Type: application/json" \
+            "https://${H1}.${D}/rest/v1/rpc/qc_primary_cleanup_30d")
+          BODY1=$(echo "$RESP1" | head -n -1)
+          STATUS1=$(echo "$RESP1" | tail -n 1)
+          echo "Supabase Chinh HTTP Status: $STATUS1 | Result: $BODY1"
           test "$STATUS1" -eq 200
 
-      - name: Ping & Smart Cleanup Supabase Phu
+      - name: Ping & Cleanup 30d Supabase Phu
         run: |
           H2="bxdeafjozovyzotckqnj"
           D="supabase.co"
           KEY2="sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu"
-          RESP=$(curl -s -w "\n%{http_code}" -X POST \
+          RESP2=$(curl -s -w "\n%{http_code}" -X POST \
             -H "apikey: ${KEY2}" \
             -H "Authorization: Bearer ${KEY2}" \
             -H "Content-Type: application/json" \
             "https://${H2}.${D}/rest/v1/rpc/qc_smart_cleanup_exams")
-          BODY=$(echo "$RESP" | head -n -1)
-          STATUS2=$(echo "$RESP" | tail -n 1)
-          echo "Supabase Phu HTTP Status: $STATUS2 | Result: $BODY"
+          BODY2=$(echo "$RESP2" | head -n -1)
+          STATUS2=$(echo "$RESP2" | tail -n 1)
+          echo "Supabase Phu HTTP Status: $STATUS2 | Result: $BODY2"
           test "$STATUS2" -eq 200
