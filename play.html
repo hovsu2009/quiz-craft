@@ -167,6 +167,35 @@
           settings.antiCopy = !!_p.cp;
           settings.antiScreenshot = !!_p.ss;
           settings.requireEmail = !!_p.em;
+          if (_p.er) encryptedRoster = _p.er;
+          if (_p.rd) rosterHasDob = !!_p.rd;
+          if (Array.isArray(_p.rc) && _p.rc.length > 1) {
+            rosterClasses = _p.rc;
+            var oldCls = document.getElementById('studentClass');
+            if (oldCls) {
+              var sel = document.createElement('select');
+              sel.id = 'studentClass';
+              sel.required = true;
+              sel.style.cssText = 'width:100%;height:46px;padding:0 12px;border:1px solid #44516b;border-radius:11px;background:#0b0d14;color:#fff;font:inherit';
+              var dOpt = document.createElement('option');
+              dOpt.value = '';
+              dOpt.textContent = '-- Chọn lớp của bạn --';
+              sel.append(dOpt);
+              rosterClasses.forEach(function(c) {
+                var o = document.createElement('option');
+                o.value = c;
+                o.textContent = 'Lớp ' + c;
+                sel.append(o);
+              });
+              oldCls.replaceWith(sel);
+              if (typeof studentClassInput !== 'undefined') studentClassInput = sel;
+            }
+          }
+          var dobWrap = document.getElementById('studentDobWrap'), dobInp = document.getElementById('studentDobInput');
+          if (dobWrap && dobInp) {
+            dobWrap.hidden = !rosterHasDob;
+            dobInp.required = !!rosterHasDob;
+          }
           if (typeof reveal !== 'undefined') reveal = settings.reveal;
           if (typeof timer !== 'undefined') timer = settings.duration * 60;
           if (typeof showTimer === 'function') showTimer();

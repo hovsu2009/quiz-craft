@@ -581,8 +581,12 @@ footer{max-width:1180px;margin:0 auto;padding:0 clamp(18px,5vw,70px) 28px;color:
 .rich-frac-num{display:block;border-bottom:1.35px solid currentColor;padding:0 .18em .08em}
 .rich-frac-den{display:block;padding:.07em .18em 0}
 .rich-sqrt{display:inline-flex;align-items:baseline;font-family:"Cambria Math","STIX Two Math",Georgia,serif;white-space:nowrap}
+.rich-sqrt-root{font-size:.68em;line-height:1;vertical-align:super;margin-right:-.08em}
 .rich-sqrt-sign{font-size:1.08em;line-height:1;margin-right:.03em}
 .rich-sqrt-body{display:inline-block;border-top:1.3px solid currentColor;padding:0 .14em;line-height:1.15}
+.rich-sys{display:inline-flex;align-items:center;vertical-align:middle;margin:2px .2em;font-family:"Cambria Math","STIX Two Math",Georgia,serif}
+.rich-sys-brace{font-size:2.35em;line-height:.9;font-weight:300;margin-right:.12em;transform:scaleY(1.1)}
+.rich-sys-rows{display:inline-flex;flex-direction:column;gap:3px;text-align:left;line-height:1.25}
 
 .teacher-exam-browser{margin:12px 0;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
 .multi-check-list{display:grid;gap:7px;max-height:230px;overflow:auto;padding:9px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
@@ -3242,18 +3246,26 @@ F. CÁCH VIẾT NỘI DUNG, KÝ HIỆU VÀ XUỐNG DÒNG:
 - Giữ số thứ tự câu gốc trong prompt nếu tài liệu có đánh số.
 - Không tự ý đổi dữ kiện, đơn vị, ý nghĩa câu hỏi hoặc nội dung phương án.
 
-G. HÌNH ẢNH, BẢNG BIỂU VÀ RÀ SOÁT CUỐI:
-QUY TẮC XỬ LÝ HÌNH ẢNH & BẢNG BIỂU (RẤT QUAN TRỌNG):
-1. XỬ LÝ BẢNG BIỂU (Bảng biến thiên, bảng số liệu, bảng thống kê, bảng phân bố...):
-   - Mọi bảng biểu trong đề thi ĐỀU ĐƯỢC COI LÀ HÌNH ẢNH để giáo viên tự cắt ảnh bảng chèn vào sau.
-   - Khi câu hỏi có bảng: Đọc dữ liệu trong bảng đó để giải và chốt đáp án chính xác, nhưng TUYỆT ĐỐI KHÔNG chép/liệt kê lại toàn bộ nội dung hay các hàng/cột của bảng vào trường "prompt" hoặc "options" (vì sẽ gây lặp thừa dữ liệu khi giáo viên chèn ảnh bảng). Chỉ giữ phần lời dẫn câu hỏi, đặt "needImage": true và ghi rõ vào "imageSuggestion" (ví dụ: "Chèn ảnh bảng biến thiên của hàm số" hoặc "Chèn ảnh bảng số liệu mẫu ghép nhóm").
-2. XỬ LÝ CÔNG THỨC / PHÂN SỐ DẠNG ẢNH TRONG ĐỀ:
-   - Nếu câu hỏi hoặc phương án chứa phân số, căn thức, số mũ, hệ phương trình, công thức Toán/Lý/Hóa được chụp/chèn dưới dạng ảnh nhỏ trong file đề nhưng bạn ĐỌC RÕ ĐƯỢC nội dung thì BẮT BUỘC gõ trực tiếp thành văn bản/ký hiệu thường (ví dụ: "(x^2)/(x+1)", "√2", "H2SO4"...) để hệ thống tự định dạng, KHÔNG gắn "needImage": true cho các công thức đọc được này.
-   - Chỉ gắn "needImage": true khi câu hỏi có hình vẽ hình học, đồ thị, sơ đồ mạch điện, thí nghiệm, bản đồ, biểu đồ hoặc bảng biểu không thể thay bằng dòng công thức đơn thuần.
-3. NGUYÊN TẮC CHUNG:
-   - Tuyệt đối không tự vẽ, tạo, sinh, tìm trên mạng, tải, nhúng hoặc đính kèm hình ảnh, SVG, base64, HTML hay URL ảnh.
-   - Nếu không cần ảnh thì ghi "needImage": false và để trống "imageSuggestion": "".
-   - Vẫn phải đọc và phân tích kỹ hình ảnh/bảng biểu có sẵn trong tài liệu tải lên để giải đúng câu hỏi; "imageSuggestion" chỉ là lời nhắc giáo viên chèn ảnh vào Quiz Craft sau khi nhập JSON.
+G. PHÂN BIỆT KHI NÀO GÕ CHỮ (needImage: false) VÀ KHI NÀO CẦN ẢNH (needImage: true) — CỰC KỲ QUAN TRỌNG:
+Trong file PDF/Word, các công thức Toán/Lý/Hóa (Equation) thường bị lưu dưới dạng đối tượng ảnh nhỏ. AI phải phân loại dứt khoát theo 2 nhóm sau:
+
+1. TUYỆT ĐỐI KHÔNG GẮN ẢNH ("needImage": false, "imageSuggestion": "") — BẮT BUỘC GÕ THÀNH VĂN BẢN:
+   - Áp dụng cho MỌI biểu thức, công thức, ký hiệu viết thành dòng chữ được (kể cả khi trong file gốc nó là ảnh chụp công thức), bao gồm:
+     + Phân số, hỗn số: viết "(2x+1)/(x-3)", "3/4", "(a^2 + b^2)/2".
+     + Căn thức: viết "√2", "√(x^2 + 1)", "căn bậc ba của 8".
+     + Số mũ, chỉ số dưới, logarit, lượng giác, tích phân, giới hạn, vectơ, hệ phương trình: viết "x^2 - 4x + 3", "log_2(x)", "sin^2(x) + cos^2(x) = 1", "lim(x->2) (x^2-4)/(x-2)", "H2SO4", "Fe3O4", "{ x + y = 5 ; 2x - y = 1 }".
+   - Vì Quiz Craft tự động biến "a/b" thành phân số 2 tầng, "^" thành số mũ và "√" thành dấu căn đẹp mắt nên việc đánh dấu "needImage": true cho các câu này là DƯ THỪA VÀ SAI QUY TẮC.
+   - Chỉ ngoại lệ gắn "needImage": true cho công thức nếu ảnh công thức trong đề bị mờ nhòe, mất nét đến mức không thể đọc ra chữ.
+
+2. CHỈ GẮN CẦN ẢNH ("needImage": true) KHI THỰC SỰ LÀ HÌNH VẼ HOẶC BẢNG BIỂU:
+   - Chỉ đặt "needImage": true khi câu hỏi có chứa:
+     + Hình học (tam giác, đường tròn, hình chóp, lăng trụ, hình không gian...), đồ thị hàm số, trục số, miền nghiệm.
+     + Sơ đồ mạch điện, hình vẽ thí nghiệm Hóa/Sinh, bản đồ Địa lí, biểu đồ (cột, tròn, đường, miền), tranh ảnh minh họa thực tế.
+     + BẢNG BIỂU THẬT (bảng biến thiên, bảng xét dấu, bảng số liệu thống kê, bảng tần số, bảng giá trị nhiều hàng nhiều cột): Đọc số liệu trong bảng để giải đúng đáp án, nhưng KHÔNG chép lại nội dung các ô/hàng/cột của bảng vào "prompt" hay "options" (để tránh lặp thừa chữ khi giáo viên chèn ảnh bảng vào sau). Chỉ giữ câu dẫn và ghi rõ vào "imageSuggestion" (ví dụ: "Chèn ảnh bảng biến thiên của hàm số" hoặc "Chèn ảnh đồ thị hàm số").
+
+3. NGUYÊN TẮC BẢO MẬT MEDIA:
+   - Tuyệt đối không tự tạo, vẽ SVG, sinh mã base64, chèn HTML hay bịa URL ảnh.
+   - Luôn quan sát kỹ mọi hình ảnh/bảng biểu có trong tài liệu để giải chính xác đáp án trước khi xuất JSON.
 
 RÀ SOÁT CUỐI — PHẢI THỰC HIỆN RIÊNG CHO TỪNG PROJECT:
 a. Số lượng project phải đúng với số mã đề thực tế; không trộn câu hỏi giữa các mã đề.
@@ -10441,6 +10453,7 @@ function openExpandExcelRosterModal(){
       <label class="button button-ghost" style="min-height:40px;padding:0 12px;font-size:12px;display:inline-flex;align-items:center;gap:7px;margin:0;cursor:pointer">
         <input id="qcExpRosterAll" type="checkbox" style="width:16px;height:16px;margin:0;accent-color:var(--primary)"/><span>Chọn tất cả</span>
       </label>
+      <button type="button" class="button button-ghost" id="qcExpRosterDelBtn" style="min-height:40px;padding:0 12px;font-size:12px;border-color:rgba(239,68,68,.5);color:#fca5a5">🗑️ Xóa lớp</button>
     </div>
     <div id="qcExpRosterGrid" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px;padding-right:4px"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px">
@@ -10449,7 +10462,7 @@ function openExpandExcelRosterModal(){
     </div>
   </section>`;
   document.body.append(ov);
-  const grid=ov.querySelector('#qcExpRosterGrid'),gSel=ov.querySelector('#qcExpRosterGrade'),sInp=ov.querySelector('#qcExpRosterSearch'),allChk=ov.querySelector('#qcExpRosterAll'),cntEl=ov.querySelector('#qcExpRosterCount');
+  const grid=ov.querySelector('#qcExpRosterGrid'),gSel=ov.querySelector('#qcExpRosterGrade'),sInp=ov.querySelector('#qcExpRosterSearch'),allChk=ov.querySelector('#qcExpRosterAll'),delBtn=ov.querySelector('#qcExpRosterDelBtn'),cntEl=ov.querySelector('#qcExpRosterCount');
   const getFilteredClasses=()=>{
     const kw=String(sInp.value||'').trim().toLocaleLowerCase();
     const gr=gSel?gSel.value:'';
@@ -10460,6 +10473,11 @@ function openExpandExcelRosterModal(){
     allChk.checked=filtered.length>0&&filtered.every(c=>draft.has(c));
     allChk.indeterminate=filtered.some(c=>draft.has(c))&&!allChk.checked;
     cntEl.textContent='Đã chọn: '+draft.size+' / '+classes.length+' lớp';
+    if(delBtn){
+      delBtn.disabled=draft.size===0;
+      delBtn.style.opacity=draft.size===0?'0.45':'1';
+      delBtn.textContent=draft.size>0?`🗑️ Xóa lớp (${draft.size})`:'🗑️ Xóa lớp';
+    }
     grid.replaceChildren();
     if(!filtered.length){grid.innerHTML='<p class="field-help" style="grid-column:1/-1;text-align:center;padding:20px">Không tìm thấy lớp phù hợp.</p>';return;}
     filtered.forEach(cls=>{
@@ -10481,6 +10499,56 @@ function openExpandExcelRosterModal(){
     const filtered=getFilteredClasses();
     filtered.forEach(c=>allChk.checked?draft.add(c):draft.delete(c));
     render();
+  });
+  delBtn?.addEventListener('click',async()=>{
+    const targets=[...draft];
+    if(!targets.length)return;
+    const ok=await new Promise(resolve=>{
+      const cOv=document.createElement('div');cOv.className='modal';cOv.style.zIndex='275000';
+      const listHtml=targets.map(c=>'<p>• '+escapeHtml(c?('Lớp '+c):'Chưa gắn lớp')+' ('+(rosters[c]?.length||0)+' học sinh)</p>').join('');
+      cOv.innerHTML='<div class="modal-backdrop"></div><section class="settings-card project-delete-card" role="dialog" aria-modal="true" style="max-width:450px"><button type="button" class="modal-close" aria-label="Đóng">×</button><h2>Xác nhận xóa lớp Excel</h2><p class="project-delete-intro">Bạn đang chọn <strong>'+targets.length+' lớp</strong> để xóa khỏi danh sách Excel:</p><div class="project-delete-confirm-list">'+listHtml+'</div><p class="project-delete-warning">Thao tác này sẽ xóa toàn bộ danh sách học sinh của các lớp trên và không thể hoàn tác.</p><div class="project-delete-actions"><button type="button" class="button button-ghost" id="qcDelClsBack">Hủy bỏ</button><button type="button" class="button button-primary" id="qcDelClsOk" disabled style="background:#dc2626;border-color:#ef4444;color:#fff;opacity:.45;cursor:not-allowed">Xác nhận xóa (5s)</button></div></section>';
+      document.body.append(cOv);
+      const okBtn=cOv.querySelector('#qcDelClsOk');let sec=5;
+      const tId=setInterval(()=>{
+        sec--;
+        if(sec>0)okBtn.textContent='Xác nhận xóa ('+sec+'s)';
+        else{clearInterval(tId);okBtn.disabled=false;okBtn.style.opacity='1';okBtn.style.cursor='pointer';okBtn.textContent='Xác nhận xóa';okBtn.focus();}
+      },1000);
+      const done=v=>{clearInterval(tId);cOv.remove();resolve(v);};
+      cOv.querySelector('.modal-close').onclick=()=>done(false);
+      cOv.querySelector('.modal-backdrop').onclick=()=>done(false);
+      cOv.querySelector('#qcDelClsBack').onclick=()=>done(false);
+      okBtn.onclick=()=>{if(!okBtn.disabled)done(true);};
+    });
+    if(!ok)return;
+    const tid=currentTeacherSession()?.teacherId||'default';
+    const rKey='qc-teacher-class-rosters-v1:'+tid;
+    const eKey='qc-teacher-student-extras-v1:'+tid;
+    targets.forEach(c=>{
+      delete rosters[c];
+      draft.delete(c);
+      const idx=classes.indexOf(c);
+      if(idx>=0)classes.splice(idx,1);
+    });
+    try{
+      localStorage.setItem(rKey,JSON.stringify(rosters));
+      const rawEx=JSON.parse(localStorage.getItem(eKey)||'null');
+      if(rawEx&&rawEx.data){
+        const targetSet=new Set(targets.map(c=>c||'CHƯA RÕ LỚP'));
+        Object.keys(rawEx.data).forEach(k=>{
+          const clsPart=k.split('|')[1]||'';
+          if(targetSet.has(clsPart))delete rawEx.data[k];
+        });
+        localStorage.setItem(eKey,JSON.stringify(rawEx));
+      }
+    }catch(e){}
+    if(Array.isArray(settings.selectedExcelClasses)){
+      settings.selectedExcelClasses=settings.selectedExcelClasses.filter(c=>!targets.includes(c));
+    }
+    qcRenderExportExcelChecklist();
+    if(!classes.length){close();toast('Đã xóa hết các lớp khỏi danh sách Excel.');return;}
+    render();
+    toast(`Đã xóa ${targets.length} lớp khỏi danh sách Excel.`);
   });
   const close=()=>ov.remove();
   ov.querySelector('.modal-close').onclick=close;ov.querySelector('.modal-backdrop').onclick=close;
@@ -11026,9 +11094,12 @@ function renderRichText(input){
     return {end,html:'<span class="rich-math">'+base+'<sup>'+power+'</sup></span>'};
   }
   function sqrtAt(start){
-    const m=source.slice(start).match(/^(?:√|(?:căn|can|sqrt)(?![A-Za-zÀ-ỹ]))\s*/i);
+    const m=source.slice(start).match(/^(?:(\d+|n)\s*√|√|(?:căn|can|sqrt)(?:\s*bậc\s*(\d+|ba|hai|n)\s*(?:của)?)?(?![A-Za-zÀ-ỹ]))\s*/i);
     if(!m)return null;
-    if(start>0&&/[A-Za-zÀ-ỹ_]/u.test(source[start-1])&&!/^(?:√)/.test(m[0]))return null;
+    if(start>0&&/[A-Za-zÀ-ỹ_0-9]/u.test(source[start-1])&&!/^(?:\d*√)/.test(m[0]))return null;
+    let rootDeg=m[1]||m[2]||'';
+    if(/^ba$/i.test(rootDeg))rootDeg='3';
+    else if(/^hai$/i.test(rootDeg))rootDeg='';
     const bodyStart=start+m[0].length;
     if(bodyStart>=source.length)return null;
     let end=-1,inner='';
@@ -11044,17 +11115,43 @@ function renderRichText(input){
       end=bodyStart+term[0].length;
     }
     if(!inner)return null;
+    const rootHtml=rootDeg&&rootDeg!=='2'?'<sup class="rich-sqrt-root">'+esc(rootDeg)+'</sup>':'';
     return {
       end,
-      html:'<span class="rich-sqrt"><span class="rich-sqrt-sign">√</span><span class="rich-sqrt-body">'+renderRichText(inner)+'</span></span>'
+      html:'<span class="rich-sqrt">'+rootHtml+'<span class="rich-sqrt-sign">√</span><span class="rich-sqrt-body">'+renderRichText(inner)+'</span></span>'
+    };
+  }
+  function systemAt(start){
+    if(source[start]!=='{')return null;
+    let depth=0,end=-1;
+    for(let k=start;k<source.length;k++){
+      if(source[k]==='{')depth++;
+      else if(source[k]==='}'){depth--;if(depth===0){end=k;break;}}
+    }
+    if(end<0)return null;
+    const inner=source.slice(start+1,end).trim();
+    if(!inner.includes(';'))return null;
+    const parts=inner.split(';').map(s=>s.trim()).filter(Boolean);
+    if(parts.length<2||parts.length>4)return null;
+    const rowsHtml=parts.map(p=>'<span>'+renderRichText(p)+'</span>').join('');
+    return {
+      end:end+1,
+      html:'<span class="rich-sys" role="math"><span class="rich-sys-brace">{</span><span class="rich-sys-rows">'+rowsHtml+'</span></span>'
     };
   }
   let out='';
   for(let i=0;i<source.length;){
-    const arrows=[['<-->' ,'⇌'],['<=>','⇔'],['-->','⟶'],['->','→'],['<-','←']];
-    let arrow=null;
-    for(const [token,symbol] of arrows){if(source.startsWith(token,i)){arrow={end:i+token.length,html:'<span class="rich-arrow">'+symbol+'</span>'};break;}}
-    if(arrow){out+=arrow.html;i=arrow.end;continue;}
+    const symbols=[['<-->','⇌'],['<=>','⇔'],['-->','⟶'],['->','→'],['<-','←'],['<=','≤'],['>=','≥'],['!=','≠'],['+-','±'],['~=','≈'],['oo','∞']];
+    let sym=null;
+    for(const [token,symbol] of symbols){
+      if(source.startsWith(token,i)){
+        if(token==='oo'&&(isWord(source[i-1])||isWord(source[i+2])))continue;
+        sym={end:i+token.length,html:'<span class="rich-arrow">'+symbol+'</span>'};
+        break;
+      }
+    }
+    if(sym){out+=sym.html;i=sym.end;continue;}
+    const sys=systemAt(i);if(sys){out+=sys.html;i=sys.end;continue;}
     const sqrt=sqrtAt(i);if(sqrt){out+=sqrt.html;i=sqrt.end;continue;}
     const frac=fractionAt(i);if(frac){out+=frac.html;i=frac.end;continue;}
     const chem=formulaAt(i);if(chem){out+=chem.html;i=chem.end;continue;}
@@ -11465,8 +11562,12 @@ async function exportStudentFile(items,title,config){
   css += `
 
 .rich-text{line-height:1.65;overflow-wrap:anywhere}.rich-chem,.rich-math{font-family:"Cambria Math","STIX Two Math",Georgia,serif;white-space:nowrap}.rich-chem sub,.rich-math sub{font-size:.72em;line-height:0;vertical-align:sub}.rich-chem sup,.rich-math sup{font-size:.72em;line-height:0;vertical-align:super}.rich-frac{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;vertical-align:middle;line-height:1.05;margin:0 .14em;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:.96em;white-space:nowrap}.rich-frac-num{display:block;border-bottom:1.35px solid currentColor;padding:0 .18em .08em}.rich-frac-den{display:block;padding:.07em .18em 0}.rich-sqrt{display:inline-flex;align-items:baseline;font-family:"Cambria Math","STIX Two Math",Georgia,serif;white-space:nowrap}
+.rich-sqrt-root{font-size:.68em;line-height:1;vertical-align:super;margin-right:-.08em}
 .rich-sqrt-sign{font-size:1.08em;line-height:1;margin-right:.03em}
 .rich-sqrt-body{display:inline-block;border-top:1.3px solid currentColor;padding:0 .14em;line-height:1.15}
+.rich-sys{display:inline-flex;align-items:center;vertical-align:middle;margin:2px .2em;font-family:"Cambria Math","STIX Two Math",Georgia,serif}
+.rich-sys-brace{font-size:2.35em;line-height:.9;font-weight:300;margin-right:.12em;transform:scaleY(1.1)}
+.rich-sys-rows{display:inline-flex;flex-direction:column;gap:3px;text-align:left;line-height:1.25}
 
 .student-score-wrap{position:relative;display:grid;width:min(218px,66vw);aspect-ratio:1;place-items:center;margin:8px auto 0;overflow:visible;isolation:isolate}
 .student-score-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
@@ -13220,10 +13321,10 @@ function qcStudentShowNotice(reason){
   '<div class="qc-student-exit-overlay" id="qcStudentExitConfirm" hidden><section class="qc-student-exit-card" role="dialog" aria-modal="true" aria-labelledby="qcStudentExitTitle"><p class="qc-student-exit-kicker">Quiz Craft · Bài thi</p><h2 id="qcStudentExitTitle">Thoát?</h2><p>Việc này sẽ ảnh hưởng đến bài thi của bạn. Bạn có chắc chắn muốn rời khỏi bài thi không?</p><div class="qc-student-exit-actions"><button id="qcStudentExitCancel" type="button">Hủy bỏ</button><button class="primary" id="qcStudentExitContinue" type="button" disabled>Tiếp tục (5)</button></div></section></div>'+
   '<script>'+ "\nfunction qcShowDialog(type,message,defaultValue){\n  return new Promise(function(resolve){\n    var old=document.getElementById('qcNativeDialog');if(old)old.remove();\n    var overlay=document.createElement('div');overlay.id='qcNativeDialog';\n    overlay.style.cssText='position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:18px;background:rgba(8,15,25,.62);backdrop-filter:blur(5px);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif';\n    var card=document.createElement('section');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.style.cssText='width:min(100%,430px);padding:24px;border:1px solid var(--line,#2c3549);border-radius:20px;background:var(--surface,#151a27);color:var(--ink,#f2f5fa);box-shadow:0 24px 70px rgba(0,0,0,.35)';\n    var heading=document.createElement('h2');heading.textContent=type==='confirm'?'Xác nhận':type==='prompt'?'Nhập thông tin':'Thông báo';heading.style.cssText='margin:0 0 10px;font:600 24px Georgia,serif';\n    var body=document.createElement('p');body.textContent=String(message==null?'':message);body.style.cssText='margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;color:inherit;line-height:1.6';\n    card.append(heading,body);\n    var field=null;if(type==='prompt'){field=document.createElement('input');field.type='text';field.value=defaultValue==null?'':String(defaultValue);field.style.cssText='display:block;width:100%;height:44px;margin:0 0 18px;padding:0 12px;border:1px solid var(--line,#475569);border-radius:11px;background:var(--paper,#0b0d14);color:inherit;font:inherit';card.append(field);}\n    var actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap';\n    function button(label,primary,value){var b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:42px;padding:0 18px;border:1px solid '+(primary?'transparent':'var(--line,#475569)')+';border-radius:11px;background:'+(primary?'var(--primary,#7dd3fc)':'transparent')+';color:'+(primary?'var(--surface,#07111c)':'inherit')+';font:700 13px inherit;cursor:pointer';b.addEventListener('click',function(){overlay.remove();resolve(value);});actions.append(b);return b;}\n    if(type==='confirm'){button('Hủy',false,false);button('Xác nhận',true,true);}\n    else if(type==='prompt'){button('Hủy',false,null);var ok=button('OK',true,field.value);ok.addEventListener('click',function(){});ok.onclick=function(){var value=field.value;overlay.remove();resolve(value);};}\n    else button('Đã hiểu',true,true);\n    card.append(actions);overlay.append(card);overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();resolve(type==='confirm'?false:null);}});\n    document.addEventListener('keydown',function onKey(e){if(!document.getElementById('qcNativeDialog')){document.removeEventListener('keydown',onKey);return;}if(e.key==='Escape'){overlay.remove();resolve(type==='confirm'?false:null);document.removeEventListener('keydown',onKey);}else if(e.key==='Enter'&&type!=='alert'){var primary=actions.lastElementChild;if(primary)primary.click();}});\n    document.body.append(overlay);if(field){field.focus();field.select();}else actions.lastElementChild.focus();\n  });\n}\nwindow.alert=function(message){qcShowDialog('alert',message);};\nwindow.confirm=function(message){return qcShowDialog('confirm',message);};\nwindow.prompt=function(message,value){return qcShowDialog('prompt',message,value);};\n" +'<\/script><script>window.QUIZ_CRAFT_CONFIG=Object.assign({},window.QUIZ_CRAFT_CONFIG||{},{googleClientId:'+JSON.stringify(GOOGLE_CLIENT_ID)+'});<\/script><script src="https://accounts.google.com/gsi/client" async defer><\/script><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"><\/script><script>'+(document.getElementById('qcSupabaseBridge')?.textContent||'')+'\n'+js+'\n'+studentExtras+'\n'+studentNavigationGuard+'<\/script>'+studentLangScript+'<script>var b=document.getElementById("qcIosBanner"),c=document.getElementById("qcIosStartCover");if(b)b.remove();if(c)c.remove();<\/script></body></html>';
 
-  const iosPayload={id:assignmentId,tid:String(teacherSession.teacherId||''),pk:stableProjectKey,n:String(title||'Bài tập'),c:assignedClassCode,tn:teacherDisplayName,d:duration,m:max,r:answerReveal,rt:allowRetake,sh:shuffleEnabled,ac:antiCheatEnabled,cp:antiCopyEnabled,ss:antiScreenshotEnabled,em:requireStudentEmail,p:points,tf:config.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},q:normalizedItems};
+  const iosPayload={id:assignmentId,tid:String(teacherSession.teacherId||''),pk:stableProjectKey,n:String(title||'Bài tập'),c:effectiveClassCode,tn:teacherDisplayName,d:duration,m:max,r:answerReveal,rt:allowRetake,sh:shuffleEnabled,ac:antiCheatEnabled,cp:antiCopyEnabled,ss:antiScreenshotEnabled,em:requireStudentEmail,p:points,tf:config.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},er:hasActiveRoster?encryptedRoster:null,rc:pickedClasses.length>1?pickedClasses:[],rd:hasActiveRoster&&rosterHasDob,q:normalizedItems};
   const iosLinks=await buildCloudIosLinks([{id:assignmentId,pk:stableProjectKey,title:String(title||'Bài tập'),count:normalizedItems.length,payload:iosPayload}]);
   const html=rawHtml.replace('<!--QC_IOS_BANNER-->',renderIosBannerHtml(iosLinks));
-  if(config.returnHtml)return {html:html,iosLinks:iosLinks,assignmentId:assignmentId,projectKey:stableProjectKey,assignmentOwnerId:String(teacherSession.teacherId||'')};
+  if(config.returnHtml)return {html:html,iosLinks:iosLinks,payload:iosPayload,assignmentId:assignmentId,projectKey:stableProjectKey,assignmentOwnerId:String(teacherSession.teacherId||'')};
   if(config.publishOnline){
     const published=await qcApiPost({action:'publishExam',...teacherApiParams({}),examId:assignmentId,html:html});
     if(!published||!published.ok)throw new Error(published&&published.error||'Không thể lưu nội dung đề lên Google Sheets.');
@@ -14142,17 +14243,7 @@ function events(){
         const projKey=String(item.id);
         const syncedQr=await exportStudentFile(its,item.title,{...settings,...item.settings,points:effPoints,returnHtml:true,projectKey:projKey,examPassword:String(el.examPasswordInput.value||'')});
         const examId=syncedQr.assignmentId||'';
-        const fullPayload={
-          id:examId,tid:teacher.teacherId,pk:projKey,n:item.title,
-          c:settings.classCode||'',tn:settings.teacherDisplayName||'',
-          d:settings.duration||0,m:settings.maxScore||10,
-          r:settings.answerReveal||'submit',rt:!!settings.allowRetake,
-          sh:!!settings.shuffle,ac:!!settings.antiCheat,
-          cp:!!settings.antiCopy,ss:!!settings.antiScreenshot,
-          em:!!settings.requireStudentEmail,p:effPoints,
-          tf:settings.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},
-          q:its
-        };
+        const fullPayload=syncedQr.payload;
         const {sid,updated,qrUrl}=await qcUpsertToSb2(examId,projKey,fullPayload);
         const qrApi='https://api.qrserver.'+'com/v1/create-qr-code/?size=420x420&ecc=M&margin=12&data='+encodeURIComponent(qrUrl);
         qrItems.push({title:item.title,examId,sid,updated,count:its.length,qrUrl,qrApi});
@@ -14208,17 +14299,7 @@ function events(){
         const effPoints=ov?{...settings.points,...ov.points}:settings.points;
         const projKey=String(item.id);
         const synced=await exportStudentFile(its,item.title,{...settings,...item.settings,points:effPoints,returnHtml:true,projectKey:projKey,examPassword:String(el.examPasswordInput.value||'')});
-        packItems.push({
-          id:synced.assignmentId||'',tid:teacher.teacherId,pk:projKey,n:item.title,
-          c:settings.classCode||'',tn:settings.teacherDisplayName||'',
-          d:settings.duration||0,m:settings.maxScore||10,
-          r:settings.answerReveal||'submit',rt:!!settings.allowRetake,
-          sh:!!settings.shuffle,ac:!!settings.antiCheat,
-          cp:!!settings.antiCopy,ss:!!settings.antiScreenshot,
-          em:!!settings.requireStudentEmail,p:effPoints,
-          tf:settings.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},
-          q:its
-        });
+        packItems.push(synced.payload);
       }
       const packTitle=el.exportTitleInput.value.trim()||packItems[0].n||t('export.defaultName');
       const isSingle=packItems.length===1;
