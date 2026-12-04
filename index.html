@@ -7669,7 +7669,7 @@ function qcAttachSmartBorderGlow(card){
 }
 function openDonateQrZoomModal(staticFullQrUrl){
   const old=document.getElementById('qcQrZoomModal');if(old)old.remove();
-  const overlay=document.createElement('div');overlay.id='qcQrZoomModal';overlay.className='modal';overlay.style.zIndex='40';
+  const exportDoneModal=document.getElementById('qcExportSuccessModal');if(exportDoneModal)exportDoneModal.style.display='none';const overlay=document.createElement('div');overlay.id='qcQrZoomModal';overlay.className='modal';overlay.style.zIndex='300000';
   const backdrop=document.createElement('div');backdrop.className='modal-backdrop';
   const card=document.createElement('section');card.className='qc-qr-zoom-card';card.style.cssText='width:min(100%,510px);padding:22px';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label','Mã QR ủng hộ tác giả');
   qcAttachSmartBorderGlow(card);
@@ -7869,7 +7869,7 @@ function openDonateQrZoomModal(staticFullQrUrl){
   });
 
   const closeZoom=document.createElement('button');closeZoom.type='button';closeZoom.className='button button-primary qc-export-close-btn';closeZoom.textContent=t('donateModal.closeBtn');
-  const close=()=>{if(overlay.classList.contains('is-closing'))return;clearInterval(pollTimer);document.removeEventListener('keydown',onKey,true);overlay.classList.add('is-closing');setTimeout(()=>overlay.remove(),220);};
+  const close=()=>{if(overlay.classList.contains('is-closing'))return;clearInterval(pollTimer);document.removeEventListener('keydown',onKey,true);const exportDoneModal=document.getElementById('qcExportSuccessModal');if(exportDoneModal)exportDoneModal.style.display='';overlay.classList.add('is-closing');setTimeout(()=>overlay.remove(),220);};
   const onKey=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();close();}};
   closeZoom.addEventListener('click',close);backdrop.addEventListener('click',close);document.addEventListener('keydown',onKey,true);
   btnWrap.append(toggleOrigBtn,saveImgBtn,closeZoom);card.append(head,qrLoader,img,codeBadge,sub,msgBox,btnWrap);overlay.append(backdrop,card);document.body.append(overlay);
