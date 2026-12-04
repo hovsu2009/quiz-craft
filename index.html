@@ -20,6 +20,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="describedby" type="text/plain" title="LLMs.txt" href="llms.txt" />
 <meta name="theme-color" content="#1d7a67" />
+<meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='48' fill='%231d7a67'/%3E%3Ctext x='96' y='132' font-size='108' font-family='Georgia,serif' font-weight='700' fill='white' text-anchor='middle'%3EQ%3C/text%3E%3C/svg%3E" />
@@ -2126,7 +2127,7 @@ select.header-button,select.header-button:hover{
 .site-nav-toggle:hover{background:#294638;border-color:#65b88f;transform:translateY(-1px)}
 .workspace-toolbar{border-top-color:rgba(255,255,255,.12)!important}
 .workspace-toolbar{flex-wrap:wrap!important;gap:8px!important}
-.workspace-toolbar .save-status{width:128px!important;min-width:128px!important;max-width:128px!important;flex:0 0 128px!important;justify-content:center!important;margin-right:4px!important;padding:5px 10px!important;color:#a6beb2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.workspace-toolbar .save-status{width:136px!important;min-width:136px!important;max-width:136px!important;flex:0 0 136px!important;justify-content:center!important;margin-right:4px!important;padding:5px 10px!important;color:#a6beb2!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
 .workspace-toolbar .graphics-header-select{flex:0 1 148px;width:auto!important;min-width:112px;max-width:155px}
 /* Cắt giảm hiệu ứng theo mức đồ họa */
 body[data-graphics="medium"] .topbar,
@@ -3040,7 +3041,10 @@ textarea, select, input[type="text"], input[type="email"], input[type="password"
 <button class="tab is-active" data-view="editor" type="button">Mục câu hỏi</button>
 <button class="tab" data-view="quiz" type="button">Làm thử</button>
 <button class="tab" data-view="stats" type="button">📊 Bảng điểm & Thống kê</button>
-<a class="button" id="classExcelTabBtn" href="stats.html" target="_blank" rel="noopener noreferrer" style="margin-left:auto;min-height:38px;padding:0 16px;display:inline-flex;align-items:center;gap:7px;text-decoration:none;border-radius:12px;background:linear-gradient(135deg,#10b981,#0d9488);border:1px solid #6ee7b7;color:#ecfdf5;font-size:13px;font-weight:850;box-shadow:0 6px 20px rgba(16,185,129,.32),inset 0 1px 0 rgba(255,255,255,.3)">📊 Excel lớp học ↗</a>
+<div style="margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+  <button class="button button-ghost" id="syncCloudProjectsBtn" type="button" style="min-height:38px;padding:0 14px;border-radius:12px;border-color:var(--primary);color:var(--primary);font-size:13px;font-weight:800">☁️ Đồng bộ từ đám mây</button>
+  <a class="button" id="classExcelTabBtn" href="stats.html" target="_blank" rel="noopener noreferrer" style="min-height:38px;padding:0 16px;display:inline-flex;align-items:center;gap:7px;text-decoration:none;border-radius:12px;background:linear-gradient(135deg,#10b981,#0d9488);border:1px solid #6ee7b7;color:#ecfdf5;font-size:13px;font-weight:850;box-shadow:0 6px 20px rgba(16,185,129,.32),inset 0 1px 0 rgba(255,255,255,.3)">📊 Excel lớp học ↗</a>
+</div>
 </div>
 <!-- ============ Editor view ============ -->
 <section id="editorView">
@@ -3797,6 +3801,7 @@ NGUYÊN TẮC CUỐI CÙNG:
   <button class="button button-ghost" id="copyDirectPlayLinkBtn" style="min-height:42px;padding:0 10px;border-color:var(--primary);color:var(--primary);font-size:12px" type="button">🔗 Sao chép liên kết</button>
   <button class="button button-ghost" id="createQuickQrBtn" style="min-height:42px;padding:0 10px;border-color:#34d399;color:#6ee7b7;font-size:12px" type="button">📱 Tạo mã QR mở nhanh</button>
 </div>
+<p class="field-help" style="margin:6px 0 0;color:#94a3b8">⏳ <b>Lưu ý:</b> Link, mã QR, dữ liệu đề trên máy chủ và tài khoản khách sẽ tự động xóa nếu <b>30 ngày liên tục không có ai sử dụng</b> (kể cả giáo viên lẫn học sinh).</p>
 <button class="button button-ghost button-wide" id="exportProjectJsonBtn" style="margin-top:9px" type="button">Xuất JSON để chuyển dự án</button>
 <p class="field-help">Khi bật chọn nhiều đề, nút này sẽ xuất tất cả đề đang chọn vào một JSON (mảng projects). Khi tắt, chỉ xuất dự án hiện tại. JSON giữ câu hỏi, đáp án và media để nhập sang Quiz Craft khác.</p>
 </div>
@@ -3843,6 +3848,7 @@ NGUYÊN TẮC CUỐI CÙNG:
 <input autocomplete="username" id="authEmail" name="username" placeholder="example@gmail.com" required="" type="email"/>
 <label for="authPassword" id="authPasswordLabel">Mật khẩu</label>
 <div class="password-control" style="margin-top:6px"><input autocomplete="current-password" id="authPassword" maxlength="128" minlength="8" name="password" placeholder="Tối thiểu 8 ký tự" required="" style="margin-top:0" type="password"/><button aria-label="Hiện mật khẩu" class="password-eye-button" id="toggleAuthPasswordBtn" title="Hiện mật khẩu" type="button">👁</button></div>
+<label id="rememberMeWrap" style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;font-weight:750;cursor:pointer;user-select:none"><input id="authRememberMe" type="checkbox" checked style="width:16px;height:16px;margin:0;accent-color:var(--primary);cursor:pointer"/><span>Nhớ tôi trên thiết bị này</span></label>
 <div hidden="" id="otpField">
 <label for="authOtp">Mã OTP (6 chữ số)</label>
 <input autocomplete="one-time-code" id="authOtp" inputmode="numeric" maxlength="6" placeholder="Nhập mã gửi tới email"/>
@@ -4293,7 +4299,7 @@ function qcShowDevelopmentNotice(reason){
     'Miễn phí 100% & Không quảng cáo: Cam kết miễn phí mọi tính năng và tuyệt đối không chèn quảng cáo ở hiện tại lẫn tương lai.',
     'Dự án cá nhân tâm huyết: Web do một mình tác giả phát triển nên đôi lúc xử lý hơi chậm, mong thầy/cô kiên nhẫn thao tác.',
     'Giữ kết nối mạng ổn định: Nên soạn đề khi có Internet để đồng bộ mã đề, bảng điểm và không đóng tab khi đang tải tệp.',
-    'Rà soát kỹ trước khi giao bài: Kiểm tra lại tên đề, mã lớp, đáp án AI (nếu dùng JSON) và xóa bớt dự án cũ cho nhẹ máy.',
+    'Tự động dọn dẹp sau 30 ngày không hoạt động: Để tiết kiệm tài nguyên hệ thống, mọi đề thi (Link, QR, bảng điểm) và tài khoản khách sẽ tự động xóa nếu không có ai tương tác (kể cả giáo viên lẫn học sinh) trong 30 ngày liên tục.',
     'Hạn chế trên iOS (iPhone / iPad): Apple chặn chạy tệp offline trong Zalo/Mess nên web chưa hỗ trợ tốt iOS; thầy/cô cân nhắc trước khi dùng.',
     'Thiết bị & Trình duyệt tối ưu: Khuyến nghị dùng máy tính (Chrome, Edge, Cốc Cốc) hoặc điện thoại Android để làm bài mượt mà nhất.',
     'Văn minh & Bản quyền: Tôn trọng quyền riêng tư, bản quyền học liệu và sử dụng nền tảng đúng mục đích giáo dục lành mạnh.'
@@ -4313,7 +4319,7 @@ function qcShowDevelopmentNotice(reason){
   const supportItem=document.createElement('li');
   supportItem.style.lineHeight='1.65';
   const supportBold=document.createElement('strong');supportBold.style.color='#fde047';supportBold.textContent='Tiếp sức & Hỗ trợ: ';
-  const supportLink=document.createElement('a');supportLink.href='#';supportLink.textContent='mời tác giả một ly trà sữa 🧋';supportLink.addEventListener('click',e=>{e.preventDefault();const qrFull='https://hxcyjzjzkjxkaodrxlvm.'+'supabase.co/storage/v1/object/sign/donate/donate.jpg?token=eyJraWQiOiI5ODQzNTYyZi1iYTM2LTQyYTgtYmZhNi1hYzM3OTJmYzI1YzQiLCJhbGciOiJFUzI1NiJ9.'+'eyJ1cmwiOiJkb25hdGUvZG9uYXRlLmpwZyIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTU1MTU0MDIsImV4cCI6MzE1NTM5NTUxNTQwMn0.'+'bbFYfKS5abix_LWUk0HWFAZ8cOOPhlAW74L7XwtsHt26hvj6QkyScJCtX5PO9mktm0qOQP7x5KlB0Om2HympuQ';if(typeof openDonateQrZoomModal==='function'){openDonateQrZoomModal(qrFull);const zm=document.getElementById('qcQrZoomModal');if(zm)zm.style.zIndex='210000';}});
+  const supportLink=document.createElement('a');supportLink.href='#';supportLink.textContent='mời tác giả một ly trà sữa 🧋';supportLink.addEventListener('click',e=>{e.preventDefault();const qrFull='https://hxcyjzjzkjxkaodrxlvm.'+'supabase.co/storage/v1/object/sign/donate/donate.jpg?token=eyJraWQiOiI5ODQzNTYyZi1iYTM2LTQyYTgtYmZhNi1hYzM3OTJmYzI1YzQiLCJhbGciOiJFUzI1NiJ9.'+'eyJ1cmwiOiJkb25hdGUvZG9uYXRlLmpwZyIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTYzOTkxMzcsImV4cCI6MzMzMzIzOTkxMzd9.'+'iiO9R-vRLVFl5wXsZCGpB_uThG1lMpKoIRrE4XTfaw3eFWyIZsuERPSLFQW93hBvi1Ur8eHN2DnUO0ijl-77LA';if(typeof openDonateQrZoomModal==='function'){openDonateQrZoomModal(qrFull);const zm=document.getElementById('qcQrZoomModal');if(zm)zm.style.zIndex='210000';}});
   const feedbackLink=document.createElement('a');feedbackLink.href='feedback.html';feedbackLink.target='_blank';feedbackLink.rel='noopener noreferrer';feedbackLink.textContent='feedback';
   supportItem.append(supportBold,document.createTextNode('Hãy '),supportLink,document.createTextNode(' nhé!'),document.createElement('br'),document.createTextNode('Mọi góp ý xin gửi qua '),feedbackLink,document.createTextNode('.'));
   list.append(supportItem);
@@ -5874,16 +5880,48 @@ function openSkyCompanionModal(source='astro'){
 
   const renderAbout=()=>{
     clearGameTimers();
+    const chipCss='padding:4px 9px;border-radius:8px;border:1px solid rgba(125,211,252,.28);background:rgba(15,23,42,.85);color:#7dd3fc;font-size:11px;font-weight:750;text-decoration:none';
     body.innerHTML=`
-      <div class="qc-toy-tip-card is-open"><div class="qc-toy-tip-head"><span>✨ Quiz Craft — Học tập · Sáng tạo · Chinh phục</span></div><div class="qc-toy-tip-more">Nền tảng soạn đề và tổ chức bài tập trực tuyến <b>MIỄN PHÍ 100%</b>, cam kết <b>không chèn quảng cáo</b> ở hiện tại lẫn tương lai.</div></div>
-      <div class="qc-toy-tip-card is-open"><div class="qc-toy-tip-head"><span>👨‍💻 Tác giả phát triển</span></div><div class="qc-toy-tip-more">Phát triển bởi <b>Hồ Viết Sử (hovsu2009)</b> nhằm mang lại công cụ dạy & học nhẹ nhàng, sáng tạo cho thầy cô và học sinh.</div></div>
-      <div style="display:flex;gap:8px;margin-top:12px">
-        <a class="button button-primary" href="guide.html" target="_blank" style="flex:1;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center">📖 Hướng dẫn</a>
-        <button type="button" class="button button-ghost" id="qcToyDonateBtn" style="flex:1;border-color:#facc15;color:#fde047">🧋 Ủng hộ (QR)</button>
+      <div style="padding:12px 14px;border-radius:15px;background:linear-gradient(135deg,rgba(14,165,233,.22),rgba(16,185,129,.16));border:1px solid rgba(103,221,255,.38);margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+          <div style="width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#36a78a,#155b4d);color:#fff;font:800 19px Georgia,serif;display:grid;place-items:center;flex:none;box-shadow:0 4px 14px rgba(54,167,138,.4)">Q</div>
+          <div>
+            <div style="font-weight:850;font-size:14.5px;color:#f8fafc">Quiz Craft <span style="padding:2px 7px;border-radius:99px;background:rgba(52,211,153,.2);color:#6ee7b7;font-size:10px;margin-left:4px">100% Free</span></div>
+            <div style="font-size:11px;color:#93c5fd;font-weight:700">Học tập · Sáng tạo · Chinh phục</div>
+          </div>
+        </div>
+        <p style="margin:0;font-size:12px;color:#e2e8f0;line-height:1.45">Nền tảng soạn đề và tổ chức bài tập trực tuyến miễn phí trọn đời, cam kết <b>tuyệt đối không quảng cáo</b> ở hiện tại lẫn tương lai.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;font-size:11px">
+        <div style="padding:8px 10px;border-radius:11px;background:rgba(30,41,59,.68);border:1px solid rgba(148,163,184,.2)"><b style="color:#7dd3fc;display:block">🤖 AI Nhập đề JSON</b><span style="color:#cbd5e1">Tự tách mã đề từ PDF/Word</span></div>
+        <div style="padding:8px 10px;border-radius:11px;background:rgba(30,41,59,.68);border:1px solid rgba(148,163,184,.2)"><b style="color:#6ee7b7;display:block">📱 QR & Link 56 ký tự</b><span style="color:#cbd5e1">Siêu thoáng, đủ ảnh & video</span></div>
+        <div style="padding:8px 10px;border-radius:11px;background:rgba(30,41,59,.68);border:1px solid rgba(148,163,184,.2)"><b style="color:#fde047;display:block">🛡️ Chống gian lận 4 cấp</b><span style="color:#cbd5e1">Khóa tab, mật khẩu SHA-256</span></div>
+        <div style="padding:8px 10px;border-radius:11px;background:rgba(30,41,59,.68);border:1px solid rgba(148,163,184,.2)"><b style="color:#f472b6;display:block">📊 Thống kê & Excel</b><span style="color:#cbd5e1">Xếp hạng & biểu đồ tự động</span></div>
+      </div>
+
+      <div style="padding:10px 12px;border-radius:13px;background:rgba(30,41,59,.55);border:1px solid rgba(148,163,184,.22);margin-bottom:9px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
+          <strong style="font-size:12.5px;color:#f8fafc">👨‍💻 Tác giả: Hồ Viết Sử (hovsu2009)</strong>
+          <span style="font-size:10px;color:#94a3b8">Ra mắt: 29/11/2026</span>
+        </div>
+        <p style="margin:0 0 8px;font-size:11.5px;color:#cbd5e1;line-height:1.4">Phát triển độc lập với mong muốn mang lại công cụ dạy & học nhẹ nhàng, sáng tạo và không rào cản cho thầy cô cùng học sinh.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <a href="${'https://' + 'www.facebook.com/hovsu2009'}" target="_blank" rel="noopener noreferrer" style="${chipCss}">📘 Facebook</a>
+          <a href="${'https://' + 'www.youtube.com/@hovsu2009'}" target="_blank" rel="noopener noreferrer" style="${chipCss}">▶️ YouTube</a>
+          <a href="${'https://' + 'www.tiktok.com/@hovsu2009'}" target="_blank" rel="noopener noreferrer" style="${chipCss}">🎵 TikTok</a>
+          <a href="feedback.html" target="_blank" rel="noopener noreferrer" style="${chipCss}">💬 Gửi góp ý</a>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:7px">
+        <a class="button button-ghost" href="guide.html" target="_blank" style="min-height:36px;padding:0 8px;font-size:11.5px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center">📖 Hướng dẫn</a>
+        <a class="button button-ghost" href="about.html" target="_blank" style="min-height:36px;padding:0 8px;font-size:11.5px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center">ℹ️ Chi tiết</a>
+        <button type="button" class="button button-primary" id="qcToyDonateBtn" style="min-height:36px;padding:0 10px;font-size:11.5px;background:linear-gradient(135deg,#facc15,#f59e0b);color:#0f172a;border:0">🧋 Ủng hộ (QR)</button>
       </div>
     `;
     body.querySelector('#qcToyDonateBtn')?.addEventListener('click',()=>{
-      const qrFull='https://hxcyjzjzkjxkaodrxlvm.'+'supabase.co/storage/v1/object/sign/donate/donate.jpg?token=eyJraWQiOiI5ODQzNTYyZi1iYTM2LTQyYTgtYmZhNi1hYzM3OTJmYzI1YzQiLCJhbGciOiJFUzI1NiJ9.'+'eyJ1cmwiOiJkb25hdGUvZG9uYXRlLmpwZyIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTU1MTU0MDIsImV4cCI6MzE1NTM5NTUxNTQwMn0.'+'bbFYfKS5abix_LWUk0HWFAZ8cOOPhlAW74L7XwtsHt26hvj6QkyScJCtX5PO9mktm0qOQP7x5KlB0Om2HympuQ';
+      const qrFull='https://hxcyjzjzkjxkaodrxlvm.'+'supabase.co/storage/v1/object/sign/donate/donate.jpg?token=eyJraWQiOiI5ODQzNTYyZi1iYTM2LTQyYTgtYmZhNi1hYzM3OTJmYzI1YzQiLCJhbGciOiJFUzI1NiJ9.'+'eyJ1cmwiOiJkb25hdGUvZG9uYXRlLmpwZyIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTYzOTkxMzcsImV4cCI6MzMzMzIzOTkxMzd9.'+'iiO9R-vRLVFl5wXsZCGpB_uThG1lMpKoIRrE4XTfaw3eFWyIZsuERPSLFQW93hBvi1Ur8eHN2DnUO0ijl-77LA';
       openDonateQrZoomModal(qrFull);
     });
   };
@@ -7897,7 +7935,7 @@ function showExportSuccessModal(summaryText){
   const quota=qcGetDailyRatingQuota();
   const qrBase='https://hxcyjzjzkjxkaodrxlvm.'+'supabase.co/storage/v1/object/sign/donate/';
   const staticCompactQr=qrBase+'donate1.jpg?token=eyJraWQiOiI5ODQzNTYyZi1iYTM2LTQyYTgtYmZhNi1hYzM3OTJmYzI1YzQiLCJhbGciOiJFUzI1NiJ9.'+'eyJ1cmwiOiJkb25hdGUvZG9uYXRlMS5qcGciLCJzY29wZSI6ImRvd25sb2FkIiwiaWF0IjoxNzk1OTQ4MjEyLCJleHAiOjMzMzMxOTQ4MjEyfQ.'+'nPys4igMbI2ipnS2fjYNGpfUsk9_HMiR1U9mV1fsJ8eaCANXORO2R7ZsoyXC9cw9z9qbAWBAksH_8R0zybUP0Q';
-  const staticFullQr=qrBase+'donate.jpg?token=eyJraWQiOiI5ODQzNTYyZi1iYTM2LTQyYTgtYmZhNi1hYzM3OTJmYzI1YzQiLCJhbGciOiJFUzI1NiJ9.'+'eyJ1cmwiOiJkb25hdGUvZG9uYXRlLmpwZyIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTU1MTU0MDIsImV4cCI6MzE1NTM5NTUxNTQwMn0.'+'bbFYfKS5abix_LWUk0HWFAZ8cOOPhlAW74L7XwtsHt26hvj6QkyScJCtX5PO9mktm0qOQP7x5KlB0Om2HympuQ';
+  const staticFullQr=qrBase+'donate.jpg?token=eyJraWQiOiI5ODQzNTYyZi1iYTM2LTQyYTgtYmZhNi1hYzM3OTJmYzI1YzQiLCJhbGciOiJFUzI1NiJ9.'+'eyJ1cmwiOiJkb25hdGUvZG9uYXRlLmpwZyIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTYzOTkxMzcsImV4cCI6MzMzMzIzOTkxMzd9.'+'iiO9R-vRLVFl5wXsZCGpB_uThG1lMpKoIRrE4XTfaw3eFWyIZsuERPSLFQW93hBvi1Ur8eHN2DnUO0ijl-77LA';
 
   const overlay=document.createElement('div');overlay.id='qcExportSuccessModal';overlay.className='modal';overlay.style.zIndex='290000';
   const backdrop=document.createElement('div');backdrop.className='modal-backdrop';
@@ -9026,7 +9064,7 @@ function tone(good){
       const stepMs=Math.max(1,tickToMs(nextStart)-tickToMs(start));
       return {voices,stepMs,frequency:voices[0].frequency,duration:Math.max(0.05,voices[0].durationMs/Math.max(1,60000/bpm)),chord:voices.slice(1).map(v=>v.frequency),velocity:voices[0].velocity};
     });
-    const name=file.name.replace(/\\.(mid|midi)$/i,'').replace(/^\s*\d+\.\s*/,'').replace(/[_-]+/g,' ').trim()||'Bản MIDI của tôi';
+    const name=file.name.replace(/\.(mid|midi)$/i,'').replace(/^\s*\d+\.\s*/,'').replace(/[_-]+/g,' ').trim()||'Bản MIDI của tôi';
     return {name,beat:60000/bpm,bpm,seq,imported:true,sourceFile:file.name};
   };
 
@@ -11064,7 +11102,7 @@ async function awaitExportMultiple(packTitle,exportOptions={},selectedProjects=[
         antiCheat:commonConfig.antiCheat,antiCopy:commonConfig.antiCopy,antiScreenshot:commonConfig.antiScreenshot,
         requireStudentEmail:commonConfig.requireStudentEmail,points:{...(commonConfig.points||{})},
         assignmentId:generated.assignmentId,assignmentOwnerId:String(teacher.teacherId||''),projectKey:String(project.id)};
-      packExams.push({title:childTitle,html:generated.html,questionCount:projectItems.length,
+      packExams.push({title:childTitle,html:generated.html,iosLinks:generated.iosLinks||[],questionCount:projectItems.length,
         passwordRequired:!!commonConfig.examPassword,allowRetake:!!commonConfig.allowRetake});
       el.saveSettingsBtnExport.textContent='Đang đóng gói '+(index+1)+'/'+chosen.length+' đề...';
     }
@@ -11076,7 +11114,7 @@ async function awaitExportMultiple(packTitle,exportOptions={},selectedProjects=[
     }
     await store.setItem(PRKEY,JSON.stringify(projects));
     let html=packExams.length===1?packExams[0].html:buildMultiExamPackageHtml(packExams,packTitle||'Bộ đề Quiz Craft');
-    if(packExams.length>1){const pInfo=await buildPlayLinkPayload(html);html=html.replace('<!--QC_IOS_BANNER-->',renderIosBannerHtml(pInfo));}
+    if(packExams.length>1){const allIosLinks=packExams.flatMap(e=>e.iosLinks||[]);html=html.replace('<!--QC_IOS_BANNER-->',renderIosBannerHtml(allIosLinks));}
     const blob=new Blob([html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
     link.href=url;
     const fileBase=String(packTitle||'bo-de-quiz-craft').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase()||'bo-de-quiz-craft';
@@ -11107,63 +11145,46 @@ async function downscaleDataImage(dataUrl, maxW = 460, quality = 0.55) {
   });
 }
 
-async function buildPlayLinkPayload(rawHtml){
-  const bodyOnly = (rawHtml.match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] || rawHtml)
-    .replace(/<script>[\s\S]*?<\/script>/gi, '');
-  let hasVideoOrAudio = /data:(?:video|audio)\//i.test(bodyOnly);
-  let cleanHtml = rawHtml
-    .replace(/<(?:video|audio)[^>]+src=["']data:(?:video|audio)\/[^"']+["'][^>]*><\/(?:video|audio)>/gi,
-      '<div style="margin:8px 0;padding:8px 12px;border-radius:9px;background:rgba(245,158,11,.14);border:1px dashed rgba(245,158,11,.45);color:#fde68a;font-size:12px">🎬 [Video/Âm thanh đã được ẩn để tương thích liên kết iOS]</div>')
-    .replace(/data:(?:video|audio)\/[a-z0-9.+-]+;base64,[a-z0-9+/=]+/gi, '');
-
-  const compressStr = async (str) => {
-    const cs = new CompressionStream('gzip');
-    const stream = new Blob([str]).stream().pipeThrough(cs);
-    const buf = await new Response(stream).arrayBuffer();
-    const bytes = new Uint8Array(buf);
-    let bin = '';
-    for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
-    return 'https://hovsu2009.' + 'github.io/quiz-craft/play.html#' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  };
-
-  let url = await compressStr(cleanHtml);
-  let droppedImages = false;
-
-  // Nếu > 450KB: Tự động thu nhỏ kích thước ảnh để VẪN HIỆN ẢNH trên link
-  if (url.length > 450000 && /data:image\//i.test(cleanHtml)) {
-    const imgMatches = [...new Set(cleanHtml.match(/data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=]+/gi) || [])];
-    let shrunkHtml = cleanHtml;
-    for (const origImg of imgMatches) {
-      const smallImg = await downscaleDataImage(origImg, 440, 0.52);
-      shrunkHtml = shrunkHtml.split(origImg).join(smallImg);
-    }
-    url = await compressStr(shrunkHtml);
+async function buildCloudIosLinks(examList){
+  const sb2=window.__QC_SB2||{},teacher=currentTeacherSession();
+  const tid=String(teacher?.teacherId||TEACHER_CODE);
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  const out=[];
+  for(const ex of examList){
+    try{
+      let shortUrl='';
+      for(let retry=0;retry<5;retry++){
+        let sid='';for(let k=0;k<5;k++)sid+=chars[Math.floor(Math.random()*chars.length)];
+        const res=await fetch(sb2.url+'/rest/v1/rpc/qc_upsert_stored_exam',{
+          method:'POST',
+          headers:{'apikey':sb2.key,'Authorization':'Bearer '+sb2.key,'Content-Type':'application/json'},
+          body:JSON.stringify({p_short_id:sid,p_exam_id:ex.id,p_teacher_id:tid,p_project_key:ex.pk,p_payload:ex.payload})
+        });
+        if(res.ok){
+          const d=await res.json();
+          if(d&&d.ok&&d.short_id){shortUrl='https://hovsu2009.'+'github.io/quiz-craft/play.html#id.'+d.short_id;break;}
+          if(!d?.conflict)break;
+        }
+      }
+      if(shortUrl){
+        const qrImg='https://api.qrserver.'+'com/v1/create-qr-code/?size=220x220&ecc=M&margin=8&data='+encodeURIComponent(shortUrl);
+        out.push({title:ex.title,count:ex.count,url:shortUrl,qrImg});
+      }
+    }catch(e){}
   }
-
-  // Nếu đề quá khổng lồ (> 1.700.000 ký tự) mới buộc phải ẩn ảnh
-  if (url.length > 1700000 && /data:image\//i.test(cleanHtml)) {
-    droppedImages = true;
-    const noImgHtml = cleanHtml
-      .replace(/<img[^>]+src=["']data:image\/[^"']+["'][^>]*>/gi,
-        '<div style="margin:8px 0;padding:8px 12px;border-radius:9px;background:rgba(245,158,11,.14);border:1px dashed rgba(245,158,11,.45);color:#fde68a;font-size:12px">🖼️ [Ảnh dung lượng lớn đã được ẩn để mở được trên trình duyệt]</div>')
-      .replace(/data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=]+/gi, '');
-    url = await compressStr(noImgHtml);
-  }
-
-  return { url, hasMedia: hasVideoOrAudio || droppedImages, tooLong: url.length > 1800000, length: url.length };
+  return out;
 }
 
-function renderIosBannerHtml(playInfo){
-  let actionBlock = '';
-  if (!playInfo || playInfo.tooLong) {
-    actionBlock = '<div style="margin:0 0 14px;padding:12px 13px;border-radius:14px;background:rgba(239,68,68,0.18);border:1px solid rgba(248,113,113,0.45);color:#fecaca;font-size:12.5px;line-height:1.55">⚠️ <b>Bộ đề này có quá nhiều dung lượng</b> nên không thể tạo liên kết mở nhanh trên Safari.<br>Bạn vui lòng làm theo 3 bước mở qua app <b>Documents</b> bên dưới hoặc dùng máy tính/Android để làm bài nhé!</div>';
-  } else {
-    const warnHtml = playInfo.hasMedia
-      ? '<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.4);color:#fde68a;font-size:11.5px;line-height:1.45">⚠️ <b>Lưu ý:</b> Nếu làm bài qua liên kết này trên iPhone, <b>hình ảnh/video có thể bị lỗi hoặc không hiển thị</b>. Hãy làm bằng <b>Android, máy tính</b> hoặc mở qua app <b>Documents</b> để thi đầy đủ nhất.</div>'
-      : '';
-    actionBlock = '<div style="margin:0 0 14px;padding:13px;border-radius:16px;background:linear-gradient(135deg,rgba(16,185,129,0.2),rgba(14,165,233,0.16));border:1.5px solid rgba(52,211,153,0.55)"><a href="'+playInfo.url+'" target="_blank" rel="noopener noreferrer" style="display:block;width:100%;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:850;font-size:14px;text-align:center;text-decoration:none;box-shadow:0 8px 22px rgba(16,185,129,0.4)">🚀 '+(playInfo.hasMedia?'Vẫn tiếp tục làm bài (Mở trên Safari)':'Mở bằng Safari để làm bài ngay')+' ↗</a>'+warnHtml+'<div style="margin-top:8px;font-size:11px;color:#94a3b8">Hoặc chạm giữ ô dưới để sao chép liên kết dán vào Safari:</div><input type="text" readonly value="'+playInfo.url+'" style="width:100%;margin-top:4px;padding:7px 9px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.9);color:#7dd3fc;font-size:11px"></div>';
+function renderIosBannerHtml(links){
+  const list=Array.isArray(links)?links:[];
+  let actionBlock='';
+  if(!list.length){
+    actionBlock='<div style="margin:0 0 12px;padding:11px;border-radius:12px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.4);color:#fde68a;font-size:12px">⚠️ Đang ngoại tuyến nên chưa lấy được liên kết. Vui lòng mở file bằng trình duyệt hoặc máy tính để làm bài.</div>';
+  }else{
+    const cards=list.map((it,idx)=>'<div style="padding:12px;border-radius:14px;background:rgba(15,23,42,0.9);border:1px solid rgba(56,189,248,0.35);margin-bottom:10px"><div style="font-weight:800;font-size:13.5px;color:#e0f2fe;margin-bottom:8px">'+(list.length>1?'Đề '+(idx+1)+': ':'')+escapeHtml(it.title)+' <span style="color:#94a3b8;font-weight:600;font-size:12px">('+it.count+' câu)</span></div><a href="'+it.url+'" target="_blank" rel="noopener noreferrer" style="display:block;width:100%;padding:11px 14px;border-radius:11px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:850;font-size:13.5px;text-align:center;text-decoration:none;margin-bottom:9px;box-shadow:0 6px 18px rgba(16,185,129,0.32)">🚀 Mở trên Safari để làm bài ngay ↗</a><div style="display:flex;gap:6px;align-items:stretch"><input id="qcIosUrl_'+idx+'" type="text" readonly value="'+it.url+'" style="flex:1;min-width:0;padding:8px 10px;border-radius:9px;border:1px solid rgba(56,189,248,0.4);background:#090d16;color:#7dd3fc;font-size:11.5px;font-weight:700"><label for="qcIosUrl_'+idx+'" style="display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border-radius:9px;background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.5);color:#e0f2fe;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer">📋 Sao chép</label></div></div>').join('');
+    actionBlock='<div style="margin:0 0 12px">'+cards+'</div>';
   }
-  return '<style>#qcBypassIos:checked~#qcIosBanner{display:none!important}.qc-ios-btn-wrap{position:relative;display:block;width:100%}#qcIosStartCover{display:none}#qcBypassIos:checked~#identityGate #qcIosStartCover{display:block;position:absolute;inset:0;z-index:5;cursor:pointer;border-radius:11px}#qcIosBanner *{box-sizing:border-box}</style><input type="checkbox" id="qcBypassIos" hidden><div id="qcIosBanner" style="position:fixed;inset:0;z-index:9999999;display:grid;place-items:center;padding:16px;background:rgba(4,9,20,0.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:13.5px/1.5 -apple-system,BlinkMacSystemFont,sans-serif"><div style="width:min(100%,430px);max-height:92vh;overflow-y:auto;padding:22px 20px;border-radius:24px;background:linear-gradient(160deg,#0f172a,#1e293b);border:1.5px solid rgba(56,189,248,0.48);color:#f8fafc;box-shadow:0 28px 75px rgba(0,0,0,0.82)"><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div style="width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#0284c7,#38bdf8);display:grid;place-items:center;font-size:22px;flex:none">📱</div><div><b style="display:block;font-size:16.5px;color:#7dd3fc">Trình xem trước iPhone đang khóa JS</b><span style="font-size:12px;color:#94a3b8">Chọn 1 trong 2 cách bên dưới để vào thi</span></div></div>'+actionBlock+'<details style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:750;color:#7dd3fc;font-size:12.5px">📂 Xem hướng dẫn mở file offline qua app Documents</summary><div style="display:grid;gap:7px;margin-top:8px;font-size:12px"><div style="padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.82)"><b>Bước 1:</b> Bấm <b>Chia sẻ (⬆️)</b> → chọn <b>Lưu vào Tệp</b>.</div><div style="padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.82)"><b>Bước 2:</b> Tải app <b>Documents</b> trên App Store và mở file bên trong app đó.<a href="https://apple.com" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:6px;padding:8px;border-radius:8px;background:#dc2626;color:#fff;font-weight:800;text-align:center;text-decoration:none">📲 Tải app Documents ↗</a></div></div></details><label for="qcBypassIos" style="display:block;width:100%;padding:11px;border-radius:12px;background:rgba(51,65,85,0.75);color:#e2e8f0;font-weight:750;text-align:center;cursor:pointer">Đóng hướng dẫn</label></div></div>';
+  return '<style>html.qc-has-js #qcIosBanner,html.qc-has-js #qcIosStartCover,#qcBypassIos:checked~#qcIosBanner{display:none!important}.qc-ios-btn-wrap{position:relative;display:block;width:100%}#qcIosStartCover{display:none}#qcBypassIos:checked~#identityGate #qcIosStartCover{display:block;position:absolute;inset:0;z-index:5;cursor:pointer;border-radius:11px}#qcIosBanner *{box-sizing:border-box}</style><script>document.documentElement.classList.add("qc-has-js");<\/script><input type="checkbox" id="qcBypassIos" hidden><div id="qcIosBanner" style="position:fixed;inset:0;z-index:9999999;display:grid;place-items:center;padding:14px;background:rgba(4,9,20,0.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:13px/1.5 -apple-system,BlinkMacSystemFont,sans-serif"><div style="width:min(100%,440px);max-height:92vh;overflow-y:auto;padding:22px 18px;border-radius:22px;background:linear-gradient(160deg,#0f172a,#1e293b);border:1.5px solid rgba(56,189,248,0.48);color:#f8fafc;box-shadow:0 28px 75px rgba(0,0,0,0.82)"><div style="display:flex;align-items:flex-start;gap:11px;margin-bottom:13px"><div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#0284c7,#38bdf8);display:grid;place-items:center;font-size:21px;flex:none">📱</div><div><b style="display:block;font-size:16px;color:#7dd3fc;margin-bottom:3px">Chọn cách vào phòng thi</b><span style="display:block;font-size:12px;color:#cbd5e1;line-height:1.45">Do máy bạn <b>quá xịn tới mức admin cũng bó tay</b> (Zalo / Messenger trên iOS đang khóa file offline) 🐧💀 — hãy bấm mở hoặc sao chép liên kết bên dưới sang <b>Safari</b> để thi nhé!</span></div></div>'+actionBlock+'<label for="qcBypassIos" style="display:block;width:100%;padding:11px;border-radius:11px;background:rgba(51,65,85,0.85);border:1px solid rgba(148,163,184,0.3);color:#f8fafc;font-weight:800;text-align:center;cursor:pointer">💻 Tiếp tục làm trực tiếp (Android / Máy tính) →</label></div></div>';
 }
 
 function buildMultiExamPackageHtml(exams,packTitle){
@@ -11290,7 +11311,7 @@ if(startExamBtn)startExamBtn.addEventListener('click',openSelectedExam);
 profile=readStored(profileKey,null);
 if(profile&&profile.name&&profile.klass)showPicker();else launchProfileForm();
 })();`;
-  const packIosBanner='<style>#qcBypassIos:checked~#qcIosBanner{display:none!important}#qcIosBanner *{box-sizing:border-box}</style><input type="checkbox" id="qcBypassIos" hidden><div id="qcIosBanner" style="position:fixed;inset:0;z-index:9999999;display:grid;place-items:center;padding:16px;background:rgba(4,9,20,0.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:13.5px/1.5 -apple-system,BlinkMacSystemFont,sans-serif"><div style="width:min(100%,430px);max-height:92vh;overflow-y:auto;padding:22px 20px;border-radius:24px;background:linear-gradient(160deg,#0f172a,#1e293b);border:1.5px solid rgba(56,189,248,0.48);color:#f8fafc;box-shadow:0 28px 75px rgba(0,0,0,0.82),0 0 38px rgba(56,189,248,0.22),inset 0 1px 0 rgba(255,255,255,0.14)"><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div style="width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#0284c7,#38bdf8);display:grid;place-items:center;font-size:22px;flex:none;box-shadow:0 8px 20px rgba(56,189,248,0.45)">📱</div><div><b style="display:block;font-size:16.5px;color:#7dd3fc;line-height:1.25">Hướng dẫn mở bài thi trên iPhone</b><span style="font-size:12px;color:#94a3b8">Zalo / Messenger đang khóa nút làm bài</span></div></div><div style="display:grid;gap:8px;margin-bottom:13px"><div style="padding:10px 12px;border-radius:13px;background:rgba(15,23,42,0.82);border:1px solid rgba(148,163,184,0.22);box-shadow:0 6px 16px rgba(0,0,0,0.28)"><b style="color:#38bdf8">Bước 1 · Mở menu Chia sẻ:</b> Bấm biểu tượng <b>Chia sẻ (⬆️)</b> ở góc dưới (hoặc góc trên bên phải) màn hình.</div><div style="padding:10px 12px;border-radius:13px;background:rgba(15,23,42,0.82);border:1px solid rgba(148,163,184,0.22);box-shadow:0 6px 16px rgba(0,0,0,0.28)"><b style="color:#38bdf8">Bước 2 · Lưu file về máy:</b> Kéo thẳng xuống dưới cùng (<b>bỏ qua hàng biểu tượng ứng dụng</b>) → chọn <b>Lưu vào Tệp</b> → bấm <b>Lưu</b>.</div><div style="padding:10px 12px;border-radius:13px;background:rgba(15,23,42,0.82);border:1px solid rgba(148,163,184,0.22);box-shadow:0 6px 16px rgba(0,0,0,0.28)"><b style="color:#38bdf8">Bước 3 · Mở bằng trình duyệt:</b> Về màn hình chính, mở app <b>Tệp (thư mục xanh dương)</b> → chạm vào file vừa lưu → bấm <b>Chia sẻ (⬆️)</b> chọn mở bằng <b>Safari, Chrome hoặc trình duyệt khác</b> để thi.</div></div><div style="margin:0 0 14px;padding:11px 13px;border-radius:14px;background:linear-gradient(135deg,rgba(239,68,68,0.18),rgba(245,158,11,0.14));border:1px solid rgba(248,113,113,0.45);box-shadow:0 10px 24px rgba(239,68,68,0.2);color:#fecaca;font-size:12.5px;line-height:1.5">Làm đủ 3 bước trên mà vẫn không thi được thì <b>điện thoại của bạn quá xịn đến cả admin cũng bó tay.🐧💀</b><br><span style="color:#fde68a">👉 Giải pháp:</span> Mượn tạm máy <b>Android, iOS đời cũ, máy tính</b> để thi, hoặc tải app miễn phí bên dưới rồi mở file bài thi bên trong app đó:<a href="https://apps.apple.com/vn/app/documents-file-manager-docs/id364901807" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:9px;padding:10px 12px;border-radius:11px;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;font-weight:800;text-align:center;text-decoration:none;box-shadow:0 8px 22px rgba(239,68,68,0.42)">📲 Tải app Documents trên App Store ↗</a></div><label for="qcBypassIos" style="display:block;width:100%;padding:12px;border-radius:12px;background:linear-gradient(135deg,#0284c7,#0ea5e9);color:#fff;font-weight:800;text-align:center;cursor:pointer;box-shadow:0 8px 22px rgba(14,165,233,0.38)">Đóng hướng dẫn</label></div></div>';
+  const packIosBanner='<!--QC_IOS_BANNER-->';
   return '<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safePackTitle+'</title><style>'+ 
   '*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}body{background:linear-gradient(135deg,#03050a,#111827 46%,#1f2937 100%);color:#f2f5fa;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}.pack-main{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0}#packStart{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0}.pack-frame{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:100%;border:0;border-radius:0;background:#080b14;box-shadow:none}.pack-picker[hidden]{display:none!important}.pack-picker{position:fixed;z-index:10;left:50%;top:50%;width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:0;padding:clamp(22px,4vw,34px);border:1px solid #2c3549;border-radius:20px;background:linear-gradient(145deg,#171d2b,#111827);color:#f2f5fa;box-shadow:0 22px 65px rgba(0,0,0,.52),0 0 0 1px rgba(125,211,252,.035);transform:translate(-50%,-50%);animation:packPickerIn .25s ease both;transition:border-color .22s,box-shadow .22s}.pack-picker:hover{border-color:#465570;box-shadow:0 26px 72px rgba(0,0,0,.62),0 0 24px rgba(56,189,248,.055)}.pack-picker h2{margin:0 0 8px;color:#f8fafc;font:600 28px Georgia,serif}.pack-picker>p{margin:0 0 18px;color:#a9b2c4;font-size:13px;line-height:1.5}.pack-progress{display:inline-flex;align-items:center;margin:14px 0 0;padding:7px 11px;border:1px solid rgba(125,211,252,.12);border-radius:99px;background:#1a2638;color:#7dd3fc;font-size:12px;font-weight:800}.pack-select-label{display:block;margin:0 0 8px;color:#cbd5e1;font-size:12px;font-weight:800}.pack-exam-select{display:block;width:100%;min-height:50px;margin:0;padding:0 44px 0 14px;border:1px solid #344158;border-radius:12px;background-color:#0b0d14;color:#f2f5fa;font:700 13px Inter,system-ui,sans-serif;cursor:pointer;outline:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#91a4bd 50%),linear-gradient(135deg,#91a4bd 50%,transparent 50%);background-position:calc(100% - 19px) 21px,calc(100% - 14px) 21px;background-size:5px 5px;background-repeat:no-repeat;box-shadow:inset 0 1px 2px rgba(0,0,0,.24);transition:border-color .2s,background-color .2s,box-shadow .2s,transform .2s}.pack-exam-select:hover{border-color:#64748b;background-color:#111827;box-shadow:0 6px 18px rgba(0,0,0,.24)}.pack-exam-select:focus{border-color:#7dd3fc;box-shadow:0 0 0 3px rgba(125,211,252,.14),0 8px 22px rgba(0,0,0,.25);transform:translateY(-1px)}.pack-exam-select option{background:#151a27;color:#f2f5fa}.pack-selected-meta{min-height:20px;margin:9px 0 0;color:#a9b2c4;font-size:12px}.pack-selected-meta.is-done{color:#6ee7a2;font-weight:750}.pack-picker-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}.pack-start-exam{min-height:46px;padding:0 20px;border:1px solid rgba(125,211,252,.25);border-radius:12px;background:#7dd3fc;color:#07111c;font-size:13px;font-weight:850;cursor:pointer;box-shadow:0 8px 22px rgba(56,189,248,.19);transition:transform .2s,background .2s,border-color .2s,box-shadow .2s}.pack-start-exam:hover{border-color:#bae6fd;background:#38bdf8;transform:translateY(-2px);box-shadow:0 13px 29px rgba(56,189,248,.28),0 0 0 3px rgba(125,211,252,.08)}.pack-start-exam:active{transform:translateY(0)}.pack-start-exam:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}.pack-change-student{margin-top:18px;min-height:38px;padding:0 13px;border:1px solid #344158;border-radius:10px;background:#111827;color:#a9b2c4;font-size:12px;font-weight:750;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.16);transition:transform .2s,border-color .2s,color .2s,background .2s,box-shadow .2s}.pack-change-student:hover{border-color:#7dd3fc;background:#1a2638;color:#7dd3fc;transform:translateY(-1px);box-shadow:0 7px 18px rgba(0,0,0,.25)}@keyframes packPickerIn{from{opacity:0;transform:translate(-50%,-47%)}to{opacity:1;transform:translate(-50%,-50%)}}@media(max-width:620px){.pack-picker{width:calc(100vw - 24px);padding:20px 16px}.pack-picker-actions{align-items:stretch;flex-direction:column}.pack-start-exam{width:100%}}'+
   '</style></head><body style="margin:0;width:100vw;height:100vh;overflow:hidden;background:linear-gradient(135deg,#03050a,#111827 46%,#1f2937);color:#f2f5fa;font-family:Inter,system-ui,-apple-system,sans-serif">'+packIosBanner+'<main class="pack-main" style="position:fixed;inset:0;width:100vw;height:100vh;margin:0;padding:0"><section id="packStart" style="position:fixed;inset:0;width:100vw;height:100vh;margin:0;padding:0"><iframe allow="clipboard-read; clipboard-write" class="pack-frame" id="packFrame" title="Bài thi Quiz Craft" style="position:fixed;inset:0;display:block;width:100vw;height:100vh;min-width:100vw;min-height:100vh;border:0;border-radius:0;background:#080b14;box-shadow:none"></iframe></section><section class="pack-picker" hidden id="packPicker" style="position:fixed;z-index:10;left:50%;top:50%;width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;margin:0;padding:clamp(22px,4vw,34px);border:1px solid #2c3549;border-radius:20px;background:linear-gradient(145deg,#171d2b,#111827);color:#f2f5fa;box-shadow:0 22px 65px rgba(0,0,0,.52);transform:translate(-50%,-50%)"><h2 style="margin:0 0 8px;color:#f8fafc;font:600 28px Georgia,serif">Chọn đề thi</h2><p id="packGreeting" style="margin:0 0 18px;color:#a9b2c4;font:13px/1.5 Inter,system-ui,sans-serif"></p><label class="pack-select-label" for="packExamSelect" style="display:block;margin:0 0 8px;color:#cbd5e1;font:800 12px Inter,system-ui,sans-serif">Chọn đề thi muốn làm</label><select aria-label="Chọn đề thi để làm" class="pack-exam-select" id="packExamSelect" style="display:block;width:100%;min-height:50px;margin:0;padding:0 14px;border:1px solid #344158;border-radius:12px;background:#0b0d14;color:#f2f5fa;font:700 13px Inter,system-ui,sans-serif"></select><div class="pack-selected-meta" id="packSelectedMeta" style="min-height:20px;margin:9px 0 0;color:#a9b2c4;font:12px Inter,system-ui,sans-serif"></div><div class="pack-picker-actions" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px"><button class="pack-start-exam" id="packStartExamBtn" type="button" style="min-height:46px;padding:0 20px;border:1px solid rgba(125,211,252,.25);border-radius:12px;background:#7dd3fc;color:#07111c;font:850 13px Inter,system-ui,sans-serif;cursor:pointer">Bắt đầu làm đề</button><span class="pack-progress" id="packProgressCount" style="display:inline-flex;align-items:center;margin:14px 0 0;padding:7px 11px;border:1px solid rgba(125,211,252,.12);border-radius:99px;background:#1a2638;color:#7dd3fc;font:800 12px Inter,system-ui,sans-serif"></span></div></section></main><script>'+script+'document.getElementById("qcIosBanner")?.remove();document.getElementById("qcIosReopen")?.remove();<\/script></body></html>';
@@ -12786,7 +12807,7 @@ retake=async function(){
     var oldExpiryStamp=document.getElementById('studentExpiryStamp');if(oldExpiryStamp)oldExpiryStamp.remove();
     _qcOldRetake();
   }catch(error){
-    if(qcIsNetworkFailure(error)||location.protocol==='file:'){if(String(settings.accessMode||'PUBLIC').toUpperCase()==='PRIVATE'){await qcShowPrivateAccessNotice();return;}qcActivateOfflineMode(entryKey);}else if(false){
+    if(qcIsNetworkFailure(error)||location.protocol==='file:'){if(String(settings.accessMode||'PUBLIC').toUpperCase()==='PRIVATE'){await qcShowPrivateAccessNotice();return;}qcActivateOfflineMode('quizcraft-entry-'+assignmentId+'-'+encodeURIComponent(studentId)+'-'+encodeURIComponent(studentClass));_qcOldRetake();return;}else if(false){
       qcExpiredLocalMode=true;qcExpiredReason='offline';entryToken='';
       _qcOldRetake();
       return;
@@ -13181,9 +13202,10 @@ function qcStudentShowNotice(reason){
   '<div class="qc-student-exit-overlay" id="qcStudentExitConfirm" hidden><section class="qc-student-exit-card" role="dialog" aria-modal="true" aria-labelledby="qcStudentExitTitle"><p class="qc-student-exit-kicker">Quiz Craft · Bài thi</p><h2 id="qcStudentExitTitle">Thoát?</h2><p>Việc này sẽ ảnh hưởng đến bài thi của bạn. Bạn có chắc chắn muốn rời khỏi bài thi không?</p><div class="qc-student-exit-actions"><button id="qcStudentExitCancel" type="button">Hủy bỏ</button><button class="primary" id="qcStudentExitContinue" type="button" disabled>Tiếp tục (5)</button></div></section></div>'+
   '<script>'+ "\nfunction qcShowDialog(type,message,defaultValue){\n  return new Promise(function(resolve){\n    var old=document.getElementById('qcNativeDialog');if(old)old.remove();\n    var overlay=document.createElement('div');overlay.id='qcNativeDialog';\n    overlay.style.cssText='position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:18px;background:rgba(8,15,25,.62);backdrop-filter:blur(5px);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif';\n    var card=document.createElement('section');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.style.cssText='width:min(100%,430px);padding:24px;border:1px solid var(--line,#2c3549);border-radius:20px;background:var(--surface,#151a27);color:var(--ink,#f2f5fa);box-shadow:0 24px 70px rgba(0,0,0,.35)';\n    var heading=document.createElement('h2');heading.textContent=type==='confirm'?'Xác nhận':type==='prompt'?'Nhập thông tin':'Thông báo';heading.style.cssText='margin:0 0 10px;font:600 24px Georgia,serif';\n    var body=document.createElement('p');body.textContent=String(message==null?'':message);body.style.cssText='margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;color:inherit;line-height:1.6';\n    card.append(heading,body);\n    var field=null;if(type==='prompt'){field=document.createElement('input');field.type='text';field.value=defaultValue==null?'':String(defaultValue);field.style.cssText='display:block;width:100%;height:44px;margin:0 0 18px;padding:0 12px;border:1px solid var(--line,#475569);border-radius:11px;background:var(--paper,#0b0d14);color:inherit;font:inherit';card.append(field);}\n    var actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap';\n    function button(label,primary,value){var b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:42px;padding:0 18px;border:1px solid '+(primary?'transparent':'var(--line,#475569)')+';border-radius:11px;background:'+(primary?'var(--primary,#7dd3fc)':'transparent')+';color:'+(primary?'var(--surface,#07111c)':'inherit')+';font:700 13px inherit;cursor:pointer';b.addEventListener('click',function(){overlay.remove();resolve(value);});actions.append(b);return b;}\n    if(type==='confirm'){button('Hủy',false,false);button('Xác nhận',true,true);}\n    else if(type==='prompt'){button('Hủy',false,null);var ok=button('OK',true,field.value);ok.addEventListener('click',function(){});ok.onclick=function(){var value=field.value;overlay.remove();resolve(value);};}\n    else button('Đã hiểu',true,true);\n    card.append(actions);overlay.append(card);overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();resolve(type==='confirm'?false:null);}});\n    document.addEventListener('keydown',function onKey(e){if(!document.getElementById('qcNativeDialog')){document.removeEventListener('keydown',onKey);return;}if(e.key==='Escape'){overlay.remove();resolve(type==='confirm'?false:null);document.removeEventListener('keydown',onKey);}else if(e.key==='Enter'&&type!=='alert'){var primary=actions.lastElementChild;if(primary)primary.click();}});\n    document.body.append(overlay);if(field){field.focus();field.select();}else actions.lastElementChild.focus();\n  });\n}\nwindow.alert=function(message){qcShowDialog('alert',message);};\nwindow.confirm=function(message){return qcShowDialog('confirm',message);};\nwindow.prompt=function(message,value){return qcShowDialog('prompt',message,value);};\n" +'<\/script><script>window.QUIZ_CRAFT_CONFIG=Object.assign({},window.QUIZ_CRAFT_CONFIG||{},{googleClientId:'+JSON.stringify(GOOGLE_CLIENT_ID)+'});<\/script><script src="https://accounts.google.com/gsi/client" async defer><\/script><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"><\/script><script>'+(document.getElementById('qcSupabaseBridge')?.textContent||'')+'\n'+js+'\n'+studentExtras+'\n'+studentNavigationGuard+'<\/script>'+studentLangScript+'<script>var b=document.getElementById("qcIosBanner"),c=document.getElementById("qcIosStartCover");if(b)b.remove();if(c)c.remove();<\/script></body></html>';
 
-  const playInfo = await buildPlayLinkPayload(rawHtml.replace('<!--QC_IOS_BANNER-->', ''));
-  const html = rawHtml.replace('<!--QC_IOS_BANNER-->', renderIosBannerHtml(playInfo));
-  if(config.returnHtml)return {html:html,playInfo:playInfo,assignmentId:assignmentId,projectKey:stableProjectKey,assignmentOwnerId:String(teacherSession.teacherId||'')};
+  const iosPayload={id:assignmentId,tid:String(teacherSession.teacherId||''),pk:stableProjectKey,n:String(title||'Bài tập'),c:assignedClassCode,tn:teacherDisplayName,d:duration,m:max,r:answerReveal,rt:allowRetake,sh:shuffleEnabled,ac:antiCheatEnabled,cp:antiCopyEnabled,ss:antiScreenshotEnabled,em:requireStudentEmail,p:points,tf:config.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},q:normalizedItems};
+  const iosLinks=await buildCloudIosLinks([{id:assignmentId,pk:stableProjectKey,title:String(title||'Bài tập'),count:normalizedItems.length,payload:iosPayload}]);
+  const html=rawHtml.replace('<!--QC_IOS_BANNER-->',renderIosBannerHtml(iosLinks));
+  if(config.returnHtml)return {html:html,iosLinks:iosLinks,assignmentId:assignmentId,projectKey:stableProjectKey,assignmentOwnerId:String(teacherSession.teacherId||'')};
   if(config.publishOnline){
     const published=await qcApiPost({action:'publishExam',...teacherApiParams({}),examId:assignmentId,html:html});
     if(!published||!published.ok)throw new Error(published&&published.error||'Không thể lưu nội dung đề lên Google Sheets.');
@@ -13208,6 +13230,7 @@ function authModeSet(mode){
   el.nameField.hidden=!reg;el.authName.required=reg;
   el.otpField.hidden=!reg&&!forgot;el.sendOtpBtn.hidden=!reg&&!forgot;
   el.forgotPasswordBtn.hidden=reg||forgot;
+  const remWrap=document.getElementById('rememberMeWrap');if(remWrap)remWrap.hidden=reg||forgot;
   el.authPassword.required=true;
   el.authPasswordLabel.textContent=forgot?'Mật khẩu mới':'Mật khẩu';
   el.authPassword.autocomplete=authMode==='login'?'current-password':'new-password';
@@ -13302,10 +13325,23 @@ async function sendAuthOtp(){
     el.authOtp.focus();toast('Đã gửi OTP đến email. Mã có hiệu lực 5 phút, chờ 2 phút nếu muốn gửi lại.');
   }catch(e){updateAuthOtpBtn();el.authError.textContent=e.message||'Không gửi được OTP.';el.authError.hidden=false;}
 }
+async function qcSaveTeacherSession(session,remember=true){
+  if(remember){
+    try{sessionStorage.removeItem(SKEY);}catch(e){}
+    await store.setItem(SKEY,JSON.stringify(session));
+  }else{
+    await store.removeItem(SKEY);
+    try{sessionStorage.setItem(SKEY,JSON.stringify(session));}catch(e){}
+  }
+}
 async function loadSession(){
-  let saved=null;
+  let saved=null,fromTemp=false;
   try{
-    const raw=await store.getItem(SKEY);saved=raw?JSON.parse(raw):null;
+    let raw=null;
+    try{raw=sessionStorage.getItem(SKEY);}catch(e){}
+    if(raw)fromTemp=true;
+    else raw=await store.getItem(SKEY);
+    saved=raw?JSON.parse(raw):null;
     if(saved&&saved.sessionToken){
       let live;
       try{live=await appsScriptJsonp({action:'session',sessionToken:saved.sessionToken,guestId:saved.guestId||''});}
@@ -13313,9 +13349,9 @@ async function loadSession(){
       if(live&&live.ok&&live.authenticated){
         window.quizCraftSession={...saved,...live.session,sessionToken:saved.sessionToken};
         if(live.session.role==='GIAOVIEN')TEACHER_CODE=live.session.teacherId||TEACHER_CODE;
-        await store.setItem(SKEY,JSON.stringify(window.quizCraftSession));authButton(window.quizCraftSession);return;
+        await qcSaveTeacherSession(window.quizCraftSession,!fromTemp);authButton(window.quizCraftSession);return;
       }
-      await store.removeItem(SKEY);
+      await store.removeItem(SKEY);try{sessionStorage.removeItem(SKEY);}catch(e){}
     }
     window.quizCraftSession=null;authButton(null);
   }catch(e){
@@ -13326,6 +13362,7 @@ async function loadSession(){
 async function authSubmit(event){
   event.preventDefault();
   const email=el.authEmail.value.trim().toLowerCase(),password=el.authPassword.value,enteredName=el.authName.value.trim(),guestId=getGuestId();
+  const remember=document.getElementById('authRememberMe')?.checked!==false;
   try{
     if(!email)throw new Error('Hãy nhập email.');
     if(authMode==='login'){
@@ -13333,9 +13370,10 @@ async function authSubmit(event){
       const result=await appsScriptJsonp({action:'login',email,password,guestId});
       if(!result||!result.ok)throw new Error(result&&result.error||'Email hoặc mật khẩu không đúng.');
       const session={...result.session,sessionToken:result.sessionToken,guestId:result.session.guestId||guestId};
-      await store.setItem(SKEY,JSON.stringify(session));window.quizCraftSession=session;try{localStorage.setItem(AUTH_EMAIL_KEY,email);}catch(e){}
+      await qcSaveTeacherSession(session,remember);window.quizCraftSession=session;
+      try{if(remember)localStorage.setItem(AUTH_EMAIL_KEY,email);else localStorage.removeItem(AUTH_EMAIL_KEY);}catch(e){}
       if(session.role==='GIAOVIEN')TEACHER_CODE=session.teacherId||TEACHER_CODE;
-      finishAuthSuccess(session,'Đăng nhập thành công.');return;
+      finishAuthSuccess(session,remember?'Đăng nhập thành công (đã ghi nhớ thiết bị).':'Đăng nhập thành công (tự thoát khi đóng trình duyệt).');return;
     }
     if(password.length<8||password.length>128)throw new Error('Mật khẩu phải có từ 8 đến 128 ký tự.');
     if(!otpRequestId)throw new Error('Hãy nhấn “Gửi mã OTP” trước.');
@@ -13345,7 +13383,7 @@ async function authSubmit(event){
     otpRequestId='';
     if(result.passwordReset){authModeSet('login');el.authEmail.value=email;toast('Đã đổi mật khẩu. Hãy đăng nhập bằng mật khẩu mới.');return;}
     const session={...result.session,sessionToken:result.sessionToken,guestId:result.session.guestId||guestId};
-    await store.setItem(SKEY,JSON.stringify(session));window.quizCraftSession=session;try{localStorage.setItem(AUTH_EMAIL_KEY,email);}catch(e){}
+    await qcSaveTeacherSession(session,true);window.quizCraftSession=session;try{localStorage.setItem(AUTH_EMAIL_KEY,email);}catch(e){}
     if(session.role==='GIAOVIEN')TEACHER_CODE=session.teacherId||TEACHER_CODE;
     finishAuthSuccess(session,'Tạo tài khoản và đăng nhập thành công.');
   }catch(e){el.authError.textContent=e.message||'Không thể xác thực tài khoản.';el.authError.hidden=false;}
@@ -13509,7 +13547,7 @@ function bindAccountSettingsEvents(){
     }catch(err){toast(err.message||'Lỗi khi xóa tài khoản.');btn.disabled=false;btn.textContent='Xóa';}
   });
 }
-async function logout(){if(!await window.confirm('Bạn có chắc chắn muốn đăng xuất khỏi tài khoản này không?'))return;try{const s=window.quizCraftSession;if(s&&s.sessionToken)await appsScriptJsonp({action:'logout',sessionToken:s.sessionToken,guestId:s.guestId||''});await store.removeItem(SKEY);window.quizCraftSession=null;authButton(null);if(el.settingsModal)el.settingsModal.hidden=true;loadTeacherIntegrationState();toast(t('auth.loggedOut'));}catch(e){toast(t('auth.failed'));}}
+async function logout(){if(!await window.confirm('Bạn có chắc chắn muốn đăng xuất khỏi tài khoản này không?'))return;try{const s=window.quizCraftSession;if(s&&s.sessionToken)await appsScriptJsonp({action:'logout',sessionToken:s.sessionToken,guestId:s.guestId||''});await store.removeItem(SKEY);try{sessionStorage.removeItem(SKEY);}catch(e){}window.quizCraftSession=null;authButton(null);if(el.settingsModal)el.settingsModal.hidden=true;loadTeacherIntegrationState();toast(t('auth.loggedOut'));}catch(e){toast(t('auth.failed'));}}
 
 /* ==================== Automatic JSON import ==================== */
 let pendingJsonQuestions=[];
@@ -14001,8 +14039,69 @@ function events(){
   document.getElementById('openMultiScoreEditorBtn')?.addEventListener('click',openMultiScoreEditorModal);
   el.saveSettingsBtnExport.addEventListener('click',saveExportSettings);
   if(el.exportProjectJsonBtn)el.exportProjectJsonBtn.addEventListener('click',downloadProjectJson);
+  const qcUpsertToSb2=async(examId,projectKey,payloadObj)=>{
+    const sb2=window.__QC_SB2||{},teacher=currentTeacherSession();
+    const tid=String(teacher?.teacherId||TEACHER_CODE);
+    const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+    for(let retry=0;retry<5;retry++){
+      let sid='';for(let k=0;k<5;k++)sid+=chars[Math.floor(Math.random()*chars.length)];
+      const res=await fetch(sb2.url+'/rest/v1/rpc/qc_upsert_stored_exam',{
+        method:'POST',
+        headers:{'apikey':sb2.key,'Authorization':'Bearer '+sb2.key,'Content-Type':'application/json'},
+        body:JSON.stringify({p_short_id:sid,p_exam_id:examId,p_teacher_id:tid,p_project_key:String(projectKey||''),p_payload:payloadObj})
+      });
+      if(!res.ok)throw new Error('Lỗi lưu đề lên kho QR ('+res.status+').');
+      const data=await res.json();
+      if(data&&data.ok&&data.short_id){
+        return {sid:data.short_id,updated:!!data.updated,qrUrl:'https://hovsu2009.'+'github.io/quiz-craft/play.html#id.'+data.short_id};
+      }
+      if(!data?.conflict)throw new Error(data?.error||'Không lưu được đề lên kho QR.');
+    }
+    throw new Error('Không tạo được mã ngắn 5 ký tự.');
+  };
+
+  const qcRenderLabeledQrPng=async(qrApiUrl,examTitle,shortId)=>{
+    const resp=await fetch(qrApiUrl,{mode:'cors'});
+    if(!resp.ok)throw new Error('Không tải được ảnh QR.');
+    const blob=await resp.blob();
+    const imgUrl=URL.createObjectURL(blob);
+    try{
+      const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=imgUrl;});
+      const W=520,pad=34,qrSize=400;
+      const canvas=document.createElement('canvas');
+      const ctx=canvas.getContext('2d');
+      ctx.font='700 22px system-ui,-apple-system,sans-serif';
+      const words=String(examTitle||'Bài thi Quiz Craft').split(/\s+/),lines=[];
+      let line='';
+      for(const w of words){
+        const test=line?(line+' '+w):w;
+        if(ctx.measureText(test).width>W-pad*2&&line){lines.push(line);line=w;}
+        else line=test;
+      }
+      if(line)lines.push(line);
+      const headerH=lines.length*30+36;
+      canvas.width=W;
+      canvas.height=headerH+qrSize+52;
+      ctx.fillStyle='#ffffff';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle='#0f172a';
+      ctx.textAlign='center';
+      ctx.font='800 22px system-ui,-apple-system,sans-serif';
+      lines.forEach((ln,idx)=>ctx.fillText(ln,W/2,38+idx*30));
+      ctx.fillStyle='#0284c7';
+      ctx.font='700 15px system-ui,-apple-system,sans-serif';
+      ctx.fillText('Mã đề QR: '+shortId+' · Quét bằng Camera / Zalo',W/2,38+lines.length*30+6);
+      ctx.drawImage(img,(W-qrSize)/2,headerH,qrSize,qrSize);
+      ctx.fillStyle='#64748b';
+      ctx.font='600 13px system-ui,-apple-system,sans-serif';
+      ctx.fillText('Quiz Craft — Học tập · Sáng tạo · Chinh phục',W/2,headerH+qrSize+28);
+      return await new Promise(res=>canvas.toBlob(res,'image/png'));
+    }finally{URL.revokeObjectURL(imgUrl);}
+  };
+
   document.getElementById('createQuickQrBtn')?.addEventListener('click',async()=>{
-    if(!currentTeacherSession())return toast('Hãy đăng nhập giáo viên trước khi tạo mã QR.');
+    const teacher=currentTeacherSession();
+    if(!teacher)return toast('Hãy đăng nhập giáo viên trước khi tạo mã QR.');
     const isMulti=!!el.multiExportModeInput?.checked;
     const pickedProjects=isMulti?selectedMultiExportProjects():[];
     if(isMulti&&!pickedProjects.length)return toast('Hãy tích chọn ít nhất 1 đề trong danh sách bên trên.');
@@ -14012,36 +14111,21 @@ function events(){
     if(!targets.some(x=>exportableQuestionList(x.questions).length>0))return toast('Chưa có câu hỏi hợp lệ để tạo mã QR.');
 
     const btn=document.getElementById('createQuickQrBtn'),orig=btn.textContent;
-    btn.disabled=true;btn.textContent='⏳ Đang tải đề lên kho QR...';
+    btn.disabled=true;btn.textContent='⏳ Đang đồng bộ & tạo QR...';
     try{
       persistExportModalDraft();
-      const genShortId=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';let s='';for(let k=0;k<5;k++)s+=c[Math.floor(Math.random()*c.length)];return s;};
-      const saveToSb2=async(examId,payloadObj)=>{
-        const sb2=window.__QC_SB2||{};
-        for(let retry=0;retry<5;retry++){
-          const sid=genShortId();
-          const res=await fetch(sb2.url+'/rest/v1/de_thi_luu_tru',{
-            method:'POST',
-            headers:{'apikey':sb2.key,'Authorization':'Bearer '+sb2.key,'Content-Type':'application/json','Prefer':'return=minimal'},
-            body:JSON.stringify({short_id:sid,exam_id:examId,teacher_id:TEACHER_CODE,payload:payloadObj})
-          });
-          if(res.ok)return {sid,qrUrl:'https://hovsu2009.'+'github.io/quiz-craft/play.html#id.'+sid};
-          if(res.status!==409)throw new Error('Lỗi lưu đề lên kho QR ('+res.status+'). Hãy kiểm tra đã chạy SQL tạo bảng de_thi_luu_tru chưa.');
-        }
-        throw new Error('Không tạo được mã ngắn 5 ký tự.');
-      };
-
       const qrItems=[];
       for(let i=0;i<targets.length;i++){
         const item=targets[i],its=exportableQuestionList(item.questions);
         if(!its.length)continue;
-        btn.textContent='⏳ Đang tạo QR '+(i+1)+'/'+targets.length+'...';
+        btn.textContent='⏳ Đang xử lý '+(i+1)+'/'+targets.length+'...';
         const ov=qcMultiPointOverrides[String(item.id)];
         const effPoints=ov?{...settings.points,...ov.points}:settings.points;
-        const syncedQr=await exportStudentFile(its,item.title,{...settings,...item.settings,points:effPoints,returnHtml:true,projectKey:String(item.id),examPassword:String(el.examPasswordInput.value||'')});
+        const projKey=String(item.id);
+        const syncedQr=await exportStudentFile(its,item.title,{...settings,...item.settings,points:effPoints,returnHtml:true,projectKey:projKey,examPassword:String(el.examPasswordInput.value||'')});
         const examId=syncedQr.assignmentId||'';
         const fullPayload={
-          id:examId,tid:TEACHER_CODE,n:item.title,
+          id:examId,tid:teacher.teacherId,pk:projKey,n:item.title,
           c:settings.classCode||'',tn:settings.teacherDisplayName||'',
           d:settings.duration||0,m:settings.maxScore||10,
           r:settings.answerReveal||'submit',rt:!!settings.allowRetake,
@@ -14051,17 +14135,16 @@ function events(){
           tf:settings.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},
           q:its
         };
-        const {sid,qrUrl}=await saveToSb2(examId,fullPayload);
+        const {sid,updated,qrUrl}=await qcUpsertToSb2(examId,projKey,fullPayload);
         const qrApi='https://api.qrserver.'+'com/v1/create-qr-code/?size=420x420&ecc=M&margin=12&data='+encodeURIComponent(qrUrl);
-        qrItems.push({title:item.title,examId,sid,count:its.length,qrUrl,qrApi});
+        qrItems.push({title:item.title,examId,sid,updated,count:its.length,qrUrl,qrApi});
       }
 
       const old=document.getElementById('qcQuickQrModal');if(old)old.remove();
       const ov=document.createElement('div');ov.id='qcQuickQrModal';ov.className='modal';ov.style.zIndex='280000';
-      const cardsHtml=qrItems.map((it,idx)=>`<div style="padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--paper);text-align:center"><div style="font-weight:800;font-size:13.5px;color:var(--primary);margin-bottom:4px">${qrItems.length>1?'Đề '+(idx+1)+': ':''}${escapeHtml(it.title)}</div><div style="font-size:11px;color:var(--muted);margin-bottom:8px">${it.count} câu · Mã rút gọn: <b>${it.sid}</b></div><div style="padding:10px;background:#fff;border-radius:14px;display:inline-block"><img class="qc-qr-img" data-idx="${idx}" crossorigin="anonymous" src="${it.qrApi}" alt="QR ${escapeHtml(it.title)}" style="display:block;width:${qrItems.length>1?'190px':'240px'};height:${qrItems.length>1?'190px':'240px'}"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px"><button type="button" class="button button-primary" data-dl-qr="${idx}" style="min-height:36px;padding:0 8px;font-size:11.5px">🖼️ Tải ảnh QR</button><button type="button" class="button button-ghost" data-cp-qr="${idx}" style="min-height:36px;padding:0 8px;font-size:11.5px">📋 Sao chép link</button></div></div>`).join('');
-      ov.innerHTML=`<div class="modal-backdrop"></div><section class="settings-card qc-orbit-card" role="dialog" aria-modal="true" style="width:min(100%,${qrItems.length>1?'720px':'440px'});max-height:88vh;overflow-y:auto;text-align:center;isolation:isolate"><button type="button" class="modal-close">×</button><h2 style="font-family:'Be Vietnam Pro',sans-serif;margin-bottom:6px">📱 Mã QR mở nhanh (${qrItems.length} đề)</h2><p class="auth-intro" style="margin-bottom:12px">Mã QR siêu thoáng (<b>56 ký tự</b>), hỗ trợ đầy đủ ảnh/video. Học sinh dùng <b>Camera iPhone / Zalo</b> quét là vào thi ngay.</p><div style="display:grid;grid-template-columns:${qrItems.length>1?'repeat(auto-fit,minmax(250px,1fr))':'1fr'};gap:12px">${cardsHtml}</div><button type="button" class="button button-ghost button-wide" id="qcQrCloseBtn" style="margin-top:12px">Đóng</button></section>`;
+      const cardsHtml=qrItems.map((it,idx)=>'<div style="padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--paper);text-align:center"><div style="font-weight:800;font-size:13.5px;color:var(--primary);margin-bottom:4px">'+(qrItems.length>1?'Đề '+(idx+1)+': ':'')+escapeHtml(it.title)+'</div><div style="font-size:11px;color:var(--muted);margin-bottom:8px">'+it.count+' câu · Mã: <b>'+it.sid+'</b> · <span style="color:'+(it.updated?'#34d399':'#38bdf8')+'">'+(it.updated?'Đã cập nhật mã cũ':'Tạo mới')+'</span></div><div style="padding:10px;background:#fff;border-radius:14px;display:inline-block"><img class="qc-qr-img" data-idx="'+idx+'" crossorigin="anonymous" src="'+it.qrApi+'" alt="QR" style="display:block;width:'+(qrItems.length>1?'185px':'235px')+';height:'+(qrItems.length>1?'185px':'235px')+'"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px"><button type="button" class="button button-primary" data-dl-qr="'+idx+'" style="min-height:36px;padding:0 8px;font-size:11.5px">🖼️ Tải ảnh QR</button><button type="button" class="button button-ghost" data-cp-qr="'+idx+'" style="min-height:36px;padding:0 8px;font-size:11.5px">📋 Sao chép link</button></div></div>').join('');
+      ov.innerHTML='<div class="modal-backdrop"></div><section class="settings-card" role="dialog" aria-modal="true" style="width:min(100%,'+(qrItems.length>1?'720px':'440px')+');max-height:88vh;overflow-y:auto;text-align:center;border:1px solid var(--primary);box-shadow:0 24px 60px rgba(0,0,0,.65)"><button type="button" class="modal-close">×</button><h2 style="font-family:\'Be Vietnam Pro\',sans-serif;margin-bottom:6px">📱 Mã QR mở nhanh ('+qrItems.length+' đề)</h2><p class="auth-intro" style="margin-bottom:12px">Cùng 1 dự án sẽ <b>tự động cập nhật nội dung mới lên mã QR cũ</b> mà không đổi link. Mã QR & liên kết sẽ tự động xóa nếu <b>30 ngày không có ai tương tác</b> (kể cả giáo viên lẫn học sinh).</p><div style="display:grid;grid-template-columns:'+(qrItems.length>1?'repeat(auto-fit,minmax(250px,1fr))':'1fr')+';gap:12px">'+cardsHtml+'</div><button type="button" class="button button-ghost button-wide" id="qcQrCloseBtn" style="margin-top:12px">Đóng</button></section>';
       document.body.append(ov);
-      const qrCard=ov.querySelector('.settings-card');if(qrCard)qcAttachSmartBorderGlow(qrCard);
       ov.querySelector('.modal-close').onclick=()=>ov.remove();
       ov.querySelector('.modal-backdrop').onclick=()=>ov.remove();
       ov.querySelector('#qcQrCloseBtn').onclick=()=>ov.remove();
@@ -14071,28 +14154,22 @@ function events(){
       });
       ov.querySelectorAll('[data-dl-qr]').forEach(b=>b.onclick=async()=>{
         const idx=Number(b.dataset.dlQr),it=qrItems[idx];if(!it)return;
-        const oldLbl=b.textContent;b.disabled=true;b.textContent='⏳ Đang tải...';
+        const oldLbl=b.textContent;b.disabled=true;b.textContent='⏳ Đang ghép tên đề...';
         try{
-          const imgEl=ov.querySelector(`.qc-qr-img[data-idx="${idx}"]`);
-          let blob=null;
-          try{const resp=await fetch(it.qrApi,{mode:'cors'});if(resp.ok)blob=await resp.blob();}catch(_){}
-          if(!blob&&imgEl&&imgEl.complete&&imgEl.naturalWidth){
-            const c=document.createElement('canvas');c.width=imgEl.naturalWidth;c.height=imgEl.naturalHeight;
-            c.getContext('2d').drawImage(imgEl,0,0);blob=await new Promise(res=>c.toBlob(res,'image/png'));
-          }
-          if(!blob)throw new Error('Ảnh QR đang tải, vui lòng đợi 1 giây rồi bấm tải lại.');
-          const url=URL.createObjectURL(blob),a=document.createElement('a');
+          const labeledBlob=await qcRenderLabeledQrPng(it.qrApi,it.title,it.sid);
+          const url=URL.createObjectURL(labeledBlob),a=document.createElement('a');
           a.href=url;a.download='QR-'+(String(it.title||'bai-thi').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase()||'bai-thi')+'.png';
           document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
-          toast('Đã tải ảnh QR: '+it.title);
+          toast('Đã tải ảnh QR kèm tên đề: '+it.title);
         }catch(e){toast(e.message||'Không tải được ảnh QR.');}
         finally{b.disabled=false;b.textContent=oldLbl;}
-      }); 
+      });
     }catch(err){toast(err.message||'Không tạo được mã QR.');}
     finally{btn.disabled=false;btn.textContent=orig;}
   });
   document.getElementById('copyDirectPlayLinkBtn')?.addEventListener('click',async()=>{
-    if(!currentTeacherSession())return toast('Hãy đăng nhập giáo viên trước khi tạo liên kết.');
+    const teacher=currentTeacherSession();
+    if(!teacher)return toast('Hãy đăng nhập giáo viên trước khi tạo liên kết.');
     const isMulti=!!el.multiExportModeInput?.checked;
     const picked=isMulti?selectedMultiExportProjects():[];
     if(isMulti&&!picked.length)return toast('Hãy tích chọn ít nhất 1 đề trong danh sách bên trên.');
@@ -14102,7 +14179,7 @@ function events(){
     if(!targets.some(x=>exportableQuestionList(x.questions).length>0))return toast('Chưa có câu hỏi hợp lệ để tạo liên kết.');
 
     const btn=document.getElementById('copyDirectPlayLinkBtn'),origText=btn.textContent;
-    btn.disabled=true;btn.textContent='⏳ Đang tạo link ngắn...';
+    btn.disabled=true;btn.textContent='⏳ Đang cập nhật link...';
     try{
       persistExportModalDraft();
       const packItems=[];
@@ -14111,9 +14188,10 @@ function events(){
         if(!its.length)continue;
         const ov=qcMultiPointOverrides[String(item.id)];
         const effPoints=ov?{...settings.points,...ov.points}:settings.points;
-        const synced=await exportStudentFile(its,item.title,{...settings,...item.settings,points:effPoints,returnHtml:true,projectKey:String(item.id),examPassword:String(el.examPasswordInput.value||'')});
+        const projKey=String(item.id);
+        const synced=await exportStudentFile(its,item.title,{...settings,...item.settings,points:effPoints,returnHtml:true,projectKey:projKey,examPassword:String(el.examPasswordInput.value||'')});
         packItems.push({
-          id:synced.assignmentId||'',tid:TEACHER_CODE,n:item.title,
+          id:synced.assignmentId||'',tid:teacher.teacherId,pk:projKey,n:item.title,
           c:settings.classCode||'',tn:settings.teacherDisplayName||'',
           d:settings.duration||0,m:settings.maxScore||10,
           r:settings.answerReveal||'submit',rt:!!settings.allowRetake,
@@ -14125,26 +14203,85 @@ function events(){
         });
       }
       const packTitle=el.exportTitleInput.value.trim()||packItems[0].n||t('export.defaultName');
-      const fullPayload=packItems.length===1?packItems[0]:{multi:true,title:packTitle,exams:packItems};
-      const sb2=window.__QC_SB2||{};
-      const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
-      let finalUrl='';
-      for(let retry=0;retry<5;retry++){
-        let sid='';for(let k=0;k<5;k++)sid+=c[Math.floor(Math.random()*c.length)];
-        const res=await fetch(sb2.url+'/rest/v1/de_thi_luu_tru',{
-          method:'POST',
-          headers:{'apikey':sb2.key,'Authorization':'Bearer '+sb2.key,'Content-Type':'application/json','Prefer':'return=minimal'},
-          body:JSON.stringify({short_id:sid,exam_id:packItems[0].id,teacher_id:TEACHER_CODE,payload:fullPayload})
-        });
-        if(res.ok){finalUrl='https://hovsu2009.'+'github.io/quiz-craft/play.html#id.'+sid;break;}
-        if(res.status!==409)throw new Error('Lỗi tạo liên kết ngắn ('+res.status+').');
-      }
-      if(!finalUrl)throw new Error('Không tạo được mã ngắn 5 ký tự.');
-      try{await navigator.clipboard.writeText(finalUrl);toast('✅ Đã sao chép link siêu ngắn ('+packItems.length+' đề · 56 ký tự): '+finalUrl);}
+      const isSingle=packItems.length===1;
+      const fullPayload=isSingle?packItems[0]:{multi:true,title:packTitle,exams:packItems};
+      const bundleKey=isSingle?packItems[0].pk:('MULTI:'+packItems.map(x=>x.pk).sort().join('+'));
+      const saved=await qcUpsertToSb2(packItems[0].id,bundleKey,fullPayload);
+      const finalUrl=saved.qrUrl;
+      try{await navigator.clipboard.writeText(finalUrl);toast((saved.updated?'🔄 Đã cập nhật đề lên link cũ: ':'✅ Đã tạo & sao chép link mới: ')+finalUrl);}
       catch(e){await prompt('Sao chép liên kết thi trực tiếp bên dưới:',finalUrl);}
-      showExportSuccessModal(packTitle+' · '+packItems.length+' đề · Link ngắn 56 ký tự');
+      showExportSuccessModal(packTitle+' · '+packItems.length+' đề · '+(saved.updated?'Đã cập nhật link cũ':'Link mới 56 ký tự'));
     }catch(err){toast(err.message||'Không thể tạo liên kết.');}
     finally{btn.disabled=false;btn.textContent=origText;}
+  });
+  window.__qcOpenCloudSyncModal=(teacher,cloudExams)=>{
+    if(!cloudExams.length)return toast('Tài khoản của bạn chưa có đề nào đã tạo QR hoặc Liên kết trên đám mây.');
+    document.getElementById('qcCloudSyncModal')?.remove();
+    const ov=document.createElement('div');ov.id='qcCloudSyncModal';ov.className='modal';ov.style.zIndex='275000';
+    ov.innerHTML='<div class="modal-backdrop"></div><section class="settings-card" role="dialog" aria-modal="true" style="width:min(100%,580px);max-height:88vh;display:flex;flex-direction:column;border:1px solid var(--primary)"><button type="button" class="modal-close">×</button><h2 style="font-family:\'Be Vietnam Pro\',sans-serif;margin-bottom:4px">☁️ Tải đề đã xuất từ đám mây</h2><p class="auth-intro" style="margin-bottom:10px">Tài khoản: <b>'+escapeHtml(teacher.name||teacher.email)+'</b> · Tích chọn các đề đã tạo QR/Link để khôi phục về máy này.</p><label class="export-check-row" style="margin:0 0 8px;cursor:pointer"><input type="checkbox" id="qcSyncSelectAll"><span>Chọn tất cả ('+cloudExams.length+' đề)</span></label><div id="qcSyncListHost" class="multi-check-list" style="flex:1;max-height:44vh;overflow-y:auto"></div><div style="display:flex;justify-content:flex-end;gap:9px;margin-top:14px"><button type="button" class="button button-ghost" id="qcSyncCloseBtn">Đóng</button><button type="button" class="button button-primary" id="qcSyncConfirmBtn">📥 Tải về máy</button></div></section>';
+    document.body.append(ov);
+    const host=ov.querySelector('#qcSyncListHost'),selAll=ov.querySelector('#qcSyncSelectAll'),okBtn=ov.querySelector('#qcSyncConfirmBtn');
+    cloudExams.forEach((ex,idx)=>{
+      const has=projects.some(p=>String(p.id)===ex.pk||String(p.settings?.assignmentId||'')===String(ex.id||''));
+      const row=document.createElement('label');row.className='multi-check-item';
+      row.innerHTML='<input type="checkbox" value="'+idx+'" '+(!has?'checked':'')+'><span><b>'+escapeHtml(ex.n||'Đề trên mây')+'</b> · '+ex.q.length+' câu · Mã: <b>'+escapeHtml(ex.short_id)+'</b> · <span style="color:'+(has?'#94a3b8':'#34d399')+'">'+(has?'Đã có trên máy':'Mới từ đám mây')+'</span></span>';
+      host.append(row);
+    });
+    if(![...host.querySelectorAll('input:checked')].length)host.querySelectorAll('input[type="checkbox"]').forEach(b=>b.checked=true);
+    const updateCount=()=>{
+      const boxes=[...host.querySelectorAll('input[type="checkbox"]')],n=boxes.filter(b=>b.checked).length;
+      selAll.checked=boxes.length>0&&n===boxes.length;selAll.indeterminate=n>0&&n<boxes.length;
+      okBtn.disabled=n===0;okBtn.textContent='📥 Tải về máy ('+n+' đề)';
+    };
+    updateCount();host.addEventListener('change',updateCount);
+    selAll.onchange=()=>{host.querySelectorAll('input[type="checkbox"]').forEach(b=>b.checked=selAll.checked);updateCount();};
+    const close=()=>ov.remove();ov.querySelector('.modal-close').onclick=close;ov.querySelector('.modal-backdrop').onclick=close;ov.querySelector('#qcSyncCloseBtn').onclick=close;
+    okBtn.onclick=async()=>{
+      const picked=[...host.querySelectorAll('input[type="checkbox"]:checked')].map(b=>Number(b.value));if(!picked.length)return;
+      okBtn.disabled=true;okBtn.textContent='⏳ Đang tải về...';
+      try{
+        let added=0,updated=0,first=null;
+        picked.forEach(idx=>{
+          const ex=cloudExams[idx];if(!ex)return;
+          const exP=projects.find(p=>String(p.id)===ex.pk||String(p.settings?.assignmentId||'')===String(ex.id||''));
+          const sSet={duration:Number(ex.d)||0,maxScore:Number(ex.m)||10,answerReveal:ex.r||'submit',allowRetake:!!ex.rt,shuffle:!!ex.sh,antiCheat:!!ex.ac,antiCopy:!!ex.cp,antiScreenshot:!!ex.ss,requireStudentEmail:!!ex.em,classCode:ex.c||'',teacherDisplayName:ex.tn||'',points:ex.p||settings.points,tfBreakdown:ex.tf||{1:0.1,2:0.25,3:0.5,4:1},assignmentId:ex.id||'',assignmentOwnerId:String(teacher.teacherId),projectKey:ex.pk};
+          if(exP){exP.name=ex.n||exP.name;exP.meta={...(exP.meta||{}),title:ex.n||exP.name};exP.questions=ex.q;exP.settings={...(exP.settings||{}),...sSet};if(!first)first=exP;updated++;}
+          else{const cr={id:ex.pk,name:ex.n||'Đề đồng bộ',meta:{title:ex.n||'Đề đồng bộ',description:''},questions:ex.q,settings:sSet};projects.push(cr);if(!first)first=cr;added++;}
+        });
+        if(first){hydrateProject(first);renderProjects();applyMeta();renderBank();resetForm();}
+        await save();close();toast('📥 Đã tải về '+added+' đề mới và cập nhật '+updated+' đề trên máy!');
+      }catch(err){toast(err.message||'Lỗi khi tải đề.');okBtn.disabled=false;updateCount();}
+    };
+  };
+
+  document.getElementById('syncCloudProjectsBtn')?.addEventListener('click',async()=>{
+    const teacher=currentTeacherSession();
+    if(!teacher)return toast('Hãy đăng nhập tài khoản giáo viên trước để đồng bộ đám mây.');
+    flushEditorAutosave();await save();
+    const btn=document.getElementById('syncCloudProjectsBtn'),orig=btn.textContent;
+    btn.disabled=true;btn.textContent='⏳ Đang kiểm tra đám mây...';
+    let cloudExams=[];
+    try{
+      const sb2=window.__QC_SB2||{};
+      const res=await fetch(sb2.url+'/rest/v1/rpc/qc_list_teacher_stored_exams',{
+        method:'POST',
+        headers:{'apikey':sb2.key,'Authorization':'Bearer '+sb2.key,'Content-Type':'application/json'},
+        body:JSON.stringify({p_teacher_id:String(teacher.teacherId)})
+      });
+      if(!res.ok)throw new Error('Không kết nối được kho đám mây ('+res.status+').');
+      const data=await res.json(),rows=Array.isArray(data?.items)?data.items:[],seenCloud=new Set();
+      rows.forEach(r=>{
+        const p=r.payload;if(!p)return;
+        const list=(p.multi&&Array.isArray(p.exams))?p.exams:(Array.isArray(p.q)?[p]:[]);
+        list.forEach(sub=>{
+          const qList=(sub.q||[]).map(normalize).filter(valid);if(!qList.length)return;
+          const pKey=String(sub.pk||sub.id||'cloud-'+r.short_id);if(seenCloud.has(pKey))return;
+          seenCloud.add(pKey);cloudExams.push({...sub,q:qList,pk:pKey,short_id:r.short_id});
+        });
+      });
+    }catch(err){btn.disabled=false;btn.textContent=orig;return toast(err.message||'Lỗi kết nối kho đám mây.');}
+    btn.disabled=false;btn.textContent=orig;
+    window.__qcOpenCloudSyncModal(teacher,cloudExams);
   });
   if(el.publishExamLinkBtn)el.publishExamLinkBtn.addEventListener('click',()=>saveExportSettings('online'));
   if(el.examLockModeInput)el.examLockModeInput.addEventListener('change',syncLockScheduleUI);
@@ -14384,7 +14521,18 @@ function initGraphicsQuality(){
 }
 async function boot(){
   initGraphicsQuality();
-  cache();events();qcInstallNoticeHandlers();await loadPrefs();await load();applyMeta();await loadSession();loadTeacherIntegrationState();
+  cache();
+  if(el.saveStatus)el.saveStatus.textContent='Đang tải...';
+  try{
+    const rawSess=sessionStorage.getItem(SKEY)||localStorage.getItem(SKEY);
+    const cachedSess=rawSess?JSON.parse(rawSess):null;
+    if(cachedSess&&cachedSess.name){window.quizCraftSession=cachedSess;authButton(cachedSess);}
+  }catch(e){}
+  events();qcInstallNoticeHandlers();
+  await loadPrefs();await load();applyMeta();
+  renderBank();resetForm();
+  if(el.saveStatus)el.saveStatus.textContent=t('status.saved');
+  loadSession().then(()=>loadTeacherIntegrationState()).catch(()=>{});
   setupEditorLayoutRefinements();setupQuestionAnalyticsActions();
   // Mở rộng bộ câu hỏi ngay khi người dùng thay đổi phân loại / bộ lọc,
   // để các câu hỏi khớp với lựa chọn không bị ẩn trong chế độ thu gọn.
