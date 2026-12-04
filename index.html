@@ -964,6 +964,24 @@ body:is([data-theme=dark],[data-theme=cyber],[data-theme=matrix],[data-theme=neb
 }
 
 
+#qcCloudSyncModal .qc-cloud-card{position:relative;isolation:isolate;width:min(100%,600px);max-height:88vh;display:flex;flex-direction:column;border:1px solid color-mix(in srgb,var(--primary) 45%,var(--line));box-shadow:0 28px 80px rgba(0,0,0,.62),0 0 32px color-mix(in srgb,var(--primary) 16%,transparent);transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease}
+#qcCloudSyncModal .qc-cloud-selectall{margin:0 0 10px;cursor:pointer;border-radius:13px;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+#qcCloudSyncModal .qc-cloud-selectall:hover{transform:translateY(-1.5px);border-color:var(--primary);box-shadow:0 8px 22px rgba(0,0,0,.22)}
+#qcCloudSyncModal .qc-cloud-sec{margin:8px 0 12px;border-radius:16px;overflow:hidden;border:1.5px solid var(--sec-accent);background:var(--sec-bg);box-shadow:0 8px 24px var(--sec-glow);transition:transform .26s cubic-bezier(.22,1,.36,1),box-shadow .26s ease}
+#qcCloudSyncModal .qc-cloud-sec:hover{transform:translateY(-2.5px);box-shadow:0 16px 36px var(--sec-glow-hover),0 0 0 2px color-mix(in srgb,var(--sec-accent) 24%,transparent)}
+#qcCloudSyncModal .qc-cloud-head{padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;user-select:none;background:rgba(255,255,255,.025);transition:background .2s ease}
+#qcCloudSyncModal .qc-cloud-head:hover{background:rgba(255,255,255,.065)}
+#qcCloudSyncModal .qc-cloud-toggle{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;border:1px solid var(--sec-accent);background:rgba(15,23,42,.62);color:var(--sec-accent);font-size:11.5px;font-weight:800;white-space:nowrap;transition:background .2s ease,box-shadow .2s ease}
+#qcCloudSyncModal .qc-cloud-head:hover .qc-cloud-toggle{background:color-mix(in srgb,var(--sec-accent) 18%,rgba(15,23,42,.8));box-shadow:0 4px 14px var(--sec-glow)}
+#qcCloudSyncModal .qc-cloud-arrow{display:inline-block;transition:transform .34s cubic-bezier(.22,1,.36,1)}
+#qcCloudSyncModal .qc-cloud-sec:not(.is-collapsed) .qc-cloud-arrow{transform:rotate(180deg)}
+#qcCloudSyncModal .qc-cloud-collapse-wrap{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .36s cubic-bezier(.22,1,.36,1),opacity .26s ease}
+#qcCloudSyncModal .qc-cloud-sec.is-collapsed .qc-cloud-collapse-wrap{grid-template-rows:0fr;opacity:0;pointer-events:none}
+#qcCloudSyncModal .qc-cloud-body{overflow:hidden;min-height:0}
+#qcCloudSyncModal .qc-cloud-body-inner{padding:10px 12px 12px;display:grid;gap:8px;border-top:1px solid rgba(148,163,184,.18);background:rgba(9,13,22,.36)}
+#qcCloudSyncModal .qc-cloud-row{margin:0;border-radius:11px;transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s ease,background .2s ease,box-shadow .2s ease}
+#qcCloudSyncModal .qc-cloud-row:hover{transform:translateX(4px);border-color:var(--sec-accent);background:color-mix(in srgb,var(--sec-accent) 12%,var(--paper));box-shadow:0 6px 18px rgba(0,0,0,.28)}
+
 /* Student-stat tiles: expand immediately without motion effects. */
 .teacher-ranking-detail-stat{
   position:relative;
@@ -14218,26 +14236,99 @@ function events(){
     if(!cloudExams.length)return toast('Tài khoản của bạn chưa có đề nào đã tạo QR hoặc Liên kết trên đám mây.');
     document.getElementById('qcCloudSyncModal')?.remove();
     const ov=document.createElement('div');ov.id='qcCloudSyncModal';ov.className='modal';ov.style.zIndex='275000';
-    ov.innerHTML='<div class="modal-backdrop"></div><section class="settings-card" role="dialog" aria-modal="true" style="width:min(100%,580px);max-height:88vh;display:flex;flex-direction:column;border:1px solid var(--primary)"><button type="button" class="modal-close">×</button><h2 style="font-family:\'Be Vietnam Pro\',sans-serif;margin-bottom:4px">☁️ Tải đề đã xuất từ đám mây</h2><p class="auth-intro" style="margin-bottom:10px">Tài khoản: <b>'+escapeHtml(teacher.name||teacher.email)+'</b> · Tích chọn các đề đã tạo QR/Link để khôi phục về máy này.</p><label class="export-check-row" style="margin:0 0 8px;cursor:pointer"><input type="checkbox" id="qcSyncSelectAll"><span>Chọn tất cả ('+cloudExams.length+' đề)</span></label><div id="qcSyncListHost" class="multi-check-list" style="flex:1;max-height:44vh;overflow-y:auto"></div><div style="display:flex;justify-content:flex-end;gap:9px;margin-top:14px"><button type="button" class="button button-ghost" id="qcSyncCloseBtn">Đóng</button><button type="button" class="button button-primary" id="qcSyncConfirmBtn">📥 Tải về máy</button></div></section>';
+    ov.innerHTML='<div class="modal-backdrop"></div><section class="settings-card qc-orbit-card qc-cloud-card" role="dialog" aria-modal="true"><button type="button" class="modal-close">×</button><h2 style="font-family:\'Be Vietnam Pro\',sans-serif;margin-bottom:4px">☁️ Tải đề đã xuất từ đám mây</h2><p class="auth-intro" style="margin-bottom:10px">Tài khoản: <b>'+escapeHtml(teacher.name||teacher.email)+'</b> · Tích chọn các đề đã tạo QR/Link để khôi phục về máy này.</p><label class="export-check-row qc-cloud-selectall"><input type="checkbox" id="qcSyncSelectAll"><span>Chọn tất cả ('+cloudExams.length+' đề)</span></label><div id="qcSyncListHost" class="multi-check-list" style="flex:1;max-height:46vh;overflow-y:auto;padding:10px"></div><div style="display:flex;justify-content:flex-end;gap:9px;margin-top:14px"><button type="button" class="button button-ghost" id="qcSyncCloseBtn">Đóng</button><button type="button" class="button button-primary" id="qcSyncConfirmBtn">📥 Tải về máy</button></div></section>';
     document.body.append(ov);
+    const cardEl=ov.querySelector('.qc-cloud-card');
+    if(cardEl&&typeof qcAttachSmartBorderGlow==='function')qcAttachSmartBorderGlow(cardEl);
     const host=ov.querySelector('#qcSyncListHost'),selAll=ov.querySelector('#qcSyncSelectAll'),okBtn=ov.querySelector('#qcSyncConfirmBtn');
+    const newGroup=[],existingGroup=[];
     cloudExams.forEach((ex,idx)=>{
-      const has=projects.some(p=>String(p.id)===ex.pk||String(p.settings?.assignmentId||'')===String(ex.id||''));
-      const row=document.createElement('label');row.className='multi-check-item';
-      row.innerHTML='<input type="checkbox" value="'+idx+'" '+(!has?'checked':'')+'><span><b>'+escapeHtml(ex.n||'Đề trên mây')+'</b> · '+ex.q.length+' câu · Mã: <b>'+escapeHtml(ex.short_id)+'</b> · <span style="color:'+(has?'#94a3b8':'#34d399')+'">'+(has?'Đã có trên máy':'Mới từ đám mây')+'</span></span>';
-      host.append(row);
+      const localP=projects.find(p=>String(p.id)===ex.pk||String(p.settings?.assignmentId||'')===String(ex.id||''));
+      if(localP)existingGroup.push({ex,idx,localP});
+      else newGroup.push({ex,idx});
     });
-    if(![...host.querySelectorAll('input:checked')].length)host.querySelectorAll('input[type="checkbox"]').forEach(b=>b.checked=true);
+    const groupSyncFns=[];
+    const renderCloudSection=(titleText,subtitleText,items,defaultChecked,accentColor,bgGrad,glowColor,glowHover,badgeText,startCollapsed=false)=>{
+      if(!items.length)return;
+      const sec=document.createElement('div');
+      sec.className='qc-cloud-sec'+(startCollapsed?' is-collapsed':'');
+      sec.style.setProperty('--sec-accent',accentColor);
+      sec.style.setProperty('--sec-bg',bgGrad);
+      sec.style.setProperty('--sec-glow',glowColor);
+      sec.style.setProperty('--sec-glow-hover',glowHover);
+      const head=document.createElement('div');
+      head.className='qc-cloud-head';
+      const leftWrap=document.createElement('label');
+      leftWrap.style.cssText='display:inline-flex;align-items:center;gap:11px;margin:0;cursor:pointer;flex:1;min-width:0';
+      leftWrap.onclick=e=>e.stopPropagation();
+      const groupChk=document.createElement('input');
+      groupChk.type='checkbox';
+      groupChk.checked=defaultChecked;
+      groupChk.style.cssText='width:19px;height:19px;margin:0;accent-color:'+accentColor+';cursor:pointer;flex:none';
+      const titleBox=document.createElement('div');
+      titleBox.style.cssText='min-width:0;line-height:1.35';
+      titleBox.innerHTML='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="font-size:14.5px;color:'+accentColor+';letter-spacing:-0.01em">'+titleText+'</strong><span style="padding:2px 9px;border-radius:99px;background:'+accentColor+';color:#07111c;font-size:11.5px;font-weight:900">'+items.length+' đề</span></div><div style="font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px">'+subtitleText+'</div>';
+      leftWrap.append(groupChk,titleBox);
+      const toggleBadge=document.createElement('span');
+      toggleBadge.className='qc-cloud-toggle';
+      toggleBadge.innerHTML='<span class="qc-cloud-toggle-txt">'+(startCollapsed?'Mở rộng':'Thu gọn')+'</span><span class="qc-cloud-arrow">▾</span>';
+      head.append(leftWrap,toggleBadge);
+      const collapseWrap=document.createElement('div');
+      collapseWrap.className='qc-cloud-collapse-wrap';
+      const body=document.createElement('div');
+      body.className='qc-cloud-body';
+      const bodyInner=document.createElement('div');
+      bodyInner.className='qc-cloud-body-inner';
+      head.onclick=()=>{
+        const collapsed=sec.classList.toggle('is-collapsed');
+        const txtEl=toggleBadge.querySelector('.qc-cloud-toggle-txt');
+        if(txtEl)txtEl.textContent=collapsed?'Mở rộng':'Thu gọn';
+      };
+      const itemBoxes=[];
+      items.forEach(({ex,idx,localP})=>{
+        const isDiff=localP&&(localP.questions.length!==ex.q.length||String(localP.name||'')!==String(ex.n||''));
+        const statusHtml=isDiff?'<span style="color:#fbbf24;font-weight:800">⚠️ Khác bản trên máy ('+localP.questions.length+' câu)</span>':'<span style="color:'+accentColor+';font-weight:750">'+badgeText+'</span>';
+        const row=document.createElement('label');row.className='multi-check-item qc-cloud-row';
+        row.innerHTML='<input type="checkbox" value="'+idx+'" '+(defaultChecked?'checked':'')+'><span><b>'+escapeHtml(ex.n||'Đề trên mây')+'</b> · '+ex.q.length+' câu · Mã: <b>'+escapeHtml(ex.short_id)+'</b> · '+statusHtml+'</span>';
+        const cb=row.querySelector('input');
+        if(cb)itemBoxes.push(cb);
+        bodyInner.append(row);
+      });
+      body.append(bodyInner);
+      collapseWrap.append(body);
+      const syncGroupChk=()=>{
+        const c=itemBoxes.filter(b=>b.checked).length;
+        groupChk.checked=itemBoxes.length>0&&c===itemBoxes.length;
+        groupChk.indeterminate=false;
+      };
+      groupChk.onchange=()=>{
+        itemBoxes.forEach(b=>b.checked=groupChk.checked);
+        host.dispatchEvent(new Event('change'));
+      };
+      groupSyncFns.push(syncGroupChk);
+      syncGroupChk();
+      sec.append(head,collapseWrap);
+      host.append(sec);
+    };
+    renderCloudSection('✨ Chưa có trên máy','Sẵn sàng tải về thiết bị này',newGroup,true,'#34d399','linear-gradient(145deg,rgba(16,185,129,0.18),rgba(6,78,59,0.22))','rgba(16,185,129,0.18)','rgba(16,185,129,0.34)','Mới từ đám mây',true);
+    renderCloudSection('🔄 Đã có trên máy','Tích ô bên trái để chọn tất cả · Bấm thanh này để mở danh sách',existingGroup,false,'#38bdf8','linear-gradient(145deg,rgba(56,189,248,0.16),rgba(12,74,110,0.22))','rgba(56,189,248,0.16)','rgba(56,189,248,0.34)','Đã đồng bộ',true);
+    host.addEventListener('change',()=>groupSyncFns.forEach(fn=>fn()));
     const updateCount=()=>{
-      const boxes=[...host.querySelectorAll('input[type="checkbox"]')],n=boxes.filter(b=>b.checked).length;
-      selAll.checked=boxes.length>0&&n===boxes.length;selAll.indeterminate=n>0&&n<boxes.length;
+      const boxes=[...host.querySelectorAll('input[type="checkbox"][value]')],n=boxes.filter(b=>b.checked).length;
+      selAll.checked=boxes.length>0&&n===boxes.length;selAll.indeterminate=false;
       okBtn.disabled=n===0;okBtn.textContent='📥 Tải về máy ('+n+' đề)';
     };
     updateCount();host.addEventListener('change',updateCount);
     selAll.onchange=()=>{host.querySelectorAll('input[type="checkbox"]').forEach(b=>b.checked=selAll.checked);updateCount();};
-    const close=()=>ov.remove();ov.querySelector('.modal-close').onclick=close;ov.querySelector('.modal-backdrop').onclick=close;ov.querySelector('#qcSyncCloseBtn').onclick=close;
+    const close=()=>{
+      if(ov.classList.contains('is-closing'))return;
+      if((document.body.dataset.graphics||'high')==='low'){ov.remove();return;}
+      ov.classList.add('is-closing');
+      setTimeout(()=>ov.remove(),220);
+    };
+    ov.querySelector('.modal-close').onclick=close;ov.querySelector('.modal-backdrop').onclick=close;ov.querySelector('#qcSyncCloseBtn').onclick=close;
     okBtn.onclick=async()=>{
-      const picked=[...host.querySelectorAll('input[type="checkbox"]:checked')].map(b=>Number(b.value));if(!picked.length)return;
+      const picked=[...host.querySelectorAll('input[type="checkbox"][value]:checked')].map(b=>Number(b.value));if(!picked.length)return;
       okBtn.disabled=true;okBtn.textContent='⏳ Đang tải về...';
       try{
         let added=0,updated=0,first=null;
