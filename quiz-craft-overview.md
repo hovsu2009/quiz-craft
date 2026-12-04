@@ -122,7 +122,7 @@ Bên cạnh bảng thống kê nhanh trong `index.html`, Quiz Craft cung cấp t
 > **Lưu ý về nhãn “Google Sheets”:** trong giao diện có dòng mô tả kết nối Google Sheets, nhưng mã phía trình duyệt trong ZIP hiện có cầu nối Supabase và Apps Script. Không có mã Apps Script hoặc SQL đi kèm để xác định chính xác dịch vụ nào là nguồn dữ liệu cuối cùng của từng thao tác. Câu chữ “Google Sheets kết nối tự động” cần được rà soát để tránh mô tả sai kiến trúc hiện tại.
 
 ## 2.10. Xuất bài tập và cấu hình đề
-Nút “Xuất bài tập” tạo một tệp HTML dành cho học sinh. Theo luồng giao diện hiện tại, giáo viên cần đăng nhập trước khi xuất. Có thể chọn một dự án hoặc nhiều dự án để đóng gói nhiều đề trong cùng tệp HTML; ngoài ra có thể xuất JSON để chuyển bộ câu hỏi.
+Nút “Xuất bài tập” cung cấp 3 hình thức phát hành đề cho học sinh: **Tải tệp HTML độc lập**, **Sao chép liên kết thi trực tiếp (`play.html#q....`)** và **Tạo mã QR mở nhanh** (cho phép tải ảnh PNG sắc nét). Theo luồng giao diện hiện tại, giáo viên cần đăng nhập trước khi xuất để đồng bộ mã đề duy nhất cho mỗi dự án (`1 dự án = 1 đề`). Có thể chọn một dự án hoặc nhiều dự án để đóng gói nhiều đề trong cùng tệp HTML; ngoài ra có thể xuất JSON để chuyển bộ câu hỏi.
 Các tùy chọn có trong hộp thoại xuất gồm:
 - **Thông tin:** tên bài tập, tên giáo viên hiển thị và mã lớp.
 - **Mật khẩu đề:** mật khẩu dành cho tệp HTML tải về; mã nguồn dùng Web Crypto SHA-256 khi khả dụng và có nhánh dự phòng khác khi không dùng được Web Crypto. Đây là mật khẩu của tệp bài tập, không chứng minh cơ chế mật khẩu tài khoản được băm theo cùng cách.
@@ -145,7 +145,8 @@ Tệp HTML xuất ra chứa giao diện làm bài và logic cần thiết để 
 - Kết quả hiển thị vòng điểm, biểu đồ theo mức độ, câu đúng và phần xem lại; một số luồng có bảng xếp hạng lớp khi dữ liệu được đồng bộ.
 - Tệp có nhiều đề có thể hiển thị bộ chọn đề; đề đã hoàn thành được đánh dấu để người học dễ theo dõi.
 - Khi không có mạng, tệp có thể cung cấp lựa chọn tiếp tục ở chế độ không lưu hoặc in/tải PDF qua chức năng in của trình duyệt; media từ máy chủ ngoài có thể không hiển thị.
-> **Giới hạn xuất bản hiện tại:** mã nguồn có kiểm tra rõ rằng GitHub Pages không hỗ trợ API `/api/quizcraft` để xuất link bài thi trực tuyến. Luồng phát hành đang có trong gói này là tải tệp HTML học sinh và gửi tệp đó cho người làm bài. Không được khẳng định rằng bản GitHub Pages hiện tại luôn tạo được một đường link đề thi online riêng.
+- **Thi trực tiếp qua liên kết & Mã QR (0-Server):** Thay vì lưu nội dung đề lên máy chủ, hệ thống nén dữ liệu câu hỏi bằng `CompressionStream('gzip')` ngay trên trình duyệt và gắn vào URL Hash (`play.html#q....`), kết hợp với khung vỏ giao diện dùng chung (`exam-shell.html`). Nhờ đó, học sinh dùng iOS (Safari) hoặc thiết bị bất kỳ có thể mở link hoặc quét mã QR để thi trực tiếp với đầy đủ hiệu ứng và đồng bộ điểm lên bảng xếp hạng.
+- **Giới hạn dung lượng liên kết & QR:** Mã QR giới hạn ở mức **2.700 ký tự** sau nén (phù hợp đề chữ/công thức gọn và tự ẩn media); liên kết trực tiếp hỗ trợ tới **1.800.000 ký tự** (tự động thu nhỏ kích thước ảnh khi vượt 450 KB để giữ hiển thị ảnh, và tự ẩn video/âm thanh nặng). Với đề có video hoặc nhiều ảnh gốc dung lượng lớn, tải tệp `.html` vẫn là phương án đầy đủ nhất.
 
 ## 2.12. Cơ chế chống gian lận bốn mức
 Khi giáo viên bật tùy chọn này, trình làm bài theo dõi các dấu hiệu như rời tab/chuyển sang ứng dụng khác hoặc thu nhỏ trình duyệt lâu hơn ngưỡng thiết lập. Giao diện mô tả bốn mức:
@@ -266,7 +267,7 @@ Kênh liên hệ công bố trong dự án là email `hosu2k9@gmail.com`; các t
 - Nếu đề xuất tài trợ/chi trả/hợp đồng hoặc chia sẻ dữ liệu, cần làm rõ điều kiện bằng văn bản và có người giám hộ đáng tin cậy tham gia khi cần thiết.
 Không có cam kết rằng mọi đề xuất sẽ được chấp nhận; hợp tác phụ thuộc khả năng, phạm vi và định hướng của dự án.
 ## 6) Có bao nhiêu tính năng độc quyền?
-Không thể chứng minh một tính năng là “độc quyền tuyệt đối” chỉ bằng cách đọc ZIP; nhiều nền tảng khác cũng có thể có các chức năng tương tự. Cách nói chính xác hơn là **14 nhóm điểm nhấn tạo nên bản sắc của Quiz Craft** trong phiên bản được rà soát:
+Không thể chứng minh một tính năng là “độc quyền tuyệt đối” chỉ bằng cách đọc ZIP; nhiều nền tảng khác cũng có thể có các chức năng tương tự. Cách nói chính xác hơn là **18 nhóm điểm nhấn tạo nên bản sắc của Quiz Craft** trong phiên bản được rà soát:
 1. Nhập đề JSON có prompt AI hỗ trợ, kiểm tra trước khi áp dụng và cố gắng phục hồi một phần JSON lỗi.
 2. Tách nhiều bộ/mã đề từ gói JSON thành các dự án riêng.
 3. Ngân hàng câu hỏi có bộ lọc câu trùng, đáp án giống, ảnh đi kèm và câu cần ảnh.
@@ -284,6 +285,8 @@ Không thể chứng minh một tính năng là “độc quyền tuyệt đối
 Đây là số nhóm tính năng nổi bật để mô tả sản phẩm, không phải tuyên bố “14 phát minh chưa từng xuất hiện ở nơi khác”.
 15. Gợi ý soạn câu hỏi thông minh theo 16 môn học (`autocomplete.js` + `theo_mon/*.txt`), tự động chuẩn hóa chỉ số trên/dưới, ký hiệu Toán – Lý – Hóa và tính nhanh phân tử khối ($M$).
 16. Sổ điểm ma trận chi tiết (`stats.html`) cho phép nhập danh sách lớp từ Excel, đối chiếu tối đa 10 lượt làm/học sinh/đề và xuất báo cáo `.xls`.
+17. Chia sẻ bài thi qua liên kết nén Gzip (`play.html` + `exam-shell.html`) hoạt động không cần server lưu đề, tự động tối ưu dung lượng ảnh và hỗ trợ mở trực tiếp trên trình duyệt iOS/Safari.
+18. Tạo mã QR mở nhanh cho từng đề thi kèm tính năng tải ảnh QR (`.png`), đồng bộ chung mã đề với bản tải tệp HTML để gộp chung bảng điểm thống kê.
 ## 7) Quiz Craft có an toàn không?
 Có các lớp bảo vệ và kiểm soát như đăng nhập, OTP email, mật khẩu đề, quyền riêng tư, trạng thái khóa, QuizGuard, giới hạn hành vi làm bài và quyền xóa tài khoản. Tuy nhiên, **không có cơ sở để tuyên bố an toàn tuyệt đối**. Việc an toàn thực tế còn phụ thuộc triển khai backend, chính sách cơ sở dữ liệu, cách lưu mật khẩu, giới hạn tần suất, cấu hình quyền và kiểm thử bảo mật.
 ### Những gì đã thấy
@@ -341,14 +344,14 @@ Gói mã nguồn cho thấy đây là một dự án web có nhiều trang, quy 
 | Tác vụ/OTP | Google Apps Script endpoint được gọi từ trình duyệt | Được dùng trong luồng gửi OTP/fallback; mã `.gs` không có trong ZIP. |
 | Thời tiết | Open-Meteo API | Thời tiết cho giao diện động; có thể dùng tọa độ nếu được cấp quyền. |
 | AI biên soạn | Liên kết ChatGPT/Gemini và prompt JSON | AI chạy bên ngoài; Quiz Craft nhận kết quả JSON do người dùng đưa vào. |
-| Đóng gói/cài đặt | Manifest, service worker registration, HTML export | Cài ứng dụng và đóng gói bài tập; SW cache chưa hoàn chỉnh. |
+| Đóng gói/chia sẻ | Manifest, service worker registration, HTML export, `play.html` & `exam-shell.html` | Cài ứng dụng, đóng gói bài tập offline, nén đề qua URL Hash (Gzip) và tạo mã QR mở nhanh. |
 | Tìm kiếm/AI discovery | robots.txt, sitemap.xml, llms.txt, JSON-LD | Hỗ trợ crawler và mô tả website; không đảm bảo được lập chỉ mục. |
 
 # 7. Kiểm toán độ chính xác: những điều không nên quảng bá quá mức
 | Câu quảng bá dễ gây hiểu nhầm | Cách viết chính xác hơn |
 | --- | --- |
 | “AI tự động tạo đề ngay trong Quiz Craft.” | “Quiz Craft cung cấp prompt và quy trình nhập JSON; người dùng có thể dùng ChatGPT/Gemini bên ngoài để tạo dữ liệu.” |
-| “Có thể tạo link thi online trực tiếp từ GitHub Pages.” | “Trong gói hiện tại, luồng xuất rõ ràng là tải HTML học sinh; code ghi nhận GitHub Pages không hỗ trợ API xuất link online.” |
+| “Đề thi qua link/QR được lưu trữ vô hạn trên máy chủ.” | “Link và mã QR sử dụng cơ chế nén Gzip nhúng trực tiếp vào URL Hash (`play.html#q....`) kết hợp vỏ `exam-shell.html`, không lưu đề lên server nên chịu giới hạn độ dài URL của trình duyệt và camera quét QR.” |
 | “Mọi mật khẩu đều được bảo vệ SHA-256.” | “Mã nguồn cho thấy SHA-256 dùng trong mật khẩu đề của file HTML; cơ chế băm mật khẩu tài khoản cần kiểm chứng ở SQL/backend.” |
 | “OTP bảo mật tuyệt đối.” | “Có luồng OTP email; phần kiểm tra client-visible chưa đủ để chứng minh server tự xác thực OTP.” |
 | “Chống gian lận không thể vượt qua.” | “Có cơ chế phát hiện rời trang và phạt theo bốn mức; đây là lớp hỗ trợ, không ngăn mọi hình thức gian lận.” |
