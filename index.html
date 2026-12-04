@@ -9890,6 +9890,13 @@ function updateMultiExportCount(){
       ?(selected>=1?'Xuất JSON gồm '+selected+' đề':'Xuất JSON các đề đã chọn')
       :'Xuất JSON để chuyển dự án';
   }
+  const isMultiBlocked=!!el.multiExportModeInput?.checked && selected>1;
+  ['copyDirectPlayLinkBtn','createQuickQrBtn'].forEach(btnId=>{
+    const b=document.getElementById(btnId);
+    if(!b)return;
+    b.style.opacity=isMultiBlocked?'0.45':'1';
+    b.title=isMultiBlocked?'Chỉ áp dụng cho 1 đề đơn lẻ (đang chọn '+selected+' đề)':'';
+  });
 }
 function selectedMultiExportProjects(){
   const ids=new Set(el.multiExportList?[...el.multiExportList.querySelectorAll('.multi-export-project-check:checked')].map(box=>String(box.value)):[]);
@@ -13990,13 +13997,11 @@ function events(){
     let targetQuestions=questions,targetTitle=el.exportTitleInput.value.trim()||t('export.defaultName');
     if(el.multiExportModeInput?.checked){
       const picked=selectedMultiExportProjects();
-      if(picked.length>1)return toast('Mã QR mở nhanh chỉ áp dụng cho 1 đề gọn (hãy chọn 1 đề duy nhất).');
-      if(!picked.length)return toast('Hãy tích chọn 1 đề trong danh sách.');
-      targetQuestions=picked[0].questions;
-      targetTitle=picked[0].meta?.title||picked[0].name||targetTitle;
+      if(picked.length>1)return toast('Tạo mã QR chỉ áp dụng cho 1 đề đơn lẻ (bạn đang chọn '+picked.length+' đề).');
+      if(picked.length===1){targetQuestions=picked[0].questions;targetTitle=picked[0].meta?.title||picked[0].name||targetTitle;}
     }
     const its=exportableQuestionList(targetQuestions);
-    if(!its.length)return toast('Đề chưa có câu hỏi hợp lệ.');
+    if(!its.length)return toast(questions.length?'Các câu hỏi hiện tại đang thiếu nội dung hoặc đáp án hợp lệ.':'Dự án đang mở chưa có câu hỏi nào. Hãy chọn đúng dự án có đề ở thanh trên cùng.');
     const btn=document.getElementById('createQuickQrBtn'),orig=btn.textContent;
     btn.disabled=true;btn.textContent='⏳ Đang tạo QR...';
     try{
@@ -14084,53 +14089,37 @@ function events(){
   });
   document.getElementById('copyDirectPlayLinkBtn')?.addEventListener('click',async()=>{
     if(!currentTeacherSession())return toast('Hãy đăng nhập giáo viên trước khi tạo liên kết.');
+    let targetQuestions=questions,targetTitle=el.exportTitleInput.value.trim()||t('export.defaultName'),targetProjId=activeProjectId;
+    if(el.multiExportModeInput?.checked){
+      const picked=selectedMultiExportProjects();
+      if(picked.length>1)return toast('Sao chép liên kết chỉ áp dụng cho 1 đề đơn lẻ (bạn đang chọn '+picked.length+' đề).');
+      if(picked.length===1){targetQuestions=picked[0].questions;targetTitle=picked[0].meta?.title||picked[0].name||targetTitle;targetProjId=String(picked[0].id);}
+    }
+    const its=exportableQuestionList(targetQuestions);
+    if(!its.length)return toast(questions.length?'Các câu hỏi hiện tại đang thiếu nội dung hoặc đáp án hợp lệ.':'Dự án đang mở chưa có câu hỏi nào. Hãy chọn đúng dự án có đề ở thanh trên cùng.');
     const btn=document.getElementById('copyDirectPlayLinkBtn'),origText=btn.textContent;
     btn.disabled=true;btn.textContent='⏳ Đang nén và tạo liên kết...';
     try{
       persistExportModalDraft();
       const title=el.exportTitleInput.value.trim()||t('export.defaultName');
-      let builtHtml='';
-      if(el.multiExportModeInput?.checked){
-        const selected=selectedMultiExportProjects();
-        if(!selected.length)throw new Error('Hãy chọn ít nhất 1 đề hợp lệ.');
-        const packExams=[];
-        for(let i=0;i<selected.length;i++){
-          const p=selected[i],its=exportableQuestionList(p.questions);
-          const res=await exportStudentFile(its,p.name||('Đề '+(i+1)),{...settings,returnHtml:true,projectKey:String(p.id),examPassword:String(el.examPasswordInput.value||'')});
-          packExams.push({title:p.name||('Đề '+(i+1)),html:res.html,questionCount:its.length,passwordRequired:!!el.examPasswordInput.value,allowRetake:!!settings.allowRetake});
-        }
-        builtHtml=packExams.length===1?packExams[0].html:buildMultiExamPackageHtml(packExams,title);
-      }else{
-        const its=exportableQuestionList(questions);
-        if(!its.length)throw new Error('Đề chưa có câu hỏi hợp lệ.');
-        const res=await exportStudentFile(its,title,{...settings,returnHtml:true,examPassword:String(el.examPasswordInput.value||'')});
-        builtHtml=res.html;
-      }
-      let finalUrl='',hasMedia=false;
-      if(!el.multiExportModeInput?.checked){
-        const its=exportableQuestionList(questions);
-        const synced=await exportStudentFile(its,title,{...settings,returnHtml:true,examPassword:String(el.examPasswordInput.value||'')});
-        const sharedExamId=synced.assignmentId||settings.assignmentId||'';
-        hasMedia=its.some(q=>validMedia(q.media).type==='video'||validMedia(q.media).type==='audio');
-        const packCompact=async(keepImages)=>({
-          id:sharedExamId,tid:TEACHER_CODE,n:title,c:settings.classCode||'',tn:settings.teacherDisplayName||'',
-          d:settings.duration||0,m:settings.maxScore||10,r:settings.answerReveal||'submit',rt:settings.allowRetake?1:0,
-          sh:settings.shuffle?1:0,ac:settings.antiCheat?1:0,cp:settings.antiCopy?1:0,ss:settings.antiScreenshot?1:0,em:settings.requireStudentEmail?1:0,p:settings.points,
-          q:await Promise.all(its.map(async x=>{
-            const imgs=keepImages?await Promise.all((x.mediaItems?.length?x.mediaItems:[x.media]).filter(m=>validMedia(m).type==='image').map(m=>downscaleDataImage(m.url,480,0.58))):[];
-            const oImgs=keepImages&&x.type==='multiple'?await Promise.all((x.optionMedia||[]).map(m=>validMedia(m).type==='image'?downscaleDataImage(m.url,320,0.52):'')):undefined;
-            return {t:x.type,l:x.level||'',p:cleanQuestionPrompt(x.prompt),m:imgs.length?imgs:undefined,o:x.type==='multiple'?x.options:undefined,om:oImgs?.some(Boolean)?oImgs:undefined,a:x.answer,s:x.type==='truefalse'?x.statements.filter(st=>st.text).map(st=>[st.text,st.correct?1:0]):undefined,e:x.type==='multiple'&&x.explanations?.some(Boolean)?x.explanations:undefined,ex:x.explanation||undefined};
-          }))
-        });
-        const zipObj=async(obj)=>{const cs=new CompressionStream('gzip'),buf=await new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(cs)).arrayBuffer(),bytes=new Uint8Array(buf);let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return 'https://hovsu2009.'+'github.io/quiz-craft/play.html#q.'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
-        finalUrl=await zipObj(await packCompact(true));
-        if(finalUrl.length>1700000){hasMedia=true;finalUrl=await zipObj(await packCompact(false));}
-      }else{
-        const info=await buildPlayLinkPayload(builtHtml);
-        finalUrl=info.url;hasMedia=info.hasMedia;
-      }
-      if(finalUrl.length>1800000){
-        await alert('⚠️ Đề có quá nhiều dung lượng ('+Math.round(finalUrl.length/1024)+' KB) nên không thể tạo liên kết trực tiếp.\n\nThầy/cô vui lòng tách thành các đề nhỏ hơn hoặc gửi file HTML gốc cho học sinh.');
+      const synced=await exportStudentFile(its,title,{...settings,returnHtml:true,examPassword:String(el.examPasswordInput.value||'')});
+      const sharedExamId=synced.assignmentId||settings.assignmentId||'';
+      let hasMedia=its.some(q=>validMedia(q.media).type==='video'||validMedia(q.media).type==='audio');
+      const packCompact=async(keepImages)=>({
+        id:sharedExamId,tid:TEACHER_CODE,n:title,c:settings.classCode||'',tn:settings.teacherDisplayName||'',
+        d:settings.duration||0,m:settings.maxScore||10,r:settings.answerReveal||'submit',rt:settings.allowRetake?1:0,
+        sh:settings.shuffle?1:0,ac:settings.antiCheat?1:0,cp:settings.antiCopy?1:0,ss:settings.antiScreenshot?1:0,em:settings.requireStudentEmail?1:0,p:settings.points,
+        q:await Promise.all(its.map(async x=>{
+          const imgs=keepImages?await Promise.all((x.mediaItems?.length?x.mediaItems:[x.media]).filter(m=>validMedia(m).type==='image').map(m=>downscaleDataImage(m.url,420,0.50))):[];
+          const oImgs=keepImages&&x.type==='multiple'?await Promise.all((x.optionMedia||[]).map(m=>validMedia(m).type==='image'?downscaleDataImage(m.url,280,0.48):'')):undefined;
+          return {t:x.type,l:x.level||'',p:cleanQuestionPrompt(x.prompt),m:imgs.length?imgs:undefined,o:x.type==='multiple'?x.options:undefined,om:oImgs?.some(Boolean)?oImgs:undefined,a:x.answer,s:x.type==='truefalse'?x.statements.filter(st=>st.text).map(st=>[st.text,st.correct?1:0]):undefined,e:x.type==='multiple'&&x.explanations?.some(Boolean)?x.explanations:undefined,ex:x.explanation||undefined};
+        }))
+      });
+      const zipObj=async(obj)=>{const cs=new CompressionStream('gzip'),buf=await new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(cs)).arrayBuffer(),bytes=new Uint8Array(buf);let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return 'https://hovsu2009.'+'github.io/quiz-craft/play.html#q.'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+      let finalUrl=await zipObj(await packCompact(true));
+      if(finalUrl.length>350000){hasMedia=true;finalUrl=await zipObj(await packCompact(false));}
+      if(finalUrl.length>380000){
+        await alert('⚠️ Đề có quá nhiều dung lượng ('+Math.round(finalUrl.length/1024)+' KB) nên không thể tạo liên kết trực tiếp.\n\nThầy/cô vui lòng tách thành các đề nhỏ hơn hoặc dùng nút "Tải file học sinh" cho đề này nhé!');
         return;
       }
       if(hasMedia){
@@ -15769,6 +15758,3 @@ setText('#toggleTfDetailBtn', 'exportModal.tfDetailBtn');
 <script src="autocomplete.js"></script>
 </body>
 </html>
-<!--
-  uploade by hovsu2009 11:35pm 12/06/2024
--->

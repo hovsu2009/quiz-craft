@@ -27,8 +27,17 @@
     let finalHtml = text;
     if (isJsonPkg) {
       st.textContent = '⏳ Đang nạp giao diện phòng thi...';
-      const shellRes = await fetch('./exam-shell.html');
-      if (!shellRes.ok) throw new Error('Không tìm thấy file vỏ exam-shell.html trên máy chủ.');
+      let shellRes = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          shellRes = await fetch('https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html', { cache: 'no-cache' });
+          if (shellRes.ok) break;
+        } catch (err) {
+          if (attempt === 2) throw new Error('Không tải được khung đề thi (' + (err.message || 'Failed to fetch') + '). Hãy tải lại trang (F5).');
+          await new Promise(r => setTimeout(r, 600));
+        }
+      }
+      if (!shellRes || !shellRes.ok) throw new Error('Không tìm thấy file vỏ exam-shell.html trên máy chủ.');
       const shellHtml = await shellRes.text();
       const pkg = JSON.parse(text);
       const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
