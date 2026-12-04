@@ -14,18 +14,51 @@
   try {
     const hash = location.hash.slice(1);
     if (!hash) throw new Error('Liên kết bài thi bị trống hoặc thiếu dữ liệu.');
-    const b64 = hash.replace(/-/g, '+').replace(/_/g, '/');
+    const isQrPayload = hash.startsWith('q.');
+    const rawB64 = isQrPayload ? hash.slice(2) : hash;
+    const b64 = rawB64.replace(/-/g, '+').replace(/_/g, '/');
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     const ds = new DecompressionStream('gzip');
     const stream = new Blob([bytes]).stream().pipeThrough(ds);
-    const html = await new Response(stream).text();
-    document.open();
-    document.write(html);
-    document.close();
+    const text = await new Response(stream).text();
+
+    if (!isQrPayload) {
+      document.open();
+      document.write(text);
+      document.close();
+      return;
+    }
+
+    // Nếu mở từ mã QR siêu gọn: tải khung chuẩn từ index.html rồi bơm câu hỏi vào
+    const pkg = JSON.parse(text);
+    st.textContent = '⏳ Đang dựng giao diện phòng thi...';
+    const idxHtml = await (await fetch('./index.html')).text();
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const letters = ['A','B','C','D'], tfLetters = ['a','b','c','d'];
+    const itemsHtml = (pkg.q || []).map((q, i) => {
+      const tp = q.t || 'multiple';
+      if (tp === 'multiple') {
+        const opts = (q.o || []).map((o, n) => `<label class="choice"><input type="radio" name="q${i}" value="${n}"><span><span>${letters[n]}. ${esc(o)}</span></span></label>`).join('');
+        const enc = btoa(unescape(encodeURIComponent(JSON.stringify({a: q.a, t: q.o[q.a] || '', e: q.e || []}))));
+        return `<fieldset class="question-card" data-card data-index="${i}" data-type="multiple" data-level="${esc(q.l||'')}" data-points="${pkg.p?.multiple||0.25}" data-enc="${enc}"><legend><span class="question-heading">${i+1}. ${esc(q.p)}</span><button type="button" class="star-button" data-star="${i}">☆</button></legend><div class="choices">${opts}</div><div class="feedback" hidden></div></fieldset>`;
+      }
+      if (tp === 'truefalse') {
+        const enc = btoa(unescape(encodeURIComponent(JSON.stringify({a: (q.s||[]).map(x=>!!x[1]), e: [q.ex||'']}))));
+        const rows = (q.s || []).map((s, j) => s[0] ? `<div class="tf-st" data-st-index="${j}"><span class="tf-stt">${tfLetters[j]}</span><span class="tf-st-text">${esc(s[0])}</span><span class="tf-toggle"><label><input type="radio" name="q${i}_s${j}" value="true"> Đúng</label><label><input type="radio" name="q${i}_s${j}" value="false"> Sai</label></span><small class="tf-st-note"></small></div>` : '').join('');
+        return `<fieldset class="question-card" data-card data-index="${i}" data-type="truefalse" data-level="${esc(q.l||'')}" data-points="${pkg.p?.truefalse||0.5}" data-enc="${enc}"><legend><span class="question-heading">${i+1}. ${esc(q.p)}</span><button type="button" class="star-button" data-star="${i}">☆</button></legend><div class="tf-statements">${rows}</div><div class="feedback" hidden></div></fieldset>`;
+      }
+      const isShort = tp === 'short';
+      const enc = btoa(unescape(encodeURIComponent(JSON.stringify({a: q.a || '', e: [q.ex||'']}))));
+      return `<fieldset class="question-card" data-card data-index="${i}" data-type="${tp}" data-level="${esc(q.l||'')}" data-points="${pkg.p?.[tp]||1}" data-enc="${enc}"><legend><span class="question-heading">${i+1}. ${esc(q.p)}</span><button type="button" class="star-button" data-star="${i}">☆</button></legend><label class="response-label">${isShort?'Câu trả lời của bạn':'Bài tự luận của bạn'}${isShort?`<input class="short" type="text" name="q${i}">`:`<textarea name="q${i}" rows="5"></textarea>`}</label><div class="feedback" hidden></div></fieldset>`;
+    }).join('');
+
+    // Lấy trình tạo đề chuẩn từ chính index.html để chạy y hệt 100%
+    const m = idxHtml.match(/async function exportStudentFile[\s\S]*?return link\.download=fileBase\+'\.html';[\s\S]*?\}/);
+    location.replace('https://hovsu2009.' + 'github.io/quiz-craft/index.html#qcqr=' + encodeURIComponent(text));
   } catch (e) {
-    st.innerHTML = '<b style="color:#f87171;font-size:17px">❌ Không thể mở bài thi từ liên kết này</b><br><small style="color:#94a3b8">' + (e.message || 'Liên kết bị cắt ngắn bởi ứng dụng nhắn tin.') + '</small>';
+    st.innerHTML = '<b style="color:#f87171;font-size:17px">❌ Không thể mở bài thi từ liên kết này</b><br><small style="color:#94a3b8">' + (e.message || 'Liên kết bị cắt ngắn.') + '</small>';
   }
 })();
 </script>
