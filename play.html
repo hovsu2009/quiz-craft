@@ -12,17 +12,43 @@
 (async function(){
   const st = document.getElementById('st');
   try {
+    const SB2_URL = 'https://' + 'bxdeafjozovyzotckqnj.supabase.co';
+    const SB2_KEY = 'sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu';
     const hash = location.hash.slice(1);
     if (!hash) throw new Error('Liên kết bài thi bị trống hoặc thiếu dữ liệu.');
-    const isJsonPkg = hash.startsWith('q.');
-    const rawB64 = isJsonPkg ? hash.slice(2) : hash;
-    const b64 = rawB64.replace(/-/g, '+').replace(/_/g, '/');
-    const bin = atob(b64);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const ds = new DecompressionStream('gzip');
-    const stream = new Blob([bytes]).stream().pipeThrough(ds);
-    const text = await new Response(stream).text();
+
+    let text = '';
+    let isJsonPkg = false;
+
+    if (hash.startsWith('id.')) {
+      const shortId = hash.slice(3).trim();
+      if (!shortId) throw new Error('Mã bài thi không hợp lệ.');
+      st.textContent = '⏳ Đang tải dữ liệu đề thi từ máy chủ...';
+      const res = await fetch(SB2_URL + '/rest/v1/rpc/qc_fetch_stored_exam', {
+        method: 'POST',
+        headers: {
+          'apikey': SB2_KEY,
+          'Authorization': 'Bearer ' + SB2_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ p_short_id: shortId })
+      });
+      if (!res.ok) throw new Error('Không thể kết nối kho lưu trữ đề (' + res.status + ').');
+      const payload = await res.json();
+      if (!payload) throw new Error('Đề thi không tồn tại hoặc đã hết hạn do lâu không sử dụng.');
+      text = JSON.stringify(payload);
+      isJsonPkg = true;
+    } else {
+      isJsonPkg = hash.startsWith('q.');
+      const rawB64 = isJsonPkg ? hash.slice(2) : hash;
+      const b64 = rawB64.replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const ds = new DecompressionStream('gzip');
+      const stream = new Blob([bytes]).stream().pipeThrough(ds);
+      text = await new Response(stream).text();
+    }
 
     let finalHtml = text;
     if (isJsonPkg) {
@@ -39,30 +65,63 @@
       }
       if (!shellRes || !shellRes.ok) throw new Error('Không tìm thấy file vỏ exam-shell.html trên máy chủ.');
       const shellHtml = await shellRes.text();
-      const pkg = JSON.parse(text);
+      const rawPkg = JSON.parse(text);
+      let pkg = rawPkg;
+      if (rawPkg && rawPkg.multi && Array.isArray(rawPkg.exams) && rawPkg.exams.length) {
+        const pickedIdx = await new Promise(resolve => {
+          const box = document.createElement('div');
+          box.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:18px;background:#03050a';
+          const btns = rawPkg.exams.map((ex, idx) => `<button type="button" data-pick="${idx}" style="width:100%;padding:14px 16px;margin-top:9px;border:1px solid #334155;border-radius:13px;background:#151a27;color:#f8fafc;font:700 14px system-ui;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center"><span>${idx + 1}. ${String(ex.n || 'Đề ' + (idx + 1)).replace(/</g, '&lt;')}</span><span style="color:#38bdf8;font-size:12px">${(ex.q || []).length} câu →</span></button>`).join('');
+          box.innerHTML = `<div style="width:min(100%,460px);padding:24px;border:1px solid #2c3549;border-radius:20px;background:#0f172a;text-align:left"><h2 style="margin:0 0 6px;color:#7dd3fc;font:800 20px system-ui">${String(rawPkg.title || 'Chọn đề thi').replace(/</g, '&lt;')}</h2><p style="margin:0 0 12px;color:#94a3b8;font-size:13px">Bộ đề gồm ${rawPkg.exams.length} đề. Hãy chọn đề bạn muốn làm:</p>${btns}</div>`;
+          box.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { const i = Number(b.dataset.pick); box.remove(); resolve(i); });
+          document.body.appendChild(box);
+        });
+        pkg = rawPkg.exams[pickedIdx] || rawPkg.exams[0];
+      }
       const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const letters = ['A','B','C','D'], tfL = ['a','b','c','d'];
       const pts = pkg.p || { multiple: 0.25, truefalse: 0.5, short: 1, essay: 2 };
 
+      const renderMediaHtml = (list) => (Array.isArray(list) ? list : []).map(m => {
+        const u = typeof m === 'string' ? m : (m && m.url || '');
+        const mt = typeof m === 'string' ? 'image' : (m && m.type || 'image');
+        if (!u) return '';
+        if (mt === 'video') return '<video class="media" controls preload="metadata" src="' + esc(u) + '"></video>';
+        if (mt === 'audio') return '<audio class="media-audio" controls preload="metadata" src="' + esc(u) + '"></audio>';
+        return '<img class="media" src="' + esc(u) + '" alt="">';
+      }).join('');
+
       const itemsHtml = (pkg.q || []).map((q, i) => {
-        const tp = q.t || 'multiple', pr = (i + 1) + (q.l ? ' [' + esc(q.l.toUpperCase()) + ']' : '') + '.';
-        const imgs = (q.m || []).map(u => '<img class="media" src="' + esc(u) + '" alt="">').join('');
+        const tp = q.type || q.t || 'multiple';
+        const lv = q.level || q.l || '';
+        const promptTxt = q.prompt || q.p || '';
+        const pr = (i + 1) + (lv ? ' [' + esc(lv.toUpperCase()) + ']' : '') + '.';
+        const mediaList = q.mediaItems?.length ? q.mediaItems : (q.media?.url ? [q.media] : (q.m || []));
+        const imgs = renderMediaHtml(mediaList);
+        const expMediaJson = esc(JSON.stringify(q.explanationMedia || []));
+
         if (tp === 'multiple') {
-          const opts = (q.o || []).map((o, n) => {
-            const om = q.om?.[n] ? '<img class="option-media" src="' + esc(q.om[n]) + '">' : '';
+          const optsArr = q.options || q.o || [];
+          const ansIdx = Number(q.answer ?? q.a ?? 0);
+          const expsArr = q.explanations || q.e || (q.explanation ? [q.explanation] : []);
+          const opts = optsArr.map((o, n) => {
+            const rawOm = q.optionMedia?.[n]?.url || q.om?.[n] || '';
+            const om = rawOm ? '<img class="option-media" src="' + esc(rawOm) + '">' : '';
             return '<label class="choice"><input type="radio" name="q' + i + '" value="' + n + '"><span><span>' + letters[n] + '. ' + esc(o) + '</span>' + om + '</span></label>';
           }).join('');
-          const enc = btoa(unescape(encodeURIComponent(JSON.stringify({ a: q.a, t: q.o[q.a] || '', e: q.e || [] }))));
-          return '<fieldset class="question-card" data-card data-index="' + i + '" data-type="multiple" data-level="' + esc(q.l || '') + '" data-points="' + (pts.multiple || 0.25) + '" data-enc="' + enc + '"><legend><span class="question-heading">' + pr + ' ' + esc(q.p) + '</span><button type="button" class="star-button" data-star="' + i + '">☆</button></legend>' + imgs + '<div class="choices">' + opts + '</div><div class="feedback" hidden></div></fieldset>';
+          const enc = btoa(unescape(encodeURIComponent(JSON.stringify({ a: ansIdx, t: optsArr[ansIdx] || '', e: expsArr }))));
+          return '<fieldset class="question-card" data-card data-index="' + i + '" data-type="multiple" data-level="' + esc(lv) + '" data-points="' + (pts.multiple || 0.25) + '" data-enc="' + enc + '" data-exp-media="' + expMediaJson + '"><legend><span class="question-heading">' + pr + ' ' + esc(promptTxt) + '</span><button type="button" class="star-button" data-star="' + i + '">☆</button></legend>' + imgs + '<div class="choices">' + opts + '</div><div class="feedback" hidden></div></fieldset>';
         }
         if (tp === 'truefalse') {
-          const enc = btoa(unescape(encodeURIComponent(JSON.stringify({ a: (q.s || []).map(x => !!x[1]), e: [q.ex || ''] }))));
-          const rows = (q.s || []).map((s, j) => s[0] ? '<div class="tf-st" data-st-index="' + j + '"><span class="tf-stt">' + tfL[j] + '</span><span class="tf-st-text">' + esc(s[0]) + '</span><span class="tf-toggle"><label><input type="radio" name="q' + i + '_s' + j + '" value="true"> Đúng</label><label><input type="radio" name="q' + i + '_s' + j + '" value="false"> Sai</label></span><small class="tf-st-note"></small></div>' : '').join('');
-          return '<fieldset class="question-card" data-card data-index="' + i + '" data-type="truefalse" data-level="' + esc(q.l || '') + '" data-points="' + (pts.truefalse || 0.5) + '" data-enc="' + enc + '"><legend><span class="question-heading">' + pr + ' ' + esc(q.p) + '</span><button type="button" class="star-button" data-star="' + i + '">☆</button></legend>' + imgs + '<div class="tf-statements">' + rows + '</div>' + (pkg.r === 'per-question' ? '<button type="button" class="confirm-answer tf-confirm-answer" data-confirm="' + i + '">Xác nhận câu trả lời</button>' : '') + '<div class="feedback" hidden></div></fieldset>';
+          const stArr = Array.isArray(q.statements) ? q.statements : (q.s || []).map(x => ({ text: x[0], correct: !!x[1], media: [] }));
+          const enc = btoa(unescape(encodeURIComponent(JSON.stringify({ a: stArr.map(x => !!x.correct), e: [q.explanation || q.ex || ''] }))));
+          const rows = stArr.map((s, j) => s.text ? '<div class="tf-st" data-st-index="' + j + '"><span class="tf-stt">' + tfL[j] + '</span><span class="tf-st-text">' + esc(s.text) + renderMediaHtml(s.media) + '</span><span class="tf-toggle"><label><input type="radio" name="q' + i + '_s' + j + '" value="true"> Đúng</label><label><input type="radio" name="q' + i + '_s' + j + '" value="false"> Sai</label></span><small class="tf-st-note"></small></div>' : '').join('');
+          return '<fieldset class="question-card" data-card data-index="' + i + '" data-type="truefalse" data-level="' + esc(lv) + '" data-points="' + (pts.truefalse || 0.5) + '" data-enc="' + enc + '" data-exp-media="' + expMediaJson + '"><legend><span class="question-heading">' + pr + ' ' + esc(promptTxt) + '</span><button type="button" class="star-button" data-star="' + i + '">☆</button></legend>' + imgs + '<div class="tf-statements">' + rows + '</div>' + (pkg.r === 'per-question' ? '<button type="button" class="confirm-answer tf-confirm-answer" data-confirm="' + i + '">Xác nhận câu trả lời</button>' : '') + '<div class="feedback" hidden></div></fieldset>';
         }
         const isShort = tp === 'short';
-        const enc = btoa(unescape(encodeURIComponent(JSON.stringify({ a: q.a || '', e: [q.ex || ''] }))));
-        return '<fieldset class="question-card" data-card data-index="' + i + '" data-type="' + tp + '" data-level="' + esc(q.l || '') + '" data-points="' + (pts[tp] || 1) + '" data-enc="' + enc + '"><legend><span class="question-heading">' + pr + ' ' + esc(q.p) + '</span><button type="button" class="star-button" data-star="' + i + '">☆</button></legend>' + imgs + '<label class="response-label">' + (isShort ? 'Câu trả lời của bạn' : 'Bài tự luận của bạn') + (isShort ? '<input class="short" type="text" name="q' + i + '">' : '<textarea name="q' + i + '" rows="5"></textarea>') + '</label>' + (pkg.r === 'per-question' ? '<button type="button" class="confirm-answer" data-confirm="' + i + '">Xác nhận</button>' : '') + '<div class="feedback" hidden></div></fieldset>';
+        const ansVal = q.answer ?? q.a ?? '';
+        const enc = btoa(unescape(encodeURIComponent(JSON.stringify({ a: ansVal, e: [q.explanation || q.ex || ''] }))));
+        return '<fieldset class="question-card" data-card data-index="' + i + '" data-type="' + tp + '" data-level="' + esc(lv) + '" data-points="' + (pts[tp] || 1) + '" data-enc="' + enc + '" data-exp-media="' + expMediaJson + '"><legend><span class="question-heading">' + pr + ' ' + esc(promptTxt) + '</span><button type="button" class="star-button" data-star="' + i + '">☆</button></legend>' + imgs + '<label class="response-label">' + (isShort ? 'Câu trả lời của bạn' : 'Bài tự luận của bạn') + (isShort ? '<input class="short" type="text" name="q' + i + '">' : '<textarea name="q' + i + '" rows="5"></textarea>') + '</label>' + (pkg.r === 'per-question' ? '<button type="button" class="confirm-answer" data-confirm="' + i + '">Xác nhận</button>' : '') + '<div class="feedback" hidden></div></fieldset>';
       }).join('');
 
       const navBtns = (pkg.q || []).map((_, i) => '<button type="button" class="nav-button" data-jump="' + i + '">' + (i + 1) + '</button>').join('');
