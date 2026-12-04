@@ -6504,25 +6504,27 @@ function ensureAmbientLayers(){
   };
   const bindSkyQuotes=(el,quotes,role='space')=>{
     if(!el||!quotes.length)return;
-    let idx=Math.floor(Math.random()*quotes.length);
+    let idx=Math.floor(Math.random()*quotes.length),enterTimer=0;
     el.querySelector('.qc-sky-toy-tip')?.remove();
     el.addEventListener('mouseenter',()=>{
-      clearTimeout(globalSkyTipTimer);
-      const wQuotes=getWeatherQuotes(role);
-      const merged=wQuotes.length?[...wQuotes,...quotes]:quotes;
-      globalSkyTip.textContent=merged[idx%merged.length];
-      idx++;
-      const r=el.getBoundingClientRect();
-      globalSkyTip.classList.add('is-visible');
-      const tipW=globalSkyTip.offsetWidth||220,tipH=globalSkyTip.offsetHeight||40;
-      const left=Math.max(14,Math.min(window.innerWidth-tipW-14,r.left+r.width/2-tipW/2));
-      const top=r.top>tipH+24?(r.top-tipH-10):(r.bottom+10);
-      globalSkyTip.style.left=left.toFixed(0)+'px';
-      globalSkyTip.style.top=top.toFixed(0)+'px';
+      clearTimeout(globalSkyTipTimer);clearTimeout(enterTimer);
+      enterTimer=setTimeout(()=>{
+        const wQuotes=getWeatherQuotes(role);
+        const merged=wQuotes.length?[...wQuotes,...quotes]:quotes;
+        globalSkyTip.textContent=merged[idx%merged.length];
+        idx++;
+        const r=el.getBoundingClientRect();
+        globalSkyTip.classList.add('is-visible');
+        const tipW=globalSkyTip.offsetWidth||220,tipH=globalSkyTip.offsetHeight||40;
+        const left=Math.max(14,Math.min(window.innerWidth-tipW-14,r.left+r.width/2-tipW/2));
+        const top=r.top>tipH+24?(r.top-tipH-10):(r.bottom+10);
+        globalSkyTip.style.left=left.toFixed(0)+'px';
+        globalSkyTip.style.top=top.toFixed(0)+'px';
+      },260);
     });
     el.addEventListener('mouseleave',()=>{
-      clearTimeout(globalSkyTipTimer);
-      globalSkyTipTimer=setTimeout(()=>globalSkyTip.classList.remove('is-visible'),600);
+      clearTimeout(enterTimer);clearTimeout(globalSkyTipTimer);
+      globalSkyTipTimer=setTimeout(()=>globalSkyTip.classList.remove('is-visible'),500);
     });
   };
   const night=document.createElement('div');night.className='qc-ambient-layer is-hidden';night.dataset.layer='night';
@@ -8245,15 +8247,15 @@ function renderBank(){
   qcSyncBulkSelectionUI(visible);
   if(isCollapsedMode){
     recentQuestionIds=recentQuestionIds.filter(id=>questions.some(q=>q.id===id));
-    if(!recentQuestionIds.length)recentQuestionIds=questions.slice(-2).reverse().map(q=>q.id);
-    // Chỉ giữ câu đang làm/vừa mở (vị trí 0) và câu làm ngay trước đó (vị trí 1)
+    if(!recentQuestionIds.length)recentQuestionIds=questions.slice(0,2).map(q=>q.id);
     const collapsedIds=[];
     if(editingId&&questions.some(q=>q.id===editingId))collapsedIds.push(editingId);
     for(const id of recentQuestionIds){if(!collapsedIds.includes(id))collapsedIds.push(id);if(collapsedIds.length>=2)break;}
-    if(!collapsedIds.length&&questions.length)collapsedIds.push(questions[questions.length-1].id);
+    if(!collapsedIds.length&&questions.length)collapsedIds.push(questions[0].id);
     const recentSet=new Set(collapsedIds);
     visible=visible.filter(item=>recentSet.has(item.q.id));
   }
+
   visible.forEach(({q,index})=>{
     const promptPlain=cleanQuestionPrompt(q.prompt)||'';
     const isLongInCollapsed=isCollapsedMode&&(promptPlain.length>150||promptPlain.split('\n').length>3);
@@ -9618,8 +9620,13 @@ function tone(good){
   };
 
   window.__qcRenderMusicPopover=renderPopoverUI;
-  const openPopover=()=>{clearTimeout(popoverHideTimer);renderPopoverUI();document.getElementById('qcPianoPopover')?.classList.add('is-open');};
-  const closePopoverDelayed=()=>{clearTimeout(popoverHideTimer);popoverHideTimer=setTimeout(()=>document.getElementById('qcPianoPopover')?.classList.remove('is-open'),350);};
+  let popoverOpenTimer=0;
+  const openPopover=(instant=false)=>{
+    clearTimeout(popoverHideTimer);clearTimeout(popoverOpenTimer);
+    if(instant){renderPopoverUI();document.getElementById('qcPianoPopover')?.classList.add('is-open');return;}
+    popoverOpenTimer=setTimeout(()=>{renderPopoverUI();document.getElementById('qcPianoPopover')?.classList.add('is-open');},280);
+  };
+  const closePopoverDelayed=()=>{clearTimeout(popoverOpenTimer);clearTimeout(popoverHideTimer);popoverHideTimer=setTimeout(()=>document.getElementById('qcPianoPopover')?.classList.remove('is-open'),350);};
 
   const stepAutoPiano=()=>{
     if(!isAutoPlayingPiano)return;
@@ -9685,7 +9692,7 @@ function tone(good){
   if(pianoBtn){
     pianoBtn.addEventListener('click',()=>{
       if(isAutoPlayingPiano)stopAutoPiano();
-      else{openPopover();startAutoPiano(false);}
+      else{openPopover(true);startAutoPiano(false);}
     });
   }
   if(pianoDock){
@@ -9702,7 +9709,7 @@ function tone(good){
     if(!target||target.disabled||target===lastHoveredEl)return;
     lastHoveredEl=target;
     const now=Date.now();
-    if(now-lastHoverSoundAt<140)return;
+    if(now-lastHoverSoundAt<320)return;
     lastHoverSoundAt=now;
     if(target.matches('[data-celestial="sun"]'))return qcPlayUiSound('sky-sun');
     if(target.matches('[data-celestial="moon"]'))return qcPlayUiSound('sky-moon');
@@ -14711,13 +14718,10 @@ async function boot(){
     if(cachedSess&&cachedSess.name){window.quizCraftSession=cachedSess;authButton(cachedSess);}
   }catch(e){}
   events();qcInstallNoticeHandlers();
+  setupEditorLayoutRefinements();setupQuestionAnalyticsActions();
   await loadPrefs();await load();applyMeta();
-  renderBank();resetForm();
   if(el.saveStatus)el.saveStatus.textContent=t('status.saved');
   loadSession().then(()=>loadTeacherIntegrationState()).catch(()=>{});
-  setupEditorLayoutRefinements();setupQuestionAnalyticsActions();
-  // Mở rộng bộ câu hỏi ngay khi người dùng thay đổi phân loại / bộ lọc,
-  // để các câu hỏi khớp với lựa chọn không bị ẩn trong chế độ thu gọn.
   const handleBankFilterChange=()=>{
     const bank=document.querySelector('.bank-panel');
     const collapseButton=document.getElementById('bankCollapseBtn');
