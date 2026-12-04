@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Quiz Craft — Đang tải bài thi...</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#090e1a;color:#e2e8f0;font:15px/1.6 system-ui,sans-serif;text-align:center;padding:20px}</style>
+</head>
+<body>
+<div id="st">⏳ Đang giải nén và khởi tạo phòng thi...</div>
+<script>
+(async function(){
+  const st = document.getElementById('st');
+  try {
+    const hash = location.hash.slice(1);
+    if (!hash) throw new Error('Liên kết bài thi bị trống hoặc thiếu dữ liệu.');
+    const b64 = hash.replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const ds = new DecompressionStream('gzip');
+    const stream = new Blob([bytes]).stream().pipeThrough(ds);
+    const html = await new Response(stream).text();
+    document.open();
+    document.write(html);
+    document.close();
+  } catch (e) {
+    st.innerHTML = '<b style="color:#f87171;font-size:17px">❌ Không thể mở bài thi từ liên kết này</b><br><small style="color:#94a3b8">' + (e.message || 'Liên kết bị cắt ngắn bởi ứng dụng nhắn tin.') + '</small>';
+  }
+})();
+</script>
+</body>
+</html>
