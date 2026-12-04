@@ -7889,7 +7889,7 @@ function showExportSuccessModal(summaryText){
   const staticCompactQr=qrBase+'donate1.jpg?token=eyJraWQiOiI5ODQzNTYyZi1iYTM2LTQyYTgtYmZhNi1hYzM3OTJmYzI1YzQiLCJhbGciOiJFUzI1NiJ9.'+'eyJ1cmwiOiJkb25hdGUvZG9uYXRlMS5qcGciLCJzY29wZSI6ImRvd25sb2FkIiwiaWF0IjoxNzk1OTQ4MjEyLCJleHAiOjMzMzMxOTQ4MjEyfQ.'+'nPys4igMbI2ipnS2fjYNGpfUsk9_HMiR1U9mV1fsJ8eaCANXORO2R7ZsoyXC9cw9z9qbAWBAksH_8R0zybUP0Q';
   const staticFullQr=qrBase+'donate.jpg?token=eyJraWQiOiI5ODQzNTYyZi1iYTM2LTQyYTgtYmZhNi1hYzM3OTJmYzI1YzQiLCJhbGciOiJFUzI1NiJ9.'+'eyJ1cmwiOiJkb25hdGUvZG9uYXRlLmpwZyIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTU1MTU0MDIsImV4cCI6MzE1NTM5NTUxNTQwMn0.'+'bbFYfKS5abix_LWUk0HWFAZ8cOOPhlAW74L7XwtsHt26hvj6QkyScJCtX5PO9mktm0qOQP7x5KlB0Om2HympuQ';
 
-  const overlay=document.createElement('div');overlay.id='qcExportSuccessModal';overlay.className='modal';
+  const overlay=document.createElement('div');overlay.id='qcExportSuccessModal';overlay.className='modal';overlay.style.zIndex='290000';
   const backdrop=document.createElement('div');backdrop.className='modal-backdrop';
   const card=document.createElement('section');card.className='qc-export-done-card';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','qcExportDoneTitle');
   qcAttachSmartBorderGlow(card);
@@ -14001,8 +14001,12 @@ function events(){
     btn.disabled=true;btn.textContent='⏳ Đang tạo QR...';
     try{
       persistExportModalDraft();
-      const title=el.exportTitleInput.value.trim()||t('export.defaultName');
+      const title=targetTitle;
+      const syncedQr=await exportStudentFile(its,title,{...settings,returnHtml:true,projectKey:el.multiExportModeInput?.checked?String(selectedMultiExportProjects()[0]?.id||activeProjectId):String(activeProjectId),examPassword:String(el.examPasswordInput.value||'')});
+      const sharedQrExamId=syncedQr.assignmentId||settings.assignmentId||'';
       const compact={
+        id:sharedQrExamId,
+        tid:TEACHER_CODE,
         n:title,
         c:settings.classCode||'',
         tn:settings.teacherDisplayName||'',
@@ -14012,6 +14016,9 @@ function events(){
         rt:settings.allowRetake?1:0,
         sh:settings.shuffle?1:0,
         ac:settings.antiCheat?1:0,
+        cp:settings.antiCopy?1:0,
+        ss:settings.antiScreenshot?1:0,
+        em:settings.requireStudentEmail?1:0,
         p:settings.points,
         q:its.map(x=>({
           t:x.type,l:x.level||'',p:cleanQuestionPrompt(x.prompt),
@@ -14033,10 +14040,10 @@ function events(){
         return;
       }
       const hasAnyMedia=its.some(q=>questionHasImage(q)||validMedia(q.media).url);
-      const qrApi='https://api.qrserver.'+'com/v1/create-qr-code/?size=340x340&margin=12&data='+encodeURIComponent(qrUrl);
+      const qrApi='https://api.qrserver.'+'com/v1/create-qr-code/?size=420x420&margin=14&data='+encodeURIComponent(qrUrl);
       const old=document.getElementById('qcQuickQrModal');if(old)old.remove();
       const ov=document.createElement('div');ov.id='qcQuickQrModal';ov.className='modal';ov.style.zIndex='280000';
-      ov.innerHTML=`<div class="modal-backdrop"></div><section class="settings-card qc-orbit-card" role="dialog" aria-modal="true" style="width:min(100%,430px);text-align:center;isolation:isolate"><button type="button" class="modal-close">×</button><h2 style="font-family:'Be Vietnam Pro',sans-serif;margin-bottom:6px">📱 Mã QR mở nhanh bài thi</h2><p class="auth-intro" style="margin-bottom:12px">Học sinh dùng <b>Camera iPhone / Zalo</b> quét mã này để mở thẳng Safari và làm bài ngay.</p>${hasAnyMedia?'<div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);color:#fde68a;font-size:11.5px;text-align:left">⚠️ Mã QR siêu gọn tự ẩn hình ảnh/video đính kèm để camera quét được.</div>':''}<div style="padding:12px;background:#fff;border-radius:16px;display:inline-block;box-shadow:var(--small-shadow)"><img src="${qrApi}" alt="QR bài thi" style="display:block;width:260px;height:260px"></div><div style="margin-top:8px;font-size:11.5px;color:var(--muted)">Độ dài dữ liệu: <b>${qrUrl.length}</b> / 2.700 ký tự (Quét cực nhạy)</div><div style="display:flex;gap:8px;margin-top:14px"><button type="button" class="button button-ghost" id="qcQrCopyUrlBtn" style="flex:1">📋 Sao chép link QR</button><button type="button" class="button button-primary" id="qcQrCloseBtn" style="flex:1">Đóng</button></div></section>`;
+      ov.innerHTML=`<div class="modal-backdrop"></div><section class="settings-card qc-orbit-card" role="dialog" aria-modal="true" style="width:min(100%,440px);text-align:center;isolation:isolate"><button type="button" class="modal-close">×</button><h2 style="font-family:'Be Vietnam Pro',sans-serif;margin-bottom:6px">📱 Mã QR mở nhanh bài thi</h2><p class="auth-intro" style="margin-bottom:12px">Học sinh dùng <b>Camera iPhone / Zalo</b> quét mã này để mở thẳng Safari và làm bài ngay.</p>${hasAnyMedia?'<div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);color:#fde68a;font-size:11.5px;text-align:left">⚠️ Mã QR siêu gọn tự ẩn hình ảnh/video đính kèm để camera quét được.</div>':''}<div style="padding:12px;background:#fff;border-radius:16px;display:inline-block;box-shadow:var(--small-shadow)"><img id="qcQrPreviewImg" crossorigin="anonymous" src="${qrApi}" alt="QR bài thi" style="display:block;width:250px;height:250px"></div><div style="margin-top:8px;font-size:11.5px;color:var(--muted)">Mã đề đồng bộ: <b>${escapeHtml(sharedQrExamId)}</b> · Độ dài: <b>${qrUrl.length}</b>/2.700</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><button type="button" class="button button-primary" id="qcQrDownloadImgBtn">🖼️ Tải ảnh QR</button><button type="button" class="button button-ghost" id="qcQrCopyUrlBtn">📋 Sao chép link</button></div><button type="button" class="button button-ghost button-wide" id="qcQrCloseBtn" style="margin-top:8px">Đóng</button></section>`;
       document.body.append(ov);
       const qrCard=ov.querySelector('.settings-card');
       if(qrCard)qcAttachSmartBorderGlow(qrCard);
@@ -14044,6 +14051,34 @@ function events(){
       ov.querySelector('.modal-backdrop').onclick=()=>ov.remove();
       ov.querySelector('#qcQrCloseBtn').onclick=()=>ov.remove();
       ov.querySelector('#qcQrCopyUrlBtn').onclick=async()=>{try{await navigator.clipboard.writeText(qrUrl);toast('Đã sao chép liên kết QR!');}catch(e){}};
+      ov.querySelector('#qcQrDownloadImgBtn').onclick=async()=>{
+        const dlBtn=ov.querySelector('#qcQrDownloadImgBtn'),oldLbl=dlBtn.textContent;
+        dlBtn.disabled=true;dlBtn.textContent='⏳ Đang tải ảnh...';
+        try{
+          const imgEl=ov.querySelector('#qcQrPreviewImg');
+          let blob=null;
+          try{
+            const resp=await fetch(qrApi,{mode:'cors'});
+            if(resp.ok)blob=await resp.blob();
+          }catch(_){}
+          if(!blob&&imgEl&&imgEl.complete&&imgEl.naturalWidth){
+            const c=document.createElement('canvas');
+            c.width=imgEl.naturalWidth;c.height=imgEl.naturalHeight;
+            c.getContext('2d').drawImage(imgEl,0,0);
+            blob=await new Promise(res=>c.toBlob(res,'image/png'));
+          }
+          if(!blob)throw new Error('Ảnh QR đang tải, vui lòng đợi 1 giây rồi bấm tải lại.');
+          const url=URL.createObjectURL(blob);
+          const a=document.createElement('a');
+          a.href=url;
+          a.download='QR-'+(String(title||'bai-thi').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase()||'bai-thi')+'.png';
+          document.body.append(a);a.click();a.remove();
+          setTimeout(()=>URL.revokeObjectURL(url),1500);
+          ov.remove();
+          showExportSuccessModal(title+' · Mã QR mở nhanh ('+its.length+' câu)');
+        }catch(e){toast(e.message||'Không tải được ảnh QR.');}
+        finally{dlBtn.disabled=false;dlBtn.textContent=oldLbl;}
+      };
     }catch(err){toast(err.message||'Không tạo được mã QR.');}
     finally{btn.disabled=false;btn.textContent=orig;}
   });
@@ -14074,9 +14109,11 @@ function events(){
       let finalUrl='',hasMedia=false;
       if(!el.multiExportModeInput?.checked){
         const its=exportableQuestionList(questions);
+        const synced=await exportStudentFile(its,title,{...settings,returnHtml:true,examPassword:String(el.examPasswordInput.value||'')});
+        const sharedExamId=synced.assignmentId||settings.assignmentId||'';
         hasMedia=its.some(q=>validMedia(q.media).type==='video'||validMedia(q.media).type==='audio');
         const packCompact=async(keepImages)=>({
-          id:settings.assignmentId||'',tid:TEACHER_CODE,n:title,c:settings.classCode||'',tn:settings.teacherDisplayName||'',
+          id:sharedExamId,tid:TEACHER_CODE,n:title,c:settings.classCode||'',tn:settings.teacherDisplayName||'',
           d:settings.duration||0,m:settings.maxScore||10,r:settings.answerReveal||'submit',rt:settings.allowRetake?1:0,
           sh:settings.shuffle?1:0,ac:settings.antiCheat?1:0,cp:settings.antiCopy?1:0,ss:settings.antiScreenshot?1:0,em:settings.requireStudentEmail?1:0,p:settings.points,
           q:await Promise.all(its.map(async x=>{
@@ -14102,6 +14139,7 @@ function events(){
       }
       try{await navigator.clipboard.writeText(finalUrl);toast('✅ Đã sao chép liên kết thi trực tiếp ('+Math.round(finalUrl.length/1024)+' KB)!');}
       catch(e){await prompt('Sao chép liên kết thi trực tiếp bên dưới:',finalUrl);}
+      showExportSuccessModal(title+' · Liên kết trực tiếp ('+Math.round(finalUrl.length/1024)+' KB)');
     }catch(err){toast(err.message||'Không thể tạo liên kết.');}
     finally{btn.disabled=false;btn.textContent=origText;}
   });
