@@ -521,3 +521,39 @@ exportModal.multiExportNote = 複数選択がオンの場合、選択したす�
 exportModal.excelGradebookLink = 📊 Excel成績表 ↗
 exportModal.excelImportLink = 📥 成績表でExcelクラス名簿を取り込む ↗
 student.dobLabel = 生年月日（名簿本人確認）
+# ==========================================
+# 新機能追加 (v7 - Excelクラス管理、5秒カウントダウン削除、透かし保護)
+# ==========================================
+exportModal.antiScreenshotWatermark = 透かしを有効化（氏名・クラスの薄表示＆AI解析抑止）
+exportModal.antiScreenshotWatermarkHelp = 試験画面全体に氏名・クラス・時刻およびAIによる代理解答を抑止する透かしを重ねます（画面のコントラストがわずかに低下する場合があります）。
+exportModal.pickClassesBtn = クラスを選択 ({selected}/{total})
+exportModal.rosterPickerTitle = Excel名簿からクラスを選択
+exportModal.rosterPickerIntro = この試験に参加するクラスを1つ以上選択してください。
+exportModal.rosterGradeAll = すべての学年
+exportModal.rosterGradeItem = {grade}年
+exportModal.rosterGradeOther = その他
+exportModal.rosterSearchPlaceholder = クラス名または生徒名を検索...
+exportModal.rosterSelectAll = すべて選択
+exportModal.rosterDeleteBtn = 🗑️ クラスを削除
+exportModal.rosterDeleteBtnCount = 🗑️ クラスを削除 ({count})
+exportModal.rosterSelectedCount = 選択中：{selected} / {total} クラス
+exportModal.rosterConfirmBtn = 選択を確定
+exportModal.rosterEmptySearch = 一致するクラスが見つかりません。
+exportModal.rosterUnassigned = クラス未設定
+exportModal.rosterClassLabel = {name}組
+exportModal.rosterStudentsCount = {count}名
+
+# Excelクラス削除確認ダイアログ（5秒カウントダウン）
+rosterDelete.modalTitle = Excelクラスの削除確認
+rosterDelete.intro = Excel名簿から以下の {count} クラスを削除しようとしています：
+rosterDelete.warning = この操作により選択したクラスの生徒名簿が完全に削除され、元に戻すことはできません。
+rosterDelete.cancelBtn = キャンセル
+rosterDelete.confirmCountdown = 削除を確定 ({sec}s)
+rosterDelete.confirmReady = 削除を確定
+rosterDelete.deletedAllToast = Excel名簿からすべてのクラスを削除しました。
+rosterDelete.deletedToast = Excel名簿から {count} クラスを削除しました。
+
+# 試験ゲート＆Excel名簿照合（オンラインリンク / QR / HTML）
+student.selectClassPlaceholder = -- クラスを選択してください --
+student.dobRequiredError = 名簿と照合するため、生年月日を選択してください。
+student.rosterMismatchError = 氏名、クラス、または生年月日が受験許可名簿に一致しません。もう一度ご確認ください！

@@ -521,3 +521,39 @@ exportModal.multiExportNote = Khi bật chọn nhiều đề, nút này sẽ xu�
 exportModal.excelGradebookLink = 📊 Sổ điểm Excel ↗
 exportModal.excelImportLink = 📥 Nhập danh sách lớp Excel tại Sổ điểm ↗
 student.dobLabel = Ngày tháng năm sinh (xác thực danh sách)
+# ==========================================
+# Bổ sung tính năng mới (v7 - Quản lý lớp Excel, Xóa lớp 5s & Watermark)
+# ==========================================
+exportModal.antiScreenshotWatermark = Bật watermark (phủ mờ tên/lớp & chống truy vết AI)
+exportModal.antiScreenshotWatermarkHelp = Phủ mờ họ tên, lớp, giờ làm bài và lớp răn đe ngăn trợ lý AI giải hộ lên toàn bộ đề thi (có thể làm giảm nhẹ độ tương phản khi đọc đề).
+exportModal.pickClassesBtn = Chọn lớp ({selected}/{total})
+exportModal.rosterPickerTitle = Chọn lớp từ danh sách Excel
+exportModal.rosterPickerIntro = Tích chọn 1 hoặc nhiều lớp tham gia làm bài thi này.
+exportModal.rosterGradeAll = Tất cả khối
+exportModal.rosterGradeItem = Khối {grade}
+exportModal.rosterGradeOther = Khác
+exportModal.rosterSearchPlaceholder = Tìm nhanh tên lớp hoặc tên học sinh...
+exportModal.rosterSelectAll = Chọn tất cả
+exportModal.rosterDeleteBtn = 🗑️ Xóa lớp
+exportModal.rosterDeleteBtnCount = 🗑️ Xóa lớp ({count})
+exportModal.rosterSelectedCount = Đã chọn: {selected} / {total} lớp
+exportModal.rosterConfirmBtn = Xác nhận chọn lớp
+exportModal.rosterEmptySearch = Không tìm thấy lớp phù hợp.
+exportModal.rosterUnassigned = Chưa gắn lớp
+exportModal.rosterClassLabel = Lớp {name}
+exportModal.rosterStudentsCount = {count} học sinh
+
+# Hộp thoại xác nhận xóa lớp Excel (đếm ngược 5s)
+rosterDelete.modalTitle = Xác nhận xóa lớp Excel
+rosterDelete.intro = Bạn đang chọn {count} lớp để xóa khỏi danh sách Excel:
+rosterDelete.warning = Thao tác này sẽ xóa toàn bộ danh sách học sinh của các lớp trên và không thể hoàn tác.
+rosterDelete.cancelBtn = Hủy bỏ
+rosterDelete.confirmCountdown = Xác nhận xóa ({sec}s)
+rosterDelete.confirmReady = Xác nhận xóa
+rosterDelete.deletedAllToast = Đã xóa hết các lớp khỏi danh sách Excel.
+rosterDelete.deletedToast = Đã xóa {count} lớp khỏi danh sách Excel.
+
+# Cổng vào bài thi & Xác thực danh sách Excel (Online Link / QR / HTML)
+student.selectClassPlaceholder = -- Chọn lớp của bạn --
+student.dobRequiredError = Vui lòng chọn ngày tháng năm sinh để đối chiếu danh sách lớp.
+student.rosterMismatchError = Họ tên, lớp hoặc ngày sinh không có trong danh sách được phép làm bài. Vui lòng kiểm tra lại!

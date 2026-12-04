@@ -521,3 +521,39 @@ exportModal.multiExportNote = 다중 시험 선택이 켜져 있으면 선택한
 exportModal.excelGradebookLink = 📊 Excel 성적부 ↗
 exportModal.excelImportLink = 📥 성적부에서 Excel 학급 명단 가져오기 ↗
 student.dobLabel = 생년월일(명단 본인 확인)
+# ==========================================
+# 신규 기능 (v7 - 엑셀 반 관리, 5초 카운트다운 삭제 및 워터마크)
+# ==========================================
+exportModal.antiScreenshotWatermark = 워터마크 켜기 (이름/반 흐림 표시 및 AI 추적 방지)
+exportModal.antiScreenshotWatermarkHelp = 시험 화면 전체에 학생 이름, 반, 응시 시각 및 AI 대리 풀이를 방지하는 경고 문구를 겹쳐 표시합니다(화면 대비가 약간 낮아질 수 있습니다).
+exportModal.pickClassesBtn = 반 선택 ({selected}/{total})
+exportModal.rosterPickerTitle = 엑셀 명단에서 반 선택
+exportModal.rosterPickerIntro = 이 시험에 참여할 반을 1개 이상 선택하세요.
+exportModal.rosterGradeAll = 전체 학년
+exportModal.rosterGradeItem = {grade}학년
+exportModal.rosterGradeOther = 기타
+exportModal.rosterSearchPlaceholder = 반 이름 또는 학생 이름 빠른 검색...
+exportModal.rosterSelectAll = 전체 선택
+exportModal.rosterDeleteBtn = 🗑️ 반 삭제
+exportModal.rosterDeleteBtnCount = 🗑️ 반 삭제 ({count})
+exportModal.rosterSelectedCount = 선택됨: {selected} / {total}개 반
+exportModal.rosterConfirmBtn = 반 선택 확인
+exportModal.rosterEmptySearch = 일치하는 반을 찾을 수 없습니다.
+exportModal.rosterUnassigned = 미배정 반
+exportModal.rosterClassLabel = {name}반
+exportModal.rosterStudentsCount = {count}명
+
+# 엑셀 반 삭제 확인 창 (5초 카운트다운)
+rosterDelete.modalTitle = 엑셀 반 삭제 확인
+rosterDelete.intro = 엑셀 명단에서 선택한 {count}개 반을 삭제하려고 합니다:
+rosterDelete.warning = 이 작업은 선택한 반의 전체 학생 명단을 영구 삭제하며 되돌릴 수 없습니다.
+rosterDelete.cancelBtn = 취소
+rosterDelete.confirmCountdown = 삭제 확인 ({sec}s)
+rosterDelete.confirmReady = 삭제 확인
+rosterDelete.deletedAllToast = 엑셀 명단에서 모든 반을 삭제했습니다.
+rosterDelete.deletedToast = 엑셀 명단에서 {count}개 반을 삭제했습니다.
+
+# 시험 입장 및 엑셀 명단 검증 (온라인 링크 / QR / HTML)
+student.selectClassPlaceholder = -- 반을 선택하세요 --
+student.dobRequiredError = 명단 대조를 위해 생년월일을 선택해 주세요.
+student.rosterMismatchError = 이름, 반 또는 생년월일이 응시 허용 명단에 없습니다. 다시 확인해 주세요!

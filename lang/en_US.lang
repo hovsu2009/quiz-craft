@@ -521,3 +521,39 @@ exportModal.multiExportNote = When multi-exam selection is enabled, exports all 
 exportModal.excelGradebookLink = 📊 Excel Gradebook ↗
 exportModal.excelImportLink = 📥 Import Excel class roster in Gradebook ↗
 student.dobLabel = Date of birth (roster verification)
+# ==========================================
+# New Features (v7 - Excel Class Manager, 5s Delete & Watermark)
+# ==========================================
+exportModal.antiScreenshotWatermark = Enable watermark (blur name/class & anti-AI deterrent)
+exportModal.antiScreenshotWatermarkHelp = Overlays student name, class, timestamp, and an anti-AI deterrence layer across the exam (may slightly reduce reading contrast).
+exportModal.pickClassesBtn = Select classes ({selected}/{total})
+exportModal.rosterPickerTitle = Select Classes from Excel Roster
+exportModal.rosterPickerIntro = Check one or more classes to participate in this exam.
+exportModal.rosterGradeAll = All grades
+exportModal.rosterGradeItem = Grade {grade}
+exportModal.rosterGradeOther = Other
+exportModal.rosterSearchPlaceholder = Quick search class name or student name...
+exportModal.rosterSelectAll = Select all
+exportModal.rosterDeleteBtn = 🗑️ Delete class
+exportModal.rosterDeleteBtnCount = 🗑️ Delete classes ({count})
+exportModal.rosterSelectedCount = Selected: {selected} / {total} classes
+exportModal.rosterConfirmBtn = Confirm selection
+exportModal.rosterEmptySearch = No matching classes found.
+exportModal.rosterUnassigned = Unassigned class
+exportModal.rosterClassLabel = Class {name}
+exportModal.rosterStudentsCount = {count} students
+
+# Delete Excel Class Confirmation Modal (5s countdown)
+rosterDelete.modalTitle = Confirm Excel Class Deletion
+rosterDelete.intro = You have selected {count} class(es) to remove from the Excel roster:
+rosterDelete.warning = This action will permanently remove all students in the selected classes and cannot be undone.
+rosterDelete.cancelBtn = Cancel
+rosterDelete.confirmCountdown = Confirm delete ({sec}s)
+rosterDelete.confirmReady = Confirm delete
+rosterDelete.deletedAllToast = Removed all classes from the Excel roster.
+rosterDelete.deletedToast = Removed {count} class(es) from the Excel roster.
+
+# Exam Gate & Excel Roster Verification (Online Link / QR / HTML)
+student.selectClassPlaceholder = -- Select your class --
+student.dobRequiredError = Please select your date of birth to verify against the class roster.
+student.rosterMismatchError = Name, class, or date of birth is not on the authorized roster. Please check again!

@@ -521,3 +521,39 @@ exportModal.multiExportNote = 开启多卷选择时，将把所有选中试卷�
 exportModal.excelGradebookLink = 📊 Excel 成绩册 ↗
 exportModal.excelImportLink = 📥 在成绩册中导入 Excel 班级名单 ↗
 student.dobLabel = 出生日期（名单身份验证）
+# ==========================================
+# 新增功能 (v7 - Excel 班级管理、5秒倒计时删除与防截屏水印)
+# ==========================================
+exportModal.antiScreenshotWatermark = 启用防截屏水印（模糊显示姓名/班级与防 AI 识别）
+exportModal.antiScreenshotWatermarkHelp = 在整个试卷页面叠加学生姓名、班级、做题时间及防 AI 代答威慑层（可能会略微降低阅读对比度）。
+exportModal.pickClassesBtn = 选择班级 ({selected}/{total})
+exportModal.rosterPickerTitle = 从 Excel 名单中选择班级
+exportModal.rosterPickerIntro = 勾选一个或多个参加本次考试的班级。
+exportModal.rosterGradeAll = 全部年级
+exportModal.rosterGradeItem = {grade} 年级
+exportModal.rosterGradeOther = 其他
+exportModal.rosterSearchPlaceholder = 快速搜索班级名称或学生姓名...
+exportModal.rosterSelectAll = 全选
+exportModal.rosterDeleteBtn = 🗑️ 删除班级
+exportModal.rosterDeleteBtnCount = 🗑️ 删除班级 ({count})
+exportModal.rosterSelectedCount = 已选：{selected} / {total} 个班级
+exportModal.rosterConfirmBtn = 确认选择班级
+exportModal.rosterEmptySearch = 未找到匹配的班级。
+exportModal.rosterUnassigned = 未分配班级
+exportModal.rosterClassLabel = {name} 班
+exportModal.rosterStudentsCount = {count} 名学生
+
+# 删除 Excel 班级确认弹窗（5秒倒计时）
+rosterDelete.modalTitle = 确认删除 Excel 班级
+rosterDelete.intro = 您已选择从 Excel 名单中删除以下 {count} 个班级：
+rosterDelete.warning = 此操作将永久删除所选班级的全部学生名单，且无法撤销。
+rosterDelete.cancelBtn = 取消
+rosterDelete.confirmCountdown = 确认删除 ({sec}s)
+rosterDelete.confirmReady = 确认删除
+rosterDelete.deletedAllToast = 已清空 Excel 名单中的所有班级。
+rosterDelete.deletedToast = 已从 Excel 名单中删除 {count} 个班级。
+
+# 考试入口与 Excel 名单核验（在线链接 / 二维码 / HTML）
+student.selectClassPlaceholder = -- 请选择您的班级 --
+student.dobRequiredError = 请选择出生年月日以核对班级名单。
+student.rosterMismatchError = 姓名、班级或出生日期不在允许考试的名单中，请重新检查！
