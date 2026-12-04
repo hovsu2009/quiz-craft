@@ -4,7 +4,7 @@
 
 Quiz Craft là nền tảng web hỗ trợ giáo viên và người biên soạn tạo ngân hàng câu hỏi, thiết kế bài tập, xuất đề thi và theo dõi kết quả học tập.
 
-Dự án được khởi xướng và phát triển bởi **Hồ Viết Sử (HOVSU2009)** với định hướng xây dựng một công cụ giáo dục dễ tiếp cận, linh hoạt và không biến khả năng chi trả thành rào cản học tập.
+Dự án được khởi xướng và phát triển bởi **Hồ Viết Sử (hovsu2009)** với định hướng xây dựng một công cụ giáo dục dễ tiếp cận, linh hoạt và không biến khả năng chi trả thành rào cản học tập.
 
 🌐 **Website:** https://hovsu2009.github.io/quiz-craft/
 
@@ -102,14 +102,14 @@ Quiz Craft hướng đến các nguyên tắc:
 ## 👨‍💻 Nhà phát triển
 
 **Hồ Viết Sử**
-
 Nickname: hovsu2009
-
+Sinh ngày 11/09/2009
+Hiện đang học ở trường THPT Bắc Yên Thành
+một số thông tin:
 - Facebook: https://facebook.com/hovsu2009
 - X: https://x.com/hovsu2009
 - TikTok: https://tiktok.com/@hovsu2009
 - YouTube: https://youtube.com/@hovsu2009
-
 ---
 
 ## © Bản quyền
