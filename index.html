@@ -11684,7 +11684,8 @@ async function exportStudentFile(items,title,config){
   const useExcelWanted=useExcelEl?!!useExcelEl.checked:!!config.useExcelRoster;
   const {rosters:linkedRosters,extras:linkedExtras}=qcGetLinkedExcelData();
   const domPicked=document.getElementById('excelRosterClassChecklist')?[...document.querySelectorAll('#excelRosterClassChecklist input:checked')].map(i=>i.value):[];
-  const rawPicked=domPicked.length?domPicked:(Array.isArray(config.selectedExcelClasses)?config.selectedExcelClasses:[]);
+  const availableExcelClasses=Object.keys(linkedRosters).filter(c=>Array.isArray(linkedRosters[c])&&linkedRosters[c].length>0);
+  const rawPicked=domPicked.length?domPicked:(Array.isArray(config.selectedExcelClasses)&&config.selectedExcelClasses.length?config.selectedExcelClasses:availableExcelClasses);
   const pickedClasses=useExcelWanted?rawPicked.filter(c=>Array.isArray(linkedRosters[c])&&linkedRosters[c].length>0):[];
   if(useExcelWanted&&!pickedClasses.length){
     throw new Error('Bạn đang bật "Chọn học sinh theo Excel" nhưng máy này chưa có danh sách lớp nào. Hãy bấm "☁️ Tải lớp từ Drive" hoặc nhập Excel ở Sổ điểm trước khi cập nhật!');
@@ -14807,7 +14808,10 @@ function events(){
         const ov=qcMultiPointOverrides[String(item.id)];
         const effPoints=ov?{...settings.points,...ov.points}:settings.points;
         const projKey=String(item.id);
-        const syncedQr=await exportStudentFile(its,item.title,{...settings,...item.settings,assignmentId:item.settings?.assignmentId||settings.assignmentId||'',assignmentOwnerId:item.settings?.assignmentOwnerId||settings.assignmentOwnerId||'',savedProjectKey:item.settings?.projectKey||settings.projectKey||projKey,points:effPoints,returnHtml:true,projectKey:projKey,examPassword:String(el.examPasswordInput.value||'')});
+        const liveUseExcelQr=!!document.getElementById('useExcelRosterInput')?.checked;
+const liveExcelClassesQr=document.getElementById('excelRosterClassChecklist')?[...document.querySelectorAll('#excelRosterClassChecklist input:checked')].map(x=>x.value):(settings.selectedExcelClasses||[]);
+const liveClassCodeQr=String(el.exportClassInput?.value||settings.classCode||'').normalize('NFC').trim();
+const syncedQr=await exportStudentFile(its,item.title,{...settings,...item.settings,classCode:liveClassCodeQr,useExcelRoster:liveUseExcelQr,selectedExcelClasses:liveExcelClassesQr,assignmentId:item.settings?.assignmentId||settings.assignmentId||'',assignmentOwnerId:item.settings?.assignmentOwnerId||settings.assignmentOwnerId||'',savedProjectKey:item.settings?.projectKey||settings.projectKey||projKey,points:effPoints,returnHtml:true,projectKey:projKey,examPassword:String(el.examPasswordInput.value||'')});
         const examId=syncedQr.assignmentId||'';
         if(examId){
           const targetProj=projects.find(p=>String(p.id)===projKey);
