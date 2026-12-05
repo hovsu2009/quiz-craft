@@ -12,6 +12,8 @@
 (async function(){
   const st = document.getElementById('st');
   const DB_NAME = 'qc-offline-exams-v1';
+  const SHELL_CACHE_KEY = 'qc_exam_shell_v5';
+  const SHELL_VERSION_MARKER = '<meta name="qc-shell-version" content="5">';
 
   function idbOpen() {
     return new Promise((res, rej) => {
@@ -118,6 +120,7 @@
     const SB2_URL = ['https:/', 'bxdeafjozovyzotckqnj.' + 'supabase.co'].join('/');
     const SB2_KEY = 'sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu';
     const hash = location.hash.slice(1);
+    const forceFreshLink = new URLSearchParams(location.search).has('qc');
     if (!hash) throw new Error('Liên kết bài thi bị trống hoặc thiếu dữ liệu.');
 
     let text = '';
@@ -127,7 +130,8 @@
       const shortId = hash.slice(3).trim();
       if (!shortId) throw new Error('Mã bài thi không hợp lệ.');
 
-      const cachedExam = await idbGet('exam_' + shortId);
+      // Link mới có tham số qc=... phải tải bản đề từ máy chủ, không dùng dữ liệu đề cũ lưu trên máy.
+      const cachedExam = forceFreshLink ? null : await idbGet('exam_' + shortId);
       let loadedFromNet = false;
 
       if (navigator.onLine) {
@@ -143,10 +147,14 @@
               'Content-Type': 'application/json'
             },
             body: JSON.stringify({ p_short_id: shortId }),
+            cache: 'no-store',
             signal: ctrl.signal
           });
           clearTimeout(tm);
 
+          if (forceFreshLink && !res.ok) {
+            throw new Error('Không tải được bản đề mới nhất từ máy chủ (HTTP ' + res.status + '). Hãy kiểm tra mạng và mở lại link mới.');
+          }
           if (res.ok) {
             let payload = await res.json();
             if (!payload) {
@@ -165,11 +173,14 @@
             loadedFromNet = true;
           }
         } catch (netErr) {
-          if (String(netErr && netErr.message || '').includes('không tồn tại')) throw netErr;
+          if (forceFreshLink || String(netErr && netErr.message || '').includes('không tồn tại')) throw netErr;
         }
       }
 
       if (!loadedFromNet) {
+        if (forceFreshLink) {
+          throw new Error('Link mới không nhận được dữ liệu cập nhật từ máy chủ. Tui không mở bản đề cũ trong bộ nhớ để tránh hiện sai thông tin. Vui lòng kiểm tra Internet rồi mở lại link.');
+        }
         if (cachedExam) {
           st.textContent = '⚡ Đang mở đề thi từ bộ nhớ máy...';
           text = JSON.stringify(cachedExam);
@@ -193,25 +204,39 @@
     let finalHtml = text;
     if (isJsonPkg) {
       st.textContent = '⏳ Đang nạp giao diện phòng thi...';
-      // Xóa cache Service Worker cũ trên điện thoại nếu có để luôn nhận bản play.html mới nhất
+      // Dọn Cache Storage cũ trước khi tải khung thi; chờ xóa xong để tránh cuộc đua cache.
       if ('caches' in window) {
-        caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
+        try {
+          const oldCacheNames = await caches.keys();
+          await Promise.all(oldCacheNames.map(name => caches.delete(name)));
+        } catch (e) {}
       }
       let shellHtml = null;
       if (navigator.onLine) {
+        let ctrlS = null, tmS = 0;
         try {
-          const ctrlS = new AbortController();
-          const tmS = setTimeout(() => ctrlS.abort(), 4000);
-          const rShell = await fetch('https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=4&t=' + Date.now(), { cache: 'no-store', signal: ctrlS.signal });
-          clearTimeout(tmS);
+          ctrlS = new AbortController();
+          tmS = setTimeout(() => ctrlS.abort(), 8000);
+          const shellUrl = 'https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=5&qc=' + Date.now().toString(36);
+          const rShell = await fetch(shellUrl, { cache: 'no-store', signal: ctrlS.signal });
           if (rShell.ok) {
-            shellHtml = await rShell.text();
-            if (shellHtml) await idbSet('qc_exam_shell_v3', shellHtml);
+            const downloadedShell = await rShell.text();
+            if (downloadedShell.includes(SHELL_VERSION_MARKER) && downloadedShell.includes('id="studentDobWrap"')) {
+              shellHtml = downloadedShell;
+              await idbSet(SHELL_CACHE_KEY, shellHtml);
+            }
           }
-        } catch (e) {}
+        } catch (e) {
+          // Dự phòng bằng đúng phiên bản shell v5 đã lưu, không dùng shell v3/v4 cũ.
+        } finally {
+          if (tmS) clearTimeout(tmS);
+        }
       }
-      if (!shellHtml) shellHtml = await idbGet('qc_exam_shell_v3');
-      if (!shellHtml) throw new Error('Không tải được khung đề thi. Hãy kiểm tra mạng và tải lại trang.');
+      if (!shellHtml) {
+        const cachedShell = await idbGet(SHELL_CACHE_KEY);
+        if (cachedShell && cachedShell.includes(SHELL_VERSION_MARKER) && cachedShell.includes('id="studentDobWrap"')) shellHtml = cachedShell;
+      }
+      if (!shellHtml) throw new Error('Không tải được khung thi phiên bản mới (v5). Hãy cập nhật đủ index.html, play.html và exam-shell.html trên GitHub Pages rồi tạo/cập nhật link mới.');
       const rawPkg = JSON.parse(text);
       let pkg = rawPkg;
       if (rawPkg && rawPkg.multi && Array.isArray(rawPkg.exams) && rawPkg.exams.length) {

@@ -11512,7 +11512,7 @@ async function buildCloudIosLinks(examList){
         });
         if(res.ok){
           const d=await res.json();
-          if(d&&d.ok&&d.short_id){shortUrl='https://hovsu2009.'+'github.io/quiz-craft/play.html#id.'+d.short_id;break;}
+          if(d&&d.ok&&d.short_id){shortUrl='https://hovsu2009.'+'github.io/quiz-craft/play.html?qc='+Date.now().toString(36)+'#id.'+d.short_id;break;}
           if(!d?.conflict)break;
         }
       }
@@ -14676,7 +14676,7 @@ function events(){
       if(!res.ok)throw new Error('Lỗi lưu đề lên kho QR ('+res.status+').');
       const data=await res.json();
       if(data&&data.ok&&data.short_id){
-        return {sid:data.short_id,updated:!!data.updated,qrUrl:'https://hovsu2009.'+'github.io/quiz-craft/play.html#id.'+data.short_id};
+        return {sid:data.short_id,updated:!!data.updated,qrUrl:'https://hovsu2009.'+'github.io/quiz-craft/play.html?qc='+Date.now().toString(36)+'#id.'+data.short_id};
       }
       if(!data?.conflict)throw new Error(data?.error||'Không lưu được đề lên kho QR.');
     }
