@@ -59,40 +59,59 @@
 
   async function fetchDriveFast(fileId, gasUrl) {
     const cleanId = encodeURIComponent(fileId);
-    // 1. Ưu tiên tải thẳng từ máy chủ Google Drive kèm tham số chống cache CDN
+    // 1. Ưu tiên tải thẳng JSON từ Google Drive.
     try {
       const directUrl = ['https:/', 'lh3.' + 'googleusercontent.com', 'd', cleanId].join('/') + '?t=' + Date.now();
       const ctrl = new AbortController();
       const tm = setTimeout(() => ctrl.abort(), 5000);
-      const dr = await fetch(directUrl, { cache: 'no-store', signal: ctrl.signal });
-      clearTimeout(tm);
+      let dr;
+      try { dr = await fetch(directUrl, { cache: 'no-store', signal: ctrl.signal }); }
+      finally { clearTimeout(tm); }
       if (dr.ok) {
-        const raw = await dr.text();
-        if (raw.trim().startsWith('{')) {
+        const raw = (await dr.text()).replace(/^\uFEFF/, '').trim();
+        if (raw.startsWith('{')) {
           const parsed = JSON.parse(raw);
           if (parsed && (parsed.q || parsed.exams || parsed.id)) return parsed;
         }
       }
     } catch (e) {}
 
-    // 2. Dự phòng qua Apps Script nếu trình duyệt điện thoại chặn redirect CDN
+    // 2. Dự phòng qua Apps Script khi CDN Drive không trả về JSON đọc được.
     const apiUrl = gasUrl + '?action=getDriveJson&fileId=' + cleanId;
+    let resJson = null;
     try {
       const r = await fetch(apiUrl, { method: 'GET', redirect: 'follow' });
-      if (r.ok) {
-        const resJson = await r.json();
-        if (resJson && resJson.ok && typeof resJson.data === 'string') {
-          return JSON.parse(resJson.data);
-        }
+      const raw = await r.text();
+      try { resJson = JSON.parse(raw.replace(/^\uFEFF/, '')); }
+      catch (parseErr) {
+        throw new Error('Apps Script không trả về JSON hợp lệ (HTTP ' + r.status + ').');
+      }
+      if (!r.ok && (!resJson || resJson.ok)) {
+        throw new Error('Google Apps Script trả về HTTP ' + r.status + '.');
       }
     } catch (fetchErr) {
-      const resJson = await fetchGasJsonp(apiUrl);
-      if (resJson && resJson.ok && typeof resJson.data === 'string') {
-        return JSON.parse(resJson.data);
+      // Chỉ dùng JSONP làm phương án thay thế khi fetch bị trình duyệt chặn/lỗi mạng.
+      if (fetchErr && fetchErr.message && fetchErr.message.startsWith('Apps Script không trả về JSON')) throw fetchErr;
+      try { resJson = await fetchGasJsonp(apiUrl); }
+      catch (jsonpErr) {
+        throw new Error((jsonpErr && jsonpErr.message) || (fetchErr && fetchErr.message) || 'Không kết nối được Google Apps Script.');
       }
-      throw new Error((resJson && resJson.error) || fetchErr.message || 'Không tải được tệp đề từ Google Drive.');
     }
-    throw new Error('Không tải được tệp đề từ Google Drive (giáo viên có thể đã xóa hoặc tắt chia sẻ tệp).');
+
+    if (!resJson || !resJson.ok) {
+      throw new Error((resJson && resJson.error) || 'Google Apps Script không đọc được tệp đề.');
+    }
+    if (typeof resJson.data !== 'string') {
+      if (resJson.data && typeof resJson.data === 'object') return resJson.data;
+      throw new Error('Apps Script không trả về nội dung JSON của tệp đề.');
+    }
+    try {
+      const parsed = JSON.parse(resJson.data.replace(/^\uFEFF/, ''));
+      if (parsed && typeof parsed === 'object') return parsed;
+      throw new Error('Nội dung tệp đề không đúng cấu trúc.');
+    } catch (parseErr) {
+      throw new Error('Không phân tích được JSON trong tệp đề trên Google Drive: ' + (parseErr.message || 'dữ liệu không hợp lệ'));
+    }
   }
 
   try {
@@ -325,9 +344,22 @@
               if (typeof studentClassInput !== 'undefined') studentClassInput = sel;
             }
           }
+          function qcPackageRosterHasDob(roster) {
+            if (!roster || typeof roster !== 'object') return false;
+            return Object.keys(roster).some(function(classHash) {
+              var students = roster[classHash];
+              if (!students || typeof students !== 'object') return false;
+              return Object.keys(students).some(function(studentHash) {
+                var entries = students[studentHash];
+                return Array.isArray(entries) && entries.some(function(entry) {
+                  return !!(entry && String(entry.dobHash || '').trim());
+                });
+              });
+            });
+          }
           function refreshGateFields() {
             if (_p.er) encryptedRoster = _p.er;
-            if (_p.rd !== undefined) rosterHasDob = !!_p.rd;
+            if (_p.rd !== undefined) rosterHasDob = !!_p.rd || qcPackageRosterHasDob(_p.er || encryptedRoster);
             var gateH2 = document.querySelector('#identityForm h2');
             if (gateH2) gateH2.style.setProperty('color', '#f8fafc', 'important');
             var dobWrap = document.getElementById('studentDobWrap'), dobInp = document.getElementById('studentDobInput');
@@ -384,11 +416,39 @@
   assignedClassCode = String(_p.c || '');
   rosterClasses = Array.isArray(_p.rc) ? _p.rc : [];
   encryptedRoster = _p.er || null;
-  rosterHasDob = !!_p.rd;
+  var qcRosterContainsDob = false;
+  if (encryptedRoster && typeof encryptedRoster === 'object') {
+    Object.keys(encryptedRoster).some(function(classHash) {
+      var students = encryptedRoster[classHash];
+      if (!students || typeof students !== 'object') return false;
+      return Object.keys(students).some(function(studentHash) {
+        var entries = students[studentHash];
+        var found = Array.isArray(entries) && entries.some(function(entry) {
+          return !!(entry && String(entry.dobHash || '').trim());
+        });
+        if (found) qcRosterContainsDob = true;
+        return found;
+      });
+    });
+  }
+  // Một số gói đề cũ thiếu cờ rd nhưng vẫn chứa dobHash trong danh sách Excel.
+  rosterHasDob = !!_p.rd || qcRosterContainsDob;
   storageKey = 'quizcraft-student-' + assignmentId;
   identityKey = 'quizcraft-student-identity-' + assignmentId;
 
   var clsEl = document.getElementById('studentClass');
+  var identityFormEl = document.getElementById('identityForm');
+  if (identityFormEl) identityFormEl.setAttribute('autocomplete', 'off');
+  if (clsEl && clsEl.tagName === 'INPUT') {
+    // Ngăn trình duyệt/password manager điền email vào ô lớp.
+    clsEl.removeAttribute('name');
+    clsEl.setAttribute('autocomplete', 'off');
+    clsEl.setAttribute('autocapitalize', 'characters');
+    clsEl.setAttribute('spellcheck', 'false');
+    clsEl.setAttribute('data-lpignore', 'true');
+    clsEl.setAttribute('data-1p-ignore', 'true');
+    clsEl.setAttribute('inputmode', 'text');
+  }
   if (assignedClassCode && clsEl) {
     clsEl.value = assignedClassCode;
     clsEl.readOnly = true;

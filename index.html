@@ -10389,17 +10389,86 @@ function openMultiScoreEditorModal(){
   };
 }
 function qcNormalizeDob(raw){
-  const s=String(raw||'').trim();
-  if(!s)return '';
-  const m1=s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
-  if(m1){
-    const d=m1[1].padStart(2,'0'),mo=m1[2].padStart(2,'0');
-    const y=m1[3].length===2?(Number(m1[3])>30?'19'+m1[3]:'20'+m1[3]):m1[3];
-    return `${d}/${mo}/${y}`;
+  if(raw===null||raw===undefined||raw==='')return '';
+  const now=new Date(),currentYear=now.getFullYear();
+  const format=(year,month,day)=>{
+    year=Number(year);month=Number(month);day=Number(day);
+    if(!Number.isInteger(year)||!Number.isInteger(month)||!Number.isInteger(day)||year<1900||year>currentYear||month<1||month>12||day<1||day>31)return '';
+    const date=new Date(year,month-1,day);
+    if(date.getFullYear()!==year||date.getMonth()!==month-1||date.getDate()!==day)return '';
+    const today=new Date(currentYear,now.getMonth(),now.getDate());
+    if(date>today)return '';
+    return String(day).padStart(2,'0')+'/'+String(month).padStart(2,'0')+'/'+String(year);
+  };
+
+  // Excel cells may be provided as Date objects or as serial day numbers.
+  if(raw instanceof Date&&!Number.isNaN(raw.getTime())){
+    return format(raw.getFullYear(),raw.getMonth()+1,raw.getDate());
   }
-  const m2=s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
-  if(m2)return `${m2[3].padStart(2,'0')}/${m2[2].padStart(2,'0')}/${m2[1]}`;
-  return s.replace(/\s+/g,'');
+  if(typeof raw==='number'&&Number.isFinite(raw)){
+    const serial=Math.floor(raw);
+    if(serial>=20000&&serial<=80000){
+      const date=new Date(Date.UTC(1899,11,30)+serial*86400000);
+      return format(date.getUTCFullYear(),date.getUTCMonth()+1,date.getUTCDate());
+    }
+    return '';
+  }
+
+  const s=String(raw).trim();
+  if(!s)return '';
+  // ISO date and ISO datetime strings (often produced when a spreadsheet Date is serialized).
+  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/);
+  if(m)return format(m[1],m[2],m[3]);
+  m=s.match(/^(\d{4})[\/\.](\d{1,2})[\/\.](\d{1,2})$/);
+  if(m)return format(m[1],m[2],m[3]);
+  // Vietnamese day/month/year, with an optional time suffix.
+  m=s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})(?:[ T].*)?$/);
+  if(m){
+    const year=m[3].length===2?(Number(m[3])>30?'19'+m[3]:'20'+m[3]):m[3];
+    return format(year,m[2],m[1]);
+  }
+  // Numeric Excel serials are sometimes stored in localStorage as strings.
+  if(/^\d{5}(?:[.,]\d+)?$/.test(s)){
+    const serial=Math.floor(Number(s.replace(',','.')));
+    if(serial>=20000&&serial<=80000){
+      const date=new Date(Date.UTC(1899,11,30)+serial*86400000);
+      return format(date.getUTCFullYear(),date.getUTCMonth()+1,date.getUTCDate());
+    }
+  }
+  return '';
+}
+
+function qcNormalizeExcelStudentKey(value){
+  return String(value||'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase();
+}
+
+function qcFindLinkedExcelExtra(extras,studentName,classCode){
+  if(!extras||typeof extras!=='object')return {};
+  const nameKey=qcNormalizeExcelStudentKey(studentName);
+  const classKey=qcNormalizeExcelStudentKey(classCode||'CHƯA RÕ LỚP');
+  const direct=extras[String(studentName||'').normalize('NFC').trim().toLocaleLowerCase()+'|'+String(classCode||'CHƯA RÕ LỚP')];
+  if(direct&&typeof direct==='object')return direct;
+  for(const [key,value] of Object.entries(extras)){
+    const parts=String(key).split('|');
+    if(qcNormalizeExcelStudentKey(parts.shift())===nameKey&&qcNormalizeExcelStudentKey(parts.join('|'))===classKey&&value&&typeof value==='object')return value;
+  }
+  return {};
+}
+
+function qcGetLinkedExcelDob(extraRow){
+  if(!extraRow||typeof extraRow!=='object')return '';
+  const direct=qcNormalizeDob(extraRow._dob);
+  if(direct)return direct;
+  const entries=Object.entries(extraRow);
+  const byHeader=entries.find(([column])=>/(sinh|birth|dob)/i.test(String(column||'')));
+  if(byHeader){const normalized=qcNormalizeDob(byHeader[1]);if(normalized)return normalized;}
+  // Fallback for older sheets whose date column was not named consistently.
+  for(const [column,value] of entries){
+    if(/^(stt|số thứ tự|id|mã học sinh|số báo danh)$/i.test(String(column||'').trim()))continue;
+    const normalized=qcNormalizeDob(value);
+    if(normalized)return normalized;
+  }
+  return '';
 }
 
 function qcReadPerQSecs(){
@@ -10494,7 +10563,11 @@ function qcGetLinkedExcelData(){
   const tid=currentTeacherSession()?.teacherId||'default';
   let rosters={},extras={};
   try{rosters=JSON.parse(localStorage.getItem('qc-teacher-class-rosters-v1:'+tid)||'{}')||{};}catch(e){}
-  try{const ex=JSON.parse(localStorage.getItem('qc-teacher-student-extras-v1:'+tid)||'{}');extras=ex?.data||{};}catch(e){}
+  try{
+    const ex=JSON.parse(localStorage.getItem('qc-teacher-student-extras-v1:'+tid)||'{}');
+    const candidates=[ex&&ex.studentExtras,ex&&ex.extras,ex&&ex.data,ex].filter(value=>value&&typeof value==='object'&&!Array.isArray(value));
+    extras=candidates.find(value=>Object.keys(value).length>0)||candidates[0]||{};
+  }catch(e){}
   return {rosters,extras};
 }
 
@@ -10739,8 +10812,8 @@ function qcUpdateExportExcelSummary(){
     names.forEach((n,i)=>{
       const k=String(n||'').normalize('NFC').trim().toLocaleLowerCase();
       if(!seen.has(k))seen.set(k,[]);
-      const sKey=k+'|'+(cls||'CHƯA RÕ LỚP');
-      const dob=extras[sKey]?._dob||(Object.entries(extras[sKey]||{}).find(([col])=>/sinh|birth|dob/i.test(col))?.[1])||'';
+      const extraRow=qcFindLinkedExcelExtra(extras,n,cls);
+      const dob=qcGetLinkedExcelDob(extraRow);
       seen.get(k).push({stt:i+1,name:n,dob});
     });
     seen.forEach(arr=>{
@@ -11629,9 +11702,8 @@ async function exportStudentFile(items,title,config){
       const k=cleanName.toLocaleLowerCase();
       if(!k)return;
       const sKey=k+'|'+(cls||'CHƯA RÕ LỚP');
-      const extraRow=linkedExtras[sKey]||Object.entries(linkedExtras).find(([ek])=>ek.startsWith(k+'|'))?.[1]||{};
-      const rawDob=extraRow._dob||(Object.entries(extraRow).find(([col,val])=>/sinh|birth|dob/i.test(col)||/^\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}$/.test(String(val||'')))?.[1])||'';
-      const normDob=qcNormalizeDob(rawDob);
+      const extraRow=qcFindLinkedExcelExtra(linkedExtras,cleanName,cls);
+      const normDob=qcGetLinkedExcelDob(extraRow);
       if(normDob)rosterHasDob=true;
       if(!groupByName.has(k))groupByName.set(k,[]);
       groupByName.get(k).push({stt:idx+1,name:cleanName,dob:normDob});
