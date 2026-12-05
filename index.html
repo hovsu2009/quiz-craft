@@ -11389,10 +11389,8 @@ async function buildCloudIosLinks(examList){
     try{
       let finalPayload=ex.payload;
       if(typeof window.__qcUploadExamToDrive==='function'){
-        try{
-          const gdId=await window.__qcUploadExamToDrive(ex.pk,ex.payload);
-          if(gdId)finalPayload={gd:gdId,n:ex.title||'Đề thi Google Drive',id:ex.id,pk:ex.pk,tid:tid};
-        }catch(e){}
+        const gdId=await window.__qcUploadExamToDrive(ex.pk,ex.payload);
+        if(gdId)finalPayload={gd:gdId,n:ex.title||'Đề thi Google Drive',id:ex.id,pk:ex.pk,tid:tid};
       }
       let shortUrl='';
       for(let retry=0;retry<5;retry++){
@@ -14518,11 +14516,8 @@ function events(){
   const qcUpsertToSb2=async(examId,projectKey,payloadObj)=>{
     const sb2=window.__QC_SB2||{},teacher=currentTeacherSession();
     const tid=String(teacher?.teacherId||TEACHER_CODE);
-    let finalPayload=payloadObj;
-    if(qcGetDriveState().linked){
-      const gdFileId=await qcUploadExamToDrive(String(projectKey||examId),payloadObj);
-      finalPayload={gd:gdFileId,n:payloadObj.n||payloadObj.title||'Đề thi Google Drive',id:examId,pk:String(projectKey||''),tid:tid};
-    }
+    const gdFileId=await qcUploadExamToDrive(String(projectKey||examId),payloadObj);
+    const finalPayload={gd:gdFileId,n:payloadObj.n||payloadObj.title||'Đề thi Google Drive',id:examId,pk:String(projectKey||''),tid:tid};
     const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
     for(let retry=0;retry<5;retry++){
       let sid='';for(let k=0;k<5;k++)sid+=chars[Math.floor(Math.random()*chars.length)];

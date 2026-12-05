@@ -59,6 +59,23 @@
 
   async function fetchDriveFast(fileId, gasUrl) {
     const cleanId = encodeURIComponent(fileId);
+    // 1. Ưu tiên tải thẳng từ máy chủ Google Drive của giáo viên (không tốn tài nguyên server)
+    try {
+      const directUrl = ['https:/', 'lh3.' + 'googleusercontent.com', 'd', cleanId].join('/');
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 5000);
+      const dr = await fetch(directUrl, { signal: ctrl.signal });
+      clearTimeout(tm);
+      if (dr.ok) {
+        const raw = await dr.text();
+        if (raw.trim().startsWith('{')) {
+          const parsed = JSON.parse(raw);
+          if (parsed && (parsed.q || parsed.exams || parsed.id)) return parsed;
+        }
+      }
+    } catch (e) {}
+
+    // 2. Dự phòng qua Apps Script nếu trình duyệt điện thoại chặn redirect CDN
     const apiUrl = gasUrl + '?action=getDriveJson&fileId=' + cleanId;
     try {
       const r = await fetch(apiUrl, { method: 'GET', redirect: 'follow' });
@@ -67,7 +84,6 @@
         if (resJson && resJson.ok && typeof resJson.data === 'string') {
           return JSON.parse(resJson.data);
         }
-        if (resJson && resJson.error) throw new Error(resJson.error);
       }
     } catch (fetchErr) {
       const resJson = await fetchGasJsonp(apiUrl);
@@ -338,9 +354,20 @@
         <\/script>
       `;
 
+      const inlineConfigPatch =
+        'var _bp=window.__QC_SHELL_PKG||{},' +
+        'assignmentId=' + JSON.stringify(String(pkg.id || '')) + ',' +
+        'teacherId=' + JSON.stringify(String(pkg.tid || '')) + ',' +
+        'appsScriptUrl=' + JSON.stringify(['https:/', 'script.' + 'google.com', 'macros', 's', 'AKfycbxdrAzg3UBfot07RpFghNVxpfPmC7jAtw99txEclZTVAcNT3lPwjpkTdz-FzNLPdQVsjQ', 'exec'].join('/')) + ',' +
+        'assignedClassCode=' + JSON.stringify(String(pkg.c || '')) + ',' +
+        'rosterClasses=' + JSON.stringify(Array.isArray(pkg.rc) ? pkg.rc : []) + ',' +
+        'encryptedRoster=' + JSON.stringify(pkg.er || null) + ',' +
+        'rosterHasDob=' + JSON.stringify(!!pkg.rd) + ',';
+
       finalHtml = shellHtml
         .replace('<!--QC_SHELL_BOOT-->', bootPatch)
         .replace(/__QC_SHELL_TITLE__/g, esc(pkg.n || 'Bài thi Quiz Craft'))
+        .replace(/var _bp=window\.__QC_SHELL_PKG\|\|\{\},assignmentId=_bp\.id\|\|"",teacherId=_bp\.tid\|\|"",appsScriptUrl="[^"]*",assignedClassCode="",rosterClasses=\[\],encryptedRoster=null,rosterHasDob=false,/, inlineConfigPatch)
         .replace(/<div class="questions">[\s\S]*?<\/div><div class="single-nav">/, '<div class="questions">' + itemsHtml + '</div><div class="single-nav">')
         .replace(/<div class="nav-list">[\s\S]*?<\/div><span class="muted" id="status">[\s\S]*?<\/span>/, '<div class="nav-list">' + navBtns + '</div><span class="muted" id="status">Đã làm 0/' + (pkg.q || []).length + ' câu</span>')
         .replace(/<\/body>/i, autoResumePatch + '</body>');
