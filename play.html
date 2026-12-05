@@ -468,6 +468,20 @@
     if (typeof studentClassInput !== 'undefined') studentClassInput = sel;
   }
 
+  var nameInp = document.getElementById('studentName');
+  if (nameInp && !nameInp.dataset.qcImeSafe) {
+    nameInp.dataset.qcImeSafe = '1';
+    nameInp.setAttribute('autocomplete', 'off');
+    nameInp.setAttribute('autocorrect', 'off');
+    nameInp.setAttribute('spellcheck', 'false');
+    var nameComposing = false;
+    nameInp.addEventListener('compositionstart', function() { nameComposing = true; });
+    nameInp.addEventListener('compositionend', function() {
+      nameComposing = false;
+      nameInp.value = String(nameInp.value || '').normalize('NFC');
+    });
+  }
+
   var dobWrap = document.getElementById('studentDobWrap');
   var dobInp = document.getElementById('studentDobInput');
   if (dobWrap && dobInp) {
