@@ -85,10 +85,26 @@
       if (!shortId) throw new Error('Mã bài thi không hợp lệ.');
 
       const cachedExam = await idbGet('exam_' + shortId);
-      if (cachedExam) {
+      if (cachedExam && !navigator.onLine) {
         st.textContent = '⚡ Đang mở đề thi từ bộ nhớ máy...';
         text = JSON.stringify(cachedExam);
         isJsonPkg = true;
+      } else if (cachedExam) {
+        st.textContent = '⚡ Đang mở đề thi...';
+        text = JSON.stringify(cachedExam);
+        isJsonPkg = true;
+        fetch(SB2_URL + '/rest/v1/rpc/qc_get_stored_exam', {
+          method: 'POST',
+          headers: { 'apikey': SB2_KEY, 'Authorization': 'Bearer ' + SB2_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_short_id: shortId })
+        }).then(r => r.ok ? r.json() : null).then(async p => {
+          if (!p) return;
+          if (p.gd) {
+            const gasUrl = ['https:/', 'script.' + 'google.com', 'macros', 's', 'AKfycbxdrAzg3UBfot07RpFghNVxpfPmC7jAtw99txEclZTVAcNT3lPwjpkTdz-FzNLPdQVsjQ', 'exec'].join('/');
+            p = await fetchDriveFast(p.gd, gasUrl);
+          }
+          await idbSet('exam_' + shortId, p);
+        }).catch(() => {});
       } else {
         st.textContent = '⏳ Đang kết nối phòng thi...';
         const res = await fetch(SB2_URL + '/rest/v1/rpc/qc_get_stored_exam', {

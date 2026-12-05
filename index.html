@@ -11572,9 +11572,12 @@ async function exportStudentFile(items,title,config){
   qcVerifyIntegrity();
   const points=config.points||settings.points,max=Number(config.maxScore)||10,duration=Number(config.duration)||0,
         studentView='single',answerReveal=config.answerReveal||'submit',allowRetake=!!config.allowRetake,shuffleEnabled=!!config.shuffle,assignedClassCode=String(config.classCode||'').normalize('NFC').trim(),teacherDisplayName=String(config.teacherDisplayName||'').normalize('NFC').trim(),examPassword=String(config.examPassword||''),examPasswordHash=examPassword?{sha256:(await qcPasswordHash(examPassword)).replace(/^sha256:/,''),fallback:qcPasswordFallbackHash(examPassword)}:null,antiCheatEnabled=!!config.antiCheat,antiCopyEnabled=!!config.antiCopy,antiScreenshotEnabled=!!config.antiScreenshot,requireStudentEmail=!!config.requireStudentEmail,theme='dark';
-  const useExcelWanted=!!document.getElementById('useExcelRosterInput')?.checked;
+  const useExcelEl=document.getElementById('useExcelRosterInput');
+  const useExcelWanted=useExcelEl?!!useExcelEl.checked:!!config.useExcelRoster;
   const {rosters:linkedRosters,extras:linkedExtras}=qcGetLinkedExcelData();
-  const pickedClasses=useExcelWanted?[...document.querySelectorAll('#excelRosterClassChecklist input:checked')].map(i=>i.value).filter(c=>Array.isArray(linkedRosters[c])&&linkedRosters[c].length>0):[];
+  const domPicked=document.getElementById('excelRosterClassChecklist')?[...document.querySelectorAll('#excelRosterClassChecklist input:checked')].map(i=>i.value):[];
+  const rawPicked=domPicked.length?domPicked:(Array.isArray(config.selectedExcelClasses)?config.selectedExcelClasses:[]);
+  const pickedClasses=useExcelWanted?rawPicked.filter(c=>Array.isArray(linkedRosters[c])&&linkedRosters[c].length>0):[];
   const hasActiveRoster=pickedClasses.length>0;
   const encryptedRoster={};
   let rosterHasDob=false;
