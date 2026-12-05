@@ -82,12 +82,15 @@
     "description": "Nhà phát triển web độc lập (11/09/2009), tác giả nền tảng Quiz Craft không quảng cáo. Luôn sẵn sàng lắng nghe mọi góp ý qua Email hosu2k9@gmail.com.",
     "url": "https://www.facebook.com/hovsu2009/",
     "sameAs": [
+      "https://github.com/hovsu2009",
+      "https://github.com/hovsu2009/",
       "https://www.facebook.com/hovsu2009/",
       "https://x.com/hovsu2009",
       "https://www.tiktok.com/@hovsu2009",
       "https://www.youtube.com/@hovsu2009"
     ]
   },
+  "codeRepository": "https://github.com/hovsu2009/",
   "creator": {
     "@type": "Person",
     "name": "Hồ Viết Sử",
@@ -13419,7 +13422,7 @@ function qcStudentShowNotice(reason){
   '<div class="layout" id="examLayout"><div class="sheet"><button type="button" class="back-results-button" id="backToResultsBtn" hidden>← Quay lại kết quả</button><div class="questions">'+itemHtml+'</div><div class="single-nav"><button type="button" id="prev">Trước</button><button type="button" id="next">Sau</button></div><button type="button" class="submit-button all-submit" id="submitAll">Nộp bài</button><div class="result" id="result" hidden></div></div>'+
   '<div class="navigator" id="studentNavigator"><div class="nav-head"><h2>Điều hướng</h2><button type="button" class="nav-toggle-btn" id="toggleNavBtn" aria-expanded="true">Ẩn</button></div><div class="nav-list">'+items.map(function(_,i){return '<button type="button" class="nav-button" data-jump="'+i+'">'+(i+1)+'</button>';}).join('')+'</div><span class="muted" id="status">Đã làm 0/'+items.length+' câu</span><span class="nav-help" id="navHelp">Xanh: đã làm · Vàng: đã đánh dấu · Trắng: chưa làm</span><div class="review-legend" id="reviewLegend" hidden><span class="review-legend-row"><i class="review-legend-swatch" style="background:#16a34a"></i> Xanh: câu đúng</span><span class="review-legend-row"><i class="review-legend-swatch" style="background:#dc2626"></i> Đỏ: câu sai</span><span class="review-legend-row"><i class="review-legend-swatch" style="background:#d97706"></i> Vàng: chưa làm / tự luận chờ chấm</span></div></div></div>'+
   '<section class="student-result-screen" id="studentResultScreen" hidden><p class="result-kicker">ĐÃ HOÀN THÀNH</p><div class="student-score-wrap" id="studentScoreWrap"><svg class="student-score-ring" viewBox="0 0 220 220" aria-hidden="true"><defs><linearGradient id="studentScoreGradient" x1="100%" y1="50%" x2="0%" y2="50%"><stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#facc15"/><stop offset="100%" stop-color="#22c55e"/></linearGradient><linearGradient id="studentRainbowGradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff0000"/><stop offset="17%" stop-color="#ff7f00"/><stop offset="33%" stop-color="#ffff00"/><stop offset="50%" stop-color="#00ff00"/><stop offset="67%" stop-color="#0088ff"/><stop offset="83%" stop-color="#4b0082"/><stop offset="100%" stop-color="#9400d3"/></linearGradient></defs><circle class="student-score-track" cx="110" cy="110" r="96"></circle><circle class="student-score-arc" id="studentScoreArc" cx="110" cy="110" r="96"></circle></svg><h2 class="student-score" id="studentScore">0.00</h2></div><p class="student-score-caption" id="studentScoreCaption">/ '+max+' điểm</p><p class="student-result-message" id="studentResultMessage"></p><div class="student-result-stats" id="studentResultStats"></div><div class="student-result-charts"><article class="student-chart-card"><h3>Tỉ lệ điểm theo mức độ</h3><div class="student-pie-layout"><div class="student-pie" id="studentPie"><div class="student-pie-center" id="studentPieCenter"></div></div><div class="student-pie-legend" id="studentPieLegend"></div></div></article><article class="student-chart-card"><h3>Kết quả theo mức độ</h3><div class="student-column-chart" id="studentColumnChart"></div></article></div><section class="student-leaderboard-card" id="studentLeaderboard" hidden><h3>🏆 Bảng xếp hạng lớp</h3><p class="student-leaderboard-status" id="studentLeaderboardStatus"><span class="qc-loading-status"><span class="qc-spinner" aria-hidden="true"></span><span>Đang tải bảng xếp hạng...</span></span></p><div class="student-leaderboard-list" id="studentLeaderboardList"></div></section><p class="student-result-footnote" id="studentResultFootnote"></p><div class="student-result-actions"><button type="button" id="reviewAnswersBtn" class="primary" hidden>Xem lại bài</button><button type="button" id="retakeStudentBtn" hidden>Làm lại bài</button></div></section></main>'+
-  '<footer class="qc-footer"><div class="qc-footer-brand"><strong>QUIZ CRAFT</strong><span>Nền tảng tạo và làm bài tập trực tuyến</span></div><nav aria-label="Liên kết cuối trang"><a href="https://hovsu2009.github.io/quiz-craft/">Trang chủ</a><a href="https://hovsu2009.github.io/quiz-craft/terms.html">Điều khoản sử dụng</a><a href="https://hovsu2009.github.io/quiz-craft/guide.html">Hướng dẫn sử dụng</a><a href="https://hovsu2009.github.io/quiz-craft/about.html">Giới thiệu</a><a href="https://hovsu2009.github.io/quiz-craft/support.html">Ủng hộ nhà phát triển</a><a href="https://www.facebook.com/hovsu2009" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://x.com/hovsu2009" target="_blank" rel="noopener noreferrer">Twitter</a><a href="https://www.tiktok.com/@hovsu2009" target="_blank" rel="noopener noreferrer">TikTok</a></nav><small style="display:block;width:100%;line-height:1.65">© 2026 Quiz Craft · Bản quyền thuộc về Hồ Viết Sử (hovsu2009) · Xuất bản: 29/11/2026<br>Nghiêm cấm sao chép, đánh cắp mã nguồn dưới mọi hình thức; nếu phát hiện vi phạm vui lòng báo về <a href="mailto:hosu2k9@gmail.com">hosu2k9@gmail.com</a>. Chúc các bạn học sinh bình tĩnh, tự tin và đạt điểm thật cao! 🌟</small></footer>'+
+  '<footer class="qc-footer"><div class="qc-footer-brand"><strong>QUIZ CRAFT</strong><span>Nền tảng tạo và làm bài tập trực tuyến</span></div><nav aria-label="Liên kết cuối trang"><a href="https://hovsu2009.github.io/quiz-craft/">Trang chủ</a><a href="https://hovsu2009.github.io/quiz-craft/terms.html">Điều khoản sử dụng</a><a href="https://hovsu2009.github.io/quiz-craft/guide.html">Hướng dẫn sử dụng</a><a href="https://hovsu2009.github.io/quiz-craft/about.html">Giới thiệu</a><a href="https://hovsu2009.github.io/quiz-craft/support.html">Ủng hộ nhà phát triển</a><a href="https://github.com/hovsu2009/">Github</a><a href="https://www.facebook.com/hovsu2009" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://x.com/hovsu2009" target="_blank" rel="noopener noreferrer">Twitter</a><a href="https://www.tiktok.com/@hovsu2009" target="_blank" rel="noopener noreferrer">TikTok</a></nav><small style="display:block;width:100%;line-height:1.65">© 2026 Quiz Craft · Bản quyền thuộc về Hồ Viết Sử (hovsu2009) · Xuất bản: 29/11/2026<br>Nghiêm cấm sao chép, đánh cắp mã nguồn dưới mọi hình thức; nếu phát hiện vi phạm vui lòng báo về <a href="mailto:hosu2k9@gmail.com">hosu2k9@gmail.com</a>. Chúc các bạn học sinh bình tĩnh, tự tin và đạt điểm thật cao! 🌟</small></footer>'+
   '<div class="qc-student-exit-overlay" id="qcStudentExitConfirm" hidden><section class="qc-student-exit-card" role="dialog" aria-modal="true" aria-labelledby="qcStudentExitTitle"><p class="qc-student-exit-kicker">Quiz Craft · Bài thi</p><h2 id="qcStudentExitTitle">Thoát?</h2><p>Việc này sẽ ảnh hưởng đến bài thi của bạn. Bạn có chắc chắn muốn rời khỏi bài thi không?</p><div class="qc-student-exit-actions"><button id="qcStudentExitCancel" type="button">Hủy bỏ</button><button class="primary" id="qcStudentExitContinue" type="button" disabled>Tiếp tục (5)</button></div></section></div>'+
   '<script>'+ "\nfunction qcShowDialog(type,message,defaultValue){\n  return new Promise(function(resolve){\n    var old=document.getElementById('qcNativeDialog');if(old)old.remove();\n    var overlay=document.createElement('div');overlay.id='qcNativeDialog';\n    overlay.style.cssText='position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:18px;background:rgba(8,15,25,.62);backdrop-filter:blur(5px);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif';\n    var card=document.createElement('section');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.style.cssText='width:min(100%,430px);padding:24px;border:1px solid var(--line,#2c3549);border-radius:20px;background:var(--surface,#151a27);color:var(--ink,#f2f5fa);box-shadow:0 24px 70px rgba(0,0,0,.35)';\n    var heading=document.createElement('h2');heading.textContent=type==='confirm'?'Xác nhận':type==='prompt'?'Nhập thông tin':'Thông báo';heading.style.cssText='margin:0 0 10px;font:600 24px Georgia,serif';\n    var body=document.createElement('p');body.textContent=String(message==null?'':message);body.style.cssText='margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;color:inherit;line-height:1.6';\n    card.append(heading,body);\n    var field=null;if(type==='prompt'){field=document.createElement('input');field.type='text';field.value=defaultValue==null?'':String(defaultValue);field.style.cssText='display:block;width:100%;height:44px;margin:0 0 18px;padding:0 12px;border:1px solid var(--line,#475569);border-radius:11px;background:var(--paper,#0b0d14);color:inherit;font:inherit';card.append(field);}\n    var actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap';\n    function button(label,primary,value){var b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:42px;padding:0 18px;border:1px solid '+(primary?'transparent':'var(--line,#475569)')+';border-radius:11px;background:'+(primary?'var(--primary,#7dd3fc)':'transparent')+';color:'+(primary?'var(--surface,#07111c)':'inherit')+';font:700 13px inherit;cursor:pointer';b.addEventListener('click',function(){overlay.remove();resolve(value);});actions.append(b);return b;}\n    if(type==='confirm'){button('Hủy',false,false);button('Xác nhận',true,true);}\n    else if(type==='prompt'){button('Hủy',false,null);var ok=button('OK',true,field.value);ok.addEventListener('click',function(){});ok.onclick=function(){var value=field.value;overlay.remove();resolve(value);};}\n    else button('Đã hiểu',true,true);\n    card.append(actions);overlay.append(card);overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();resolve(type==='confirm'?false:null);}});\n    document.addEventListener('keydown',function onKey(e){if(!document.getElementById('qcNativeDialog')){document.removeEventListener('keydown',onKey);return;}if(e.key==='Escape'){overlay.remove();resolve(type==='confirm'?false:null);document.removeEventListener('keydown',onKey);}else if(e.key==='Enter'&&type!=='alert'){var primary=actions.lastElementChild;if(primary)primary.click();}});\n    document.body.append(overlay);if(field){field.focus();field.select();}else actions.lastElementChild.focus();\n  });\n}\nwindow.alert=function(message){qcShowDialog('alert',message);};\nwindow.confirm=function(message){return qcShowDialog('confirm',message);};\nwindow.prompt=function(message,value){return qcShowDialog('prompt',message,value);};\n" +'<\/script><script>window.QUIZ_CRAFT_CONFIG=Object.assign({},window.QUIZ_CRAFT_CONFIG||{},{googleClientId:'+JSON.stringify(GOOGLE_CLIENT_ID)+'});<\/script><script src="https://accounts.google.com/gsi/client" async defer><\/script><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"><\/script><script>'+(document.getElementById('qcSupabaseBridge')?.textContent||'')+'\n'+js+'\n'+studentExtras+'\n'+studentNavigationGuard+'<\/script>'+studentLangScript+'<script>var b=document.getElementById("qcIosBanner"),c=document.getElementById("qcIosStartCover");if(b)b.remove();if(c)c.remove();<\/script></body></html>';
 
@@ -14499,10 +14502,13 @@ function events(){
     const imgUrl=URL.createObjectURL(blob);
     try{
       const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=imgUrl;});
-      const W=520,pad=34,qrSize=400;
+      const W=540,pad=36,qrSize=360,boxPad=18;
       const canvas=document.createElement('canvas');
       const ctx=canvas.getContext('2d');
-      ctx.font='700 22px system-ui,-apple-system,sans-serif';
+      const roundRect=(x,y,w,h,r)=>{
+        ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+      };
+      ctx.font='800 24px system-ui,-apple-system,sans-serif';
       const words=String(examTitle||'Bài thi Quiz Craft').split(/\s+/),lines=[];
       let line='';
       for(const w of words){
@@ -14511,22 +14517,42 @@ function events(){
         else line=test;
       }
       if(line)lines.push(line);
-      const headerH=lines.length*30+36;
+      const headerH=lines.length*32+54;
+      const qrBoxSize=qrSize+boxPad*2;
       canvas.width=W;
-      canvas.height=headerH+qrSize+52;
-      ctx.fillStyle='#ffffff';
-      ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.fillStyle='#0f172a';
-      ctx.textAlign='center';
-      ctx.font='800 22px system-ui,-apple-system,sans-serif';
-      lines.forEach((ln,idx)=>ctx.fillText(ln,W/2,38+idx*30));
-      ctx.fillStyle='#0284c7';
+      canvas.height=headerH+qrBoxSize+66;
+
+      // Nền tối giống hệt thẻ QR trên web
+      const grad=ctx.createLinearGradient(0,0,W,canvas.height);
+      grad.addColorStop(0,'#0b1120');grad.addColorStop(1,'#131c31');
+      ctx.fillStyle=grad;ctx.fillRect(0,0,W,canvas.height);
+
+      // Viền khung bo góc bên trong
+      roundRect(14,14,W-28,canvas.height-28,24);
+      ctx.fillStyle='#111827';ctx.fill();
+      ctx.lineWidth=2;ctx.strokeStyle='#2c3a54';ctx.stroke();
+
+      // Tiêu đề đề thi màu trắng sáng
+      ctx.fillStyle='#f8fafc';ctx.textAlign='center';
+      ctx.font='800 24px system-ui,-apple-system,sans-serif';
+      lines.forEach((ln,idx)=>ctx.fillText(ln,W/2,54+idx*32));
+
+      // Dòng mã đề màu xanh nhạt
+      ctx.fillStyle='#7dd3fc';
       ctx.font='700 15px system-ui,-apple-system,sans-serif';
-      ctx.fillText('Mã đề QR: '+shortId+' · Quét bằng Camera / Zalo',W/2,38+lines.length*30+6);
-      ctx.drawImage(img,(W-qrSize)/2,headerH,qrSize,qrSize);
-      ctx.fillStyle='#64748b';
-      ctx.font='600 13px system-ui,-apple-system,sans-serif';
-      ctx.fillText('Quiz Craft — Học tập · Sáng tạo · Chinh phục',W/2,headerH+qrSize+28);
+      ctx.fillText('Mã đề: '+shortId+' · Quét bằng Camera hoặc Zalo',W/2,54+lines.length*32+8);
+
+      // Hộp trắng bo góc bọc mã QR ở giữa
+      const bx=(W-qrBoxSize)/2,by=headerH+12;
+      roundRect(bx,by,qrBoxSize,qrBoxSize,22);
+      ctx.fillStyle='#ffffff';ctx.fill();
+      ctx.drawImage(img,bx+boxPad,by+boxPad,qrSize,qrSize);
+
+      // Dòng thương hiệu dưới cùng
+      ctx.fillStyle='#94a3b8';
+      ctx.font='700 13.5px system-ui,-apple-system,sans-serif';
+      ctx.fillText('Quiz Craft — Học tập · Sáng tạo · Chinh phục',W/2,by+qrBoxSize+34);
+
       return await new Promise(res=>canvas.toBlob(res,'image/png'));
     }finally{URL.revokeObjectURL(imgUrl);}
   };
@@ -15692,12 +15718,13 @@ document.addEventListener('DOMContentLoaded',async()=>{
 <a href="guide.html" target="_blank" rel="noopener noreferrer">Hướng dẫn sử dụng</a>
 <a href="about.html" target="_blank" rel="noopener noreferrer">Giới thiệu</a>
 <a href="support.html" target="_blank" rel="noopener noreferrer">Ủng hộ nhà phát triển</a>
+<a href="https://github.com/hovsu2009/" target="_blank" rel="noopener noreferrer">Github</a>
 <a href="https://www.facebook.com/hovsu2009" rel="noopener noreferrer" target="_blank">Facebook</a>
 <a href="https://x.com/hovsu2009" rel="noopener noreferrer" target="_blank">Twitter</a>
 <a href="https://www.tiktok.com/@hovsu2009" rel="noopener noreferrer" target="_blank">TikTok</a>
 <a href="https://www.youtube.com/@hovsu2009" rel="noopener noreferrer" target="_blank">Youtube</a>
 </nav>
-<small style="display:block;width:100%;line-height:1.65">© 2026 Quiz Craft · Bản quyền thuộc về Hồ Viết Sử (hovsu2009) · Xuất bản: 29/11/2026<br>Nghiêm cấm sao chép, đánh cắp mã nguồn hoặc mạo danh dưới mọi hình thức; nếu phát hiện vi phạm vui lòng báo về <a href="mailto:hosu2k9@gmail.com" style="color:red">hosu2k9@gmail.com</a>. Chân thành cảm ơn quý thầy cô và các bạn đã tin dùng Quiz Craft, chúc mọi người soạn đề và giảng dạy thật hiệu quả! 🌟</small>
+<small style="display:block;width:100%;line-height:1.65">© 2026 Quiz Craft · Bản quyền thuộc về Hồ Viết Sử (hovsu2009) · Xuất bản: 29/11/2026<br>Nghiêm cấm sao chép, đánh cắp mã nguồn hoặc mạo danh dưới mọi hình thức; nếu phát hiện vi phạm vui lòng báo về <a href="mailto:hosu2k9@gmail.com" style="color:red">hosu2k9@gmail.com</a>. Chân thành cảm ơn quý thầy cô và các bạn đã tin dùng Quiz Craft, chúc mọi người soạn đề và giảng dạy thật hiệu quả! 🌟<p>Thông tin chi tiết: <a style="color:var(--primary,#60a5fa)" href="https://github.com/hovsu2009/quiz-craft" target="_blank" rel="noopener noreferrer">https://github.com/hovsu2009/quiz-craft</a></p></small>
 </footer>
 <style>
 .qc-footer{max-width:1180px;margin:30px auto 0;padding:22px 22px 30px;border-top:1px solid var(--line,#334155);display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;color:var(--muted,#94a3b8);font-size:12px}
