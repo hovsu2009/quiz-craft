@@ -634,14 +634,13 @@ function openExcelColumnPickerModal(matrix) {
   };
   ov.querySelector('#closeExPick').onclick = () => ov.remove();
   ov.onclick = e => { if (e.target === ov) ov.remove(); };
-  ov.querySelector('#exConfirmImportBtn').onclick = () => {
-    const { headers, items } = extractStudents();
-    if (!items.length) return toast('Không có học sinh hợp lệ.');
+  const commitImportItems = (headers, filteredItems) => {
+    if (!filteredItems.length) return toast('Không có học sinh nào thuộc lớp đã chọn.');
     if (ov.querySelector('#exImportMode').value === 'replace') { classRosters = {}; studentExtras = {}; extraColHeaders = []; }
     headers.forEach(h => { if (!extraColHeaders.includes(h)) extraColHeaders.push(h); });
     let added = 0;
     const dupMap = new Map();
-    items.forEach(({ name, classCode, extraVals }) => {
+    filteredItems.forEach(({ name, classCode, extraVals }) => {
       if (!classRosters[classCode]) classRosters[classCode] = [];
       const stt = classRosters[classCode].length + 1;
       const dobKey = Object.keys(extraVals || {}).find(k => /sinh|birth|dob/i.test(k));
@@ -663,6 +662,59 @@ function openExcelColumnPickerModal(matrix) {
     } else {
       toast(`Đã nhập ${added} học sinh${headers.length ? ' kèm ' + headers.length + ' cột bổ sung' : ''}!`);
     }
+  };
+
+  ov.querySelector('#exConfirmImportBtn').onclick = () => {
+    const { headers, items } = extractStudents();
+    if (!items.length) return toast('Không có học sinh hợp lệ.');
+    const foundClasses = [...new Set(items.map(x => x.classCode))].sort((a, b) => a.localeCompare(b, 'vi'));
+    if (foundClasses.length <= 1) {
+      commitImportItems(headers, items);
+      return;
+    }
+    const cModal = document.createElement('div'); cModal.className = 'modal'; cModal.style.zIndex = '280';
+    const picked = new Set(foundClasses);
+    cModal.innerHTML = `<div class="modal-card" style="max-width:460px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0">🏫 Chọn lớp muốn nhập từ Excel</h3>
+        <button class="btn" id="closeImpCls" style="min-height:32px;padding:0 10px">×</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:0">File Excel có <strong>${foundClasses.length} lớp</strong> (${items.length} HS). Chọn 1 lớp, nhiều lớp hoặc tất cả:</p>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button class="btn btn-compact" id="impClsAllBtn" type="button">☑️ Chọn tất cả</button>
+        <button class="btn btn-compact" id="impClsNoneBtn" type="button">⬜ Bỏ chọn hết</button>
+      </div>
+      <div id="impClsList" style="max-height:260px;overflow-y:auto;display:grid;gap:7px;margin-bottom:14px"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn" id="cancelImpClsBtn" type="button">Quay lại</button>
+        <button class="btn btn-primary" id="okImpClsBtn" type="button">Nhập lớp đã chọn</button>
+      </div>
+    </div>`;
+    document.body.append(cModal);
+    const listEl = cModal.querySelector('#impClsList'), okBtn = cModal.querySelector('#okImpClsBtn');
+    const renderClsOpts = () => {
+      listEl.replaceChildren();
+      const totalSel = items.filter(x => picked.has(x.classCode)).length;
+      okBtn.disabled = picked.size === 0;
+      okBtn.textContent = picked.size === foundClasses.length ? `Nhập tất cả (${totalSel} HS)` : `Nhập ${picked.size} lớp (${totalSel} HS)`;
+      foundClasses.forEach(c => {
+        const cnt = items.filter(x => x.classCode === c).length;
+        const lbl = document.createElement('label');
+        lbl.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid ' + (picked.has(c) ? 'var(--primary)' : 'var(--line)') + ';border-radius:10px;background:var(--paper);cursor:pointer';
+        const left = document.createElement('span'); left.style.cssText = 'display:flex;align-items:center;gap:8px';
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = picked.has(c); cb.style.accentColor = 'var(--primary)';
+        cb.onchange = () => { if (cb.checked) picked.add(c); else picked.delete(c); renderClsOpts(); };
+        left.append(cb, Object.assign(document.createElement('strong'), { textContent: c ? ('Lớp ' + c) : 'Chưa gắn lớp' }));
+        const pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = cnt + ' HS';
+        lbl.append(left, pill); listEl.append(lbl);
+      });
+    };
+    renderClsOpts();
+    cModal.querySelector('#impClsAllBtn').onclick = () => { foundClasses.forEach(c => picked.add(c)); renderClsOpts(); };
+    cModal.querySelector('#impClsNoneBtn').onclick = () => { picked.clear(); renderClsOpts(); };
+    cModal.querySelector('#closeImpCls').onclick = () => cModal.remove();
+    cModal.querySelector('#cancelImpClsBtn').onclick = () => cModal.remove();
+    okBtn.onclick = () => { cModal.remove(); commitImportItems(headers, items.filter(x => picked.has(x.classCode))); };
   };
 }
 
@@ -1348,7 +1400,115 @@ $('logoutBtn')?.addEventListener('click', async () => {
 $('themeToggle')?.addEventListener('change', e => { document.body.dataset.theme = e.target.value; });
 $('excelRosterInput')?.addEventListener('change', e => { handleExcelUpload(e.target.files?.[0]); e.target.value = ''; });
 $('manageRosterBtn')?.addEventListener('click', openRosterManagerModal);
-$('exportExcelBtn')?.addEventListener('click', exportMatrixToExcel);
+function openExportClassPickerModal() {
+  const { students } = buildMatrixData(true);
+  if (!students.length) return toast('Chưa có dữ liệu học sinh để xuất.');
+  const allClasses = [...new Set(students.map(s => s.classCode))].sort((a, b) => a.localeCompare(b, 'vi'));
+  if (allClasses.length <= 1) {
+    exportMatrixToExcel();
+    return;
+  }
+  document.getElementById('qcExportClsModal')?.remove();
+  const ov = document.createElement('div'); ov.id = 'qcExportClsModal'; ov.className = 'modal'; ov.style.zIndex = '270';
+  const curCls = normClass($('classFilter')?.value || '');
+  const picked = new Set(curCls && allClasses.includes(curCls) ? [curCls] : allClasses);
+
+  ov.innerHTML = `<div class="modal-card" style="max-width:460px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 style="margin:0">📤 Chọn lớp muốn xuất file Excel</h3>
+      <button class="btn" id="closeExpCls" style="min-height:32px;padding:0 10px">×</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:0">Chọn <strong>1 lớp</strong>, <strong>nhiều lớp</strong> hoặc <strong>tất cả các lớp</strong> để xuất ra file <code>.xls</code>:</p>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button class="btn btn-compact" id="expClsAllBtn" type="button">☑️ Chọn tất cả</button>
+      <button class="btn btn-compact" id="expClsNoneBtn" type="button">⬜ Bỏ chọn hết</button>
+    </div>
+    <div id="expClsList" style="max-height:260px;overflow-y:auto;display:grid;gap:7px;margin-bottom:14px"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" id="cancelExpClsBtn" type="button">Hủy</button>
+      <button class="btn btn-primary" id="confirmExpClsBtn" type="button">Xuất file Excel</button>
+    </div>
+  </div>`;
+  document.body.append(ov);
+
+  const listEl = ov.querySelector('#expClsList'), okBtn = ov.querySelector('#confirmExpClsBtn');
+  const renderList = () => {
+    listEl.replaceChildren();
+    const totalHs = students.filter(s => picked.has(s.classCode)).length;
+    okBtn.disabled = picked.size === 0;
+    okBtn.textContent = picked.size === allClasses.length ? `Xuất tất cả (${totalHs} HS)` : `Xuất ${picked.size} lớp (${totalHs} HS)`;
+    allClasses.forEach(c => {
+      const cnt = students.filter(s => s.classCode === c).length;
+      const lbl = document.createElement('label');
+      lbl.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid ' + (picked.has(c) ? 'var(--primary)' : 'var(--line)') + ';border-radius:10px;background:var(--paper);cursor:pointer';
+      const left = document.createElement('span'); left.style.cssText = 'display:flex;align-items:center;gap:8px';
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = picked.has(c); cb.style.accentColor = 'var(--primary)';
+      cb.onchange = () => { if (cb.checked) picked.add(c); else picked.delete(c); renderList(); };
+      left.append(cb, Object.assign(document.createElement('strong'), { textContent: c === 'CHƯA RÕ LỚP' ? 'Chưa rõ lớp' : ('Lớp ' + c) }));
+      const pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = cnt + ' HS';
+      lbl.append(left, pill); listEl.append(lbl);
+    });
+  };
+  renderList();
+  ov.querySelector('#expClsAllBtn').onclick = () => { allClasses.forEach(c => picked.add(c)); renderList(); };
+  ov.querySelector('#expClsNoneBtn').onclick = () => { picked.clear(); renderList(); };
+  ov.querySelector('#closeExpCls').onclick = () => ov.remove();
+  ov.querySelector('#cancelExpClsBtn').onclick = () => ov.remove();
+  okBtn.onclick = () => {
+    const prevGrade = $('gradeFilter')?.value || '';
+    const prevCls = $('classFilter')?.value || '';
+    if ($('gradeFilter')) $('gradeFilter').value = '';
+    if ($('classFilter')) $('classFilter').value = '';
+    const { examCols, students: allStus } = buildMatrixData(false);
+    const filteredStus = allStus.filter(s => picked.has(s.classCode));
+    if ($('gradeFilter')) $('gradeFilter').value = prevGrade;
+    if ($('classFilter')) $('classFilter').value = prevCls;
+
+    const metric = $('scoreMetricMode').value;
+    const headers = ['STT', 'Họ và tên', 'Lớp', ...extraColHeaders, ...examCols.map(c => c.title + (c.classCode ? ` (${c.classCode})` : '')), 'Số đề đã làm', 'Điểm TB chung', 'Ghi chú', 'Xếp hạng'];
+    const calcList = filteredStus.map((stu, idx) => {
+      let done = 0, assigned = 0, allAttSum = 0, allAttCount = 0;
+      const extraVals = extraColHeaders.map(h => (studentExtras[stu.key] && studentExtras[stu.key][h]) || '');
+      const examVals = examCols.map(col => {
+        const atts = stu.cells[col.key] || [];
+        const isAssigned = isExamAssignedToClass(col, stu.classCode) || atts.length > 0;
+        if (isAssigned) assigned++;
+        if (!atts.length) return isAssigned ? 'Chưa làm' : '—';
+        done++;
+        atts.forEach(a => { allAttSum += a.score; allAttCount++; });
+        const latest = atts[0].score, highest = Math.max(...atts.map(a => a.score)), avg = atts.reduce((s, a) => s + a.score, 0) / atts.length;
+        const val = metric === 'highest' ? highest : metric === 'average' ? avg : latest;
+        const detail = atts.slice().reverse().map((a, i) => `L${i + 1}: ${a.score.toFixed(2)}`).join(', ');
+        return `${val.toFixed(2)} (${detail})`;
+      });
+      const avgAll = allAttCount ? (allAttSum / allAttCount) : null;
+      return { stu, idx, done, assigned, extraVals, examVals, avgAll, rank: '' };
+    });
+    const sortedForRank = calcList.filter(x => x.avgAll !== null).slice().sort((a, b) => b.avgAll - a.avgAll);
+    sortedForRank.forEach((item, i) => {
+      item.rank = (i > 0 && Math.abs(item.avgAll - sortedForRank[i - 1].avgAll) < 0.0001) ? sortedForRank[i - 1].rank : (i + 1);
+    });
+    const rows = calcList.map(x => [x.idx + 1, x.stu.name, x.stu.classCode, ...x.extraVals, ...x.examVals, `${x.done}/${x.assigned}`, x.avgAll !== null ? x.avgAll.toFixed(2) : '', studentNotes[x.stu.key] || '', x.rank]);
+    const escXml = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const thHtml = headers.map(h => `<th style="background:#176b5a;color:#ffffff;font-weight:bold;border:1px solid #94a3b8;padding:8px">${escXml(h)}</th>`).join('');
+    const trHtml = rows.map(r => '<tr>' + r.map((cell, cIdx) => {
+      const isMissing = cell === 'Chưa làm';
+      const align = cIdx === 1 ? 'left' : 'center';
+      const color = isMissing ? 'color:#b91c1c;background:#fef2f2;' : '';
+      return `<td style="border:1px solid #cbd5e1;padding:6px 10px;text-align:${align};${color}">${escXml(cell)}</td>`;
+    }).join('') + '</tr>').join('');
+    const xlsDoc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org"><head><meta charset="utf-8"/></head><body><table><thead><tr>${thHtml}</tr></thead><tbody>${trHtml}</tbody></table></body></html>`;
+    const blob = new Blob(['\uFEFF' + xlsDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    const suffix = picked.size === 1 ? ('Lop_' + [...picked][0]) : (picked.size === allClasses.length ? 'Tat_Ca_Lop' : (picked.size + '_Lop'));
+    a.download = `Quiz_Craft_So_Diem_${suffix}.xls`;
+    a.click();
+    ov.remove();
+    toast(`Đã xuất file Excel (${filteredStus.length} học sinh)!`);
+  };
+}
+$('exportExcelBtn')?.addEventListener('click', openExportClassPickerModal);
 $('reloadDataBtn')?.addEventListener('click', fetchTeacherDashboard);
 $('gradeFilter')?.addEventListener('change', () => { rebuildClassFilter(); syncFullscreenClassSelect(); renderMatrixTable(); });
 ['classFilter', 'scoreMetricMode', 'statusFilter', 'sortOrderFilter'].forEach(id => $(id)?.addEventListener('change', renderMatrixTable));
@@ -1639,7 +1799,7 @@ $('fullscreenStudentSearch')?.addEventListener('input', e => {
   if ($('studentSearch')) $('studentSearch').value = e.target.value;
   renderMatrixTable();
 });
-$('fullscreenExportBtn')?.addEventListener('click', exportMatrixToExcel);
+$('fullscreenExportBtn')?.addEventListener('click', openExportClassPickerModal);
 $('classFilter')?.addEventListener('change', syncFullscreenClassSelect);
 $('toggleMatrixExpandBtn')?.addEventListener('click', () => {
   const p = $('matrixPanel'), b = $('toggleMatrixExpandBtn');
