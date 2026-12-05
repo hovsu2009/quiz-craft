@@ -57,16 +57,19 @@ Các dạng câu hỏi chính:
 3. Trả lời ngắn.
 4. Tự luận.
 
-## Technology Overview
+## Technology & Storage Architecture
 
 Các công nghệ và thành phần được sử dụng trong dự án gồm:
 
 - HTML, CSS và JavaScript.
-- IndexedDB và localStorage.
-- Supabase.
+- IndexedDB và localStorage (lưu trữ cục bộ trên thiết bị).
+- Google Drive API (`drive.file`): lưu trữ đề thi trực tiếp trên Google Drive cá nhân của người tạo đề, không phụ thuộc máy chủ trung gian và dễ dàng lấy lại đề từ máy khác.
+- Supabase: chỉ lưu thông tin danh tính người chơi, bảng xếp hạng và dữ liệu đồng bộ tạm thời (không lưu trữ nội dung đề gốc lâu dài).
 - Google Apps Script trong một số luồng tích hợp.
 - JSON.
 - Web Crypto API trong một số chức năng xử lý mật khẩu tệp bài tập.
+
+**Chính sách dọn dẹp tự động (30 ngày):** Các tài khoản khách, liên kết ngắn/mã QR và bảng xếp hạng trên máy chủ sẽ tự động xóa nếu 30 ngày liên tục không có người truy cập. Toàn bộ tệp đề gốc trên Google Drive cá nhân của người tạo vẫn an toàn nguyên vẹn và có thể xuất lại bất cứ lúc nào.
 
 Không phải toàn bộ mã nguồn backend, cấu hình triển khai và cơ sở dữ liệu đều được công khai.
 

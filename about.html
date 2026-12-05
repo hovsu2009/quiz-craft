@@ -112,44 +112,130 @@ a:hover{color:#b0f1d9}
 @media print{body{background:#fff;color:#111}.hero,.side,.content,.support-card,.qr-panel{background:#fff;color:#111;box-shadow:none}.hero p,.intro,.section p,.section li{color:#333}}
 </style>
 <style id="about-dark-cards-polish">
-/* Các thẻ nội dung dùng cùng bảng màu tối với giao diện Quiz Craft */
-.feature,.value{
+/* Nâng cấp chiều sâu, chuyển động quỹ đạo & hiệu ứng hover cho giao diện Quiz Craft */
+body{
+  background-size:140% 140%;
+  animation:aurora-shift 22s ease-in-out infinite alternate;
+}
+@keyframes aurora-shift{
+  0%{background-position:0% 0%}
+  100%{background-position:100% 100%}
+}
+
+/* Quỹ đạo xoay sống động quanh logo Q ở Hero */
+.orbit:before{
+  border-color:rgba(121,216,184,.28);
+  border-style:dashed;
+  animation:orbit-spin-cw 26s linear infinite;
+}
+.orbit:after{
+  border-color:rgba(230,185,92,.32);
+  animation:orbit-spin-ccw 18s linear infinite;
+}
+.orbit-core{
+  animation:core-float 5.5s ease-in-out infinite;
+  box-shadow:0 18px 40px rgba(29,122,103,.42),0 0 32px rgba(121,216,184,.18),inset 0 1px 0 rgba(255,255,255,.28);
+  transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s ease;
+}
+.hero:hover .orbit-core{
+  transform:rotate(0deg) scale(1.06);
+  box-shadow:0 24px 50px rgba(29,122,103,.55),0 0 46px rgba(121,216,184,.3),inset 0 1px 0 rgba(255,255,255,.35);
+}
+@keyframes orbit-spin-cw{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes orbit-spin-ccw{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
+@keyframes core-float{
+  0%,100%{transform:rotate(-6deg) translateY(0)}
+  50%{transform:rotate(-3deg) translateY(-7px)}
+}
+
+/* Thẻ nội dung với ánh sáng quét (shimmer) & độ nảy mượt */
+.feature,.value,.mini-card{
+  position:relative;
+  overflow:hidden;
   color:#e7f1ec;
-  background:linear-gradient(145deg,rgba(31,43,36,.98),rgba(25,35,30,.98));
+  background:linear-gradient(145deg,rgba(31,43,36,.98),rgba(24,33,28,.98));
   border:1px solid #394b40;
-  box-shadow:0 9px 24px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.035);
-  transition:transform .26s ease,border-color .26s ease,box-shadow .26s ease,background .26s ease;
-  animation:about-card-enter .55s ease;
+  box-shadow:0 10px 26px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.04);
+  transition:transform .32s cubic-bezier(.22,1,.36,1),border-color .3s ease,box-shadow .32s ease,background .3s ease;
+  animation:about-card-enter .6s cubic-bezier(.22,1,.36,1) both;
 }
-.feature strong,.value h3{color:#e5f3eb}
-.feature p,.value p{color:#b8c9c0}
+.feature:before,.value:before,.mini-card:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(115deg,transparent 20%,rgba(121,216,184,.11) 50%,transparent 80%);
+  transform:translateX(-120%);
+  transition:transform .65s cubic-bezier(.22,1,.36,1);
+  pointer-events:none;
+}
+.feature:hover:before,.value:hover:before,.mini-card:hover:before{
+  transform:translateX(120%);
+}
+.feature strong,.value h3,.mini-card strong{color:#eaf7f0}
+.feature p,.value p,.mini-card p{color:#b8c9c0}
 .feature-icon{
-  background:rgba(67,145,108,.20);
+  background:rgba(67,145,108,.22);
   color:#a8e8c8;
-  border:1px solid rgba(105,190,149,.13);
+  border:1px solid rgba(105,190,149,.18);
+  transition:transform .32s cubic-bezier(.22,1,.36,1),background .3s ease,box-shadow .3s ease;
 }
-.value .emoji{filter:drop-shadow(0 3px 7px rgba(0,0,0,.22))}
-.feature:hover,.value:hover{
-  transform:translateY(-4px);
-  border-color:#5b8068;
-  background:linear-gradient(145deg,rgba(36,53,43,.99),rgba(28,42,35,.99));
-  box-shadow:0 17px 35px rgba(0,0,0,.31),0 0 0 1px rgba(117,213,170,.07);
+.feature:hover .feature-icon{
+  transform:scale(1.1) rotate(-5deg);
+  background:rgba(82,175,130,.32);
+  box-shadow:0 6px 16px rgba(67,145,108,.25);
 }
-.feature:active,.value:active{transform:translateY(-1px) scale(.995)}
+.value .emoji{
+  display:inline-block;
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,.25));
+  transition:transform .32s cubic-bezier(.22,1,.36,1);
+}
+.value:hover .emoji{transform:scale(1.15) translateY(-2px)}
+.feature:hover,.value:hover,.mini-card:hover{
+  transform:translateY(-5px);
+  border-color:#649679;
+  background:linear-gradient(145deg,rgba(37,55,45,.99),rgba(28,42,35,.99));
+  box-shadow:0 20px 40px rgba(0,0,0,.35),0 0 24px rgba(121,216,184,.08),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.feature:active,.value:active,.mini-card:active{transform:translateY(-1px) scale(.99)}
+
+/* Hiệu ứng chỉ mục mục lục bên trái */
+.side a{position:relative;overflow:hidden}
+.side a:before{
+  content:"";
+  position:absolute;
+  left:0;top:22%;bottom:22%;
+  width:3px;border-radius:3px;
+  background:var(--primary);
+  opacity:0;transform:scaleY(.4);
+  transition:opacity .22s ease,transform .22s ease;
+}
+.side a:hover:before{opacity:1;transform:scaleY(1)}
+
+/* Nút liên hệ nổi khối nhẹ */
+.contact-link{
+  position:relative;
+  overflow:hidden;
+  transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .25s ease,background .25s ease,color .25s ease;
+}
+.contact-link:hover{
+  transform:translateY(-3px) scale(1.02);
+  box-shadow:0 14px 30px rgba(0,0,0,.34),0 0 18px rgba(121,216,184,.14);
+}
+
 @keyframes about-card-enter{
-  from{opacity:0;transform:translateY(9px)}
+  from{opacity:0;transform:translateY(14px)}
   to{opacity:1;transform:translateY(0)}
 }
-.feature:nth-child(2),.value:nth-child(2){animation-delay:.06s}
-.feature:nth-child(3),.value:nth-child(3){animation-delay:.12s}
-.feature:nth-child(4){animation-delay:.18s}
-.feature:nth-child(5){animation-delay:.24s}
-.feature:nth-child(6){animation-delay:.30s}
+.feature:nth-child(2),.value:nth-child(2),.mini-card:nth-child(2){animation-delay:.07s}
+.feature:nth-child(3),.value:nth-child(3){animation-delay:.14s}
+.feature:nth-child(4){animation-delay:.21s}
+.feature:nth-child(5){animation-delay:.28s}
+.feature:nth-child(6){animation-delay:.35s}
 @media(prefers-reduced-motion:reduce){
-  .feature,.value{animation:none!important;transition:none!important}
-  .feature:hover,.value:hover{transform:none}
+  body,.orbit:before,.orbit:after,.orbit-core,.feature,.value,.mini-card{animation:none!important;transition:none!important}
+  .feature:hover,.value:hover,.mini-card:hover,.contact-link:hover{transform:none}
 }
 </style>
-</head><body id="top"><header class="topbar"><div class="topbar-inner"><a class="brand" href="index.html" aria-label="Quiz Craft - Trang chủ"><span class="brand-mark">Q</span><span>Quiz Craft<small>Học tập · Sáng tạo · Chinh phục</small></span></a><nav class="nav" aria-label="Điều hướng"><a href="index.html">Trang chủ</a><a href="terms.html" >Điều khoản</a><a href="guide.html" >Hướng dẫn</a><a href="about.html" aria-current="page">Giới thiệu</a><a href="support.html" rel="noopener noreferrer">Ủng hộ</a></nav></div></header><main class="wrap"><section class="hero about-hero"><div><span class="eyebrow">Một không gian học tập sáng tạo</span><h1>Giới thiệu Quiz Craft</h1><p>Quiz Craft là nền tảng hỗ trợ tạo câu hỏi, xây dựng bài tập và tổ chức hoạt động làm bài trực tuyến. Mục tiêu là giúp việc chuẩn bị bài tập trở nên trực quan hơn, đồng thời giúp giáo viên theo dõi kết quả thuận tiện hơn.</p><div class="hero-meta"><span class="meta-chip">Tạo câu hỏi</span><span class="meta-chip">Tổ chức bài tập</span><span class="meta-chip">Phân tích kết quả</span></div></div><div class="orbit" aria-hidden="true"><div class="orbit-core">Q</div></div></section><div class="layout"><aside class="side"><div class="side-label">Khám phá</div><a href="#muc-tieu">Mục tiêu</a><a href="#tinh-nang">Tính năng chính</a><a href="#gia-tri">Giá trị cốt lõi</a><a href="#phat-trien">Định hướng phát triển</a><a href="#lien-he">Liên hệ</a></aside><article class="content"><p class="intro">Quiz Craft được xây dựng xoay quanh một ý tưởng đơn giản: giáo viên có thể tự tạo bộ câu hỏi và chia sẻ thành bài tập; học sinh có thể tập trung làm bài trên giao diện rõ ràng; kết quả được tổng hợp để hỗ trợ việc đánh giá và cải thiện nội dung học tập.</p><section class="section" id="muc-tieu"><h2><span class="num">01</span>Mục tiêu của Quiz Craft</h2><p>Giảm bớt thao tác rời rạc khi soạn câu hỏi và tổ chức bài kiểm tra. Thay vì chỉ là một nơi hiển thị câu hỏi, Quiz Craft hướng đến quy trình liền mạch từ khâu chuẩn bị nội dung, thiết lập cách làm bài, chia sẻ cho học sinh đến xem lại kết quả.</p></section><section class="section" id="tinh-nang"><h2><span class="num">02</span>Các tính năng chính</h2><div class="feature-list"><div class="feature"><span class="feature-icon">✍️</span><div><strong>Soạn câu hỏi linh hoạt</strong><p>Hỗ trợ trắc nghiệm, đúng/sai, trả lời ngắn và tự luận; thêm hình ảnh, âm thanh, video và giải thích.</p></div></div><div class="feature"><span class="feature-icon">🧩</span><div><strong>Nhập câu hỏi bằng JSON</strong><p>Nhập dữ liệu có sẵn hoặc dùng AI hỗ trợ chuyển tài liệu thành cấu trúc câu hỏi để kiểm tra và sử dụng.</p></div></div><div class="feature"><span class="feature-icon">📝</span><div><strong>Tùy chỉnh bài tập</strong><p>Thiết lập thời gian, thang điểm, mật khẩu, quyền truy cập, cách hiện đáp án và các tùy chọn làm bài.</p></div></div><div class="feature"><span class="feature-icon">📊</span><div><strong>Thống kê kết quả</strong><p>Tổng hợp điểm, so sánh lớp/đề, xem biểu đồ, xếp hạng và phân tích câu hỏi theo mức độ.</p></div></div><div class="feature"><span class="feature-icon">📦</span><div><strong>Xuất và chuyển dữ liệu</strong><p>Xuất bài tập thành tệp HTML hoặc xuất JSON để sao lưu và chuyển dự án.</p></div></div><div class="feature"><span class="feature-icon">🎨</span><div><strong>Tùy chỉnh giao diện</strong><p>Có các lựa chọn giao diện màu sắc để người dùng dễ quan sát và sử dụng.</p></div></div></div></section><section class="section" id="gia-tri"><h2><span class="num">03</span>Giá trị cốt lõi</h2><div class="value-grid"><div class="value"><div class="emoji">🎯</div><h3>Dễ sử dụng</h3><p>Ưu tiên bố cục rõ ràng và thao tác dễ hiểu trong quá trình tạo đề và làm bài.</p></div><div class="value"><div class="emoji">🛠️</div><h3>Linh hoạt</h3><p>Cho phép kết hợp nhiều kiểu câu hỏi, thiết lập và cách phát hành bài tập.</p></div><div class="value"><div class="emoji">📈</div><h3>Hữu ích</h3><p>Biến kết quả làm bài thành thông tin tham khảo để giáo viên xem xét và cải thiện bài học.</p></div></div></section><section class="section" id="phat-trien"><h2><span class="num">04</span>Định hướng phát triển</h2><p>Quiz Craft vẫn có thể được cập nhật và hoàn thiện theo thời gian. Một số cách bố trí, tính năng hoặc quy trình có thể thay đổi giữa các phiên bản. Phản hồi thực tế từ giáo viên và học sinh là cơ sở hữu ích để phát hiện lỗi, điều chỉnh trải nghiệm và lựa chọn tính năng cần ưu tiên.</p><div class="note">Quiz Craft là công cụ hỗ trợ học tập và đánh giá. Giáo viên vẫn nên kiểm tra nội dung, đáp án và kết quả trước khi sử dụng làm căn cứ đánh giá chính thức.</div></section><section class="section" id="lien-he"><h2><span class="num">05</span>Kết nối với Quiz Craft</h2><p>Nếu bạn phát hiện lỗi, có đề xuất cải thiện hoặc cần hỗ trợ khi sử dụng, hãy liên hệ qua các kênh dưới đây.</p><div class="contact-row"><a class="contact-link" href="mailto:hosu2k9@gmail.com">✉️ Email hỗ trợ</a><a class="contact-link" href="https://www.facebook.com/hovsu2009" target="_blank" rel="noopener noreferrer">Facebook ↗</a><a class="contact-link" href="https://x.com/hovsu2009" target="_blank" rel="noopener noreferrer">X / Twitter ↗</a><a class="contact-link" href="https://www.tiktok.com/@hovsu2009" target="_blank" rel="noopener noreferrer">TikTok ↗</a></div></section></article></div></main><footer class="footer"><span>© 2026 Quiz Craft · Nền tảng tạo và làm bài tập trực tuyến</span><span class="footer-links"><a href="index.html">Trang chủ</a><a href="terms.html">Điều khoản</a><a href="guide.html">Hướng dẫn</a><a href="about.html">Giới thiệu</a><a href="support.html" rel="noopener noreferrer">Ủng hộ</a><a href="mailto:hosu2k9@gmail.com">Liên hệ</a></span></footer><a class="toplink" href="#top" aria-label="Lên đầu trang">↑</a><script>
+</head><body id="top"><header class="topbar"><div class="topbar-inner"><a class="brand" href="index.html" aria-label="Quiz Craft - Trang chủ"><span class="brand-mark">Q</span><span>Quiz Craft<small>Học tập · Sáng tạo · Chinh phục</small></span></a><nav class="nav" aria-label="Điều hướng"><a href="index.html">Trang chủ</a><a href="terms.html" >Điều khoản</a><a href="guide.html" >Hướng dẫn</a><a href="about.html" aria-current="page">Giới thiệu</a><a href="support.html" rel="noopener noreferrer">Ủng hộ</a></nav></div></header><main class="wrap"><section class="hero about-hero"><div><span class="eyebrow">Một không gian học tập sáng tạo</span><h1>Giới thiệu Quiz Craft</h1><p>Quiz Craft là nền tảng hỗ trợ tạo câu hỏi, xây dựng bài tập và tổ chức hoạt động làm bài trực tuyến. Mục tiêu là giúp việc chuẩn bị bài tập trở nên trực quan hơn, đồng thời giúp giáo viên theo dõi kết quả thuận tiện hơn.</p><div class="hero-meta"><span class="meta-chip">Tạo câu hỏi</span><span class="meta-chip">Tổ chức bài tập</span><span class="meta-chip">Phân tích kết quả</span></div></div><div class="orbit" aria-hidden="true"><div class="orbit-core">Q</div></div></section><div class="layout"><aside class="side"><div class="side-label">Khám phá</div><a href="#muc-tieu">Mục tiêu</a><a href="#tinh-nang">Tính năng chính</a><a href="#luu-tru">Cơ chế lưu trữ</a><a href="#gia-tri">Giá trị cốt lõi</a><a href="#phat-trien">Định hướng phát triển</a><a href="#lien-he">Liên hệ</a></aside><article class="content"><p class="intro">Quiz Craft được xây dựng xoay quanh một ý tưởng đơn giản: giáo viên có thể tự tạo bộ câu hỏi và chia sẻ thành bài tập; học sinh có thể tập trung làm bài trên giao diện rõ ràng; kết quả được tổng hợp để hỗ trợ việc đánh giá và cải thiện nội dung học tập.</p><section class="section" id="muc-tieu"><h2><span class="num">01</span>Mục tiêu của Quiz Craft</h2><p>Giảm bớt thao tác rời rạc khi soạn câu hỏi và tổ chức bài kiểm tra. Thay vì chỉ là một nơi hiển thị câu hỏi, Quiz Craft hướng đến quy trình liền mạch từ khâu chuẩn bị nội dung, thiết lập cách làm bài, chia sẻ cho học sinh đến xem lại kết quả.</p></section><section class="section" id="tinh-nang"><h2><span class="num">02</span>Các tính năng chính</h2><div class="feature-list"><div class="feature"><span class="feature-icon">✍️</span><div><strong>Soạn câu hỏi linh hoạt</strong><p>Hỗ trợ trắc nghiệm, đúng/sai, trả lời ngắn và tự luận; thêm hình ảnh, âm thanh, video và giải thích.</p></div></div><div class="feature"><span class="feature-icon">🧩</span><div><strong>Nhập câu hỏi bằng JSON</strong><p>Nhập dữ liệu có sẵn hoặc dùng AI hỗ trợ chuyển tài liệu thành cấu trúc câu hỏi để kiểm tra và sử dụng.</p></div></div><div class="feature"><span class="feature-icon">📝</span><div><strong>Tùy chỉnh bài tập</strong><p>Thiết lập thời gian, thang điểm, mật khẩu, quyền truy cập, cách hiện đáp án và các tùy chọn làm bài.</p></div></div><div class="feature"><span class="feature-icon">📊</span><div><strong>Thống kê kết quả</strong><p>Tổng hợp điểm, so sánh lớp/đề, xem biểu đồ, xếp hạng và phân tích câu hỏi theo mức độ.</p></div></div><div class="feature"><span class="feature-icon">📦</span><div><strong>Đồng bộ Drive &amp; Xuất dữ liệu</strong><p>Lưu đề trực tiếp lên Google Drive cá nhân để lấy đề từ mọi thiết bị, tạo mã QR/liên kết ngắn hoặc xuất tệp HTML, JSON.</p></div></div><div class="feature"><span class="feature-icon">🎨</span><div><strong>Tùy chỉnh giao diện</strong><p>Có các lựa chọn giao diện màu sắc để người dùng dễ quan sát và sử dụng.</p></div></div></div></section><section class="section" id="luu-tru"><h2><span class="num">03</span>Cơ chế lưu trữ thông minh &amp; Riêng tư</h2><p>Quiz Craft không sử dụng máy chủ trung gian để giữ nội dung bài tập gốc của bạn. Mọi dữ liệu được phân tách rõ ràng để đảm bảo quyền sở hữu tuyệt đối cho người tạo đề:</p><div class="grid2"><div class="mini-card"><strong>☁️ Đề thi nằm trọn trên Google Drive của bạn</strong><p>Toàn bộ câu hỏi, hình ảnh và tệp đề được lưu thẳng vào Google Drive cá nhân của người soạn. Bạn có thể chuyển sang máy tính hay điện thoại khác mà vẫn lấy lại đề để soạn tiếp hoặc giao bài bất cứ lúc nào.</p></div><div class="mini-card"><strong>🏆 Máy chủ siêu nhẹ cho Bảng xếp hạng</strong><p>Hệ thống Supabase chỉ đóng vai trò lưu tên thí sinh và cập nhật điểm số bảng xếp hạng trực tuyến, hoàn toàn không lưu giữ hay can thiệp vào nội dung đề gốc của bạn.</p></div></div><div class="note"><strong>Chính sách tự động dọn dẹp sau 30 ngày:</strong> Để tiết kiệm tài nguyên hệ thống, các tài khoản, bảng xếp hạng và liên kết phòng thi nếu <strong>30 ngày liên tục không có ai vào</strong> sẽ tự động được dọn dẹp. Trong khi đó, <strong>toàn bộ file đề trên Google Drive cá nhân của bạn vẫn an toàn nguyên vẹn</strong> — khi cần thi lại chỉ việc mở và xuất lại đề là xong!</div></section><section class="section" id="gia-tri"><h2><span class="num">04</span>Giá trị cốt lõi</h2><div class="value-grid"><div class="value"><div class="emoji">🎯</div><h3>Dễ sử dụng</h3><p>Ưu tiên bố cục rõ ràng và thao tác dễ hiểu trong quá trình tạo đề và làm bài.</p></div><div class="value"><div class="emoji">🛠️</div><h3>Linh hoạt</h3><p>Cho phép kết hợp nhiều kiểu câu hỏi, thiết lập và cách phát hành bài tập.</p></div><div class="value"><div class="emoji">📈</div><h3>Hữu ích</h3><p>Biến kết quả làm bài thành thông tin tham khảo để giáo viên xem xét và cải thiện bài học.</p></div></div></section><section class="section" id="phat-trien"><h2><span class="num">05</span>Định hướng phát triển</h2><p>Quiz Craft vẫn có thể được cập nhật và hoàn thiện theo thời gian. Một số cách bố trí, tính năng hoặc quy trình có thể thay đổi giữa các phiên bản. Phản hồi thực tế từ giáo viên và học sinh là cơ sở hữu ích để phát hiện lỗi, điều chỉnh trải nghiệm và lựa chọn tính năng cần ưu tiên.</p><div class="note">Quiz Craft là công cụ hỗ trợ học tập và đánh giá. Giáo viên vẫn nên kiểm tra nội dung, đáp án và kết quả trước khi sử dụng làm căn cứ đánh giá chính thức.</div></section><section class="section" id="lien-he"><h2><span class="num">06</span>Kết nối với Quiz Craft</h2><p>Nếu bạn phát hiện lỗi, có đề xuất cải thiện hoặc cần hỗ trợ khi sử dụng, hãy liên hệ qua các kênh dưới đây.</p><div class="contact-row"><a class="contact-link" href="mailto:hosu2k9@gmail.com">✉️ Email hỗ trợ</a><a class="contact-link" href="https://www.facebook.com/hovsu2009" target="_blank" rel="noopener noreferrer">Facebook ↗</a><a class="contact-link" href="https://x.com/hovsu2009" target="_blank" rel="noopener noreferrer">X / Twitter ↗</a><a class="contact-link" href="https://www.tiktok.com/@hovsu2009" target="_blank" rel="noopener noreferrer">TikTok ↗</a></div></section></article></div></main><footer class="footer"><span>© 2026 Quiz Craft · Nền tảng tạo và làm bài tập trực tuyến</span><span class="footer-links"><a href="index.html">Trang chủ</a><a href="terms.html">Điều khoản</a><a href="guide.html">Hướng dẫn</a><a href="about.html">Giới thiệu</a><a href="support.html" rel="noopener noreferrer">Ủng hộ</a><a href="mailto:hosu2k9@gmail.com">Liên hệ</a></span></footer><a class="toplink" href="#top" aria-label="Lên đầu trang">↑</a><script>
 (()=>{const b=document.querySelector('.toplink');if(!b)return;const update=()=>b.classList.toggle('show',window.scrollY>420);window.addEventListener('scroll',update,{passive:true});update();})();
 </script></body></html>

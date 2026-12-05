@@ -71,16 +71,18 @@ Xem hướng dẫn chi tiết tại: [Hướng dẫn sử dụng](<https://hovsu
 
 ---
 
-## 🔧 Công nghệ
+## ☁️ Cơ chế lưu trữ & Công nghệ
 
-Các thành phần được sử dụng trong dự án gồm:
+### Lưu trữ thông minh — Toàn quyền sở hữu đề thi
+- **Đề thi nằm trọn trên Google Drive của bạn:** Quiz Craft không lưu nội dung bài tập gốc lên máy chủ trung gian. Mọi bộ đề đều được lưu thẳng vào **Google Drive cá nhân** của người tạo, giúp bạn dễ dàng chuyển đổi máy tính, điện thoại mà vẫn lấy lại đề để soạn tiếp hoặc giao bài bất cứ lúc nào.
+- **Máy chủ gọn nhẹ:** Supabase chỉ đóng vai trò ghi nhận tên người chơi và cập nhật **bảng xếp hạng trực tuyến**, hoàn toàn không giữ quyền kiểm soát nội dung bài tập của bạn.
+- **Tự động dọn dẹp sau 30 ngày:** Nếu một phòng thi, bảng xếp hạng hoặc tài khoản bỏ trống quá **30 ngày không có ai truy cập**, hệ thống sẽ tự động dọn dẹp dữ liệu trên máy chủ cho gọn nhẹ. **File đề gốc trên Google Drive của bạn vẫn còn nguyên vẹn** — khi cần thi lại chỉ việc mở và xuất lại đề là xong!
 
+### Thành phần kỹ thuật
 - HTML, CSS và JavaScript.
-- IndexedDB và localStorage.
-- Supabase.
-- Google Apps Script trong một số luồng tích hợp.
-- JSON.
-- Web Crypto API trong một số chức năng xử lý mật khẩu tệp bài tập.
+- IndexedDB, localStorage và Google Drive API (`drive.file`).
+- Supabase và Google Apps Script.
+- JSON và Web Crypto API.
 
 Một số thành phần backend và cấu hình triển khai không được công khai trong Repository. Vì vậy, không phải mọi chi tiết về máy chủ và bảo mật đều có thể được xác minh từ mã nguồn công khai.
 

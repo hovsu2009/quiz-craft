@@ -111,6 +111,68 @@ a:hover{color:#b0f1d9}
 @media(prefers-reduced-motion:reduce){.hero,.side,.content,.support-card,.mini-card,.step,.faq details,.qr-panel,.support-cta,.contact-link,.qr-button{transition:none!important}.hero:hover,.support-card:hover,.mini-card:hover,.step:hover,.faq details:hover,.qr-panel:hover{transform:none}}
 @media print{body{background:#fff;color:#111}.hero,.side,.content,.support-card,.qr-panel{background:#fff;color:#111;box-shadow:none}.hero p,.intro,.section p,.section li{color:#333}}
 </style>
+<style id="guide-polish-anim">
+/* Hiệu ứng nền Aurora & chuyển động thẻ đồng bộ với Quiz Craft */
+body{
+  background-size:140% 140%;
+  animation:aurora-shift 22s ease-in-out infinite alternate;
+}
+@keyframes aurora-shift{
+  0%{background-position:0% 0%}
+  100%{background-position:100% 100%}
+}
+.mini-card,.step,.faq details{
+  position:relative;
+  overflow:hidden;
+  transition:transform .32s cubic-bezier(.22,1,.36,1),border-color .3s ease,box-shadow .32s ease,background .3s ease;
+  animation:guide-card-enter .55s cubic-bezier(.22,1,.36,1) both;
+}
+.mini-card:before,.step:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(115deg,transparent 20%,rgba(121,216,184,.11) 50%,transparent 80%);
+  transform:translateX(-120%);
+  transition:transform .65s cubic-bezier(.22,1,.36,1);
+  pointer-events:none;
+}
+.mini-card:hover:before,.step:hover:before{transform:translateX(120%)}
+.mini-card:hover,.step:hover,.faq details:hover{
+  transform:translateY(-4px);
+  border-color:#649679;
+  box-shadow:0 18px 36px rgba(0,0,0,.32),0 0 22px rgba(121,216,184,.08),inset 0 1px 0 rgba(255,255,255,.06);
+}
+.step-no{
+  transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s ease;
+}
+.step:hover .step-no{
+  transform:scale(1.08) rotate(-4deg);
+  box-shadow:0 6px 16px rgba(29,122,103,.45);
+}
+.faq details[open]{
+  border-color:#588c70;
+  background:linear-gradient(145deg,#24322b,#1c2621);
+}
+.side a{position:relative;overflow:hidden}
+.side a:before{
+  content:"";
+  position:absolute;
+  left:0;top:22%;bottom:22%;
+  width:3px;border-radius:3px;
+  background:var(--primary);
+  opacity:0;transform:scaleY(.4);
+  transition:opacity .22s ease,transform .22s ease;
+}
+.side a:hover:before{opacity:1;transform:scaleY(1)}
+@keyframes guide-card-enter{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  body,.mini-card,.step,.faq details{animation:none!important;transition:none!important}
+  .mini-card:hover,.step:hover,.faq details:hover{transform:none}
+}
+</style>
 </head><body id="top"><header class="topbar"><div class="topbar-inner"><a class="brand" href="index.html" aria-label="Quiz Craft - Trang chủ"><span class="brand-mark">Q</span><span>Quiz Craft<small>Học tập · Sáng tạo · Chinh phục</small></span></a><nav class="nav" aria-label="Điều hướng"><a href="index.html">Trang chủ</a><a href="terms.html" >Điều khoản</a><a href="guide.html" aria-current="page">Hướng dẫn</a><a href="about.html" >Giới thiệu</a><a href="support.html" rel="noopener noreferrer">Ủng hộ</a></nav></div></header><main class="wrap"><section class="hero"><span class="eyebrow">Bắt đầu thật dễ dàng</span><h1>Hướng dẫn sử dụng</h1><p>Từ lúc tạo câu hỏi, thiết lập bài tập đến khi học sinh nộp bài và giáo viên xem thống kê — tất cả trong một quy trình.</p><div class="hero-meta"><span class="meta-chip">Dành cho giáo viên</span><span class="meta-chip">Dành cho học sinh</span><span class="meta-chip">Cập nhật: 24/11/2026</span></div></section><div class="layout"><aside class="side"><div class="side-label">Mục lục</div><a href="#bat-dau">Bắt đầu với Quiz Craft</a><a href="#giao-vien">Dành cho giáo viên: tạo bộ câu hỏi</a><a href="#nhap-cau-hoi">Thêm câu hỏi</a><a href="#nhap-json">Nhập đề bằng AI hoặc JSON</a><a href="#thiet-lap">Thiết lập bài tập trước khi xuất</a><a href="#thong-ke">Xem thống kê và kết quả</a><a href="#hoc-sinh">Dành cho học sinh: làm bài</a><a href="#nhieu-de">Khi một tệp có nhiều đề</a><a href="#du-lieu">Lưu, sao lưu và chuyển dự án</a><a href="#loi-thuong-gap">Một số vấn đề thường gặp</a></aside><article class="content"><p class="intro">Bạn có thể đọc theo thứ tự hoặc chọn nhanh phần mình cần ở mục lục. Tên một số nút có thể thay đổi nhẹ theo phiên bản website.</p>
 <section class="section" id="bat-dau"><h2><span class="num">01</span>Bắt đầu với Quiz Craft</h2><p>Quiz Craft hỗ trợ soạn câu hỏi, tạo bài tập trực tuyến hoặc tệp HTML cho học sinh, theo dõi kết quả và phân tích câu hỏi. Giao diện có thể thay đổi theo phiên bản, nhưng quy trình cơ bản vẫn gồm tạo đề → thiết lập → xuất/chia sẻ → làm bài → xem kết quả.</p><div class="grid2"><div class="mini-card"><strong>Giáo viên / người tạo đề</strong><p>Soạn câu hỏi, đặt đáp án và thang điểm, cấu hình bài tập, xuất tệp hoặc chia sẻ bài trực tuyến.</p></div><div class="mini-card"><strong>Học sinh / người làm bài</strong><p>Mở bài tập được giao, nhập thông tin cần thiết, trả lời câu hỏi và nộp bài.</p></div></div></section>
 <section class="section" id="giao-vien"><h2><span class="num">02</span>Dành cho giáo viên: tạo bộ câu hỏi</h2><div class="step"><span class="step-no">1</span><div><h3>Tạo dự án</h3><p>Mở Quiz Craft và bắt đầu từ bộ soạn câu hỏi. Có thể tạo dự án mới để tách riêng từng môn, chủ đề hoặc lớp học. Đặt tên dự án dễ nhận biết để quản lý thuận tiện.</p></div></div><div class="step"><span class="step-no">2</span><div><h3>Soạn nội dung</h3><p>Chọn <b>Viết thủ công</b> để tự nhập câu hỏi, hoặc chuyển sang chế độ nhập JSON khi đã có dữ liệu chuẩn bị sẵn.</p></div></div><div class="step"><span class="step-no">3</span><div><h3>Kiểm tra trước khi phát hành</h3><p>Dùng chức năng xem trước/làm thử để rà soát nội dung, đáp án, hình ảnh, âm thanh, video và cách hiển thị trên màn hình nhỏ.</p></div></div></section>
@@ -120,8 +182,8 @@ a:hover{color:#b0f1d9}
 <section class="section" id="thong-ke"><h2><span class="num">06</span>Xem thống kê và kết quả</h2><p>Khu vực giáo viên có thể hiển thị dữ liệu bài làm theo đề hoặc theo lớp, tùy dữ liệu đã được gửi lên hệ thống. Các công cụ hỗ trợ gồm:</p><ul><li>Lọc, sắp xếp kết quả theo thời gian nộp, số học sinh hoặc điểm số.</li><li>So sánh các lớp hoặc các đề; xem bảng, biểu đồ cột, biểu đồ đường, biểu đồ tròn hoặc xếp hạng.</li><li>Phân tích số lượng câu hỏi theo mức độ và kiểu câu hỏi.</li><li>Xem báo cáo của từng đề và kết quả riêng của học sinh.</li></ul><p>Câu tự luận có thể cần giáo viên chấm thủ công. Hãy rà soát các bài cần chấm trước khi chốt kết quả.</p></section>
 <section class="section" id="hoc-sinh"><h2><span class="num">07</span>Dành cho học sinh: làm bài</h2><div class="step"><span class="step-no">1</span><div><h3>Mở bài tập</h3><p>Mở tệp HTML hoặc đường dẫn do giáo viên gửi. Nếu đề có mật khẩu hoặc yêu cầu thông tin người làm bài, hãy nhập đúng theo hướng dẫn.</p></div></div><div class="step"><span class="step-no">2</span><div><h3>Đọc kỹ và trả lời</h3><p>Chọn đáp án hoặc nhập nội dung theo kiểu câu hỏi. Sử dụng nút chuyển câu hoặc danh sách câu hỏi để di chuyển. Chú ý đồng hồ đếm ngược nếu đề có giới hạn thời gian.</p></div></div><div class="step"><span class="step-no">3</span><div><h3>Nộp bài</h3><p>Kiểm tra các câu chưa trả lời rồi nhấn nút nộp bài. Sau khi nộp, kết quả và đáp án hiển thị theo thiết lập của giáo viên.</p></div></div><div class="note">Tiến độ làm bài có thể được lưu tự động trên thiết bị. Không nên xóa dữ liệu trình duyệt hoặc đổi thiết bị giữa chừng khi chưa nộp bài.</div></section>
 <section class="section" id="nhieu-de"><h2><span class="num">08</span>Khi một tệp có nhiều đề</h2><p>Nếu giáo viên xuất nhiều đề chung trong một tệp, học sinh có thể thấy khu vực chọn đề. Sau khi hoàn thành một đề, có thể chọn làm đề khác nếu còn đề được phát hành trong cùng tệp. Những đề đã hoàn thành được đánh dấu để dễ nhận biết; tính năng này không xuất hiện nếu tệp chỉ có một đề.</p><p>Hãy làm theo thứ tự và quy định mà giáo viên giao. Việc một đề đã hoàn thành không đồng nghĩa đề đó được phép làm lại; quyền làm lại vẫn phụ thuộc thiết lập của giáo viên.</p></section>
-<section class="section" id="du-lieu"><h2><span class="num">09</span>Lưu, sao lưu và chuyển dự án</h2><ul><li><b>Lưu dự án:</b> dữ liệu soạn thảo có thể được ghi nhớ trên thiết bị/trình duyệt; hãy thường xuyên xuất bản sao dự án để tránh mất dữ liệu.</li><li><b>Xuất tệp học sinh:</b> tạo tệp HTML để gửi cho học sinh hoặc đưa lên nơi lưu trữ website.</li><li><b>Xuất JSON:</b> dùng khi muốn chuyển bộ câu hỏi/dự án sang một dự án hoặc bản Quiz Craft khác có hỗ trợ định dạng tương ứng.</li><li><b>Dữ liệu trực tuyến:</b> các tính năng đồng bộ và thống kê cần kết nối mạng; hãy kiểm tra trạng thái kết nối khi dữ liệu chưa xuất hiện.</li></ul><div class="note warn">Không coi dữ liệu đang lưu trên một trình duyệt là bản sao lưu duy nhất. Hãy giữ thêm tệp JSON hoặc bản sao an toàn ở nơi phù hợp.</div></section>
-<section class="section faq" id="loi-thuong-gap"><h2><span class="num">10</span>Một số vấn đề thường gặp</h2><details><summary>Không thấy đề hoặc kết quả vừa tạo?</summary><p>Kiểm tra kết nối mạng, tải lại trang và xác nhận bạn đang đăng nhập đúng tài khoản giáo viên. Với dữ liệu vừa làm trên tệp HTML, hãy kiểm tra xem đề có bật chức năng gửi kết quả trực tuyến hay không.</p></details><details><summary>Hình ảnh, âm thanh hoặc video không hiển thị?</summary><p>Kiểm tra định dạng và dung lượng tệp, thử mở lại tệp gốc, sau đó xuất lại bài tập. Một số đường dẫn media bên ngoài có thể bị giới hạn bởi quyền truy cập hoặc kết nối mạng.</p></details><details><summary>Học sinh không thể làm lại bài?</summary><p>Giáo viên cần kiểm tra tùy chọn cho phép làm lại bài và các giới hạn khác của đề.</p></details><details><summary>Đáp án không hiện sau khi làm xong?</summary><p>Kiểm tra mục “Thời điểm hiện đáp án”. Nếu đang chọn “Không hiện đáp án”, hệ thống sẽ không hiển thị đáp án cho người làm bài.</p></details><details><summary>Cần hỗ trợ thêm?</summary><p>Gửi mô tả lỗi và ảnh chụp màn hình (nếu có) tới <a href="mailto:hosu2k9@gmail.com">hosu2k9@gmail.com</a>. Không gửi mật khẩu hoặc mã OTP.</p></details></section>
+<section class="section" id="du-lieu"><h2><span class="num">09</span>Lưu trữ Google Drive, sao lưu và chuyển máy</h2><p>Quiz Craft không dùng máy chủ trung gian để giữ nội dung bài tập của bạn. Toàn bộ đề thi được lưu thẳng vào <b>Google Drive cá nhân</b> của người tạo, giúp bạn đổi sang máy tính hay điện thoại khác vẫn dễ dàng lấy lại đề để soạn tiếp hoặc giao bài bất cứ lúc nào:</p><ul><li><b>Đồng bộ Google Drive cá nhân:</b> kết nối Google Drive trong mục <b>☁️ Đồng bộ từ đám mây</b> để tự động lưu <i>Bản đang làm</i> và tạo các mốc <i>Bản Backup</i> độc lập ngay trong thư mục <code>Quiz Craft</code> trên Drive của bạn.</li><li><b>Vai trò của máy chủ (Supabase):</b> chỉ lưu tên người chơi, bảng xếp hạng trực tuyến và mã liên kết ngắn/QR, hoàn toàn không lưu giữ hay can thiệp vào nội dung đề gốc của bạn.</li><li><b>Xuất tệp HTML &amp; JSON:</b> xuất tệp HTML độc lập để học sinh làm bài, hoặc xuất tệp JSON để sao lưu thủ công và chia sẻ bộ câu hỏi sang dự án khác.</li></ul><div class="note"><strong>Chính sách tự động dọn dẹp sau 30 ngày:</strong> Để tiết kiệm tài nguyên máy chủ, các tài khoản, bảng xếp hạng và liên kết phòng thi nếu <strong>30 ngày liên tục không có ai vào</strong> sẽ tự động được dọn dẹp. Trong khi đó, <strong>toàn bộ đề thi trên Google Drive của bạn vẫn an toàn nguyên vẹn</strong> — khi muốn tổ chức thi lại chỉ việc mở và xuất lại đề là xong!</div></section>
+<section class="section faq" id="loi-thuong-gap"><h2><span class="num">10</span>Một số vấn đề thường gặp</h2><details><summary>Đổi sang máy tính khác thì lấy lại đề cũ như thế nào?</summary><p>Bạn chỉ cần đăng nhập trên máy mới và bấm nút <b>☁️ Đồng bộ từ đám mây</b> (kết nối lại đúng tài khoản Google Drive đã lưu đề) để tải toàn bộ bộ câu hỏi và các bản sao lưu về máy ngay lập tức.</p></details><details><summary>Liên kết phòng thi hoặc bảng xếp hạng bị xóa sau 30 ngày có mất đề không?</summary><p><b>Không hề mất đề.</b> Việc dọn dẹp sau 30 ngày không có người truy cập chỉ xóa tài khoản tạm, liên kết và bảng xếp hạng trên máy chủ cho gọn nhẹ. File đề gốc vẫn nằm nguyên trên <b>Google Drive của bạn</b>, muốn dùng lại chỉ cần mở và bấm xuất đề là chạy ngay.</p></details><details><summary>Không thấy đề hoặc kết quả vừa tạo?</summary><p>Kiểm tra kết nối mạng, tải lại trang và xác nhận bạn đang đăng nhập đúng tài khoản giáo viên. Với dữ liệu vừa làm trên tệp HTML, hãy kiểm tra xem đề có bật chức năng gửi kết quả trực tuyến hay không.</p></details><details><summary>Hình ảnh, âm thanh hoặc video không hiển thị?</summary><p>Kiểm tra định dạng và dung lượng tệp, thử mở lại tệp gốc, sau đó xuất lại bài tập. Một số đường dẫn media bên ngoài có thể bị giới hạn bởi quyền truy cập hoặc kết nối mạng.</p></details><details><summary>Học sinh không thể làm lại bài?</summary><p>Giáo viên cần kiểm tra tùy chọn cho phép làm lại bài và các giới hạn khác của đề.</p></details><details><summary>Đáp án không hiện sau khi làm xong?</summary><p>Kiểm tra mục “Thời điểm hiện đáp án”. Nếu đang chọn “Không hiện đáp án”, hệ thống sẽ không hiển thị đáp án cho người làm bài.</p></details><details><summary>Cần hỗ trợ thêm?</summary><p>Gửi mô tả lỗi và ảnh chụp màn hình (nếu có) tới <a href="mailto:hosu2k9@gmail.com">hosu2k9@gmail.com</a>. Không gửi mật khẩu hoặc mã OTP.</p></details></section>
 </article></div></main><footer class="footer"><span>© 2026 Quiz Craft · Nền tảng tạo và làm bài tập trực tuyến</span><span class="footer-links"><a href="index.html">Trang chủ</a><a href="terms.html">Điều khoản</a><a href="guide.html">Hướng dẫn</a><a href="about.html">Giới thiệu</a><a href="support.html" rel="noopener noreferrer">Ủng hộ</a><a href="mailto:hosu2k9@gmail.com">Liên hệ</a></span></footer><a class="toplink" href="#top" aria-label="Lên đầu trang">↑</a><script>
 (()=>{const b=document.querySelector('.toplink');if(!b)return;const update=()=>b.classList.toggle('show',window.scrollY>420);window.addEventListener('scroll',update,{passive:true});update();})();
 </script></body></html>

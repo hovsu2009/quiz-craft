@@ -125,17 +125,112 @@ a:hover{color:#b0f1d9}
 .support-card:hover,.mini-card:hover,.step:hover,.faq details:hover,.qr-panel:hover{transform:translateY(-3px);border-color:#527660;box-shadow:0 16px 34px rgba(0,0,0,.27),0 0 0 1px rgba(107,194,147,.06)}
 .nav a,.side a,.contact-link,.support-cta,.qr-button,.toplink,.meta-chip{transition:all .2s ease}
 :focus-visible{outline:2px solid #79d8b8;outline-offset:3px}
-/* Chuyển động nhẹ và hiệu ứng tương tác */
-@keyframes gentleFloat{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-7px) rotate(-4deg)}}
-@keyframes orbitSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
-.support-heart{animation:gentleFloat 4.8s ease-in-out infinite}
-.support-art:before{animation:orbitSway 9s ease-in-out infinite}
-.support-art:after{animation:orbitSway 7s ease-in-out infinite reverse}
-.meta-chip{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
-.meta-chip:hover{transform:translateY(-2px);border-color:#527660;box-shadow:0 9px 22px rgba(0,0,0,.2)}
+/* Chuyển động nâng cao & hiệu ứng tương tác đồng bộ với Quiz Craft */
+body{
+  background-size:140% 140%;
+  animation:aurora-shift 22s ease-in-out infinite alternate;
+}
+@keyframes aurora-shift{
+  0%{background-position:0% 0%}
+  100%{background-position:100% 100%}
+}
+@keyframes gentleFloat{
+  0%,100%{transform:translateY(0) rotate(-6deg) scale(1)}
+  50%{transform:translateY(-8px) rotate(-2deg) scale(1.04)}
+}
+@keyframes orbitSpinCw{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes orbitSpinCcw{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
+@keyframes supportCardEnter{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.support-heart{
+  animation:gentleFloat 4.8s ease-in-out infinite;
+  box-shadow:0 18px 40px rgba(29,122,103,.42),0 0 32px rgba(121,216,184,.2),inset 0 1px 0 rgba(255,255,255,.28);
+  transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s ease;
+}
+.hero:hover .support-heart{
+  box-shadow:0 24px 50px rgba(29,122,103,.55),0 0 46px rgba(121,216,184,.32),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.support-art:before{
+  border-color:rgba(121,216,184,.28);
+  border-style:dashed;
+  animation:orbitSpinCw 26s linear infinite;
+}
+.support-art:after{
+  border-color:rgba(230,185,92,.32);
+  animation:orbitSpinCcw 18s linear infinite;
+}
+
+/* Thẻ đóng góp & khung QR với ánh sáng quét chéo (shimmer) */
+.support-card,.qr-panel{
+  position:relative;
+  overflow:hidden;
+  transition:transform .32s cubic-bezier(.22,1,.36,1),border-color .3s ease,box-shadow .32s ease,background .3s ease;
+  animation:supportCardEnter .6s cubic-bezier(.22,1,.36,1) both;
+}
+.support-card:nth-child(2){animation-delay:.07s}
+.support-card:nth-child(3){animation-delay:.14s}
+.support-card:nth-child(4){animation-delay:.21s}
+.support-card:before,.qr-panel:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(115deg,transparent 20%,rgba(121,216,184,.11) 50%,transparent 80%);
+  transform:translateX(-120%);
+  transition:transform .65s cubic-bezier(.22,1,.36,1);
+  pointer-events:none;
+}
+.support-card:hover:before,.qr-panel:hover:before{transform:translateX(120%)}
+.support-card:hover,.qr-panel:hover{
+  transform:translateY(-5px);
+  border-color:#649679;
+  box-shadow:0 20px 40px rgba(0,0,0,.35),0 0 24px rgba(121,216,184,.09),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.support-icon{
+  border:1px solid rgba(105,190,149,.18);
+  transition:transform .32s cubic-bezier(.22,1,.36,1),background .3s ease,box-shadow .3s ease;
+}
+.support-card:hover .support-icon{
+  transform:scale(1.1) rotate(-5deg);
+  background:rgba(82,175,130,.32);
+  box-shadow:0 6px 16px rgba(67,145,108,.25);
+}
+.qr-preview img{
+  transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease;
+}
+.qr-panel:hover .qr-preview img{
+  transform:scale(1.025);
+  box-shadow:0 16px 36px rgba(0,0,0,.42),0 0 22px rgba(121,216,184,.16);
+}
+
+/* Chỉ mục mục lục bên trái */
+.side a{position:relative;overflow:hidden}
+.side a:before{
+  content:"";
+  position:absolute;
+  left:0;top:22%;bottom:22%;
+  width:3px;border-radius:3px;
+  background:var(--primary);
+  opacity:0;transform:scaleY(.4);
+  transition:opacity .22s ease,transform .22s ease;
+}
+.side a:hover:before{opacity:1;transform:scaleY(1)}
+
+.meta-chip{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.meta-chip:hover{transform:translateY(-2px);border-color:#527660;box-shadow:0 9px 22px rgba(0,0,0,.22)}
 .nav a:hover,.side a:hover{box-shadow:0 7px 18px rgba(0,0,0,.18)}
-.contact-link:hover,.support-cta:hover,.qr-button:hover{filter:brightness(1.08)}
-@media(prefers-reduced-motion:reduce){.support-heart,.support-art:before,.support-art:after{animation:none!important}.meta-chip{transition:none!important}}
+.contact-link:hover,.support-cta:hover,.qr-button:hover{
+  transform:translateY(-3px) scale(1.02);
+  box-shadow:0 14px 30px rgba(0,0,0,.34),0 0 18px rgba(121,216,184,.14);
+  filter:brightness(1.06);
+}
+@media(prefers-reduced-motion:reduce){
+  body,.support-heart,.support-art:before,.support-art:after,.support-card,.qr-panel{animation:none!important;transition:none!important}
+  .meta-chip,.qr-preview img{transition:none!important}
+  .support-card:hover,.qr-panel:hover,.contact-link:hover,.support-cta:hover,.qr-button:hover{transform:none}
+}
 @media(prefers-reduced-motion:reduce){.hero,.side,.content,.support-card,.mini-card,.step,.faq details,.qr-panel,.support-cta,.contact-link,.qr-button{transition:none!important}.hero:hover,.support-card:hover,.mini-card:hover,.step:hover,.faq details:hover,.qr-panel:hover{transform:none}}
 @media print{body{background:#fff;color:#111}.hero,.side,.content,.support-card,.qr-panel{background:#fff;color:#111;box-shadow:none}.hero p,.intro,.section p,.section li{color:#333}}
 </style>
