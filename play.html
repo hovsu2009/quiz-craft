@@ -146,7 +146,8 @@
             loadedFromNet = true;
           }
         } catch (netErr) {
-          if (String(netErr && netErr.message || '').includes('không tồn tại')) throw netErr;
+          const msg = String(netErr && netErr.message || '');
+          if (msg.includes('không tồn tại') || msg.includes('Google Drive') || msg.includes('tệp đề')) throw netErr;
         }
       }
 
