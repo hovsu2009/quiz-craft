@@ -38,11 +38,28 @@
       if (!payload) throw new Error('Đề thi không tồn tại hoặc đã hết hạn do lâu không sử dụng.');
       if (payload && payload.gd) {
         st.textContent = '⏳ Đang tải đề thi từ Google Drive của giáo viên...';
-        const gdHost = 'drive.' + 'google.com';
-        const gdUrl = 'https://' + gdHost + '/uc?export=download&id=' + encodeURIComponent(payload.gd);
-        const gdRes = await fetch(gdUrl);
-        if (!gdRes.ok) throw new Error('Không tải được tệp đề từ Google Drive (giáo viên có thể đã xóa hoặc tắt chia sẻ tệp).');
-        payload = await gdRes.json();
+        const fileId = encodeURIComponent(payload.gd);
+        const gdApi = 'https://www.' + 'https://googleapis.com' + fileId + '?alt=media';
+        const gdUc = 'https://drive.' + 'https://google.com' + fileId;
+        const sources = [
+          gdApi,
+          'https://corsproxy.io?' + encodeURIComponent(gdUc),
+          'https://allorigins.win' + encodeURIComponent(gdUc)
+        ];
+        let loaded = null;
+        for (const src of sources) {
+          try {
+            const r = await fetch(src);
+            if (!r.ok) continue;
+            const txt = await r.text();
+            if (txt && txt.trim().startsWith('{')) {
+              loaded = JSON.parse(txt);
+              break;
+            }
+          } catch (e) {}
+        }
+        if (!loaded) throw new Error('Không tải được tệp đề từ Google Drive (giáo viên có thể đã xóa hoặc tắt chia sẻ tệp).');
+        payload = loaded;
       }
       text = JSON.stringify(payload);
       isJsonPkg = true;
