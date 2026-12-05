@@ -43,29 +43,30 @@
     } catch (e) {}
   }
 
+  function fetchGasJsonp(url) {
+    return new Promise((resolve, reject) => {
+      const cb = 'qcPlayDriveCb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      const sc = document.createElement('script');
+      let done = false;
+      const clean = () => { if (done) return; done = true; clearTimeout(tm); delete window[cb]; sc.remove(); };
+      const tm = setTimeout(() => { clean(); reject(new Error('Hết thời gian chờ Google Apps Script.')); }, 15000);
+      window[cb] = (res) => { clean(); resolve(res); };
+      sc.onerror = () => { clean(); reject(new Error('Không kết nối được Google Apps Script.')); };
+      sc.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb;
+      document.head.appendChild(sc);
+    });
+  }
+
   async function fetchDriveFast(fileId, gasUrl) {
     const cleanId = encodeURIComponent(fileId);
-    const urls = [
-      ['https:/', 'drive.usercontent.' + 'google.com', 'download?id=' + cleanId + '&export=download&confirm=t'].join('/'),
-      gasUrl + '?action=getDriveJson&fileId=' + cleanId
-    ];
-
-    for (const u of urls) {
-      try {
-        const ctrl = new AbortController();
-        const tm = setTimeout(() => ctrl.abort(), 8000);
-        const r = await fetch(u, { signal: ctrl.signal });
-        clearTimeout(tm);
-        if (!r.ok) continue;
-        const raw = await r.text();
-        if (raw.trim().startsWith('{')) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.ok && typeof parsed.data === 'string') {
-            return JSON.parse(parsed.data);
-          }
-          if (parsed && (parsed.q || parsed.exams)) return parsed;
-        }
-      } catch (e) {}
+    try {
+      const resJson = await fetchGasJsonp(gasUrl + '?action=getDriveJson&fileId=' + cleanId);
+      if (resJson && resJson.ok && typeof resJson.data === 'string') {
+        return JSON.parse(resJson.data);
+      }
+      if (resJson && resJson.error) throw new Error(resJson.error);
+    } catch (e) {
+      throw new Error(e.message || 'Không tải được tệp đề từ Google Drive.');
     }
     throw new Error('Không tải được tệp đề từ Google Drive (giáo viên có thể đã xóa hoặc tắt chia sẻ tệp).');
   }
