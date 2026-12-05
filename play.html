@@ -12,8 +12,8 @@
 (async function(){
   const st = document.getElementById('st');
   try {
-    const SB2_URL = 'https://' + 'bxdeafjozovyzotckqnj.supabase.co';
-    const SB2_KEY = 'sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu';
+    const SB2_URL = 'https://' + 'hxcyjzjzkjxkaodrxlvm.supabase.co';
+    const SB2_KEY = 'sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC';
     const hash = location.hash.slice(1);
     if (!hash) throw new Error('Liên kết bài thi bị trống hoặc thiếu dữ liệu.');
 
@@ -24,7 +24,7 @@
       const shortId = hash.slice(3).trim();
       if (!shortId) throw new Error('Mã bài thi không hợp lệ.');
       st.textContent = '⏳ Đang tải dữ liệu đề thi từ máy chủ...';
-      const res = await fetch(SB2_URL + '/rest/v1/rpc/qc_fetch_stored_exam', {
+      const res = await fetch(SB2_URL + '/rest/v1/rpc/qc_get_stored_exam', {
         method: 'POST',
         headers: {
           'apikey': SB2_KEY,
@@ -34,8 +34,16 @@
         body: JSON.stringify({ p_short_id: shortId })
       });
       if (!res.ok) throw new Error('Không thể kết nối kho lưu trữ đề (' + res.status + ').');
-      const payload = await res.json();
+      let payload = await res.json();
       if (!payload) throw new Error('Đề thi không tồn tại hoặc đã hết hạn do lâu không sử dụng.');
+      if (payload && payload.gd) {
+        st.textContent = '⏳ Đang tải đề thi từ Google Drive của giáo viên...';
+        const gdHost = 'drive.' + 'google.com';
+        const gdUrl = 'https://' + gdHost + '/uc?export=download&id=' + encodeURIComponent(payload.gd);
+        const gdRes = await fetch(gdUrl);
+        if (!gdRes.ok) throw new Error('Không tải được tệp đề từ Google Drive (giáo viên có thể đã xóa hoặc tắt chia sẻ tệp).');
+        payload = await gdRes.json();
+      }
       text = JSON.stringify(payload);
       isJsonPkg = true;
     } else {
@@ -193,6 +201,9 @@
           }
           var dobWrap = document.getElementById('studentDobWrap'), dobInp = document.getElementById('studentDobInput');
           if (dobWrap && dobInp) {
+            var todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+            dobInp.min = '1940-01-01';
+            dobInp.max = todayIso;
             dobWrap.hidden = !rosterHasDob;
             dobInp.required = !!rosterHasDob;
           }
