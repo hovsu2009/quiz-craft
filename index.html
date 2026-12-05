@@ -14378,7 +14378,7 @@ function events(){
     await fetch(GD_API+'/drive/v3/files/'+encodeURIComponent(fileId)+'/permissions',{
       method:'POST',
       headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-      body:JSON.stringify({role:'reader',type:'anyone'})
+      body:JSON.stringify({role:'reader',type:'anyone',allowFileDiscovery:false})
     });
     fileMap[projectKey]=fileId;
     qcSetDriveState({linked:true,files:fileMap});
