@@ -1266,18 +1266,21 @@ body[data-graphics="high"] #qcExpandExcelRosterModal .settings-card.qc-orbit-car
     }
 
     if (action === 'deleteProject') {
+      const tid = String(params.teacherId || '');
+      const eid = String(params.examId || '');
+      const pkey = String(params.projectKey || '');
       const res = await sbRpc('qc_delete_project', {
         p_uuid: currentTeacherUuid(params),
-        p_id_gv: String(params.teacherId || ''),
-        p_id_de: String(params.examId || ''),
-        p_project_key: String(params.projectKey || '')
+        p_id_gv: tid,
+        p_id_de: eid,
+        p_project_key: pkey
       });
       if (!res || !res.ok) return { ok: false, error: res?.error || 'Không xóa được đề.' };
-      if (SB2_URL.startsWith('https://') && params.examId) {
+      if (SB2_URL.startsWith('https://') && (eid || pkey)) {
         fetch(SB2_URL + '/rest/v1/rpc/qc_delete_stored_exam', {
           method: 'POST',
           headers: { 'apikey': SB2_KEY, 'Authorization': 'Bearer ' + SB2_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ p_teacher_id: String(params.teacherId || ''), p_exam_id: String(params.examId || '') })
+          body: JSON.stringify({ p_teacher_id: tid, p_exam_id: eid, p_project_key: pkey })
         }).catch(() => {});
       }
       return { ok: true, deleted: true };
@@ -9913,10 +9916,15 @@ function persistExportModalDraft(){
   const teacherDisplayName=String(el.teacherDisplayNameInput?.value||'').normalize('NFC').trim();
   const savedExamPassword=String(el.examPasswordInput?.value||'');
   const lockMode=['LOCKED','LOCKED_NOW'].includes(el.examLockModeInput?.value)?el.examLockModeInput.value:'UNLOCKED';
+  const useExcelEl=document.getElementById('useExcelRosterInput');
+  const excelHost=document.getElementById('excelRosterClassChecklist');
+  const selectedExcelClasses=excelHost?[...excelHost.querySelectorAll('input:checked')].map(i=>i.value):(settings.selectedExcelClasses||[]);
   settings={
     ...settings,
     exportTitle:title,
     classCode:classCode,
+    useExcelRoster:!!useExcelEl?.checked,
+    selectedExcelClasses:selectedExcelClasses,
     teacherDisplayName:teacherDisplayName,
     savedExamPassword:savedExamPassword,
     accessMode:el.examAccessModeInput?.value==='PRIVATE'?'PRIVATE':'PUBLIC',
@@ -13499,7 +13507,7 @@ function qcStudentShowNotice(reason){
   '<div class="qc-student-exit-overlay" id="qcStudentExitConfirm" hidden><section class="qc-student-exit-card" role="dialog" aria-modal="true" aria-labelledby="qcStudentExitTitle"><p class="qc-student-exit-kicker">Quiz Craft · Bài thi</p><h2 id="qcStudentExitTitle">Thoát?</h2><p>Việc này sẽ ảnh hưởng đến bài thi của bạn. Bạn có chắc chắn muốn rời khỏi bài thi không?</p><div class="qc-student-exit-actions"><button id="qcStudentExitCancel" type="button">Hủy bỏ</button><button class="primary" id="qcStudentExitContinue" type="button" disabled>Tiếp tục (5)</button></div></section></div>'+
   '<script>'+ "\nfunction qcShowDialog(type,message,defaultValue){\n  return new Promise(function(resolve){\n    var old=document.getElementById('qcNativeDialog');if(old)old.remove();\n    var overlay=document.createElement('div');overlay.id='qcNativeDialog';\n    overlay.style.cssText='position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:18px;background:rgba(8,15,25,.62);backdrop-filter:blur(5px);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif';\n    var card=document.createElement('section');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.style.cssText='width:min(100%,430px);padding:24px;border:1px solid var(--line,#2c3549);border-radius:20px;background:var(--surface,#151a27);color:var(--ink,#f2f5fa);box-shadow:0 24px 70px rgba(0,0,0,.35)';\n    var heading=document.createElement('h2');heading.textContent=type==='confirm'?'Xác nhận':type==='prompt'?'Nhập thông tin':'Thông báo';heading.style.cssText='margin:0 0 10px;font:600 24px Georgia,serif';\n    var body=document.createElement('p');body.textContent=String(message==null?'':message);body.style.cssText='margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;color:inherit;line-height:1.6';\n    card.append(heading,body);\n    var field=null;if(type==='prompt'){field=document.createElement('input');field.type='text';field.value=defaultValue==null?'':String(defaultValue);field.style.cssText='display:block;width:100%;height:44px;margin:0 0 18px;padding:0 12px;border:1px solid var(--line,#475569);border-radius:11px;background:var(--paper,#0b0d14);color:inherit;font:inherit';card.append(field);}\n    var actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap';\n    function button(label,primary,value){var b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:42px;padding:0 18px;border:1px solid '+(primary?'transparent':'var(--line,#475569)')+';border-radius:11px;background:'+(primary?'var(--primary,#7dd3fc)':'transparent')+';color:'+(primary?'var(--surface,#07111c)':'inherit')+';font:700 13px inherit;cursor:pointer';b.addEventListener('click',function(){overlay.remove();resolve(value);});actions.append(b);return b;}\n    if(type==='confirm'){button('Hủy',false,false);button('Xác nhận',true,true);}\n    else if(type==='prompt'){button('Hủy',false,null);var ok=button('OK',true,field.value);ok.addEventListener('click',function(){});ok.onclick=function(){var value=field.value;overlay.remove();resolve(value);};}\n    else button('Đã hiểu',true,true);\n    card.append(actions);overlay.append(card);overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();resolve(type==='confirm'?false:null);}});\n    document.addEventListener('keydown',function onKey(e){if(!document.getElementById('qcNativeDialog')){document.removeEventListener('keydown',onKey);return;}if(e.key==='Escape'){overlay.remove();resolve(type==='confirm'?false:null);document.removeEventListener('keydown',onKey);}else if(e.key==='Enter'&&type!=='alert'){var primary=actions.lastElementChild;if(primary)primary.click();}});\n    document.body.append(overlay);if(field){field.focus();field.select();}else actions.lastElementChild.focus();\n  });\n}\nwindow.alert=function(message){qcShowDialog('alert',message);};\nwindow.confirm=function(message){return qcShowDialog('confirm',message);};\nwindow.prompt=function(message,value){return qcShowDialog('prompt',message,value);};\n" +'<\/script><script>window.QUIZ_CRAFT_CONFIG=Object.assign({},window.QUIZ_CRAFT_CONFIG||{},{googleClientId:'+JSON.stringify(GOOGLE_CLIENT_ID)+'});<\/script><script src="https://accounts.google.com/gsi/client" async defer><\/script><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"><\/script><script>'+(document.getElementById('qcSupabaseBridge')?.textContent||'')+'\n'+js+'\n'+studentExtras+'\n'+studentNavigationGuard+'<\/script>'+studentLangScript+'<script>var b=document.getElementById("qcIosBanner"),c=document.getElementById("qcIosStartCover");if(b)b.remove();if(c)c.remove();<\/script></body></html>';
 
-  const iosPayload={id:assignmentId,tid:String(teacherSession.teacherId||''),pk:stableProjectKey,n:String(title||'Bài tập'),c:effectiveClassCode,tn:teacherDisplayName,d:duration,m:max,r:answerReveal,rt:allowRetake,sh:shuffleEnabled,ac:antiCheatEnabled,cp:antiCopyEnabled,ss:antiScreenshotEnabled,em:requireStudentEmail,p:points,tf:config.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},er:hasActiveRoster?encryptedRoster:null,rc:pickedClasses.length>1?pickedClasses:[],rd:hasActiveRoster&&rosterHasDob,q:normalizedItems};
+  const iosPayload={id:assignmentId,tid:String(teacherSession.teacherId||''),pk:stableProjectKey,n:String(title||'Bài tập'),c:effectiveClassCode,tn:teacherDisplayName,pw:examPasswordHash,d:duration,m:max,r:answerReveal,rt:allowRetake,sh:shuffleEnabled,ac:antiCheatEnabled,cp:antiCopyEnabled,ss:antiScreenshotEnabled,em:requireStudentEmail,p:points,tf:config.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},er:hasActiveRoster?encryptedRoster:null,rc:pickedClasses.length>1?pickedClasses:[],rd:hasActiveRoster&&rosterHasDob,q:normalizedItems};
   const iosLinks=await buildCloudIosLinks([{id:assignmentId,pk:stableProjectKey,title:String(title||'Bài tập'),count:normalizedItems.length,payload:iosPayload}]);
   const html=rawHtml.replace('<!--QC_IOS_BANNER-->',renderIosBannerHtml(iosLinks));
   if(config.returnHtml)return {html:html,iosLinks:iosLinks,payload:iosPayload,assignmentId:assignmentId,projectKey:stableProjectKey,assignmentOwnerId:String(teacherSession.teacherId||'')};

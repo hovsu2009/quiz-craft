@@ -109,50 +109,55 @@
       if (!shortId) throw new Error('Mã bài thi không hợp lệ.');
 
       const cachedExam = await idbGet('exam_' + shortId);
-      if (cachedExam && !navigator.onLine) {
-        st.textContent = '⚡ Đang mở đề thi từ bộ nhớ máy...';
-        text = JSON.stringify(cachedExam);
-        isJsonPkg = true;
-      } else if (cachedExam) {
-        st.textContent = '⚡ Đang mở đề thi...';
-        text = JSON.stringify(cachedExam);
-        isJsonPkg = true;
-        fetch(SB2_URL + '/rest/v1/rpc/qc_get_stored_exam', {
-          method: 'POST',
-          headers: { 'apikey': SB2_KEY, 'Authorization': 'Bearer ' + SB2_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ p_short_id: shortId })
-        }).then(r => r.ok ? r.json() : null).then(async p => {
-          if (!p) return;
-          if (p.gd) {
-            const gasUrl = ['https:/', 'script.' + 'google.com', 'macros', 's', 'AKfycbxdrAzg3UBfot07RpFghNVxpfPmC7jAtw99txEclZTVAcNT3lPwjpkTdz-FzNLPdQVsjQ', 'exec'].join('/');
-            p = await fetchDriveFast(p.gd, gasUrl);
+      let loadedFromNet = false;
+
+      if (navigator.onLine) {
+        try {
+          st.textContent = '⏳ Đang tải dữ liệu phòng thi mới nhất...';
+          const ctrl = new AbortController();
+          const tm = setTimeout(() => ctrl.abort(), 5000);
+          const res = await fetch(SB2_URL + '/rest/v1/rpc/qc_get_stored_exam', {
+            method: 'POST',
+            headers: {
+              'apikey': SB2_KEY,
+              'Authorization': 'Bearer ' + SB2_KEY,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ p_short_id: shortId }),
+            signal: ctrl.signal
+          });
+          clearTimeout(tm);
+
+          if (res.ok) {
+            let payload = await res.json();
+            if (!payload) {
+              // Đề đã bị giáo viên xóa trên database -> xóa luôn cache cũ trong máy học sinh
+              await idbSet('exam_' + shortId, null);
+              throw new Error('Đề thi không tồn tại hoặc đã bị giáo viên xóa.');
+            }
+            if (payload && payload.gd) {
+              st.textContent = '⏳ Đang tải đề thi tốc độ cao...';
+              const gasUrl = ['https:/', 'script.' + 'google.com', 'macros', 's', 'AKfycbxdrAzg3UBfot07RpFghNVxpfPmC7jAtw99txEclZTVAcNT3lPwjpkTdz-FzNLPdQVsjQ', 'exec'].join('/');
+              payload = await fetchDriveFast(payload.gd, gasUrl);
+            }
+            await idbSet('exam_' + shortId, payload);
+            text = JSON.stringify(payload);
+            isJsonPkg = true;
+            loadedFromNet = true;
           }
-          await idbSet('exam_' + shortId, p);
-        }).catch(() => {});
-      } else {
-        st.textContent = '⏳ Đang kết nối phòng thi...';
-        const res = await fetch(SB2_URL + '/rest/v1/rpc/qc_get_stored_exam', {
-          method: 'POST',
-          headers: {
-            'apikey': SB2_KEY,
-            'Authorization': 'Bearer ' + SB2_KEY,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ p_short_id: shortId })
-        });
-        if (!res.ok) throw new Error('Không thể kết nối kho lưu trữ đề (' + res.status + ').');
-        let payload = await res.json();
-        if (!payload) throw new Error('Đề thi không tồn tại hoặc đã hết hạn do lâu không sử dụng.');
-
-        if (payload && payload.gd) {
-          st.textContent = '⏳ Đang tải đề thi tốc độ cao...';
-          const gasUrl = ['https:/', 'script.' + 'google.com', 'macros', 's', 'AKfycbxdrAzg3UBfot07RpFghNVxpfPmC7jAtw99txEclZTVAcNT3lPwjpkTdz-FzNLPdQVsjQ', 'exec'].join('/');
-          payload = await fetchDriveFast(payload.gd, gasUrl);
+        } catch (netErr) {
+          if (String(netErr && netErr.message || '').includes('không tồn tại')) throw netErr;
         }
+      }
 
-        await idbSet('exam_' + shortId, payload);
-        text = JSON.stringify(payload);
-        isJsonPkg = true;
+      if (!loadedFromNet) {
+        if (cachedExam) {
+          st.textContent = '⚡ Đang mở đề thi từ bộ nhớ máy...';
+          text = JSON.stringify(cachedExam);
+          isJsonPkg = true;
+        } else {
+          throw new Error('Không thể kết nối phòng thi. Vui lòng kiểm tra mạng và thử lại.');
+        }
       }
     } else {
       isJsonPkg = hash.startsWith('q.');
@@ -281,6 +286,12 @@
           settings.antiCopy = !!_p.cp;
           settings.antiScreenshot = !!_p.ss;
           settings.requireEmail = !!_p.em;
+          if (_p.pw) {
+            requiredExamPasswordHash = _p.pw;
+            var pwWrap = document.getElementById('examPasswordWrap'), pwField = document.getElementById('examPasswordInput');
+            if (pwWrap) pwWrap.hidden = false;
+            if (pwField) pwField.required = true;
+          }
           if (_p.er) encryptedRoster = _p.er;
           if (_p.rd) rosterHasDob = !!_p.rd;
           if (Array.isArray(_p.rc) && _p.rc.length > 1) {
