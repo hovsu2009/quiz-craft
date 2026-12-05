@@ -46,9 +46,9 @@
   async function fetchDriveFast(fileId, gasUrl) {
     const cleanId = encodeURIComponent(fileId);
     const urls = [
-      `https://googleusercontent.com{cleanId}`,
-      `https://google.com{cleanId}&export=download&confirm=t`,
-      `${gasUrl}?action=getDriveJson&fileId=${cleanId}`
+      ['https:/', 'lh3.' + 'googleusercontent.com', 'd', cleanId].join('/'),
+      ['https:/', 'drive.usercontent.' + 'google.com', 'download?id=' + cleanId + '&export=download&confirm=t'].join('/'),
+      gasUrl + '?action=getDriveJson&fileId=' + cleanId
     ];
 
     for (const u of urls) {

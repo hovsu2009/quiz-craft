@@ -14625,6 +14625,11 @@ function events(){
         const projKey=String(item.id);
         const syncedQr=await exportStudentFile(its,item.title,{...settings,...item.settings,points:effPoints,returnHtml:true,projectKey:projKey,examPassword:String(el.examPasswordInput.value||'')});
         const examId=syncedQr.assignmentId||'';
+        if(examId){
+          const targetProj=projects.find(p=>String(p.id)===projKey);
+          if(targetProj){targetProj.settings={...(targetProj.settings||{}),assignmentId:examId,assignmentOwnerId:syncedQr.assignmentOwnerId||'',projectKey:projKey};}
+          if(projKey===String(activeProjectId)){settings.assignmentId=examId;settings.assignmentOwnerId=syncedQr.assignmentOwnerId||'';settings.projectKey=projKey;await save();}
+        }
         const fullPayload=syncedQr.payload;
         const {sid,updated,qrUrl}=await qcUpsertToSb2(examId,projKey,fullPayload);
         const qrApi='https://api.qrserver.'+'com/v1/create-qr-code/?size=420x420&ecc=M&margin=12&data='+encodeURIComponent(qrUrl);
@@ -14681,6 +14686,11 @@ function events(){
         const effPoints=ov?{...settings.points,...ov.points}:settings.points;
         const projKey=String(item.id);
         const synced=await exportStudentFile(its,item.title,{...settings,...item.settings,points:effPoints,returnHtml:true,projectKey:projKey,examPassword:String(el.examPasswordInput.value||'')});
+        if(synced.assignmentId){
+          const targetProj=projects.find(p=>String(p.id)===projKey);
+          if(targetProj){targetProj.settings={...(targetProj.settings||{}),assignmentId:synced.assignmentId,assignmentOwnerId:synced.assignmentOwnerId||'',projectKey:projKey};}
+          if(projKey===String(activeProjectId)){settings.assignmentId=synced.assignmentId;settings.assignmentOwnerId=synced.assignmentOwnerId||'';settings.projectKey=projKey;await save();}
+        }
         packItems.push(synced.payload);
       }
       const packTitle=el.exportTitleInput.value.trim()||packItems[0].n||t('export.defaultName');
