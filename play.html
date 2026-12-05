@@ -265,7 +265,7 @@
       }).join('');
 
       const navBtns = (pkg.q || []).map((_, i) => '<button type="button" class="nav-button" data-jump="' + i + '">' + (i + 1) + '</button>').join('');
-      const bootPatch = '<script>window.__QC_SHELL_PKG=' + JSON.stringify(pkg).replace(/</g, '\\u003c') + ';<\/script>';
+      const bootPatch = '<script>window.__QC_SHELL_PKG=' + JSON.stringify(pkg).replace(/</g, '\\u003c') + ';window.__QC_FORCE_RD=' + (!!pkg.rd) + ';<\/script>';
 
       const autoResumePatch = `
         <script>
@@ -456,6 +456,7 @@
         var dw = document.getElementById('studentDobWrap'), di = document.getElementById('studentDobInput');
         if (dw && di) {
           dw.hidden = !rosterHasDob;
+          dw.style.display = rosterHasDob ? 'grid' : 'none';
           di.required = !!rosterHasDob;
           di.disabled = false;
           di.readOnly = false;
