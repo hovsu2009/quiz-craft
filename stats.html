@@ -141,13 +141,10 @@ table.excel-table tbody tr:hover td{background:color-mix(in srgb,var(--primary) 
   </a>
   <div class="top-actions">
     <span class="pill" id="cloudSyncPill" style="background:rgba(16,185,129,.16);color:#6ee7a2;border:1px solid rgba(52,211,153,.35)">☁️ Tự động lưu</span>
-    <button class="btn btn-compact" id="cloudPullBtn" type="button" title="Tải danh sách lớp & cột từ đám mây">☁️ Tải mây</button>
-    <button class="btn btn-compact btn-primary" id="cloudPushBtn" type="button" title="Đẩy dữ liệu lên đám mây ngay">⬆️ Lưu mây</button>
+    <button class="btn btn-compact" id="cloudPullBtn" type="button" title="Tải sổ điểm từ Google Drive">☁️ Tải mây</button>
+    <button class="btn btn-compact btn-primary" id="cloudPushBtn" type="button" title="Lưu sổ điểm lên Google Drive">⬆️ Lưu mây</button>
     <span class="pill" id="teacherBadge">Đang kiểm tra đăng nhập...</span>
-    <select id="themeToggle" style="width:auto;height:34px;font-size:12px;padding:0 8px">
-      <option value="dark">Giao diện: Tối</option>
-      <option value="mint">Giao diện: Sáng</option>
-    </select>
+    <button class="btn btn-compact" id="themeToggleBtn" type="button" title="Đổi giao diện Sáng / Tối">🌓 Giao diện</button>
     <a class="btn btn-compact" href="index.html">← Về soạn đề</a>
     <button class="btn btn-compact btn-danger" id="logoutBtn" type="button" hidden>Đăng xuất</button>
   </div>
@@ -177,36 +174,34 @@ table.excel-table tbody tr:hover td{background:color-mix(in srgb,var(--primary) 
   <!-- Giao diện chính khi đã đăng nhập -->
   <div id="dashboardArea" hidden style="display:grid;gap:18px">
     <section class="panel">
-      <div class="panel-head">
-        <div>
-          <h2>📋 Sổ điểm tổng hợp theo lớp & đề thi</h2>
-          <span style="font-size:12px;color:var(--muted)">Tự động lấy tất cả đề của giáo viên làm cột ngang · Lưu tối đa 10 lượt làm gần nhất/HS/đề.</span>
+      <div class="panel-head" style="margin-bottom:12px;padding-bottom:12px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2 style="margin:0">📋 Sổ điểm tổng hợp</h2>
+          <span class="pill" style="font-weight:600;color:var(--muted)">Lưu tối đa 10 lượt/đề</span>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <label class="btn btn-accent" style="cursor:pointer">
-            📥 Nhập danh sách lớp (Excel)
+            📥 Nhập Excel
             <input accept=".xlsx,.xls,.csv" hidden id="excelRosterInput" type="file"/>
           </label>
-          <button class="btn" id="rePickExcelColBtn" type="button" hidden>🗂️ Chọn lại cột Excel</button>
-          <button class="btn" id="addStudentBtn" type="button">＋ Thêm học sinh</button>
-          <button class="btn" id="manageRosterBtn" type="button">👥 Danh sách lớp (<span id="rosterCount">0</span>)</button>
-          <button class="btn btn-danger" id="deleteExamsBtn" type="button">🗑️ Xóa đề</button>
-          <button class="btn btn-primary" id="exportExcelBtn" type="button">📤 Xuất file Excel (.xls)</button>
-          <button class="btn" id="reloadDataBtn" type="button">↻ Làm mới</button>
+          <button class="btn" id="rePickExcelColBtn" type="button" hidden>🗂️ Cột Excel</button>
+          <button class="btn" id="addStudentBtn" type="button">＋ Thêm HS</button>
+          <button class="btn" id="manageRosterBtn" type="button">👥 Lớp (<span id="rosterCount">0</span>)</button>
+          <button class="btn btn-primary" id="exportExcelBtn" type="button">📤 Xuất Excel</button>
+          <button class="btn btn-danger" id="deleteExamsBtn" type="button" style="background:rgba(239,68,68,.14);border-color:#ef4444;color:#fca5a5;font-weight:850">🗑️ Xóa đề</button>
+          <button class="btn" id="reloadDataBtn" type="button" title="Tải lại dữ liệu">↻</button>
         </div>
       </div>
 
-      <div class="controls-grid">
-        <label class="field">Chọn khối
-          <select id="gradeFilter"><option value="">Tất cả các khối</option></select>
-        </label>
-        <label class="field">Chọn lớp hiển thị
-          <select id="classFilter"><option value="">Tất cả các lớp</option></select>
-        </label>
-        <label class="field">Tìm kiếm học sinh
-          <input id="studentSearch" type="search" placeholder="🔍 Gõ họ tên học sinh..."/>
-        </label>
-        <label class="field">Chỉ số điểm hiển thị trong ô
+      <div style="display:grid;grid-template-columns:160px 180px minmax(200px,1fr) auto;gap:10px;align-items:center">
+        <select id="gradeFilter" aria-label="Chọn khối"><option value="">Tất cả các khối</option></select>
+        <select id="classFilter" aria-label="Chọn lớp"><option value="">Tất cả các lớp</option></select>
+        <input id="studentSearch" type="search" placeholder="🔍 Tìm tên học sinh..."/>
+        <button class="btn" id="toggleAdvFilterBtn" type="button" style="height:39px">⚙️ Lọc & Hiển thị ▾</button>
+      </div>
+
+      <div id="advFilterDrawer" hidden style="margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+        <label class="field">Cách tính điểm trong ô
           <select id="scoreMetricMode">
             <option value="latest">Điểm lần thi cuối + Số lần</option>
             <option value="highest">Điểm cao nhất + Số lần</option>
@@ -217,30 +212,29 @@ table.excel-table tbody tr:hover td{background:color-mix(in srgb,var(--primary) 
           <select id="statusFilter">
             <option value="all">Tất cả học sinh</option>
             <option value="done">Đã làm ít nhất 1 đề</option>
-            <option value="missing">Chưa làm đề nào / Còn thiếu đề</option>
+            <option value="missing">Chưa làm / Còn thiếu đề</option>
           </select>
         </label>
         <label class="field">Sắp xếp danh sách
           <select id="sortOrderFilter">
-            <option value="default">Theo thứ tự (Mặc định)</option>
-            <option value="highToLow">Cao nhất đến thấp nhất</option>
-            <option value="lowToHigh">Thấp nhất đến cao nhất</option>
+            <option value="default">Theo thứ tự mặc định</option>
+            <option value="highToLow">Điểm cao → thấp</option>
+            <option value="lowToHigh">Điểm thấp → cao</option>
           </select>
         </label>
-        <div class="field">
-          <span>Chọn đề hiển thị & xuất Excel</span>
-          <button class="btn" id="openExamFilterBtn" type="button" style="height:40px;justify-content:space-between">
+        <label class="field">Đề hiển thị & xuất Excel
+          <button class="btn" id="openExamFilterBtn" type="button" style="height:39px;justify-content:space-between">
             <span id="examFilterBtnLabel">Tất cả các đề</span><span>▾</span>
           </button>
-        </div>
+        </label>
       </div>
 
-      <div class="kpi-row">
-        <div class="kpi-card"><strong id="kpiStudents">0</strong><span>Tổng số học sinh</span></div>
-        <div class="kpi-card"><strong id="kpiExams">0</strong><span>Tổng số đề (Cột ngang)</span></div>
-        <div class="kpi-card"><strong id="kpiAttempts">0</strong><span>Tổng lượt nộp bài</span></div>
-        <div class="kpi-card"><strong id="kpiAvg">0.00</strong><span>Điểm trung bình chung</span></div>
-        <div class="kpi-card"><strong id="kpiMissing" style="color:var(--danger)">0</strong><span>HS chưa hoàn thành đủ đề</span></div>
+      <div class="kpi-row" style="margin-top:12px;gap:8px">
+        <div class="kpi-card" style="padding:8px 10px"><strong id="kpiStudents" style="font-size:17px">0</strong><span>Học sinh</span></div>
+        <div class="kpi-card" style="padding:8px 10px"><strong id="kpiExams" style="font-size:17px">0</strong><span>Đề thi</span></div>
+        <div class="kpi-card" style="padding:8px 10px"><strong id="kpiAttempts" style="font-size:17px">0</strong><span>Lượt nộp</span></div>
+        <div class="kpi-card" style="padding:8px 10px"><strong id="kpiAvg" style="font-size:17px">0.00</strong><span>Điểm TB</span></div>
+        <div class="kpi-card" style="padding:8px 10px"><strong id="kpiMissing" style="font-size:17px;color:var(--danger)">0</strong><span>Chưa đủ đề</span></div>
       </div>
     </section>
 
@@ -1397,7 +1391,15 @@ $('logoutBtn')?.addEventListener('click', async () => {
   prefillSavedCred();
   toast('Đã đăng xuất.');
 });
-$('themeToggle')?.addEventListener('change', e => { document.body.dataset.theme = e.target.value; });
+$('themeToggleBtn')?.addEventListener('click', () => {
+  document.body.dataset.theme = document.body.dataset.theme === 'mint' ? 'dark' : 'mint';
+});
+$('toggleAdvFilterBtn')?.addEventListener('click', () => {
+  const box = $('advFilterDrawer');
+  if (!box) return;
+  box.hidden = !box.hidden;
+  $('toggleAdvFilterBtn').textContent = box.hidden ? '⚙️ Lọc & Hiển thị ▾' : '⚙️ Lọc & Hiển thị ▴';
+});
 $('excelRosterInput')?.addEventListener('change', e => { handleExcelUpload(e.target.files?.[0]); e.target.value = ''; });
 $('manageRosterBtn')?.addEventListener('click', openRosterManagerModal);
 function openExportClassPickerModal() {
