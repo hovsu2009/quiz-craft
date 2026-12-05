@@ -11631,7 +11631,7 @@ async function exportStudentFile(items,title,config){
       const sKey=k+'|'+(cls||'CHƯA RÕ LỚP');
       const extraRow=linkedExtras[sKey]||Object.entries(linkedExtras).find(([ek])=>ek.startsWith(k+'|'))?.[1]||{};
       const rawDob=extraRow._dob||(Object.entries(extraRow).find(([col,val])=>/sinh|birth|dob/i.test(col)||/^\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}$/.test(String(val||'')))?.[1])||'';
-      const normDob=qcNormalizeDob(rawDob);d
+      const normDob=qcNormalizeDob(rawDob);
       if(normDob)rosterHasDob=true;
       if(!groupByName.has(k))groupByName.set(k,[]);
       groupByName.get(k).push({stt:idx+1,name:cleanName,dob:normDob});
