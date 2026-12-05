@@ -13494,8 +13494,9 @@ function qcStudentShowNotice(reason){
     if(encryptedRoster&&Object.keys(encryptedRoster).length>0){
       var rawN=(studentNameInput&&studentNameInput.value||'').normalize('NFC').trim().replace(/\s+/g,' ');
       var rawC=assignedClassCode||String(studentClassInput&&studentClassInput.value||'').normalize('NFC').trim();
-      var cNorm=rawC.toLocaleLowerCase(),cH=qcPasswordFallbackHash('QC-CLS|'+cNorm),sMap=encryptedRoster[cH];
-      if(rawN&&rawC&&sMap){
+      if(rawN&&rawC){
+        var cNorm=rawC.toLocaleLowerCase(),cH=qcPasswordFallbackHash('QC-CLS|'+cNorm),sMap=encryptedRoster[cH];
+        if(!sMap){await showRosterDeniedModal(rawC);return;}
         var baseN=rawN.replace(/\s+[A-Z]$/i,'').toLocaleLowerCase();
         var nH=qcPasswordFallbackHash('QC-NAME|'+cNorm+'|'+baseN);
         var list=sMap[nH]||[];
