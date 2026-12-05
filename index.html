@@ -14583,8 +14583,13 @@ function events(){
           const chk=await fetch(GD_API+'/drive/v3/files/'+encodeURIComponent(fileId)+'?fields=id,trashed',{headers:{Authorization:'Bearer '+token}});
           if(!chk.ok)fileId='';else{const d=await chk.json();if(d.trashed)fileId='';}
         }
+        const pSet=activeProj.settings||{};
         const pkg={
-          v:1,pk:activeProj.id,id:activeProj.id,n:activeProj.name||'Đề chưa đặt tên',
+          v:1,pk:activeProj.id,id:String(pSet.assignmentId||activeProj.id),n:activeProj.name||'Đề chưa đặt tên',
+          c:String(pSet.classCode||''),tn:String(pSet.teacherDisplayName||''),
+          d:Number(pSet.duration)||0,m:Number(pSet.maxScore)||10,r:pSet.answerReveal||'submit',
+          rt:!!pSet.allowRetake,sh:!!pSet.shuffle,ac:!!pSet.antiCheat,cp:!!pSet.antiCopy,ss:!!pSet.antiScreenshot,em:!!pSet.requireStudentEmail,
+          p:pSet.points||settings.points,tf:pSet.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},
           tid:String(teacher.teacherId||TEACHER_CODE),
           q:activeProj.questions.map(normalize).filter(valid),
           savedAt:Date.now()
