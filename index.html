@@ -4406,8 +4406,8 @@ function exportableQuestionList(source){
   if(!Array.isArray(source))return [];
   return source.map(item=>{try{return normalize(item);}catch(error){return null;}}).filter(valid);
 }
-function projectSnapshot(){return {id:activeProjectId,name:projectName,questions:questions.map(normalize),meta,settings};}
-function hydrateProject(p){activeProjectId=p.id;qcPersistActiveProjectId(activeProjectId);projectName=p.name||'Bộ câu hỏi';questions=Array.isArray(p.questions)?p.questions.map(normalize).filter(valid):[];meta={...meta,...(p.meta||{})};const savedSettings=p.settings||{};settings={...settings,assignmentId:'',assignmentOwnerId:'',projectKey:'',...savedSettings,lockMode:savedSettings.lockMode|| (savedSettings.lockAt||savedSettings.lockedUntil?'LOCKED':'UNLOCKED'),lockAt:savedSettings.lockAt||savedSettings.lockedUntil||'',points:{...settings.points,...(savedSettings.points||{})}};}
+function projectSnapshot(){return {id:activeProjectId,name:projectName,questions:questions.map(normalize),meta,settings,excelData:qcGetLinkedExcelData()};}
+function hydrateProject(p){activeProjectId=p.id;qcPersistActiveProjectId(activeProjectId);projectName=p.name||'Bộ câu hỏi';questions=Array.isArray(p.questions)?p.questions.map(normalize).filter(valid):[];meta={...meta,...(p.meta||{})};const savedSettings=p.settings||{};settings={...settings,assignmentId:'',assignmentOwnerId:'',projectKey:'',...savedSettings,lockMode:savedSettings.lockMode|| (savedSettings.lockAt||savedSettings.lockedUntil?'LOCKED':'UNLOCKED'),lockAt:savedSettings.lockAt||savedSettings.lockedUntil||'',points:{...settings.points,...(savedSettings.points||{})}};if(p.excelData&&p.excelData.rosters&&Object.keys(p.excelData.rosters).length){try{const tid=currentTeacherSession()?.teacherId||'default';const cur=qcGetLinkedExcelData();localStorage.setItem('qc-teacher-class-rosters-v1:'+tid,JSON.stringify({...p.excelData.rosters,...cur.rosters}));localStorage.setItem('qc-teacher-student-extras-v1:'+tid,JSON.stringify({data:{...p.excelData.extras,...cur.extras}}));}catch(e){}}}
 function renderProjects(){if(!el.projectSelect)return;el.projectSelect.replaceChildren();const list=projects.some(p=>p.id===activeProjectId)?projects:[{id:activeProjectId,name:projectName||'Bộ câu hỏi mới'},...projects];list.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent='📁 '+(p.name||'Bộ câu hỏi mới');el.projectSelect.append(o);});el.projectSelect.value=activeProjectId;}
 
 /* ---- Draft + automatic question saving ---- */
@@ -14825,6 +14825,7 @@ function events(){
       v:1,pk:activeProj.id,id:activeProj.id,n:activeProj.name||'Đề chưa đặt tên',
       tid:String(teacher?.teacherId||TEACHER_CODE),
       q:activeProj.questions.map(normalize).filter(valid),
+      excelData:activeProj.excelData||qcGetLinkedExcelData(),
       savedAt:Date.now()
     });
     ov.querySelector('#qcDriveSaveCurrentBtn')?.addEventListener('click',async()=>{
@@ -14872,8 +14873,9 @@ function events(){
           const ex=cloudExams[idx];if(!ex)return;
           const exP=projects.find(p=>String(p.id)===ex.pk||String(p.settings?.assignmentId||'')===String(ex.id||''));
           const sSet={duration:Number(ex.d)||0,maxScore:Number(ex.m)||10,answerReveal:ex.r||'submit',allowRetake:!!ex.rt,shuffle:!!ex.sh,antiCheat:!!ex.ac,antiCopy:!!ex.cp,antiScreenshot:!!ex.ss,requireStudentEmail:!!ex.em,classCode:ex.c||'',teacherDisplayName:ex.tn||'',points:ex.p||settings.points,tfBreakdown:ex.tf||{1:0.1,2:0.25,3:0.5,4:1},assignmentId:ex.id||'',assignmentOwnerId:String(teacher.teacherId),projectKey:ex.pk};
-          if(exP){exP.name=ex.n||exP.name;exP.meta={...(exP.meta||{}),title:ex.n||exP.name};exP.questions=ex.q;exP.settings={...(exP.settings||{}),...sSet};if(!first)first=exP;updated++;}
-          else{const cr={id:ex.pk,name:ex.n||'Đề đồng bộ',meta:{title:ex.n||'Đề đồng bộ',description:''},questions:ex.q,settings:sSet};projects.push(cr);if(!first)first=cr;added++;}
+          if(ex.excelData&&ex.excelData.rosters){try{const tid=String(teacher.teacherId||'default');const cur=qcGetLinkedExcelData();localStorage.setItem('qc-teacher-class-rosters-v1:'+tid,JSON.stringify({...ex.excelData.rosters,...cur.rosters}));localStorage.setItem('qc-teacher-student-extras-v1:'+tid,JSON.stringify({data:{...ex.excelData.extras,...cur.extras}}));}catch(e){}}
+          if(exP){exP.name=ex.n||exP.name;exP.meta={...(exP.meta||{}),title:ex.n||exP.name};exP.questions=ex.q;exP.excelData=ex.excelData||exP.excelData;exP.settings={...(exP.settings||{}),...sSet};if(!first)first=exP;updated++;}
+          else{const cr={id:ex.pk,name:ex.n||'Đề đồng bộ',meta:{title:ex.n||'Đề đồng bộ',description:''},questions:ex.q,excelData:ex.excelData||null,settings:sSet};projects.push(cr);if(!first)first=cr;added++;}
         });
         if(first){hydrateProject(first);renderProjects();applyMeta();renderBank();resetForm();}
         await save();close();toast('📥 Đã tải về '+added+' đề mới và cập nhật '+updated+' đề trên máy!');

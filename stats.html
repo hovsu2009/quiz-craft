@@ -35,13 +35,14 @@ body{margin:0;min-height:100vh;background:var(--gradient);color:var(--ink);-webk
 .brand-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#36a78a,#155b4d);font:850 20px Georgia,serif;color:#fff}
 .brand strong{display:block;font-size:16px}
 .brand small{display:block;font-size:10px;color:#a6c4ba;letter-spacing:.08em}
-.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .btn{
   min-height:38px;padding:0 14px;border-radius:11px;border:1px solid var(--line);
   background:var(--surface);color:var(--ink);font:750 12.5px inherit;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;
   transition:transform .16s,border-color .16s,background .16s;
 }
+.btn-compact{min-height:34px;padding:0 11px;font-size:12px}
 .btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--primary)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn-primary{background:var(--primary);border-color:var(--primary);color:#07111c;font-weight:850}
@@ -50,18 +51,20 @@ body[data-theme="mint"] .btn-primary{color:#fff}
 .btn-danger{border-color:rgba(239,68,68,.45);color:#fca5a5}
 .pill{padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--primary);font-size:11px;font-weight:800}
 html,body{max-width:100%;overflow-x:hidden;font-size:13.5px}
-.wrap{width:min(1420px,calc(100% - 24px));margin:14px auto 36px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-.panel{min-width:0;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:15px 18px;box-shadow:var(--shadow)}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:11px}
-.panel-head h2{margin:0;font-size:16px;font-weight:800}
-.controls-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;align-items:end}
-label.field,.field{display:grid;gap:4px;font-size:11.5px;font-weight:750;color:var(--muted)}
+.wrap{width:min(1440px,calc(100% - 32px));margin:20px auto 44px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.panel{min-width:0;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:var(--shadow)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.panel-head h2{margin:0;font-size:17px;font-weight:800}
+.controls-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end}
+@media(max-width:1024px){.controls-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+label.field,.field{display:grid;gap:6px;font-size:12px;font-weight:750;color:var(--muted)}
 select,input[type="search"],input[type="text"],input[type="email"],input[type="password"]{
-  height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);
-  background:var(--paper);color:var(--ink);font:inherit;font-size:12.5px;width:100%;
+  height:39px;padding:0 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--paper);color:var(--ink);font:inherit;font-size:13px;width:100%;
 }
-.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-top:12px}
-.kpi-card{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);text-align:center}
+.kpi-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:18px}
+@media(max-width:900px){.kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi-card{padding:13px 14px;border-radius:13px;border:1px solid var(--line);background:var(--paper);text-align:center}
 .kpi-card strong{display:block;font:800 20px Georgia,serif;color:var(--primary)}
 .kpi-card span{display:block;margin-top:2px;font-size:10.5px;color:var(--muted);font-weight:700}
 *{scrollbar-width:thin;scrollbar-color:rgba(125,211,252,.28) transparent}
@@ -134,13 +137,16 @@ table.excel-table tbody tr:hover td{background:color-mix(in srgb,var(--primary) 
     <span><strong>Quiz Craft · Sổ Điểm Chi Tiết</strong><small>BẢNG MA TRẬN EXCEL & QUẢN LÝ DANH SÁCH LỚP</small></span>
   </a>
   <div class="top-actions">
+    <span class="pill" id="cloudSyncPill" style="background:rgba(16,185,129,.16);color:#6ee7a2;border:1px solid rgba(52,211,153,.35)">☁️ Tự động lưu</span>
+    <button class="btn btn-compact" id="cloudPullBtn" type="button" title="Tải danh sách lớp & cột từ đám mây">☁️ Tải mây</button>
+    <button class="btn btn-compact btn-primary" id="cloudPushBtn" type="button" title="Đẩy dữ liệu lên đám mây ngay">⬆️ Lưu mây</button>
     <span class="pill" id="teacherBadge">Đang kiểm tra đăng nhập...</span>
-    <select id="themeToggle" style="width:auto;height:38px;font-size:12px">
+    <select id="themeToggle" style="width:auto;height:34px;font-size:12px;padding:0 8px">
       <option value="dark">Giao diện: Tối</option>
       <option value="mint">Giao diện: Sáng</option>
     </select>
-    <a class="btn" href="index.html">← Về soạn đề</a>
-    <button class="btn btn-danger" id="logoutBtn" type="button" hidden>Đăng xuất</button>
+    <a class="btn btn-compact" href="index.html">← Về soạn đề</a>
+    <button class="btn btn-compact btn-danger" id="logoutBtn" type="button" hidden>Đăng xuất</button>
   </div>
 </header>
 
@@ -324,6 +330,7 @@ function loadRosters() {
 function saveRosters() {
   try { localStorage.setItem(ROSTER_KEY + ':' + (session?.teacherId || 'default'), JSON.stringify(classRosters)); } catch (e) {}
   updateRosterBadge();
+  if (typeof scheduleCloudAutoSave === 'function') scheduleCloudAutoSave();
 }
 function updateRosterBadge() {
   const total = Object.values(classRosters).reduce((s, arr) => s + (Array.isArray(arr) ? arr.length : 0), 0);
@@ -494,6 +501,7 @@ function saveNotes() {
   const owner = session?.teacherId || 'default';
   try { localStorage.setItem(NOTES_KEY + ':' + owner, JSON.stringify(studentNotes)); } catch (e) {}
   try { localStorage.setItem(EXTRAS_KEY + ':' + owner, JSON.stringify({ headers: extraColHeaders, data: studentExtras })); } catch (e) {}
+  if (typeof scheduleCloudAutoSave === 'function') scheduleCloudAutoSave();
 }
 
 function openExcelColumnPickerModal(matrix) {
@@ -1804,6 +1812,163 @@ $('showHiddenColsBtn')?.addEventListener('click', () => {
   toast('Đã hiện lại toàn bộ các cột đã ẩn.');
 });
 
+// === LƯU & ĐỒNG BỘ TRỰC TIẾP LÊN GOOGLE DRIVE CÁ NHÂN CỦA GIÁO VIÊN ===
+const GDRIVE_SCOPE = 'https://googleapis.com';
+let gdriveToken = sessionStorage.getItem('qc_gdrive_token') || '';
+let gdriveTokenClient = null, cloudSaveTimer = 0, cloudBusy = false;
+
+function setCloudStatus(text, isWarn = false) {
+  const pill = $('cloudSyncPill');
+  if (!pill) return;
+  pill.textContent = text;
+  pill.style.background = isWarn ? 'rgba(251,191,36,.16)' : 'rgba(16,185,129,.16)';
+  pill.style.color = isWarn ? '#fbbf24' : '#6ee7a2';
+  pill.style.borderColor = isWarn ? 'rgba(251,191,36,.4)' : 'rgba(52,211,153,.35)';
+}
+
+function loadGoogleGsiScript() {
+  return new Promise((resolve, reject) => {
+    if (window.google?.accounts?.oauth2) return resolve();
+    const s = document.createElement('script');
+    s.src = ['https:/', 'https://google.com', 'gsi', 'client'].join('/');
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('Không tải được thư viện đăng nhập Google.'));
+    document.head.appendChild(s);
+  });
+}
+
+async function ensureDriveToken(interactive = true) {
+  if (gdriveToken) return gdriveToken;
+  const clientId = '1022743693150-iqbubi61vfgttq40dcna820dc3jtgmlt.apps.googleusercontent.com';
+  if (!clientId) {
+    if (!interactive) return '';
+    const inputId = prompt('Nhập Google OAuth Client ID để kết nối Google Drive cá nhân:');
+    if (!inputId || !inputId.trim()) throw new Error('Chưa cấu hình Google Client ID.');
+    localStorage.setItem('qc_google_client_id', inputId.trim());
+  }
+  await loadGoogleGsiScript();
+  const activeClientId = window.QC_GOOGLE_CLIENT_ID || localStorage.getItem('qc_google_client_id');
+  return new Promise((resolve, reject) => {
+    gdriveTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: activeClientId,
+      scope: GDRIVE_SCOPE,
+      callback: (resp) => {
+        if (resp.error) return reject(new Error(resp.error));
+        gdriveToken = resp.access_token;
+        sessionStorage.setItem('qc_gdrive_token', gdriveToken);
+        resolve(gdriveToken);
+      }
+    });
+    gdriveTokenClient.requestAccessToken({ prompt: interactive ? 'consent' : '' });
+  });
+}
+
+function getDriveFileName() {
+  return `QuizCraft_SoDiem_${session?.teacherId || 'GV'}.json`;
+}
+
+async function findDriveBackupFile(token) {
+  const q = encodeURIComponent(`name='${getDriveFileName()}' and trashed=false`);
+  const res = await fetch(`https://googleapis.com{q}&fields=files(id,name,modifiedTime)`, {
+    headers: { Authorization: 'Bearer ' + token }
+  });
+  if (res.status === 401) { gdriveToken = ''; sessionStorage.removeItem('qc_gdrive_token'); throw new Error('Hết phiên Drive, bấm lại để kết nối.'); }
+  const json = await res.json();
+  return json.files?.[0] || null;
+}
+
+async function pushGradebookToCloud(silent = false) {
+  if (cloudBusy) return;
+  if (!gdriveToken && silent) {
+    setCloudStatus('☁️ Chưa nối Drive', true);
+    return;
+  }
+  cloudBusy = true;
+  setCloudStatus('⏳ Đang lưu Drive...', true);
+  try {
+    const token = await ensureDriveToken(!silent);
+    if (!token) return;
+    const existing = await findDriveBackupFile(token);
+    const payload = JSON.stringify({
+      kind: 'qc_stats_gradebook_v1',
+      teacherId: session?.teacherId || '',
+      classRosters, studentNotes, extraColHeaders, studentExtras,
+      customColOrder, hiddenCols: [...hiddenCols], updatedAt: Date.now()
+    });
+    const metadata = { name: getDriveFileName(), mimeType: 'application/json' };
+    const form = new FormData();
+    form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+    form.append('file', new Blob([payload], { type: 'application/json' }));
+
+    const url = existing
+      ? `https://googleapis.com{existing.id}?uploadType=multipart`
+      : 'https://googleapis.com';
+    const res = await fetch(url, {
+      method: existing ? 'PATCH' : 'POST',
+      headers: { Authorization: 'Bearer ' + token },
+      body: form
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    setCloudStatus('☁️ Đã lưu Drive');
+    if (!silent) toast(`✅ Đã lưu sổ điểm vào Google Drive cá nhân (${getDriveFileName()})!`);
+  } catch (err) {
+    setCloudStatus('⚠️ Lỗi lưu Drive', true);
+    if (!silent) toast('Lưu Google Drive thất bại: ' + (err?.message || 'Lỗi kết nối'));
+  } finally {
+    cloudBusy = false;
+  }
+}
+
+function scheduleCloudAutoSave() {
+  if (!gdriveToken) {
+    setCloudStatus('☁️ Bấm "Lưu mây" để nối Drive', true);
+    return;
+  }
+  setCloudStatus('✍️ Đang tự động lưu Drive...', true);
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(() => pushGradebookToCloud(true), 1500);
+}
+
+async function pullGradebookFromCloud(silent = false) {
+  if (!gdriveToken && silent) return;
+  setCloudStatus('⏳ Đang tải Drive...', true);
+  try {
+    const token = await ensureDriveToken(!silent);
+    if (!token) return;
+    const file = await findDriveBackupFile(token);
+    if (!file) {
+      setCloudStatus('☁️ Đã nối Drive');
+      if (!silent) toast('Chưa có file sổ điểm trên Drive. Hãy bấm "Lưu mây" để tạo bản đầu tiên.');
+      return;
+    }
+    const res = await fetch(`https://googleapis.com{file.id}?alt=media`, {
+      headers: { Authorization: 'Bearer ' + token }
+    });
+    const data = await res.json();
+    if (data && data.kind === 'qc_stats_gradebook_v1') {
+      if (data.classRosters) {
+        Object.entries(data.classRosters).forEach(([cls, list]) => {
+          if (!classRosters[cls]) classRosters[cls] = [];
+          (list || []).forEach(n => { if (!classRosters[cls].some(x => normKey(x) === normKey(n))) classRosters[cls].push(n); });
+        });
+      }
+      if (Array.isArray(data.extraColHeaders)) data.extraColHeaders.forEach(h => { if (!extraColHeaders.includes(h)) extraColHeaders.push(h); });
+      if (data.studentExtras) studentExtras = { ...data.studentExtras, ...studentExtras };
+      if (data.studentNotes) studentNotes = { ...data.studentNotes, ...studentNotes };
+      saveRosters(); saveNotes(); updateRosterBadge(); rebuildClassFilter(); renderMatrixTable();
+      setCloudStatus('☁️ Đã đồng bộ Drive');
+      if (!silent) toast('📥 Đã tải sổ điểm từ Google Drive cá nhân của bạn!');
+    }
+  } catch (err) {
+    setCloudStatus('⚠️ Lỗi tải Drive', true);
+    if (!silent) toast('Không thể tải từ Drive: ' + (err?.message || 'Lỗi kết nối'));
+  }
+}
+
+$('cloudPullBtn')?.addEventListener('click', () => pullGradebookFromCloud(false));
+$('cloudPushBtn')?.addEventListener('click', () => pushGradebookToCloud(false));
+
 $('statsUndoBtn')?.addEventListener('click', undoStatsAction);
 $('statsRedoBtn')?.addEventListener('click', redoStatsAction);
 document.addEventListener('keydown', e => {
@@ -1815,7 +1980,7 @@ document.addEventListener('keydown', e => {
   }
 });
 
-init();
+init().then(() => { if (session) pullGradebookFromCloud(true); });
 </script>
 </body>
 </html>

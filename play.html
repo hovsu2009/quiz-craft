@@ -354,25 +354,162 @@
         <\/script>
       `;
 
-      const forceOverrideScript = '<script>' +
-        'assignmentId=' + JSON.stringify(String(pkg.id || '')) + ';' +
-        'teacherId=' + JSON.stringify(String(pkg.tid || '')) + ';' +
-        'assignedClassCode=' + JSON.stringify(String(pkg.c || '')) + ';' +
-        'rosterClasses=' + JSON.stringify(Array.isArray(pkg.rc) ? pkg.rc : []) + ';' +
-        'encryptedRoster=' + JSON.stringify(pkg.er || null) + ';' +
-        'rosterHasDob=' + JSON.stringify(!!pkg.rd) + ';' +
-        'if(assignedClassCode&&typeof studentClassInput!=="undefined"&&studentClassInput){studentClassInput.value=assignedClassCode;studentClassInput.readOnly=true;}' +
-        'if(Array.isArray(rosterClasses)&&rosterClasses.length>1){var oldCls=document.getElementById("studentClass");if(oldCls&&oldCls.tagName==="INPUT"){var sel=document.createElement("select");sel.id="studentClass";sel.required=true;sel.style.cssText="width:100%;height:46px;padding:0 12px;border:1px solid #44516b;border-radius:11px;background:#0b0d14;color:#fff;font:inherit";var dOpt=document.createElement("option");dOpt.value="";dOpt.textContent="-- Chọn lớp của bạn --";sel.append(dOpt);rosterClasses.forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent="Lớp "+c;sel.append(o);});oldCls.replaceWith(sel);if(typeof studentClassInput!=="undefined")studentClassInput=sel;}}' +
-        'var dobW=document.getElementById("studentDobWrap"),dobI=document.getElementById("studentDobInput");if(dobW&&dobI){dobW.hidden=!rosterHasDob;dobI.required=!!rosterHasDob;}' +
-        '<\/script>';
+      const forceOverrideScript = `<script>
+(function(){
+  var _p = window.__QC_SHELL_PKG;
+  if (!_p) return;
+
+  assignmentId = String(_p.id || '');
+  teacherId = String(_p.tid || '');
+  assignedClassCode = String(_p.c || '');
+  rosterClasses = Array.isArray(_p.rc) ? _p.rc : [];
+  encryptedRoster = _p.er || null;
+  rosterHasDob = !!_p.rd;
+  storageKey = 'quizcraft-student-' + assignmentId;
+  identityKey = 'quizcraft-student-identity-' + assignmentId;
+
+  var clsEl = document.getElementById('studentClass');
+  if (assignedClassCode && clsEl) {
+    clsEl.value = assignedClassCode;
+    clsEl.readOnly = true;
+    clsEl.setAttribute('aria-readonly', 'true');
+  } else if (rosterClasses.length > 1 && clsEl && clsEl.tagName === 'INPUT') {
+    var sel = document.createElement('select');
+    sel.id = 'studentClass';
+    sel.required = true;
+    sel.style.cssText = 'width:100%;height:46px;padding:0 12px;border:1px solid #44516b;border-radius:11px;background:#0b0d14;color:#fff;font:inherit';
+    var dOpt = document.createElement('option');
+    dOpt.value = '';
+    dOpt.textContent = '-- Chọn lớp của bạn --';
+    sel.append(dOpt);
+    rosterClasses.forEach(function(c) {
+      var o = document.createElement('option');
+      o.value = c;
+      o.textContent = 'Lớp ' + c;
+      sel.append(o);
+    });
+    clsEl.replaceWith(sel);
+    if (typeof studentClassInput !== 'undefined') studentClassInput = sel;
+  }
+
+  var dobWrap = document.getElementById('studentDobWrap');
+  var dobInp = document.getElementById('studentDobInput');
+  if (dobWrap && dobInp) {
+    var todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    dobInp.min = '1940-01-01';
+    dobInp.max = todayIso;
+    dobWrap.hidden = !rosterHasDob;
+    dobInp.required = !!rosterHasDob;
+  }
+
+  function normDobInput(v) {
+    var s = String(v || '').trim();
+    if (!s) return '';
+    var m = s.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/);
+    if (m) return m[3].padStart(2, '0') + '/' + m[2].padStart(2, '0') + '/' + m[1];
+    var m2 = s.match(/^(\\d{1,2})[\\/\\-\\.](\\d{1,2})[\\/\\-\\.](\\d{2,4})$/);
+    if (m2) return m2[1].padStart(2, '0') + '/' + m2[2].padStart(2, '0') + (m2[3].length === 2 ? (Number(m2[3]) > 30 ? '/19' + m2[3] : '/20' + m2[3]) : '/' + m2[3]);
+    return s;
+  }
+
+  function showRosterDeniedModal(klass, customLines) {
+    if (typeof qcResetStudentIdentity === 'function') qcResetStudentIdentity();
+    var lines = customLines || (rosterHasDob
+      ? ['• <b>Họ tên</b> hoặc <b>Ngày tháng năm sinh</b> không khớp với danh sách lớp <b>' + klass + '</b>.', '• Hãy kiểm tra lại họ tên có dấu và ngày sinh của bạn rồi thử lại.']
+      : ['• <b>Họ tên</b> của bạn không có trong danh sách lớp <b>' + klass + '</b>.', '• Hãy kiểm tra lại họ tên có dấu (không phân biệt HOA/thường) hoặc chọn lại đúng lớp.']);
+    return new Promise(function(resolve) {
+      var old = document.getElementById('qcRosterAlertModal');
+      if (old) old.remove();
+      var ov = document.createElement('div');
+      ov.id = 'qcRosterAlertModal';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.84);backdrop-filter:blur(8px);font:14px/1.55 Inter,system-ui,sans-serif';
+      var card = document.createElement('section');
+      card.style.cssText = 'width:min(100%,420px);padding:24px;border:1.5px solid #f43f5e;border-radius:20px;background:#151a27;color:#f8fafc;box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 32px rgba(244,63,94,.25)';
+      card.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(244,63,94,.16);color:#fb7185;font-size:18px;font-weight:900">!</span><h2 style="margin:0;color:#fda4af;font-size:18px;line-height:1.3">Thông tin không khớp danh sách!</h2></div><div style="margin:0 0 18px;color:#e2e8f0;font-size:13.5px;display:grid;gap:6px">' + lines.map(function(l) { return '<div>' + l + '</div>'; }).join('') + '</div>';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = '🔄 Nhập lại thông tin';
+      btn.style.cssText = 'width:100%;min-height:44px;border:0;border-radius:12px;background:#fb7185;color:#0f172a;font-weight:800;font-size:14px;cursor:pointer';
+      btn.onclick = function() {
+        ov.remove();
+        var ni = document.getElementById('studentName');
+        if (ni) { ni.focus(); ni.select(); }
+        resolve();
+      };
+      card.append(btn);
+      ov.append(card);
+      document.body.append(ov);
+      setTimeout(function() { btn.focus(); }, 30);
+    });
+  }
+
+  var form = document.getElementById('identityForm');
+  if (form && encryptedRoster && Object.keys(encryptedRoster).length > 0) {
+    form.addEventListener('submit', async function(ev) {
+      if (form.dataset.qcRosterPassed === '1') {
+        delete form.dataset.qcRosterPassed;
+        return;
+      }
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+
+      var ni = document.getElementById('studentName');
+      var ci = document.getElementById('studentClass');
+      var rawN = (ni && ni.value || '').normalize('NFC').trim().replace(/\\s+/g, ' ');
+      var rawC = assignedClassCode || String(ci && ci.value || '').normalize('NFC').trim();
+      if (!rawN || !rawC) return;
+
+      var cNorm = rawC.toLocaleLowerCase();
+      var cH = qcPasswordFallbackHash('QC-CLS|' + cNorm);
+      var sMap = encryptedRoster[cH];
+      if (!sMap) {
+        await showRosterDeniedModal(rawC, ['• Lớp <b>' + rawC + '</b> không nằm trong danh sách dự thi.', '• Vui lòng chọn lại đúng lớp của bạn.']);
+        return;
+      }
+
+      var baseN = rawN.replace(/\\s+[A-Z]$/i, '').toLocaleLowerCase();
+      var nH = qcPasswordFallbackHash('QC-NAME|' + cNorm + '|' + baseN);
+      var list = sMap[nH] || [];
+      if (!list.length) {
+        await showRosterDeniedModal(rawC);
+        return;
+      }
+
+      if (rosterHasDob) {
+        var typedDob = normDobInput(dobInp && dobInp.value || '');
+        if (!typedDob) {
+          alert('Vui lòng chọn Ngày tháng năm sinh của bạn.');
+          if (dobInp) dobInp.focus();
+          return;
+        }
+        var dobH = qcPasswordFallbackHash('QC-DOB|' + cNorm + '|' + baseN + '|' + typedDob);
+        var matchedByDob = list.filter(function(item) { return item.dobHash === dobH; });
+        if (!matchedByDob.length) {
+          await showRosterDeniedModal(rawC);
+          return;
+        }
+        if (matchedByDob.length === 1 && ni) ni.value = matchedByDob[0].val;
+      } else if (list.length === 1 && ni) {
+        ni.value = list[0].val;
+      } else if (list.length > 1) {
+        var chosenDup = await qcPickDuplicateStudentModal(list, rawC);
+        if (!chosenDup) return;
+        if (ni) ni.value = chosenDup;
+      }
+
+      form.dataset.qcRosterPassed = '1';
+      if (typeof startStudent === 'function') startStudent();
+    }, true);
+  }
+})();
+<\/script>`;
 
       finalHtml = shellHtml
         .replace('<!--QC_SHELL_BOOT-->', bootPatch)
         .replace(/__QC_SHELL_TITLE__/g, esc(pkg.n || 'Bài thi Quiz Craft'))
         .replace(/<div class="questions">[\s\S]*?<\/div><div class="single-nav">/, '<div class="questions">' + itemsHtml + '</div><div class="single-nav">')
         .replace(/<div class="nav-list">[\s\S]*?<\/div><span class="muted" id="status">[\s\S]*?<\/span>/, '<div class="nav-list">' + navBtns + '</div><span class="muted" id="status">Đã làm 0/' + (pkg.q || []).length + ' câu</span>')
-        .replace(/<\/body>/i, forceOverrideScript + autoResumePatch + '</body>');
-    }
+        .replace(/<\/body>/i, autoResumePatch + forceOverrideScript + '</body>');    }
 
     document.open();
     document.write(finalHtml);
