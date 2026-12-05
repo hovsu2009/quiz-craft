@@ -46,7 +46,6 @@
   async function fetchDriveFast(fileId, gasUrl) {
     const cleanId = encodeURIComponent(fileId);
     const urls = [
-      ['https:/', 'lh3.' + 'googleusercontent.com', 'd', cleanId].join('/'),
       ['https:/', 'drive.usercontent.' + 'google.com', 'download?id=' + cleanId + '&export=download&confirm=t'].join('/'),
       gasUrl + '?action=getDriveJson&fileId=' + cleanId
     ];
@@ -145,10 +144,10 @@
     let finalHtml = text;
     if (isJsonPkg) {
       st.textContent = '⏳ Đang nạp giao diện phòng thi...';
-      let shellHtml = await idbGet('qc_exam_shell_v2');
-      const fetchShellPromise = fetch('https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=2', { cache: 'no-cache' })
+      let shellHtml = await idbGet('qc_exam_shell_v3');
+      const fetchShellPromise = fetch('https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=3', { cache: 'no-cache' })
         .then(r => r.ok ? r.text() : null)
-        .then(html => { if (html) idbSet('qc_exam_shell_v2', html); return html; })
+        .then(html => { if (html) idbSet('qc_exam_shell_v3', html); return html; })
         .catch(() => null);
 
       if (!shellHtml) {
