@@ -538,6 +538,13 @@ function openExcelColumnPickerModal(matrix) {
     return normName(matrix[hRow]?.[cIdx]) || ('Cột ' + colLetter(cIdx));
   };
 
+  // Tự chọn sẵn cột ngày sinh để dữ liệu được lưu vào roster và có thể đối chiếu khi thi.
+  const dobHeaderPattern = /ngay.*sinh|\bdob\b|birthdate|birth[\s_-]*date|date[\s_-]*of[\s_-]*birth/i;
+  for (let c = 0; c < maxCols; c++) {
+    const header = stripAccents(getHeaderTitle(c, Number(rowSel.value)));
+    if (dobHeaderPattern.test(header)) extraColSet.add(c);
+  }
+
   const extractStudents = () => {
     const sRow = Number(rowSel.value);
     const chosenExtras = [...extraColSet].filter(c => c !== guessName && c !== guessClass).sort((a, b) => a - b);

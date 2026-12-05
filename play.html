@@ -12,8 +12,8 @@
 (async function(){
   const st = document.getElementById('st');
   const DB_NAME = 'qc-offline-exams-v1';
-  const SHELL_CACHE_KEY = 'qc_exam_shell_v5';
-  const SHELL_VERSION_MARKER = '<meta name="qc-shell-version" content="5">';
+  const SHELL_CACHE_KEY = 'qc_exam_shell_v6';
+  const SHELL_VERSION_MARKER = '<meta name="qc-shell-version" content="6">';
 
   function idbOpen() {
     return new Promise((res, rej) => {
@@ -217,7 +217,7 @@
         try {
           ctrlS = new AbortController();
           tmS = setTimeout(() => ctrlS.abort(), 8000);
-          const shellUrl = 'https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=5&qc=' + Date.now().toString(36);
+          const shellUrl = 'https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=6&qc=' + Date.now().toString(36);
           const rShell = await fetch(shellUrl, { cache: 'no-store', signal: ctrlS.signal });
           if (rShell.ok) {
             const downloadedShell = await rShell.text();
@@ -236,7 +236,7 @@
         const cachedShell = await idbGet(SHELL_CACHE_KEY);
         if (cachedShell && cachedShell.includes(SHELL_VERSION_MARKER) && cachedShell.includes('id="studentDobWrap"')) shellHtml = cachedShell;
       }
-      if (!shellHtml) throw new Error('Không tải được khung thi phiên bản mới (v5). Hãy cập nhật đủ index.html, play.html và exam-shell.html trên GitHub Pages rồi tạo/cập nhật link mới.');
+      if (!shellHtml) throw new Error('Không tải được khung thi phiên bản mới (v6). Hãy cập nhật đủ index.html, play.html và exam-shell.html trên GitHub Pages rồi tạo/cập nhật link mới.');
       const rawPkg = JSON.parse(text);
       let pkg = rawPkg;
       if (rawPkg && rawPkg.multi && Array.isArray(rawPkg.exams) && rawPkg.exams.length) {
@@ -390,10 +390,17 @@
             var dobWrap = document.getElementById('studentDobWrap'), dobInp = document.getElementById('studentDobInput');
             if (dobWrap && dobInp) {
               var todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-              dobInp.min = '1940-01-01';
-              dobInp.max = todayIso;
-              dobWrap.hidden = !rosterHasDob;
-              dobInp.required = !!rosterHasDob;
+              var today = new Date(); today.setHours(0,0,0,0);
+              var minYear = today.getFullYear() - 100;
+              var minDay = Math.min(today.getDate(), new Date(minYear, today.getMonth()+1, 0).getDate());
+              var oldest = new Date(minYear, today.getMonth(), minDay);
+              var iso = function(d){return String(d.getFullYear()).padStart(4,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+              dobInp.min = iso(oldest);
+              dobInp.max = iso(today);
+              dobWrap.hidden = false;
+              dobWrap.style.display = 'grid';
+              dobInp.required = true;
+              dobInp.setAttribute('aria-required','true');
             }
           }
           refreshGateFields();
@@ -413,7 +420,9 @@
               if (prog && prog.started && !prog.submitted && !requiredExamPasswordHash) {
                 if (typeof studentNameInput !== 'undefined' && studentNameInput) studentNameInput.value = savedId.name;
                 if (typeof studentClassInput !== 'undefined' && studentClassInput) studentClassInput.value = savedId.klass;
-                setTimeout(function(){
+                var savedDobInput = document.getElementById('studentDobInput');
+                if (savedDobInput) savedDobInput.value = savedId.dob || '';
+                if (savedId.dob) setTimeout(function(){
                   if (typeof startStudent === 'function' && !studentStarted) startStudent();
                 }, 80);
               }
@@ -501,21 +510,37 @@
   var dobInp = document.getElementById('studentDobInput');
   if (dobWrap && dobInp) {
     var todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    dobInp.min = '1940-01-01';
-    dobInp.max = todayIso;
-    dobWrap.hidden = !rosterHasDob;
-    dobWrap.style.display = rosterHasDob ? 'grid' : 'none';
-    dobInp.required = !!rosterHasDob;
+    var today = new Date(); today.setHours(0,0,0,0);
+    var minYear = today.getFullYear() - 100;
+    var minDay = Math.min(today.getDate(), new Date(minYear, today.getMonth()+1, 0).getDate());
+    var oldest = new Date(minYear, today.getMonth(), minDay);
+    var iso = function(d){return String(d.getFullYear()).padStart(4,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+    dobInp.min = iso(oldest);
+    dobInp.max = iso(today);
+    dobWrap.hidden = false;
+    dobWrap.style.display = 'grid';
+    dobInp.required = true;
+    dobInp.setAttribute('aria-required','true');
   }
 
   function normDobInput(v) {
     var s = String(v || '').trim();
     if (!s) return '';
-    var m = s.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/);
-    if (m) return m[3].padStart(2, '0') + '/' + m[2].padStart(2, '0') + '/' + m[1];
-    var m2 = s.match(/^(\\d{1,2})[\\/\\-\\.](\\d{1,2})[\\/\\-\\.](\\d{2,4})$/);
-    if (m2) return m2[1].padStart(2, '0') + '/' + m2[2].padStart(2, '0') + (m2[3].length === 2 ? (Number(m2[3]) > 30 ? '/19' + m2[3] : '/20' + m2[3]) : '/' + m2[3]);
-    return s;
+    var day=0,mon=0,yr=0,m = s.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/);
+    if (m) { yr=Number(m[1]);mon=Number(m[2]);day=Number(m[3]); }
+    else {
+      var m2 = s.match(/^(\\d{1,2})[\\/\\-\\.](\\d{1,2})[\\/\\-\\.](\\d{2,4})$/);
+      if (!m2) return '';
+      day=Number(m2[1]);mon=Number(m2[2]);
+      yr=m2[3].length===2?(Number(m2[3])>30?1900+Number(m2[3]):2000+Number(m2[3])):Number(m2[3]);
+    }
+    if(!Number.isInteger(yr)||!Number.isInteger(mon)||!Number.isInteger(day)||yr<1||mon<1||mon>12||day<1||day>31)return '';
+    var dt=new Date(yr,mon-1,day);if(dt.getFullYear()!==yr||dt.getMonth()!==mon-1||dt.getDate()!==day)return '';
+    var today=new Date();today.setHours(0,0,0,0);
+    var minYear=today.getFullYear()-100,minDay=Math.min(today.getDate(),new Date(minYear,today.getMonth()+1,0).getDate());
+    var oldest=new Date(minYear,today.getMonth(),minDay);
+    if(dt<oldest||dt>today)return '';
+    return String(day).padStart(2,'0')+'/'+String(mon).padStart(2,'0')+'/'+String(yr);
   }
 
   function showRosterDeniedModal(klass, customLines) {
@@ -540,9 +565,10 @@
         ov.remove();
         var dw = document.getElementById('studentDobWrap'), di = document.getElementById('studentDobInput');
         if (dw && di) {
-          dw.hidden = !rosterHasDob;
-          dw.style.display = rosterHasDob ? 'grid' : 'none';
-          di.required = !!rosterHasDob;
+          dw.hidden = false;
+          dw.style.display = 'grid';
+          di.required = true;
+          di.setAttribute('aria-required','true');
           di.disabled = false;
           di.readOnly = false;
         }
@@ -558,7 +584,7 @@
   }
 
   var form = document.getElementById('identityForm');
-  if (form && encryptedRoster && Object.keys(encryptedRoster).length > 0) {
+  if (form) {
     form.addEventListener('submit', async function(ev) {
       if (form.dataset.qcRosterPassed === '1') {
         delete form.dataset.qcRosterPassed;
@@ -569,46 +595,49 @@
 
       var ni = document.getElementById('studentName');
       var ci = document.getElementById('studentClass');
+      var typedDob = normDobInput(dobInp && dobInp.value || '');
+      if (!typedDob) {
+        alert('Ngày sinh không hợp lệ. Hãy nhập theo dd/mm/yyyy, không ở tương lai và không quá 100 tuổi.');
+        if (dobInp) dobInp.focus();
+        return;
+      }
+
       var rawN = (ni && ni.value || '').normalize('NFC').trim().replace(/\\s+/g, ' ');
       var rawC = assignedClassCode || String(ci && ci.value || '').normalize('NFC').trim();
       if (!rawN || !rawC) return;
 
-      var cNorm = rawC.toLocaleLowerCase();
-      var cH = qcPasswordFallbackHash('QC-CLS|' + cNorm);
-      var sMap = encryptedRoster[cH];
-      if (!sMap) {
-        await showRosterDeniedModal(rawC, ['• Lớp <b>' + rawC + '</b> không nằm trong danh sách dự thi.', '• Vui lòng chọn lại đúng lớp của bạn.']);
-        return;
-      }
-
-      var baseN = rawN.replace(/\\s+[A-Z]$/i, '').toLocaleLowerCase();
-      var nH = qcPasswordFallbackHash('QC-NAME|' + cNorm + '|' + baseN);
-      var list = sMap[nH] || [];
-      if (!list.length) {
-        await showRosterDeniedModal(rawC);
-        return;
-      }
-
-      if (rosterHasDob) {
-        var typedDob = normDobInput(dobInp && dobInp.value || '');
-        if (!typedDob) {
-          alert('Vui lòng chọn Ngày tháng năm sinh của bạn.');
-          if (dobInp) dobInp.focus();
+      if (encryptedRoster && Object.keys(encryptedRoster).length > 0) {
+        var cNorm = rawC.toLocaleLowerCase();
+        var cH = qcPasswordFallbackHash('QC-CLS|' + cNorm);
+        var sMap = encryptedRoster[cH];
+        if (!sMap) {
+          await showRosterDeniedModal(rawC, ['• Lớp <b>' + rawC + '</b> không nằm trong danh sách dự thi.', '• Vui lòng chọn lại đúng lớp của bạn.']);
           return;
         }
-        var dobH = qcPasswordFallbackHash('QC-DOB|' + cNorm + '|' + baseN + '|' + typedDob);
-        var matchedByDob = list.filter(function(item) { return item.dobHash === dobH; });
-        if (!matchedByDob.length) {
+
+        var baseN = rawN.replace(/\\s+[A-Z]$/i, '').toLocaleLowerCase();
+        var nH = qcPasswordFallbackHash('QC-NAME|' + cNorm + '|' + baseN);
+        var list = sMap[nH] || [];
+        if (!list.length) {
           await showRosterDeniedModal(rawC);
           return;
         }
-        if (matchedByDob.length === 1 && ni) ni.value = matchedByDob[0].val;
-      } else if (list.length === 1 && ni) {
-        ni.value = list[0].val;
-      } else if (list.length > 1) {
-        var chosenDup = await qcPickDuplicateStudentModal(list, rawC);
-        if (!chosenDup) return;
-        if (ni) ni.value = chosenDup;
+
+        if (rosterHasDob) {
+          var dobH = qcPasswordFallbackHash('QC-DOB|' + cNorm + '|' + baseN + '|' + typedDob);
+          var matchedByDob = list.filter(function(item) { return item.dobHash === dobH; });
+          if (!matchedByDob.length) {
+            await showRosterDeniedModal(rawC);
+            return;
+          }
+          if (matchedByDob.length === 1 && ni) ni.value = matchedByDob[0].val;
+        } else if (list.length === 1 && ni) {
+          ni.value = list[0].val;
+        } else if (list.length > 1) {
+          var chosenDup = await qcPickDuplicateStudentModal(list, rawC);
+          if (!chosenDup) return;
+          if (ni) ni.value = chosenDup;
+        }
       }
 
       form.dataset.qcRosterPassed = '1';
