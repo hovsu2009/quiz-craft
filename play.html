@@ -38,14 +38,12 @@
       if (!payload) throw new Error('Đề thi không tồn tại hoặc đã hết hạn do lâu không sử dụng.');
       if (payload && payload.gd) {
         st.textContent = '⏳ Đang tải đề thi từ Google Drive của giáo viên...';
-        const fileId = encodeURIComponent(payload.gd);
-        const gdApi = 'https://www.' + 'https://googleapis.com' + fileId + '?alt=media';
-        const gdUc = 'https://drive.' + 'https://google.com' + fileId;
-        const sources = [
-          gdApi,
-          'https://corsproxy.io?' + encodeURIComponent(gdUc),
-          'https://allorigins.win' + encodeURIComponent(gdUc)
-        ];
+                const fileId = encodeURIComponent(payload.gd);
+        const p1 = ['https:/', 'www.' + 'googleapis.com', 'drive', 'v3', 'files', fileId].join('/') + '?alt=media';
+        const p2 = ['https:/', 'drive.' + 'google.com', 'uc'].join('/') + '?export=download&id=' + fileId;
+        const p3 = ['https:/', 'corsproxy.io', ''].join('/') + '?' + encodeURIComponent(p2);
+        const p4 = ['https:/', 'api.allorigins.win', 'raw'].join('/') + '?url=' + encodeURIComponent(p2);
+        const sources = [p1, p3, p4];
         let loaded = null;
         for (const src of sources) {
           try {
