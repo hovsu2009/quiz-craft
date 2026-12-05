@@ -38,26 +38,15 @@
       if (!payload) throw new Error('Đề thi không tồn tại hoặc đã hết hạn do lâu không sử dụng.');
       if (payload && payload.gd) {
         st.textContent = '⏳ Đang tải đề thi từ Google Drive của giáo viên...';
-                const fileId = encodeURIComponent(payload.gd);
-        const p1 = ['https:/', 'www.' + 'googleapis.com', 'drive', 'v3', 'files', fileId].join('/') + '?alt=media';
-        const p2 = ['https:/', 'drive.' + 'google.com', 'uc'].join('/') + '?export=download&id=' + fileId;
-        const p3 = ['https:/', 'corsproxy.io', ''].join('/') + '?' + encodeURIComponent(p2);
-        const p4 = ['https:/', 'api.allorigins.win', 'raw'].join('/') + '?url=' + encodeURIComponent(p2);
-        const sources = [p1, p3, p4];
-        let loaded = null;
-        for (const src of sources) {
-          try {
-            const r = await fetch(src);
-            if (!r.ok) continue;
-            const txt = await r.text();
-            if (txt && txt.trim().startsWith('{')) {
-              loaded = JSON.parse(txt);
-              break;
-            }
-          } catch (e) {}
+        const fileId = encodeURIComponent(payload.gd);
+        const gasUrl = ['https:/', 'script.' + 'google.com', 'macros', 's', 'AKfycbxdrAzg3UBfot07RpFghNVxpfPmC7jAtw99txEclZTVAcNT3lPwjpkTdz-FzNLPdQVsjQ', 'exec'].join('/') + '?action=getDriveJson&fileId=' + fileId;
+        const r = await fetch(gasUrl);
+        if (!r.ok) throw new Error('Không kết nối được máy chủ trung gian tải đề (' + r.status + ').');
+        const resJson = await r.json();
+        if (!resJson || !resJson.ok || !resJson.data) {
+          throw new Error(resJson && resJson.error || 'Không tải được tệp đề từ Google Drive (giáo viên có thể đã xóa hoặc tắt chia sẻ tệp).');
         }
-        if (!loaded) throw new Error('Không tải được tệp đề từ Google Drive (giáo viên có thể đã xóa hoặc tắt chia sẻ tệp).');
-        payload = loaded;
+        payload = JSON.parse(resJson.data);
       }
       text = JSON.stringify(payload);
       isJsonPkg = true;
