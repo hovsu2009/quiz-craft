@@ -3441,6 +3441,7 @@ NGUYÊN TẮC CUỐI CÙNG:
 <select id="bankGroupMode" aria-label="Phân loại câu hỏi"><option value="none">Không phân loại</option><option value="level">Theo mức độ</option><option value="type">Theo kiểu</option><option value="media">Nội dung có ảnh đi kèm</option><option value="needImage">Câu hỏi cần ảnh</option><option value="dupQuestion">Các câu giống nhau</option><option value="dupAnswer">Các câu có đáp án giống nhau</option></select>
 <select id="bankLevelFilter" aria-label="Lọc mức độ" hidden><option value="all">Tất cả mức độ</option></select>
 <select id="bankTypeFilter" aria-label="Lọc kiểu câu hỏi" hidden><option value="all">Tất cả kiểu</option><option value="multiple">Trắc nghiệm</option><option value="truefalse">Đúng / Sai</option><option value="short">Trả lời ngắn</option><option value="essay">Tự luận</option></select>
+<select id="bankDupAnswerFilter" aria-label="Lọc nhóm đáp án giống nhau" hidden><option value="all">Tất cả đáp án trùng</option></select>
 <select id="bankSort" aria-label="Sắp xếp câu hỏi" hidden><option value="original">Thứ tự ban đầu</option><option value="az">Tên câu hỏi A–Z</option><option value="long">Nội dung dài đến ngắn</option><option value="short">Nội dung ngắn đến dài</option><option value="hasImage">Ưu tiên câu có ảnh lên đầu</option></select>
 </div></div>
 <div class="bank-heading-actions"><span class="count-pill" id="bankCount">0</span><button class="bank-collapse-btn" id="bankUndoBtn" title="Hoàn tác (Ctrl + Z)" type="button" disabled style="opacity:.45">↩️</button><button class="bank-collapse-btn" id="bankRedoBtn" title="Làm lại (Ctrl + Y / Ctrl + Shift + Z)" type="button" disabled style="opacity:.45">↪️</button><button class="bank-collapse-btn" id="quickAnswerBtn" type="button">Xem nhanh đáp án</button><button aria-expanded="true" class="bank-collapse-btn" id="bankCollapseBtn" type="button">Thu gọn</button></div>
@@ -7668,6 +7669,7 @@ function bankVisibleQuestions(){
     list.forEach(x=>{const k=normQ(x.q);if(k)counts.set(k,(counts.get(k)||0)+1);});
     list=list.filter(x=>{const k=normQ(x.q);return k&&counts.get(k)>1;}).sort((a,b)=>normQ(a.q).localeCompare(normQ(b.q),'vi')||a.index-b.index);
   }
+  const dupFilter=document.getElementById('bankDupAnswerFilter')?.value||'all';
   if(mode==='dupAnswer'){
     const ansSig=q=>{
       if(q.type==='multiple')return 'm:'+cleanOptionLabel(q.options?.[q.answer],q.answer).toLocaleLowerCase().replace(/\s+/g,' ').trim();
@@ -7675,9 +7677,16 @@ function bankVisibleQuestions(){
       if(q.type==='short')return 's:'+normalizeShortAnswer(q.answer);
       return q.answer?'e:'+String(q.answer).toLocaleLowerCase().trim():'';
     };
-    const counts=new Map();
-    list.forEach(x=>{const k=ansSig(x.q);if(k&&k!=='m:'&&k!=='tf:'&&k!=='s:')counts.set(k,(counts.get(k)||0)+1);});
-    list=list.filter(x=>{const k=ansSig(x.q);return k&&counts.get(k)>1;}).sort((a,b)=>ansSig(a.q).localeCompare(ansSig(b.q),'vi')||a.index-b.index);
+    if(dupFilter.startsWith('letter:')){
+      const targetIdx=LETTERS.indexOf(dupFilter.slice(7));
+      list=list.filter(x=>x.q.type==='multiple'&&Number(x.q.answer)===targetIdx);
+    }else if(dupFilter!=='all'){
+      list=list.filter(x=>ansSig(x.q)===dupFilter);
+    }else{
+      const counts=new Map();
+      list.forEach(x=>{const k=ansSig(x.q);if(k&&!/^(m:|tf:|s:)$/.test(k))counts.set(k,(counts.get(k)||0)+1);});
+      list=list.filter(x=>{const k=ansSig(x.q);return k&&counts.get(k)>1;}).sort((a,b)=>ansSig(a.q).localeCompare(ansSig(b.q),'vi')||a.index-b.index);
+    }
   }
   if(sort==='az')list.sort((a,b)=>cleanQuestionPrompt(a.q.prompt).localeCompare(cleanQuestionPrompt(b.q.prompt),'vi'));
   else if(sort==='long')list.sort((a,b)=>cleanQuestionPrompt(b.q.prompt).length-cleanQuestionPrompt(a.q.prompt).length);
@@ -7688,6 +7697,7 @@ function bankVisibleQuestions(){
 function refreshBankFilterOptions(){
   const mode=document.getElementById('bankGroupMode'),level=document.getElementById('bankLevelFilter');
   const type=document.getElementById('bankTypeFilter'),sort=document.getElementById('bankSort');
+  const dupSel=document.getElementById('bankDupAnswerFilter');
   if(!mode||!level||!type||!sort)return;
   const selected=level.value;level.replaceChildren();
   const all=document.createElement('option');all.value='all';all.textContent='Tất cả mức độ';level.append(all);
@@ -7697,6 +7707,35 @@ function refreshBankFilterOptions(){
   level.value=levels.has(selected)?selected:'all';
   level.hidden=mode.value!=='level'||levels.size===0;
   type.hidden=mode.value!=='type';
+  if(dupSel){
+    const prevDup=dupSel.value;dupSel.replaceChildren();
+    const allDup=document.createElement('option');allDup.value='all';allDup.textContent='Tất cả đáp án giống nhau';dupSel.append(allDup);
+    LETTERS.forEach((ltr,idx)=>{
+      const cnt=questions.filter(q=>q.type==='multiple'&&Number(q.answer)===idx).length;
+      const o=document.createElement('option');o.value='letter:'+ltr;o.textContent='Đáp án '+ltr+' ('+cnt+' câu)';dupSel.append(o);
+    });
+    const groups=new Map();
+    questions.forEach(q=>{
+      let k='',lbl='';
+      if(q.type==='multiple'){
+        const txt=cleanOptionLabel(q.options?.[q.answer],q.answer).replace(/\s+/g,' ').trim();
+        k='m:'+txt.toLocaleLowerCase();lbl='Trùng nội dung: '+txt.slice(0,26);
+      }else if(q.type==='truefalse'){
+        const seq=(q.statements||[]).filter(s=>s.text).map(s=>s.correct?'1':'0').join('');
+        k='tf:'+seq;lbl='Trùng Đ/S: '+seq.replace(/1/g,'Đ').replace(/0/g,'S');
+      }else if(q.type==='short'){
+        k='s:'+normalizeShortAnswer(q.answer);lbl='Trùng TLN: '+String(q.answer||'').trim().slice(0,26);
+      }
+      if(!k||/^(m:|tf:|s:)$/.test(k))return;
+      if(!groups.has(k))groups.set(k,{label:lbl,count:0});
+      groups.get(k).count++;
+    });
+    [...groups.entries()].filter(([,v])=>v.count>1).forEach(([k,v])=>{
+      const o=document.createElement('option');o.value=k;o.textContent=v.label+' ('+v.count+' câu)';dupSel.append(o);
+    });
+    dupSel.value=[...dupSel.options].some(o=>o.value===prevDup)?prevDup:'all';
+    dupSel.hidden=mode.value!=='dupAnswer';
+  }
   sort.hidden=questions.length===0;
 }
 document.addEventListener('click',e=>{
@@ -15136,7 +15175,7 @@ async function boot(){
     [...(el.questionList?.children||[])].forEach(node=>node.classList.remove('is-recent-visible'));
     renderBank();
   };
-  ['bankGroupMode','bankLevelFilter','bankTypeFilter','bankSort'].forEach(id=>document.getElementById(id)?.addEventListener('change',handleBankFilterChange));
+  ['bankGroupMode','bankLevelFilter','bankTypeFilter','bankDupAnswerFilter','bankSort'].forEach(id=>document.getElementById(id)?.addEventListener('change',handleBankFilterChange));
   renderBank();resetForm();await restoreDraft();authModeSet('login');soundLabel();initGoogleTeacherAuth();bindAccountSettingsEvents();
   // Không ép đăng nhập khi vừa mở web; chỉ yêu cầu khi người dùng chọn Xuất bài tập.
   el.authModal.hidden=true;el.closeAuthBtn.hidden=false;
