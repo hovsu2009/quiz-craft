@@ -557,3 +557,16 @@ rosterDelete.deletedToast = 엑셀 명단에서 {count}개 반을 삭제했습�
 student.selectClassPlaceholder = -- 반을 선택하세요 --
 student.dobRequiredError = 명단 대조를 위해 생년월일을 선택해 주세요.
 student.rosterMismatchError = 이름, 반 또는 생년월일이 응시 허용 명단에 없습니다. 다시 확인해 주세요!
+# Music Player Batch Import & Clear All
+music.clearAllBtn = 🗑️ 모두 삭제
+music.clearAllTitle = 불러온 모든 곡 삭제
+music.deleteOneTitle = 이 곡 삭제
+music.deletedOneToast = 곡이 삭제되었습니다.
+music.clearAllConfirm = 불러온 {count}곡을 모두 삭제하시겠습니까? (기본 곡은 유지됩니다)
+music.clearedAllToast = 불러온 {count}곡을 모두 삭제했습니다.
+music.uploadSkippedAll = 선택한 파일이 25MB를 초과하거나 올바르지 않습니다.
+music.uploadFailed = 오디오 파일을 읽을 수 없습니다.
+music.uploadedSuccess = {added}곡을 불러왔습니다!
+music.uploadedWithSkip = {added}곡을 불러왔습니다 (25MB 초과/오류 {skipped}개 건너뜀)!
+music.autoNextToast = 다음 곡 자동 재생: {name}
+music.endedToast = 재생 완료: {name}

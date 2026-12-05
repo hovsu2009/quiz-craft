@@ -557,3 +557,16 @@ rosterDelete.deletedToast = Removed {count} class(es) from the Excel roster.
 student.selectClassPlaceholder = -- Select your class --
 student.dobRequiredError = Please select your date of birth to verify against the class roster.
 student.rosterMismatchError = Name, class, or date of birth is not on the authorized roster. Please check again!
+# Music Player Batch Import & Clear All
+music.clearAllBtn = 🗑️ Clear All
+music.clearAllTitle = Remove all imported tracks
+music.deleteOneTitle = Delete this track
+music.deletedOneToast = Track deleted.
+music.clearAllConfirm = Delete all {count} imported track(s)? (Built-in track will remain)
+music.clearedAllToast = Deleted all {count} imported track(s).
+music.uploadSkippedAll = Selected files exceed 25 MB or are invalid.
+music.uploadFailed = Could not read any audio files.
+music.uploadedSuccess = Loaded {added} track(s)!
+music.uploadedWithSkip = Loaded {added} track(s) (skipped {skipped} >25MB/invalid)!
+music.autoNextToast = Auto-playing next: {name}
+music.endedToast = Finished playing: {name}

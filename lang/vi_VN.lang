@@ -557,3 +557,16 @@ rosterDelete.deletedToast = Đã xóa {count} lớp khỏi danh sách Excel.
 student.selectClassPlaceholder = -- Chọn lớp của bạn --
 student.dobRequiredError = Vui lòng chọn ngày tháng năm sinh để đối chiếu danh sách lớp.
 student.rosterMismatchError = Họ tên, lớp hoặc ngày sinh không có trong danh sách được phép làm bài. Vui lòng kiểm tra lại!
+# Music Player Batch Import & Clear All
+music.clearAllBtn = 🗑️ Xóa hết
+music.clearAllTitle = Xóa toàn bộ nhạc đã nạp
+music.deleteOneTitle = Xóa bài này
+music.deletedOneToast = Đã xóa bản nhạc.
+music.clearAllConfirm = Xóa toàn bộ {count} bài nhạc đã nạp? (Bài mặc định vẫn được giữ lại)
+music.clearedAllToast = Đã xóa toàn bộ {count} bài nhạc đã nạp.
+music.uploadSkippedAll = Các tệp đã chọn vượt quá 25 MB hoặc bị lỗi.
+music.uploadFailed = Không đọc được tệp âm thanh nào.
+music.uploadedSuccess = Đã nạp {added} bài nhạc!
+music.uploadedWithSkip = Đã nạp {added} bài nhạc (bỏ qua {skipped} tệp >25MB/lỗi)!
+music.autoNextToast = Tự chuyển bài: {name}
+music.endedToast = Đã phát hết: {name}

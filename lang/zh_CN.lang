@@ -557,3 +557,16 @@ rosterDelete.deletedToast = 已从 Excel 名单中删除 {count} 个班级。
 student.selectClassPlaceholder = -- 请选择您的班级 --
 student.dobRequiredError = 请选择出生年月日以核对班级名单。
 student.rosterMismatchError = 姓名、班级或出生日期不在允许考试的名单中，请重新检查！
+# Music Player Batch Import & Clear All
+music.clearAllBtn = 🗑️ 全部清空
+music.clearAllTitle = 删除所有已导入的音乐
+music.deleteOneTitle = 删除此曲目
+music.deletedOneToast = 已删除该曲目。
+music.clearAllConfirm = 确定删除全部 {count} 首已导入的曲目吗？（默认曲目将保留）
+music.clearedAllToast = 已删除全部 {count} 首已导入的曲目。
+music.uploadSkippedAll = 所选文件超过 25 MB 或格式无效。
+music.uploadFailed = 无法读取任何音频文件。
+music.uploadedSuccess = 已成功导入 {added} 首曲目！
+music.uploadedWithSkip = 已导入 {added} 首曲目（已跳过 {skipped} 个超过 25MB 或无效的文件）！
+music.autoNextToast = 自动播放下一首：{name}
+music.endedToast = 播放完毕：{name}

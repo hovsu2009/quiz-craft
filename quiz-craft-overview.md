@@ -55,7 +55,8 @@ Trong mã nguồn, lớp lưu trữ ưu tiên **IndexedDB**, đồng thời th�
 - Tự động lưu bản nháp và thay đổi của bộ câu hỏi; trạng thái lưu được phản ánh trên giao diện.
 - Có cơ chế khôi phục bản nháp/bài làm chưa nộp sau khi tải lại trang hoặc mở lại trong cùng môi trường lưu trữ.
 - Có thể xuất JSON để sao lưu hoặc chuyển dự án; hướng dẫn cũng khuyên người dùng giữ bản sao độc lập thay vì chỉ dựa vào bộ nhớ trình duyệt.
-> **Điểm cần hiểu đúng:** lưu trong IndexedDB/localStorage là lưu trên thiết bị và trình duyệt đó, không đồng nghĩa tự động đồng bộ toàn bộ ngân hàng câu hỏi lên đám mây. Đổi trình duyệt, xóa dữ liệu website hoặc đổi thiết bị có thể khiến bản lưu cục bộ không còn khả dụng nếu chưa xuất bản sao.
+- **Tích hợp Google Drive cá nhân (tùy chọn):** Khi giáo viên chủ động kết nối Google Drive trong mục **☁️ Đồng bộ từ đám mây**, ứng dụng sử dụng quyền phạm vi hẹp `drive.file` để lưu các bộ đề vào thư mục riêng `Quiz Craft` trên chính Drive của giáo viên, hỗ trợ tách biệt **Bản đang làm** (tự động đồng bộ bản nháp sau 15 giây chỉnh sửa) và **Bản Backup** (sao lưu mốc cố định độc lập).
+> **Điểm cần hiểu đúng:** mặc định IndexedDB/localStorage lưu trên thiết bị và trình duyệt hiện tại; việc đồng bộ sang Google Drive chỉ diễn ra khi người dùng chủ động cấp quyền kết nối tài khoản Google Drive cá nhân.
 
 ## 2.3. Hai cách tạo câu hỏi: thủ công và nhập JSON có AI hỗ trợ
 ### A. Viết thủ công
@@ -145,8 +146,8 @@ Tệp HTML xuất ra chứa giao diện làm bài và logic cần thiết để 
 - Kết quả hiển thị vòng điểm, biểu đồ theo mức độ, câu đúng và phần xem lại; một số luồng có bảng xếp hạng lớp khi dữ liệu được đồng bộ.
 - Tệp có nhiều đề có thể hiển thị bộ chọn đề; đề đã hoàn thành được đánh dấu để người học dễ theo dõi.
 - Khi không có mạng, tệp có thể cung cấp lựa chọn tiếp tục ở chế độ không lưu hoặc in/tải PDF qua chức năng in của trình duyệt; media từ máy chủ ngoài có thể không hiển thị.
-- **Thi trực tiếp qua liên kết ngắn & Mã QR đồng bộ đám mây:** Hệ thống lưu trữ dữ liệu đề thi (bao gồm câu hỏi, đáp án và media) lên kho lưu trữ Supabase gắn với mã ngắn 5 ký tự (`play.html#id.xxxxx`). Nhờ đó, đường dẫn và mã QR luôn siêu gọn, dễ quét, tự động cập nhật nội dung mới lên đúng mã cũ khi giáo viên chỉnh sửa đề và tương thích tốt với trình duyệt iOS (Safari) lẫn các thiết bị khác.
-- **Chính sách tự động dọn dẹp (30 ngày):** Để tối ưu tài nguyên lưu trữ, các liên kết, mã QR, dữ liệu đề trên kho đám mây và tài khoản khách sẽ tự động xóa nếu **30 ngày liên tục không có bất kỳ tương tác nào** (từ cả giáo viên lẫn học sinh).
+- **Thi trực tiếp qua liên kết ngắn & Mã QR đồng bộ đám mây (Supabase & Google Drive):** Hệ thống lưu trữ dữ liệu đề thi (bao gồm câu hỏi, đáp án và media) lên kho lưu trữ Supabase hoặc lưu trực tiếp vào thư mục `Quiz Craft` trên Google Drive cá nhân của giáo viên (nếu đã kết nối), gắn với mã ngắn 5 ký tự (`play.html#id.xxxxx`). Nhờ đó, đường dẫn và mã QR luôn siêu gọn, dễ quét, tự động cập nhật nội dung mới lên đúng mã cũ khi giáo viên chỉnh sửa đề và tương thích tốt với trình duyệt iOS (Safari) lẫn các thiết bị khác.
+- **Chính sách tự động dọn dẹp (30 ngày):** Để tối ưu tài nguyên lưu trữ trên máy chủ chung, các liên kết, mã QR, dữ liệu đề lưu tạm trên Supabase và tài khoản khách sẽ tự động xóa nếu **30 ngày liên tục không có bất kỳ tương tác nào** (từ cả giáo viên lẫn học sinh). Riêng các tệp đã sao lưu trên **Google Drive cá nhân** của giáo viên sẽ do chính tài khoản Drive của giáo viên lưu giữ và quản lý.
 
 ## 2.12. Cơ chế chống gian lận bốn mức
 Khi giáo viên bật tùy chọn này, trình làm bài theo dõi các dấu hiệu như rời tab/chuyển sang ứng dụng khác hoặc thu nhỏ trình duyệt lâu hơn ngưỡng thiết lập. Giao diện mô tả bốn mức:
@@ -229,7 +230,7 @@ Cần phân biệt: tệp HTML bài tập được đóng gói độc lập có 
 ## 4.3. Dữ liệu được lưu ở đâu?
 | Nhóm dữ liệu | Nơi lưu/thành phần được thấy trong mã | Ghi chú |
 | --- | --- | --- |
-| Dự án và bản nháp giáo viên | IndexedDB, localStorage; có nhánh miniappsAI storage nếu môi trường hỗ trợ | Lưu cục bộ trong trình duyệt; nên xuất JSON để sao lưu. |
+| Dự án, bản nháp và sao lưu giáo viên | IndexedDB, localStorage, miniappsAI storage; tùy chọn đồng bộ **Google Drive cá nhân** (`drive.file`) | Lưu cục bộ trong trình duyệt; khi kết nối Google Drive, giáo viên có thể tự động đồng bộ **Bản đang làm** và lưu **Bản Backup** cố định vào thư mục `Quiz Craft`. |
 | Cài đặt/ngôn ngữ/tiến độ | localStorage và lớp lưu trữ cục bộ | Bao gồm lựa chọn giao diện, ngôn ngữ, trạng thái và tiến độ. |
 | Tài khoản/phiên | Cầu nối Supabase qua REST/RPC; trạng thái phiên cũng lưu ở thiết bị | SQL và RLS không có trong ZIP nên chưa xác minh được chính sách backend. |
 | Thông tin bài thi và kết quả | Cầu nối Supabase/Apps Script; API gửi mã đề, mã lớp, định danh và điểm/thời gian | Không có backend source để xác nhận toàn bộ cột dữ liệu hoặc retention. |
@@ -336,8 +337,9 @@ Gói mã nguồn cho thấy đây là một dự án web có nhiều trang, quy 
 > — Triết lý phát triển Quiz Craft
 
 ## 11) Nếu tệp đề thi hoặc liên kết của tôi bị hết hạn / xóa trên máy chủ thì sao?
-**Không hề mất dữ liệu câu hỏi!** Bạn hoàn toàn yên tâm vì hai lý do:
-- **Bộ câu hỏi gốc vẫn nằm nguyên trên máy của bạn:** Chính sách tự động dọn dẹp sau 30 ngày không hoạt động chỉ áp dụng cho dữ liệu đồng bộ trên kho đám mây (liên kết ngắn, mã QR, lượt làm trực tuyến) để tiết kiệm tài nguyên hệ thống. Toàn bộ dự án và câu hỏi bạn đã soạn vẫn được lưu an toàn trong bộ nhớ trình duyệt (IndexedDB/localStorage) trên thiết bị của bạn.
+**Không hề mất dữ liệu câu hỏi!** Bạn hoàn toàn yên tâm vì ba lý do:
+- **Bộ câu hỏi gốc vẫn nằm nguyên trên máy của bạn:** Chính sách tự động dọn dẹp sau 30 ngày không hoạt động chỉ áp dụng cho dữ liệu lưu tạm trên máy chủ chung Supabase (liên kết ngắn, mã QR, lượt làm trực tuyến) để tiết kiệm tài nguyên hệ thống. Toàn bộ dự án và câu hỏi bạn đã soạn vẫn được lưu an toàn trong bộ nhớ trình duyệt (IndexedDB/localStorage) trên thiết bị của bạn.
+- **Lưu trữ dài hạn trên Google Drive cá nhân:** Nếu bạn đã kết nối **Google Drive cá nhân** trong mục **☁️ Đồng bộ từ đám mây**, dữ liệu đề thi và các mốc **Bản Backup** được lưu trực tiếp trong thư mục `Quiz Craft` trên Drive của bạn, không bị xóa bởi lịch dọn dẹp 30 ngày của máy chủ chung.
 - **Khôi phục dễ dàng từ chính tệp HTML của học sinh:** Ngay cả khi bạn đã lỡ xóa dự án trên máy tính, chỉ cần mở một tệp HTML bài tập đã từng gửi cho học sinh trước đó: khi tệp báo hết hạn hoặc đã bị xóa trên máy chủ, giao diện sẽ hiển thị sẵn nút **“Tải JSON”** (và **“Tải PDF”**). Bạn chỉ cần bấm tải tệp JSON đó về rồi đưa lại vào mục **“Nhập đề tự động (JSON)”** trên Quiz Craft là toàn bộ câu hỏi, đáp án và hình ảnh sẽ được phục hồi nguyên vẹn để xuất lại đề mới.
 
 ## 12) Đang làm bài mà bị mất mạng (rớt Wi-Fi / 4G) thì có bị mất bài không?
@@ -347,7 +349,7 @@ Gói mã nguồn cho thấy đây là một dự án web có nhiều trang, quy 
 
 ## 13) Tôi đổi sang máy tính hoặc trình duyệt khác thì làm sao lấy lại bộ đề cũ?
 Vì dữ liệu soạn thảo được ưu tiên lưu cục bộ trên trình duyệt để đảm bảo tốc độ và quyền riêng tư, khi sang máy mới bạn có 2 cách để mang bộ đề theo:
-- **Cách 1 (Nhanh nhất nếu từng tạo Link hoặc QR):** Đăng nhập tài khoản giáo viên trên máy mới, sau đó bấm nút **“☁️ Đồng bộ từ đám mây”** ngay trên thanh tab để tải toàn bộ các đề đã từng tạo mã QR/Liên kết về máy.
+- **Cách 1 (Nhanh nhất qua Đám mây / Google Drive):** Đăng nhập tài khoản giáo viên trên máy mới, bấm nút **“☁️ Đồng bộ từ đám mây”** ngay trên thanh tab để tải về các đề đã tạo mã QR/Liên kết trên Supabase, hoặc kết nối **Google Drive cá nhân** để tải toàn bộ **Bản đang làm** và **Bản Backup** từ thư mục `Quiz Craft` về máy.
 - **Cách 2 (Dùng tệp sao lưu):** Ở máy cũ, mở mục **Xuất bài tập → Xuất JSON để chuyển dự án** (hỗ trợ xuất lẻ từng đề hoặc gộp nhiều đề cùng lúc), sau đó mang tệp `.json` sang máy mới và nhập lại.
 
 ## 14) Một học sinh có thể làm lại một đề tối đa bao nhiêu lần?
@@ -365,7 +367,8 @@ Khi giáo viên bật tùy chọn **“Cho phép học sinh làm lại bài”**
 | Tác vụ/OTP | Google Apps Script endpoint được gọi từ trình duyệt | Được dùng trong luồng gửi OTP/fallback; mã `.gs` không có trong ZIP. |
 | Thời tiết | Open-Meteo API | Thời tiết cho giao diện động; có thể dùng tọa độ nếu được cấp quyền. |
 | AI biên soạn | Liên kết ChatGPT/Gemini và prompt JSON | AI chạy bên ngoài; Quiz Craft nhận kết quả JSON do người dùng đưa vào. |
-| Đóng gói/chia sẻ | Manifest, service worker registration, HTML export, `play.html` & kho lưu trữ đám mây Supabase | Cài ứng dụng, đóng gói bài tập offline, xuất liên kết ngắn (`#id.xxxxx`), tạo mã QR mở nhanh và đồng bộ đề về máy. |
+| Lưu trữ đám mây cá nhân | Google Drive REST API v3 (`scope: drive.file`) | Kết nối thư mục `Quiz Craft` trên Google Drive cá nhân của giáo viên để lưu trữ tệp đề thi, tự động đồng bộ **Bản đang làm** (15s) và tạo **Bản Backup** độc lập. |
+| Đóng gói/chia sẻ | Manifest, service worker registration, HTML export, `play.html`, Supabase & Google Drive | Cài ứng dụng, đóng gói bài tập offline, xuất liên kết ngắn (`#id.xxxxx`), tạo mã QR mở nhanh và đồng bộ đề về máy. |
 | Tìm kiếm/AI discovery | robots.txt, sitemap.xml, llms.txt, JSON-LD | Hỗ trợ crawler và mô tả website; không đảm bảo được lập chỉ mục. |
 
 # 7. Kiểm toán độ chính xác: những điều không nên quảng bá quá mức

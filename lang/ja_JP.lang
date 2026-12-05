@@ -557,3 +557,16 @@ rosterDelete.deletedToast = Excel名簿から {count} クラスを削除しま�
 student.selectClassPlaceholder = -- クラスを選択してください --
 student.dobRequiredError = 名簿と照合するため、生年月日を選択してください。
 student.rosterMismatchError = 氏名、クラス、または生年月日が受験許可名簿に一致しません。もう一度ご確認ください！
+# Music Player Batch Import & Clear All
+music.clearAllBtn = 🗑️ すべて削除
+music.clearAllTitle = 読み込んだ曲をすべて削除
+music.deleteOneTitle = この曲を削除
+music.deletedOneToast = 曲を削除しました。
+music.clearAllConfirm = 読み込んだ {count} 曲をすべて削除しますか？（デフォルト曲は残ります）
+music.clearedAllToast = 読み込んだ {count} 曲をすべて削除しました。
+music.uploadSkippedAll = 選択されたファイルは 25 MB を超えているか無効です。
+music.uploadFailed = 音声ファイルを読み込めませんでした。
+music.uploadedSuccess = {added} 曲を読み込みました！
+music.uploadedWithSkip = {added} 曲を読み込みました（25MB超過・無効な {skipped} 件をスキップ）！
+music.autoNextToast = 次の曲を自動再生：{name}
+music.endedToast = 再生終了：{name}

@@ -2298,13 +2298,13 @@ body.qc-music-vibing{--qc-vibe-amp:1}
 .qc-pp-repeat.is-off::after{content:"";position:absolute;width:20px;height:2px;background:#ef4444;transform:rotate(-45deg);border-radius:2px}
 .qc-pp-repeat.is-on{border-color:#34d399;color:#6ee7b7;background:rgba(16,185,129,.18)}
 .qc-pp-speed{height:34px;padding:0 8px;border-radius:10px;border:1px solid rgba(148,163,184,.25);background:rgba(30,41,59,.75);color:#e2e8f0;font-size:11px;font-weight:800;cursor:pointer}
-.qc-pp-list{display:grid;gap:5px;max-height:145px;overflow-y:auto;margin-bottom:10px;padding-right:2px}
-.qc-pp-item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 9px;border-radius:10px;border:1px solid rgba(148,163,184,.16);background:rgba(255,255,255,.03);font-size:11.5px;cursor:pointer;transition:all .15s}
+.qc-pp-list{display:grid;gap:5px;max-height:145px;overflow-y:auto;overflow-x:hidden;margin-bottom:10px;padding-right:2px}
+.qc-pp-item{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 9px;border-radius:10px;border:1px solid rgba(148,163,184,.16);background:rgba(255,255,255,.03);font-size:11.5px;cursor:pointer;transition:all .15s}
 .qc-pp-item:hover{border-color:rgba(103,221,255,.4);background:rgba(56,189,248,.08)}
 .qc-pp-item.is-active{border-color:#34d399;background:rgba(16,185,129,.14);color:#a7f3d0;font-weight:800}
 .qc-pp-item-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qc-pp-del{border:0;background:transparent;color:#fca5a5;font-size:13px;padding:2px 5px;border-radius:6px;cursor:pointer}
-.qc-pp-del:hover{background:rgba(239,68,68,.2)}
+.qc-pp-del{flex:none;border:0;background:rgba(239,68,68,.12);color:#fca5a5;font-size:12px;width:22px;height:22px;display:grid;place-items:center;border-radius:6px;cursor:pointer}
+.qc-pp-del:hover{background:rgba(239,68,68,.28);color:#fff}
 .qc-pp-upload{display:flex;align-items:center;justify-content:center;min-height:34px;padding:0 10px;border-radius:10px;border:1px dashed rgba(103,221,255,.45);background:rgba(56,189,248,.08);color:#7dd3fc;font-size:11.5px;font-weight:800;cursor:pointer;margin-bottom:10px}
 .qc-pp-vol-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:6px 10px;border-radius:10px;background:rgba(30,41,59,.55);border:1px solid rgba(148,163,184,.18)}
 .qc-pp-vol-btn{border:0;background:transparent;color:#7dd3fc;font-size:15px;padding:0;cursor:pointer;line-height:1}
@@ -9530,18 +9530,18 @@ function tone(good){
         <span class="qc-pp-vol-pct" id="qcPpVolPct">${Math.round(bgVolume*100)}%</span>
       </div>
       <div class="qc-pp-list" id="qcPpSongList"></div>
-      <label class="qc-pp-upload">${escapeHtml(trMusic('music.uploadLabel','＋ Nạp nhạc nền MP3 / WAV / MIDI'))}<input type="file" id="qcPpMidiFile" accept=".mp3,.wav,.ogg,.m4a,.mid,.midi,audio/*" hidden></label>
+      <div style="display:flex;gap:6px;align-items:stretch">
+        <label class="qc-pp-upload" style="flex:1;margin:0!important">${escapeHtml(trMusic('music.uploadLabel','＋ Nạp nhạc nền MP3 / WAV / MIDI'))}<input type="file" id="qcPpMidiFile" accept=".mp3,.wav,.ogg,.m4a,.mid,.midi,audio/*" multiple hidden></label>
+        ${PIANO_SONGS.some(s=>!s.builtIn)?`<button type="button" id="qcPpClearAllBtn" title="${escapeHtml(trMusic('music.clearAllTitle','Xóa toàn bộ nhạc đã nạp'))}" style="flex:none;padding:0 10px;border-radius:10px;border:1px solid rgba(239,68,68,.45);background:rgba(239,68,68,.14);color:#fca5a5;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap">${escapeHtml(trMusic('music.clearAllBtn','🗑️ Xóa hết'))}</button>`:''}
+      </div>
     `;
 
     const listEl=pop.querySelector('#qcPpSongList');
     indexedSongs.forEach(({s,idx})=>{
       const row=document.createElement('div');
       row.className='qc-pp-item'+(idx===activeSongIdx?' is-active':'');
-      const nameSpan=document.createElement('span');nameSpan.className='qc-pp-item-name';
-      nameSpan.textContent=(s.fav?'♥ ':(s.kind==='audio'?'🎧 ':'♪ '))+s.name;
-      row.append(nameSpan);
       if(!s.builtIn){
-        const delBtn=document.createElement('button');delBtn.type='button';delBtn.className='qc-pp-del';delBtn.textContent='✕';delBtn.title='Xóa bài này';
+        const delBtn=document.createElement('button');delBtn.type='button';delBtn.className='qc-pp-del';delBtn.textContent='✕';delBtn.title=trMusic('music.deleteOneTitle','Xóa bài này');
         delBtn.addEventListener('click',async(ev)=>{
           ev.stopPropagation();
           if(idx===activeSongIdx)stopBgAudio(true);
@@ -9550,14 +9550,31 @@ function tone(good){
           songNoteIdx=0;
           await saveMusicLibrary();
           if(isAutoPlayingPiano)startAutoPiano(true);else renderPopoverUI();
-          toast('Đã xóa bản nhạc.');
+          toast(trMusic('music.deletedOneToast','Đã xóa bản nhạc.'));
         });
         row.append(delBtn);
       }
+      const nameSpan=document.createElement('span');nameSpan.className='qc-pp-item-name';
+      nameSpan.textContent=(s.fav?'♥ ':(s.kind==='audio'?'🎧 ':'♪ '))+s.name;
+      nameSpan.title=s.name;
+      row.append(nameSpan);
       row.addEventListener('click',()=>{activeSongIdx=idx;songNoteIdx=0;saveMusicLibrary();startAutoPiano(true);});
       listEl.append(row);
     });
 
+    pop.querySelector('#qcPpClearAllBtn')?.addEventListener('click',async()=>{
+      const customCount=PIANO_SONGS.filter(s=>!s.builtIn).length;
+      if(!customCount)return;
+      const confirmMsg=t('music.clearAllConfirm',{count:customCount});
+      if(!await confirm(confirmMsg!=='music.clearAllConfirm'?confirmMsg:`Xóa toàn bộ ${customCount} bài nhạc đã nạp? (Bài mặc định vẫn được giữ lại)`))return;
+      if(!PIANO_SONGS[activeSongIdx]?.builtIn)stopBgAudio(true);
+      PIANO_SONGS=PIANO_SONGS.filter(s=>s.builtIn);
+      activeSongIdx=0;songNoteIdx=0;
+      await saveMusicLibrary();
+      if(isAutoPlayingPiano)startAutoPiano(true);else renderPopoverUI();
+      const doneMsg=t('music.clearedAllToast',{count:customCount});
+      toast(doneMsg!=='music.clearedAllToast'?doneMsg:`Đã xóa toàn bộ ${customCount} bài nhạc đã nạp.`);
+    });
     pop.querySelector('#qcPpFavBtn')?.addEventListener('click',()=>{if(song){song.fav=!song.fav;saveMusicLibrary();renderPopoverUI();}});
     pop.querySelector('#qcPpSeek')?.addEventListener('input',(e)=>{
       if(song?.kind==='audio'&&bgAudioEl){
@@ -9608,22 +9625,37 @@ function tone(good){
       renderPopoverUI();
     });
     pop.querySelector('#qcPpMidiFile')?.addEventListener('change',async(e)=>{
-      const f=e.target.files?.[0];if(!f)return;
-      if(f.size>25*1024*1024)return toast('Tệp âm thanh tối đa 25 MB để lưu bền vững trên trình duyệt.');
-      try{
-        if(/\.(mid|midi)$/i.test(f.name)){
-          const added=await parsePianoMidiFile(f);
-          added.id='midi-'+Date.now();
-          PIANO_SONGS.push(added);
-        }else{
-          const audioUrl=await fileToDataUrl(f);
-          const cleanName=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()||'Bản nhạc MP3';
-          PIANO_SONGS.push({id:'audio-'+Date.now(),name:cleanName,kind:'audio',audioUrl,seq:[],imported:true,fav:false});
-        }
-        activeSongIdx=PIANO_SONGS.length-1;songNoteIdx=0;
-        await saveMusicLibrary();
-        startAutoPiano(true);toast('Đã nạp và lưu bài: '+PIANO_SONGS[activeSongIdx].name);
-      }catch(err){toast(err?.message||'Không đọc được tệp âm thanh này.');}
+      const files=Array.from(e.target.files||[]);if(!files.length)return;
+      let addedCount=0,skippedCount=0;
+      const firstAddedIdx=PIANO_SONGS.length;
+      for(const f of files){
+        if(f.size>25*1024*1024){skippedCount++;continue;}
+        try{
+          const uid=Date.now()+'-'+Math.random().toString(36).slice(2,6);
+          if(/\.(mid|midi)$/i.test(f.name)){
+            const added=await parsePianoMidiFile(f);
+            added.id='midi-'+uid;
+            PIANO_SONGS.push(added);
+          }else{
+            const audioUrl=await fileToDataUrl(f);
+            const cleanName=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()||'Bản nhạc MP3';
+            PIANO_SONGS.push({id:'audio-'+uid,name:cleanName,kind:'audio',audioUrl,seq:[],imported:true,fav:false});
+          }
+          addedCount++;
+        }catch(err){skippedCount++;}
+      }
+      e.target.value='';
+      if(!addedCount)return toast(skippedCount?trMusic('music.uploadSkippedAll','Các tệp đã chọn vượt quá 25 MB hoặc bị lỗi.'):trMusic('music.uploadFailed','Không đọc được tệp âm thanh nào.'));
+      activeSongIdx=firstAddedIdx;songNoteIdx=0;
+      await saveMusicLibrary();
+      startAutoPiano(true);
+      if(skippedCount){
+        const msgSkip=t('music.uploadedWithSkip',{added:addedCount,skipped:skippedCount});
+        toast(msgSkip!=='music.uploadedWithSkip'?msgSkip:`Đã nạp ${addedCount} bài nhạc (bỏ qua ${skippedCount} tệp >25MB/lỗi)!`);
+      }else{
+        const msgOk=t('music.uploadedSuccess',{added:addedCount});
+        toast(msgOk!=='music.uploadedSuccess'?msgOk:`Đã nạp ${addedCount} bài nhạc!`);
+      }
     });
   };
 
@@ -9643,7 +9675,15 @@ function tone(good){
     if(!song||song.kind==='audio'||!song.seq.length){stopAutoPiano();return;}
     if(songNoteIdx>=song.seq.length){
       if(isPianoLoopEnabled)songNoteIdx=0;
-      else{stopAutoPiano();toast('Đã phát hết: '+song.name);return;}
+      else if(PIANO_SONGS.length>1){
+        activeSongIdx=(activeSongIdx+1)%PIANO_SONGS.length;songNoteIdx=0;saveMusicLibrary();
+        const nextName=PIANO_SONGS[activeSongIdx].name;
+        const nextMsg=t('music.autoNextToast',{name:nextName});
+        startAutoPiano(true);toast(nextMsg!=='music.autoNextToast'?nextMsg:('Tự chuyển bài: '+nextName));return;
+      }else{
+        const endMsg=t('music.endedToast',{name:song.name});
+        stopAutoPiano();toast(endMsg!=='music.endedToast'?endMsg:('Đã phát hết: '+song.name));return;
+      }
     }
     const event=song.seq[songNoteIdx++];
     const rawStepMs=Math.max(1,Math.round(Number(event.stepMs)||song.beat*(event.duration||1)));
@@ -9677,7 +9717,18 @@ function tone(good){
         bgAudioEl=new Audio();
         bgAudioEl.crossOrigin='anonymous';
         bgAudioEl.addEventListener('ended',()=>{
-          if(!isPianoLoopEnabled){stopAutoPiano();toast('Đã phát hết: '+song.name);}
+          if(!isPianoLoopEnabled){
+            if(PIANO_SONGS.length>1){
+              activeSongIdx=(activeSongIdx+1)%PIANO_SONGS.length;songNoteIdx=0;saveMusicLibrary();
+              const nextName=PIANO_SONGS[activeSongIdx].name;
+              const nextMsg=t('music.autoNextToast',{name:nextName});
+              startAutoPiano(true);toast(nextMsg!=='music.autoNextToast'?nextMsg:('Tự chuyển bài: '+nextName));
+            }else{
+              const curName=PIANO_SONGS[activeSongIdx]?.name||'';
+              const endMsg=t('music.endedToast',{name:curName});
+              stopAutoPiano();toast(endMsg!=='music.endedToast'?endMsg:('Đã phát hết: '+curName));
+            }
+          }
         });
       }
       if(bgAudioEl.src!==song.audioUrl){bgAudioEl.src=song.audioUrl;resetToStart=true;}
