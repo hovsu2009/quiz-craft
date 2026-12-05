@@ -174,16 +174,25 @@
     let finalHtml = text;
     if (isJsonPkg) {
       st.textContent = '⏳ Đang nạp giao diện phòng thi...';
-      let shellHtml = await idbGet('qc_exam_shell_v3');
-      const fetchShellPromise = fetch('https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=3', { cache: 'no-cache' })
-        .then(r => r.ok ? r.text() : null)
-        .then(html => { if (html) idbSet('qc_exam_shell_v3', html); return html; })
-        .catch(() => null);
-
-      if (!shellHtml) {
-        shellHtml = await fetchShellPromise;
-        if (!shellHtml) throw new Error('Không tải được khung đề thi. Hãy kiểm tra mạng và tải lại trang (F5).');
+      // Xóa cache Service Worker cũ trên điện thoại nếu có để luôn nhận bản play.html mới nhất
+      if ('caches' in window) {
+        caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
       }
+      let shellHtml = null;
+      if (navigator.onLine) {
+        try {
+          const ctrlS = new AbortController();
+          const tmS = setTimeout(() => ctrlS.abort(), 4000);
+          const rShell = await fetch('https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=4&t=' + Date.now(), { cache: 'no-store', signal: ctrlS.signal });
+          clearTimeout(tmS);
+          if (rShell.ok) {
+            shellHtml = await rShell.text();
+            if (shellHtml) await idbSet('qc_exam_shell_v3', shellHtml);
+          }
+        } catch (e) {}
+      }
+      if (!shellHtml) shellHtml = await idbGet('qc_exam_shell_v3');
+      if (!shellHtml) throw new Error('Không tải được khung đề thi. Hãy kiểm tra mạng và tải lại trang.');
       const rawPkg = JSON.parse(text);
       let pkg = rawPkg;
       if (rawPkg && rawPkg.multi && Array.isArray(rawPkg.exams) && rawPkg.exams.length) {
@@ -443,6 +452,13 @@
       btn.style.cssText = 'width:100%;min-height:44px;border:0;border-radius:12px;background:#fb7185;color:#0f172a;font-weight:800;font-size:14px;cursor:pointer';
       btn.onclick = function() {
         ov.remove();
+        var dw = document.getElementById('studentDobWrap'), di = document.getElementById('studentDobInput');
+        if (dw && di) {
+          dw.hidden = !rosterHasDob;
+          di.required = !!rosterHasDob;
+          di.disabled = false;
+          di.readOnly = false;
+        }
         var ni = document.getElementById('studentName');
         if (ni) { ni.focus(); ni.select(); }
         resolve();
