@@ -354,23 +354,24 @@
         <\/script>
       `;
 
-      const inlineConfigPatch =
-        'var _bp=window.__QC_SHELL_PKG||{},' +
-        'assignmentId=' + JSON.stringify(String(pkg.id || '')) + ',' +
-        'teacherId=' + JSON.stringify(String(pkg.tid || '')) + ',' +
-        'appsScriptUrl=' + JSON.stringify(['https:/', 'script.' + 'google.com', 'macros', 's', 'AKfycbxdrAzg3UBfot07RpFghNVxpfPmC7jAtw99txEclZTVAcNT3lPwjpkTdz-FzNLPdQVsjQ', 'exec'].join('/')) + ',' +
-        'assignedClassCode=' + JSON.stringify(String(pkg.c || '')) + ',' +
-        'rosterClasses=' + JSON.stringify(Array.isArray(pkg.rc) ? pkg.rc : []) + ',' +
-        'encryptedRoster=' + JSON.stringify(pkg.er || null) + ',' +
-        'rosterHasDob=' + JSON.stringify(!!pkg.rd) + ',';
+      const forceOverrideScript = '<script>' +
+        'assignmentId=' + JSON.stringify(String(pkg.id || '')) + ';' +
+        'teacherId=' + JSON.stringify(String(pkg.tid || '')) + ';' +
+        'assignedClassCode=' + JSON.stringify(String(pkg.c || '')) + ';' +
+        'rosterClasses=' + JSON.stringify(Array.isArray(pkg.rc) ? pkg.rc : []) + ';' +
+        'encryptedRoster=' + JSON.stringify(pkg.er || null) + ';' +
+        'rosterHasDob=' + JSON.stringify(!!pkg.rd) + ';' +
+        'if(assignedClassCode&&typeof studentClassInput!=="undefined"&&studentClassInput){studentClassInput.value=assignedClassCode;studentClassInput.readOnly=true;}' +
+        'if(Array.isArray(rosterClasses)&&rosterClasses.length>1){var oldCls=document.getElementById("studentClass");if(oldCls&&oldCls.tagName==="INPUT"){var sel=document.createElement("select");sel.id="studentClass";sel.required=true;sel.style.cssText="width:100%;height:46px;padding:0 12px;border:1px solid #44516b;border-radius:11px;background:#0b0d14;color:#fff;font:inherit";var dOpt=document.createElement("option");dOpt.value="";dOpt.textContent="-- Chọn lớp của bạn --";sel.append(dOpt);rosterClasses.forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent="Lớp "+c;sel.append(o);});oldCls.replaceWith(sel);if(typeof studentClassInput!=="undefined")studentClassInput=sel;}}' +
+        'var dobW=document.getElementById("studentDobWrap"),dobI=document.getElementById("studentDobInput");if(dobW&&dobI){dobW.hidden=!rosterHasDob;dobI.required=!!rosterHasDob;}' +
+        '<\/script>';
 
       finalHtml = shellHtml
         .replace('<!--QC_SHELL_BOOT-->', bootPatch)
         .replace(/__QC_SHELL_TITLE__/g, esc(pkg.n || 'Bài thi Quiz Craft'))
-        .replace(/var _bp=window\.__QC_SHELL_PKG\|\|\{\},assignmentId=_bp\.id\|\|"",teacherId=_bp\.tid\|\|"",appsScriptUrl="[^"]*",assignedClassCode="",rosterClasses=\[\],encryptedRoster=null,rosterHasDob=false,/, inlineConfigPatch)
         .replace(/<div class="questions">[\s\S]*?<\/div><div class="single-nav">/, '<div class="questions">' + itemsHtml + '</div><div class="single-nav">')
         .replace(/<div class="nav-list">[\s\S]*?<\/div><span class="muted" id="status">[\s\S]*?<\/span>/, '<div class="nav-list">' + navBtns + '</div><span class="muted" id="status">Đã làm 0/' + (pkg.q || []).length + ' câu</span>')
-        .replace(/<\/body>/i, autoResumePatch + '</body>');
+        .replace(/<\/body>/i, forceOverrideScript + autoResumePatch + '</body>');
     }
 
     document.open();
