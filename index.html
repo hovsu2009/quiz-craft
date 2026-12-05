@@ -11752,8 +11752,16 @@ async function exportStudentFile(items,title,config){
   // The bridge may resolve a stale local ID to the already-registered server ID
   // for this project_key. Use that ID inside the generated HTML and saved project.
   if(registered.examId)assignmentId=String(registered.examId);
-  if(!config.returnHtml){
-    settings.assignmentId=assignmentId;settings.assignmentOwnerId=String(teacherSession.teacherId||'');settings.projectKey=stableProjectKey;settings.accessMode=config.accessMode||'PUBLIC';settings.lockMode=config.lockMode||'UNLOCKED';settings.lockAt=settings.lockMode==='LOCKED'?(config.lockAt||''):'';delete settings.lockedUntil;settings.classCode=assignedClassCode;await save();
+  if(!config.returnHtml || String(stableProjectKey) === String(activeProjectId)){
+    settings.assignmentId=assignmentId;
+    settings.assignmentOwnerId=String(teacherSession.teacherId||'');
+    settings.projectKey=stableProjectKey;
+    settings.accessMode=config.accessMode||'PUBLIC';
+    settings.lockMode=config.lockMode||'UNLOCKED';
+    settings.lockAt=settings.lockMode==='LOCKED'?(config.lockAt||''):'';
+    delete settings.lockedUntil;
+    settings.classCode=assignedClassCode;
+    await save();
     if(el.updateExamAccessBtn){el.updateExamAccessBtn.hidden=false;el.updateExamAccessBtn.disabled=false;}
   }
   window.__qcExportRegistrationWarning='';

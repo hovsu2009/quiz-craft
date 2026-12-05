@@ -12,8 +12,6 @@
 (async function(){
   const st = document.getElementById('st');
   const DB_NAME = 'qc-offline-exams-v1';
-  const SHELL_CACHE_KEY = 'qc_exam_shell_v6';
-  const SHELL_VERSION_MARKER = '<meta name="qc-shell-version" content="6">';
 
   function idbOpen() {
     return new Promise((res, rej) => {
@@ -61,66 +59,46 @@
 
   async function fetchDriveFast(fileId, gasUrl) {
     const cleanId = encodeURIComponent(fileId);
-    // 1. Ưu tiên tải thẳng JSON từ Google Drive.
+    // 1. Ưu tiên tải thẳng từ máy chủ Google Drive kèm tham số chống cache CDN
     try {
       const directUrl = ['https:/', 'lh3.' + 'googleusercontent.com', 'd', cleanId].join('/') + '?t=' + Date.now();
       const ctrl = new AbortController();
       const tm = setTimeout(() => ctrl.abort(), 5000);
-      let dr;
-      try { dr = await fetch(directUrl, { cache: 'no-store', signal: ctrl.signal }); }
-      finally { clearTimeout(tm); }
+      const dr = await fetch(directUrl, { cache: 'no-store', signal: ctrl.signal });
+      clearTimeout(tm);
       if (dr.ok) {
-        const raw = (await dr.text()).replace(/^\uFEFF/, '').trim();
-        if (raw.startsWith('{')) {
+        const raw = await dr.text();
+        if (raw.trim().startsWith('{')) {
           const parsed = JSON.parse(raw);
           if (parsed && (parsed.q || parsed.exams || parsed.id)) return parsed;
         }
       }
     } catch (e) {}
 
-    // 2. Dự phòng qua Apps Script khi CDN Drive không trả về JSON đọc được.
+    // 2. Dự phòng qua Apps Script nếu trình duyệt điện thoại chặn redirect CDN
     const apiUrl = gasUrl + '?action=getDriveJson&fileId=' + cleanId;
-    let resJson = null;
     try {
       const r = await fetch(apiUrl, { method: 'GET', redirect: 'follow' });
-      const raw = await r.text();
-      try { resJson = JSON.parse(raw.replace(/^\uFEFF/, '')); }
-      catch (parseErr) {
-        throw new Error('Apps Script không trả về JSON hợp lệ (HTTP ' + r.status + ').');
-      }
-      if (!r.ok && (!resJson || resJson.ok)) {
-        throw new Error('Google Apps Script trả về HTTP ' + r.status + '.');
+      if (r.ok) {
+        const resJson = await r.json();
+        if (resJson && resJson.ok && typeof resJson.data === 'string') {
+          return JSON.parse(resJson.data);
+        }
       }
     } catch (fetchErr) {
-      // Chỉ dùng JSONP làm phương án thay thế khi fetch bị trình duyệt chặn/lỗi mạng.
-      if (fetchErr && fetchErr.message && fetchErr.message.startsWith('Apps Script không trả về JSON')) throw fetchErr;
-      try { resJson = await fetchGasJsonp(apiUrl); }
-      catch (jsonpErr) {
-        throw new Error((jsonpErr && jsonpErr.message) || (fetchErr && fetchErr.message) || 'Không kết nối được Google Apps Script.');
+      const resJson = await fetchGasJsonp(apiUrl);
+      if (resJson && resJson.ok && typeof resJson.data === 'string') {
+        return JSON.parse(resJson.data);
       }
+      throw new Error((resJson && resJson.error) || fetchErr.message || 'Không tải được tệp đề từ Google Drive.');
     }
-
-    if (!resJson || !resJson.ok) {
-      throw new Error((resJson && resJson.error) || 'Google Apps Script không đọc được tệp đề.');
-    }
-    if (typeof resJson.data !== 'string') {
-      if (resJson.data && typeof resJson.data === 'object') return resJson.data;
-      throw new Error('Apps Script không trả về nội dung JSON của tệp đề.');
-    }
-    try {
-      const parsed = JSON.parse(resJson.data.replace(/^\uFEFF/, ''));
-      if (parsed && typeof parsed === 'object') return parsed;
-      throw new Error('Nội dung tệp đề không đúng cấu trúc.');
-    } catch (parseErr) {
-      throw new Error('Không phân tích được JSON trong tệp đề trên Google Drive: ' + (parseErr.message || 'dữ liệu không hợp lệ'));
-    }
+    throw new Error('Không tải được tệp đề từ Google Drive (giáo viên có thể đã xóa hoặc tắt chia sẻ tệp).');
   }
 
   try {
     const SB2_URL = ['https:/', 'bxdeafjozovyzotckqnj.' + 'supabase.co'].join('/');
     const SB2_KEY = 'sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu';
     const hash = location.hash.slice(1);
-    const forceFreshLink = new URLSearchParams(location.search).has('qc');
     if (!hash) throw new Error('Liên kết bài thi bị trống hoặc thiếu dữ liệu.');
 
     let text = '';
@@ -130,8 +108,7 @@
       const shortId = hash.slice(3).trim();
       if (!shortId) throw new Error('Mã bài thi không hợp lệ.');
 
-      // Link mới có tham số qc=... phải tải bản đề từ máy chủ, không dùng dữ liệu đề cũ lưu trên máy.
-      const cachedExam = forceFreshLink ? null : await idbGet('exam_' + shortId);
+      const cachedExam = await idbGet('exam_' + shortId);
       let loadedFromNet = false;
 
       if (navigator.onLine) {
@@ -147,14 +124,10 @@
               'Content-Type': 'application/json'
             },
             body: JSON.stringify({ p_short_id: shortId }),
-            cache: 'no-store',
             signal: ctrl.signal
           });
           clearTimeout(tm);
 
-          if (forceFreshLink && !res.ok) {
-            throw new Error('Không tải được bản đề mới nhất từ máy chủ (HTTP ' + res.status + '). Hãy kiểm tra mạng và mở lại link mới.');
-          }
           if (res.ok) {
             let payload = await res.json();
             if (!payload) {
@@ -173,14 +146,11 @@
             loadedFromNet = true;
           }
         } catch (netErr) {
-          if (forceFreshLink || String(netErr && netErr.message || '').includes('không tồn tại')) throw netErr;
+          if (String(netErr && netErr.message || '').includes('không tồn tại')) throw netErr;
         }
       }
 
       if (!loadedFromNet) {
-        if (forceFreshLink) {
-          throw new Error('Link mới không nhận được dữ liệu cập nhật từ máy chủ. Tui không mở bản đề cũ trong bộ nhớ để tránh hiện sai thông tin. Vui lòng kiểm tra Internet rồi mở lại link.');
-        }
         if (cachedExam) {
           st.textContent = '⚡ Đang mở đề thi từ bộ nhớ máy...';
           text = JSON.stringify(cachedExam);
@@ -204,39 +174,25 @@
     let finalHtml = text;
     if (isJsonPkg) {
       st.textContent = '⏳ Đang nạp giao diện phòng thi...';
-      // Dọn Cache Storage cũ trước khi tải khung thi; chờ xóa xong để tránh cuộc đua cache.
+      // Xóa cache Service Worker cũ trên điện thoại nếu có để luôn nhận bản play.html mới nhất
       if ('caches' in window) {
-        try {
-          const oldCacheNames = await caches.keys();
-          await Promise.all(oldCacheNames.map(name => caches.delete(name)));
-        } catch (e) {}
+        caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
       }
       let shellHtml = null;
       if (navigator.onLine) {
-        let ctrlS = null, tmS = 0;
         try {
-          ctrlS = new AbortController();
-          tmS = setTimeout(() => ctrlS.abort(), 8000);
-          const shellUrl = 'https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=6&qc=' + Date.now().toString(36);
-          const rShell = await fetch(shellUrl, { cache: 'no-store', signal: ctrlS.signal });
+          const ctrlS = new AbortController();
+          const tmS = setTimeout(() => ctrlS.abort(), 4000);
+          const rShell = await fetch('https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=4&t=' + Date.now(), { cache: 'no-store', signal: ctrlS.signal });
+          clearTimeout(tmS);
           if (rShell.ok) {
-            const downloadedShell = await rShell.text();
-            if (downloadedShell.includes(SHELL_VERSION_MARKER) && downloadedShell.includes('id="studentDobWrap"')) {
-              shellHtml = downloadedShell;
-              await idbSet(SHELL_CACHE_KEY, shellHtml);
-            }
+            shellHtml = await rShell.text();
+            if (shellHtml) await idbSet('qc_exam_shell_v3', shellHtml);
           }
-        } catch (e) {
-          // Dự phòng bằng đúng phiên bản shell v5 đã lưu, không dùng shell v3/v4 cũ.
-        } finally {
-          if (tmS) clearTimeout(tmS);
-        }
+        } catch (e) {}
       }
-      if (!shellHtml) {
-        const cachedShell = await idbGet(SHELL_CACHE_KEY);
-        if (cachedShell && cachedShell.includes(SHELL_VERSION_MARKER) && cachedShell.includes('id="studentDobWrap"')) shellHtml = cachedShell;
-      }
-      if (!shellHtml) throw new Error('Không tải được khung thi phiên bản mới (v6). Hãy cập nhật đủ index.html, play.html và exam-shell.html trên GitHub Pages rồi tạo/cập nhật link mới.');
+      if (!shellHtml) shellHtml = await idbGet('qc_exam_shell_v3');
+      if (!shellHtml) throw new Error('Không tải được khung đề thi. Hãy kiểm tra mạng và tải lại trang.');
       const rawPkg = JSON.parse(text);
       let pkg = rawPkg;
       if (rawPkg && rawPkg.multi && Array.isArray(rawPkg.exams) && rawPkg.exams.length) {
@@ -369,38 +325,63 @@
               if (typeof studentClassInput !== 'undefined') studentClassInput = sel;
             }
           }
-          function qcPackageRosterHasDob(roster) {
-            if (!roster || typeof roster !== 'object') return false;
-            return Object.keys(roster).some(function(classHash) {
-              var students = roster[classHash];
-              if (!students || typeof students !== 'object') return false;
-              return Object.keys(students).some(function(studentHash) {
-                var entries = students[studentHash];
-                return Array.isArray(entries) && entries.some(function(entry) {
-                  return !!(entry && String(entry.dobHash || '').trim());
-                });
-              });
-            });
-          }
           function refreshGateFields() {
             if (_p.er) encryptedRoster = _p.er;
-            if (_p.rd !== undefined) rosterHasDob = !!_p.rd || qcPackageRosterHasDob(_p.er || encryptedRoster);
+            var hasDobInRoster = false;
+            if (_p.er) {
+              Object.values(_p.er).forEach(function(clsMap) {
+                Object.values(clsMap || {}).forEach(function(arr) {
+                  if (Array.isArray(arr) && arr.some(function(item) { return !!item.dobHash; })) hasDobInRoster = true;
+                });
+              });
+            }
+            rosterHasDob = !!(_p.rd || hasDobInRoster);
             var gateH2 = document.querySelector('#identityForm h2');
             if (gateH2) gateH2.style.setProperty('color', '#f8fafc', 'important');
             var dobWrap = document.getElementById('studentDobWrap'), dobInp = document.getElementById('studentDobInput');
             if (dobWrap && dobInp) {
               var todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-              var today = new Date(); today.setHours(0,0,0,0);
-              var minYear = today.getFullYear() - 100;
-              var minDay = Math.min(today.getDate(), new Date(minYear, today.getMonth()+1, 0).getDate());
-              var oldest = new Date(minYear, today.getMonth(), minDay);
-              var iso = function(d){return String(d.getFullYear()).padStart(4,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
-              dobInp.min = iso(oldest);
-              dobInp.max = iso(today);
-              dobWrap.hidden = false;
-              dobWrap.style.display = 'grid';
-              dobInp.required = true;
-              dobInp.setAttribute('aria-required','true');
+              dobInp.type = 'text';
+    dobInp.inputMode = 'numeric';
+    dobInp.maxLength = 10;
+    dobInp.placeholder = 'VD: 11/09/2009';
+    dobInp.setAttribute('autocomplete', 'off');
+    dobInp.setAttribute('spellcheck', 'false');
+    if (!dobInp.dataset.qcDobSafe) {
+      dobInp.dataset.qcDobSafe = '1';
+      var dobComposing = false;
+      var formatDobClean = function() {
+        if (dobComposing) return;
+        var digits = String(dobInp.value || '').replace(/\D/g, '').slice(0, 8);
+        var formatted = digits;
+        if (digits.length > 4) {
+          formatted = digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4);
+        } else if (digits.length > 2) {
+          formatted = digits.slice(0, 2) + '/' + digits.slice(2);
+        }
+        if (dobInp.value !== formatted) {
+          dobInp.value = formatted;
+        }
+      };
+      dobInp.addEventListener('compositionstart', function() { dobComposing = true; });
+      dobInp.addEventListener('compositionend', function() { dobComposing = false; formatDobClean(); });
+      dobInp.addEventListener('input', formatDobClean);
+      dobInp.addEventListener('keydown', function(e) {
+        if (e.key === 'Backspace' && dobInp.selectionStart === dobInp.selectionEnd) {
+          var pos = dobInp.selectionStart;
+          if (pos > 0 && dobInp.value[pos - 1] === '/') {
+            e.preventDefault();
+            dobInp.value = dobInp.value.slice(0, pos - 2) + dobInp.value.slice(pos);
+            formatDobClean();
+          }
+        }
+      });
+    }
+              dobInp.min = '1940-01-01';
+              dobInp.max = todayIso;
+              dobWrap.hidden = !rosterHasDob;
+              dobWrap.style.display = rosterHasDob ? 'grid' : 'none';
+              dobInp.required = !!rosterHasDob;
             }
           }
           refreshGateFields();
@@ -420,9 +401,7 @@
               if (prog && prog.started && !prog.submitted && !requiredExamPasswordHash) {
                 if (typeof studentNameInput !== 'undefined' && studentNameInput) studentNameInput.value = savedId.name;
                 if (typeof studentClassInput !== 'undefined' && studentClassInput) studentClassInput.value = savedId.klass;
-                var savedDobInput = document.getElementById('studentDobInput');
-                if (savedDobInput) savedDobInput.value = savedId.dob || '';
-                if (savedId.dob) setTimeout(function(){
+                setTimeout(function(){
                   if (typeof startStudent === 'function' && !studentStarted) startStudent();
                 }, 80);
               }
@@ -450,39 +429,19 @@
   assignedClassCode = String(_p.c || '');
   rosterClasses = Array.isArray(_p.rc) ? _p.rc : [];
   encryptedRoster = _p.er || null;
-  var qcRosterContainsDob = false;
-  if (encryptedRoster && typeof encryptedRoster === 'object') {
-    Object.keys(encryptedRoster).some(function(classHash) {
-      var students = encryptedRoster[classHash];
-      if (!students || typeof students !== 'object') return false;
-      return Object.keys(students).some(function(studentHash) {
-        var entries = students[studentHash];
-        var found = Array.isArray(entries) && entries.some(function(entry) {
-          return !!(entry && String(entry.dobHash || '').trim());
-        });
-        if (found) qcRosterContainsDob = true;
-        return found;
+  var _hasDob = false;
+  if (encryptedRoster) {
+    Object.values(encryptedRoster).forEach(function(cm) {
+      Object.values(cm || {}).forEach(function(arr) {
+        if (Array.isArray(arr) && arr.some(function(x) { return !!x.dobHash; })) _hasDob = true;
       });
     });
   }
-  // Một số gói đề cũ thiếu cờ rd nhưng vẫn chứa dobHash trong danh sách Excel.
-  rosterHasDob = !!_p.rd || qcRosterContainsDob;
+  rosterHasDob = !!(_p.rd || _hasDob);
   storageKey = 'quizcraft-student-' + assignmentId;
   identityKey = 'quizcraft-student-identity-' + assignmentId;
 
   var clsEl = document.getElementById('studentClass');
-  var identityFormEl = document.getElementById('identityForm');
-  if (identityFormEl) identityFormEl.setAttribute('autocomplete', 'off');
-  if (clsEl && clsEl.tagName === 'INPUT') {
-    // Ngăn trình duyệt/password manager điền email vào ô lớp.
-    clsEl.removeAttribute('name');
-    clsEl.setAttribute('autocomplete', 'off');
-    clsEl.setAttribute('autocapitalize', 'characters');
-    clsEl.setAttribute('spellcheck', 'false');
-    clsEl.setAttribute('data-lpignore', 'true');
-    clsEl.setAttribute('data-1p-ignore', 'true');
-    clsEl.setAttribute('inputmode', 'text');
-  }
   if (assignedClassCode && clsEl) {
     clsEl.value = assignedClassCode;
     clsEl.readOnly = true;
@@ -510,37 +469,57 @@
   var dobInp = document.getElementById('studentDobInput');
   if (dobWrap && dobInp) {
     var todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    var today = new Date(); today.setHours(0,0,0,0);
-    var minYear = today.getFullYear() - 100;
-    var minDay = Math.min(today.getDate(), new Date(minYear, today.getMonth()+1, 0).getDate());
-    var oldest = new Date(minYear, today.getMonth(), minDay);
-    var iso = function(d){return String(d.getFullYear()).padStart(4,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
-    dobInp.min = iso(oldest);
-    dobInp.max = iso(today);
-    dobWrap.hidden = false;
-    dobWrap.style.display = 'grid';
-    dobInp.required = true;
-    dobInp.setAttribute('aria-required','true');
+    dobInp.min = '1940-01-01';
+    dobInp.max = todayIso;
+    dobWrap.hidden = !rosterHasDob;
+    dobWrap.style.display = rosterHasDob ? 'grid' : 'none';
+    dobInp.required = !!rosterHasDob;
+        dobInp.type = 'text';
+    dobInp.inputMode = 'numeric';
+    dobInp.maxLength = 10;
+    dobInp.placeholder = 'VD: 11/09/2009';
+    dobInp.setAttribute('autocomplete', 'off');
+    dobInp.setAttribute('spellcheck', 'false');
+    if (!dobInp.dataset.qcDobSafe) {
+      dobInp.dataset.qcDobSafe = '1';
+      var dobComposing = false;
+      var formatDobClean = function() {
+        if (dobComposing) return;
+        var digits = String(dobInp.value || '').replace(/\D/g, '').slice(0, 8);
+        var formatted = digits;
+        if (digits.length > 4) {
+          formatted = digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4);
+        } else if (digits.length > 2) {
+          formatted = digits.slice(0, 2) + '/' + digits.slice(2);
+        }
+        if (dobInp.value !== formatted) {
+          dobInp.value = formatted;
+        }
+      };
+      dobInp.addEventListener('compositionstart', function() { dobComposing = true; });
+      dobInp.addEventListener('compositionend', function() { dobComposing = false; formatDobClean(); });
+      dobInp.addEventListener('input', formatDobClean);
+      dobInp.addEventListener('keydown', function(e) {
+        if (e.key === 'Backspace' && dobInp.selectionStart === dobInp.selectionEnd) {
+          var pos = dobInp.selectionStart;
+          if (pos > 0 && dobInp.value[pos - 1] === '/') {
+            e.preventDefault();
+            dobInp.value = dobInp.value.slice(0, pos - 2) + dobInp.value.slice(pos);
+            formatDobClean();
+          }
+        }
+      });
+    }
   }
 
   function normDobInput(v) {
     var s = String(v || '').trim();
     if (!s) return '';
-    var day=0,mon=0,yr=0,m = s.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/);
-    if (m) { yr=Number(m[1]);mon=Number(m[2]);day=Number(m[3]); }
-    else {
-      var m2 = s.match(/^(\\d{1,2})[\\/\\-\\.](\\d{1,2})[\\/\\-\\.](\\d{2,4})$/);
-      if (!m2) return '';
-      day=Number(m2[1]);mon=Number(m2[2]);
-      yr=m2[3].length===2?(Number(m2[3])>30?1900+Number(m2[3]):2000+Number(m2[3])):Number(m2[3]);
-    }
-    if(!Number.isInteger(yr)||!Number.isInteger(mon)||!Number.isInteger(day)||yr<1||mon<1||mon>12||day<1||day>31)return '';
-    var dt=new Date(yr,mon-1,day);if(dt.getFullYear()!==yr||dt.getMonth()!==mon-1||dt.getDate()!==day)return '';
-    var today=new Date();today.setHours(0,0,0,0);
-    var minYear=today.getFullYear()-100,minDay=Math.min(today.getDate(),new Date(minYear,today.getMonth()+1,0).getDate());
-    var oldest=new Date(minYear,today.getMonth(),minDay);
-    if(dt<oldest||dt>today)return '';
-    return String(day).padStart(2,'0')+'/'+String(mon).padStart(2,'0')+'/'+String(yr);
+    var m = s.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/);
+    if (m) return m[3].padStart(2, '0') + '/' + m[2].padStart(2, '0') + '/' + m[1];
+    var m2 = s.match(/^(\\d{1,2})[\\/\\-\\.](\\d{1,2})[\\/\\-\\.](\\d{2,4})$/);
+    if (m2) return m2[1].padStart(2, '0') + '/' + m2[2].padStart(2, '0') + (m2[3].length === 2 ? (Number(m2[3]) > 30 ? '/19' + m2[3] : '/20' + m2[3]) : '/' + m2[3]);
+    return s;
   }
 
   function showRosterDeniedModal(klass, customLines) {
@@ -565,10 +544,9 @@
         ov.remove();
         var dw = document.getElementById('studentDobWrap'), di = document.getElementById('studentDobInput');
         if (dw && di) {
-          dw.hidden = false;
-          dw.style.display = 'grid';
-          di.required = true;
-          di.setAttribute('aria-required','true');
+          dw.hidden = !rosterHasDob;
+          dw.style.display = rosterHasDob ? 'grid' : 'none';
+          di.required = !!rosterHasDob;
           di.disabled = false;
           di.readOnly = false;
         }
@@ -584,7 +562,7 @@
   }
 
   var form = document.getElementById('identityForm');
-  if (form) {
+  if (form && encryptedRoster && Object.keys(encryptedRoster).length > 0) {
     form.addEventListener('submit', async function(ev) {
       if (form.dataset.qcRosterPassed === '1') {
         delete form.dataset.qcRosterPassed;
@@ -595,49 +573,46 @@
 
       var ni = document.getElementById('studentName');
       var ci = document.getElementById('studentClass');
-      var typedDob = normDobInput(dobInp && dobInp.value || '');
-      if (!typedDob) {
-        alert('Ngày sinh không hợp lệ. Hãy nhập theo dd/mm/yyyy, không ở tương lai và không quá 100 tuổi.');
-        if (dobInp) dobInp.focus();
-        return;
-      }
-
       var rawN = (ni && ni.value || '').normalize('NFC').trim().replace(/\\s+/g, ' ');
       var rawC = assignedClassCode || String(ci && ci.value || '').normalize('NFC').trim();
       if (!rawN || !rawC) return;
 
-      if (encryptedRoster && Object.keys(encryptedRoster).length > 0) {
-        var cNorm = rawC.toLocaleLowerCase();
-        var cH = qcPasswordFallbackHash('QC-CLS|' + cNorm);
-        var sMap = encryptedRoster[cH];
-        if (!sMap) {
-          await showRosterDeniedModal(rawC, ['• Lớp <b>' + rawC + '</b> không nằm trong danh sách dự thi.', '• Vui lòng chọn lại đúng lớp của bạn.']);
+      var cNorm = rawC.toLocaleLowerCase();
+      var cH = qcPasswordFallbackHash('QC-CLS|' + cNorm);
+      var sMap = encryptedRoster[cH];
+      if (!sMap) {
+        await showRosterDeniedModal(rawC, ['• Lớp <b>' + rawC + '</b> không nằm trong danh sách dự thi.', '• Vui lòng chọn lại đúng lớp của bạn.']);
+        return;
+      }
+
+      var baseN = rawN.replace(/\\s+[A-Z]$/i, '').toLocaleLowerCase();
+      var nH = qcPasswordFallbackHash('QC-NAME|' + cNorm + '|' + baseN);
+      var list = sMap[nH] || [];
+      if (!list.length) {
+        await showRosterDeniedModal(rawC);
+        return;
+      }
+
+      if (rosterHasDob) {
+        var typedDob = normDobInput(dobInp && dobInp.value || '');
+        if (!typedDob) {
+          alert('Vui lòng chọn Ngày tháng năm sinh của bạn.');
+          if (dobInp) dobInp.focus();
           return;
         }
-
-        var baseN = rawN.replace(/\\s+[A-Z]$/i, '').toLocaleLowerCase();
-        var nH = qcPasswordFallbackHash('QC-NAME|' + cNorm + '|' + baseN);
-        var list = sMap[nH] || [];
-        if (!list.length) {
+        var dobH = qcPasswordFallbackHash('QC-DOB|' + cNorm + '|' + baseN + '|' + typedDob);
+        var matchedByDob = list.filter(function(item) { return item.dobHash === dobH; });
+        if (!matchedByDob.length) {
           await showRosterDeniedModal(rawC);
           return;
         }
-
-        if (rosterHasDob) {
-          var dobH = qcPasswordFallbackHash('QC-DOB|' + cNorm + '|' + baseN + '|' + typedDob);
-          var matchedByDob = list.filter(function(item) { return item.dobHash === dobH; });
-          if (!matchedByDob.length) {
-            await showRosterDeniedModal(rawC);
-            return;
-          }
-          if (matchedByDob.length === 1 && ni) ni.value = matchedByDob[0].val;
-        } else if (list.length === 1 && ni) {
-          ni.value = list[0].val;
-        } else if (list.length > 1) {
-          var chosenDup = await qcPickDuplicateStudentModal(list, rawC);
-          if (!chosenDup) return;
-          if (ni) ni.value = chosenDup;
-        }
+        if (matchedByDob.length === 1 && ni) ni.value = matchedByDob[0].val;
+      } else if (list.length === 1 && ni) {
+        ni.value = list[0].val;
+      } else if (list.length > 1) {
+        var chosenDup = await qcPickDuplicateStudentModal(list, rawC);
+        if (!chosenDup) return;
+        if (ni) ni.value = chosenDup;
       }
 
       form.dataset.qcRosterPassed = '1';
