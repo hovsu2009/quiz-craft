@@ -14287,6 +14287,53 @@ function events(){
     return fileId;
   }
   window.__qcUploadExamToDrive=(pk,obj)=>qcGetDriveState().linked?qcUploadExamToDrive(pk,obj):Promise.resolve('');
+
+  let qcAutoDraftTimer=null,qcAutoDraftBusy=false;
+  window.__qcScheduleDriveAutoDraft=()=>{
+    if(!qcGetDriveState().linked)return;
+    clearTimeout(qcAutoDraftTimer);
+    qcAutoDraftTimer=setTimeout(async()=>{
+      if(qcAutoDraftBusy||!qcGetDriveState().linked)return;
+      const teacher=currentTeacherSession();
+      const activeProj=projects.find(p=>p.id===activeProjectId);
+      if(!teacher||!activeProj||!Array.isArray(activeProj.questions)||!activeProj.questions.length)return;
+      qcAutoDraftBusy=true;
+      try{
+        const token=await qcEnsureDriveToken(false);
+        const folderId=await qcGetOrCreateDriveFolder(token);
+        const st=qcGetDriveState(),fileMap=st.files||{};
+        let fileId=fileMap[activeProj.id]||'';
+        if(fileId){
+          const chk=await fetch(GD_API+'/drive/v3/files/'+encodeURIComponent(fileId)+'?fields=id,trashed',{headers:{Authorization:'Bearer '+token}});
+          if(!chk.ok)fileId='';else{const d=await chk.json();if(d.trashed)fileId='';}
+        }
+        const pkg={
+          v:1,pk:activeProj.id,id:activeProj.id,n:activeProj.name||'Đề chưa đặt tên',
+          tid:String(teacher.teacherId||TEACHER_CODE),
+          q:activeProj.questions.map(normalize).filter(valid),
+          savedAt:Date.now()
+        };
+        const meta={name:'qc_'+String(activeProj.id).replace(/[^a-zA-Z0-9_-]/g,'_')+'.json',mimeType:'application/json'};
+        if(!fileId)meta.parents=[folderId];
+        const boundary='-------qcDriveBoundary'+Date.now();
+        const body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(pkg)+'\r\n--'+boundary+'--';
+        const upUrl=fileId
+          ?(GD_API+'/upload/drive/v3/files/'+encodeURIComponent(fileId)+'?uploadType=multipart&fields=id')
+          :(GD_API+'/upload/drive/v3/files?uploadType=multipart&fields=id');
+        const upRes=await fetch(upUrl,{
+          method:fileId?'PATCH':'POST',
+          headers:{Authorization:'Bearer '+token,'Content-Type':'multipart/related; boundary='+boundary},
+          body
+        });
+        if(upRes.ok){
+          const savedFile=await upRes.json();
+          fileMap[activeProj.id]=savedFile.id;
+          qcSetDriveState({linked:true,files:fileMap});
+        }
+      }catch(e){}
+      finally{qcAutoDraftBusy=false;}
+    },15000);
+  };
   async function qcSaveBackupToDrive(projectKey,payloadObj){
     const token=await qcEnsureDriveToken(true);
     const folderId=await qcGetOrCreateDriveFolder(token);
