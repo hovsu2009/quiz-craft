@@ -115,8 +115,8 @@ Khu vực thống kê yêu cầu đăng nhập tài khoản giáo viên và tả
 - Có báo cáo riêng từng đề, lịch sử nhiều lượt làm và khả năng lọc theo mã lớp/đề thuộc tài khoản giáo viên.
 ## 2.18. Sổ điểm & Thống kê chi tiết (`stats.html`)
 Bên cạnh bảng thống kê nhanh trong `index.html`, Quiz Craft cung cấp trang `stats.html` dạng bảng ma trận (kiểu Excel) để giáo viên quản lý danh sách lớp và điểm số chi tiết:
-- **Quản lý danh sách lớp:** hỗ trợ nhập danh sách học sinh từ tệp Excel, chọn lại cột dữ liệu Excel, thêm học sinh thủ công và theo dõi sĩ số.
-- **Hiển thị ma trận đề – học sinh:** tự động xếp các đề của giáo viên thành các cột ngang; hỗ trợ chọn/ẩn cột đề, xem chi tiết từng lần làm (tối đa 10 lượt gần nhất/học sinh/đề) và nhập ghi chú trực tiếp trên ô.
+- **Quản lý danh sách lớp & Đồng bộ khóa thi:** hỗ trợ nhập danh sách học sinh từ tệp Excel (bao gồm các cột phụ như Ngày sinh, SBD...), chọn lại cột dữ liệu Excel, thêm học sinh thủ công và theo dõi sĩ số. Dữ liệu danh sách lớp và ngày sinh này liên kết trực tiếp với hộp thoại **Xuất bài tập** để khóa đúng danh sách thí sinh được phép vào thi.
+- **Hiển thị ma trận đề – học sinh & Tra cứu tương tác trực tiếp:** tự động xếp các đề của giáo viên thành các cột ngang; hỗ trợ chọn/ẩn cột đề và nhập ghi chú trực tiếp trên ô. Giáo viên có thể **bấm trực tiếp vào tên học sinh** để mở hồ sơ học tập tổng hợp (xem điểm trung bình chung, điểm cao nhất/thấp nhất, thứ hạng và biểu đồ cột so sánh điểm qua từng đề), hoặc **bấm vào từng ô điểm của đề** để kiểm tra chi tiết lịch sử từng lượt làm (tối đa 10 lần gần nhất kèm thời gian làm bài và ngày giờ nộp).
 - **Tùy chọn hiển thị & lọc:** chuyển đổi chỉ số điểm hiển thị trong ô (điểm lần cuối, điểm cao nhất hoặc điểm trung bình kèm số lần làm), lọc theo lớp, tìm kiếm học sinh, lọc trạng thái hoàn thành bài và sắp xếp thứ tự.
 - **Xuất dữ liệu:** xuất bảng tổng hợp ra tệp Excel (`.xls`).
 - Bảng xếp hạng sắp xếp theo điểm và thời gian theo logic phía giao diện; không nên coi xếp hạng là đánh giá toàn diện năng lực học sinh.
@@ -125,7 +125,7 @@ Bên cạnh bảng thống kê nhanh trong `index.html`, Quiz Craft cung cấp t
 ## 2.10. Xuất bài tập và cấu hình đề
 Nút “Xuất bài tập” cung cấp 3 hình thức phát hành đề cho học sinh: **Tải tệp HTML độc lập**, **Sao chép liên kết thi trực tiếp (`play.html#id.xxxxx`)** và **Tạo mã QR mở nhanh** (cho phép tải ảnh PNG sắc nét kèm tên đề và mã ngắn). Theo luồng giao diện hiện tại, giáo viên cần đăng nhập trước khi xuất để đồng bộ mã đề duy nhất cho mỗi dự án (`1 dự án = 1 đề`). Có thể chọn một dự án hoặc nhiều dự án để đóng gói nhiều đề trong cùng tệp HTML; ngoài ra có thể xuất JSON để chuyển bộ câu hỏi hoặc khôi phục lại đề từ đám mây thông qua nút **Đồng bộ từ đám mây**.
 Các tùy chọn có trong hộp thoại xuất gồm:
-- **Thông tin:** tên bài tập, tên giáo viên hiển thị và mã lớp.
+- **Thông tin & Khóa danh sách lớp (Excel):** tên bài tập, tên giáo viên hiển thị và mã lớp. Giáo viên có thể tích chọn **“Chọn học sinh theo Excel (Khóa đúng tên & lớp)”** từ danh sách lớp đã nạp ở `stats.html`. Khi bật tính năng này, học sinh bắt buộc phải nhập đúng họ tên có trong danh sách lớp mới được vào làm bài (tránh nhập tên giả/lung tung); nếu tệp Excel có cột **Ngày tháng năm sinh**, hệ thống yêu cầu đối chiếu khớp cả **Họ tên + Ngày sinh** (và hiển thị bảng chọn STT/ngày sinh nếu trong lớp có học sinh trùng tên) để hạn chế nhầm lẫn hoặc oan điểm.
 - **Mật khẩu đề:** mật khẩu dành cho tệp HTML tải về; mã nguồn dùng Web Crypto SHA-256 khi khả dụng và có nhánh dự phòng khác khi không dùng được Web Crypto. Đây là mật khẩu của tệp bài tập, không chứng minh cơ chế mật khẩu tài khoản được băm theo cùng cách.
 - **Quyền truy cập:** công khai hoặc riêng tư.
 - **Khóa bài:** không khóa, khóa theo thời điểm hoặc khóa ngay lập tức; có nút cập nhật trạng thái riêng trong hộp thoại.
@@ -139,8 +139,9 @@ Các tùy chọn có trong hộp thoại xuất gồm:
 - **Email học sinh:** có thể yêu cầu đăng nhập email; khi tắt, luồng bài thi cho phép nhập họ tên/lớp mà không bắt buộc email.
 - **Xuất nhiều đề:** chọn nhiều dự án, chọn tất cả hoặc chỉ xuất dự án hiện tại; JSON nhiều dự án giữ câu hỏi, đáp án và media.
 ## 2.11. Tệp HTML cho học sinh và luồng làm bài
-Tệp HTML xuất ra chứa giao diện làm bài và logic cần thiết để mở bài tập riêng. Học sinh mở tệp, nhập họ tên và lớp; nếu giáo viên bật yêu cầu email thì cần xác thực theo luồng được cung cấp. Nếu đề có mật khẩu, học sinh phải nhập đúng trước khi bắt đầu.
+Tệp HTML xuất ra chứa giao diện làm bài và logic cần thiết để mở bài tập riêng. Học sinh mở tệp, nhập họ tên và lớp (nếu giáo viên bật khóa danh sách Excel thì phải nhập đúng họ tên trong danh sách, kèm **Ngày tháng năm sinh** nếu tệp Excel có dữ liệu ngày sinh; trường hợp trùng tên trong lớp sẽ mở bảng chọn STT + ngày sinh); nếu giáo viên bật yêu cầu email thì cần xác thực theo luồng được cung cấp. Nếu đề có mật khẩu, học sinh phải nhập đúng trước khi bắt đầu.
 - Học sinh trả lời theo bốn dạng câu; có đồng hồ, điều hướng, tiến độ và nút nộp bài.
+- **Định danh học sinh nhất quán xuyên thiết bị (khi khóa theo Excel):** Khi đề thi áp dụng danh sách lớp Excel, hệ thống tạo mã định danh cố định gắn với **Giáo viên + Lớp + Họ tên** (`XLS-...`) thay vì phụ thuộc vào bộ nhớ tạm của trình duyệt. Nhờ đó, dù học sinh đổi sang điện thoại/máy tính khác, xóa cache hay dùng trình duyệt ẩn danh (tài khoản khách), hệ thống vẫn nhận diện đúng người học đó đã từng dự thi — tự động đồng bộ lại kết quả cũ, cộng dồn lượt làm (tối đa 10 lượt) và chặn tình trạng làm lại nhiều lần như một thí sinh mới.
 - Điểm tự động được tính cho trắc nghiệm, Đúng/Sai và trả lời ngắn; tự luận chờ giáo viên nhập điểm.
 - Khi được phép, học sinh có thể xem giải thích/đáp án sau nộp hoặc theo từng câu, và có thể làm lại.
 - Kết quả hiển thị vòng điểm, biểu đồ theo mức độ, câu đúng và phần xem lại; một số luồng có bảng xếp hạng lớp khi dữ liệu được đồng bộ.
@@ -222,7 +223,7 @@ Cần phân biệt: tệp HTML bài tập được đóng gói độc lập có 
 9. Khi học sinh nộp và dữ liệu được đồng bộ, giáo viên tải thống kê, lọc đề/lớp và xem báo cáo.
 ## 4.2. Luồng của học sinh
 1. Mở tệp HTML hoặc nội dung bài tập do giáo viên cung cấp.
-2. Nhập họ tên và lớp; nếu đề bật bắt buộc email thì xác thực theo điều kiện bài thi.
+2. Nhập họ tên và lớp (nhập thêm **Ngày tháng năm sinh** nếu đề khóa danh sách Excel có cột ngày sinh, hoặc chọn đúng STT khi trùng tên); nếu đề bật bắt buộc email thì xác thực theo điều kiện bài thi.
 3. Nhập mật khẩu đề nếu có, đọc hướng dẫn và bắt đầu làm bài.
 4. Trả lời, điều hướng câu, xem đồng hồ và chịu các giới hạn bài thi mà giáo viên bật.
 5. Nộp bài; hệ thống tính các dạng có thể chấm tự động và để tự luận chờ giáo viên chấm.
@@ -285,7 +286,7 @@ Không thể chứng minh một tính năng là “độc quyền tuyệt đối
 14. Đồng hồ bầu trời, hiệu ứng thời tiết/thiên văn, thư viện piano/nhạc MIDI và hoạt ảnh tương tác sau kết quả.
 Đây là số nhóm tính năng nổi bật để mô tả sản phẩm, không phải tuyên bố “14 phát minh chưa từng xuất hiện ở nơi khác”.
 15. Gợi ý soạn câu hỏi thông minh theo 16 môn học (`autocomplete.js` + `theo_mon/*.txt`), tự động chuẩn hóa chỉ số trên/dưới, ký hiệu Toán – Lý – Hóa và tính nhanh phân tử khối ($M$).
-16. Sổ điểm ma trận chi tiết (`stats.html`) cho phép nhập danh sách lớp từ Excel, đối chiếu tối đa 10 lượt làm/học sinh/đề và xuất báo cáo `.xls`.
+16. Sổ điểm ma trận chi tiết (`stats.html`) cho phép nhập danh sách lớp từ Excel, bấm trực tiếp vào **tên học sinh** để xem hồ sơ + biểu đồ điểm hoặc bấm vào **từng ô điểm** để soi chi tiết tối đa 10 lượt thi, xuất báo cáo `.xls` và **khóa danh sách vào thi theo Excel** (xác thực Họ tên, Lớp, Ngày sinh và giữ nguyên lịch sử thi của học sinh ngay cả khi đổi thiết bị hoặc dùng tài khoản khách).
 17. Chia sẻ bài thi qua liên kết ngắn 5 ký tự (`play.html#id.xxxxx`) đồng bộ đám mây, giữ nguyên link cũ khi giáo viên cập nhật lại đề và hỗ trợ mở trực tiếp trên trình duyệt iOS/Safari.
 18. Tạo mã QR mở nhanh kèm tên đề (tải ảnh `.png`), đồng bộ chung mã đề với tệp HTML để gộp chung bảng điểm thống kê và cho phép giáo viên khôi phục đề về máy qua tính năng **Đồng bộ từ đám mây**.
 ## 7) Quiz Craft có an toàn không?
@@ -357,6 +358,9 @@ Khi giáo viên bật tùy chọn **“Cho phép học sinh làm lại bài”**
 
 ## 15) Tại sao mở tệp HTML bài tập trực tiếp trong Zalo / Messenger trên iPhone (iOS) lại không bấm làm bài được?
 Đây là hạn chế bảo mật từ trình duyệt nhúng (WebView) của ứng dụng trên hệ điều hành iOS khi chặn chạy JavaScript từ tệp ngoại tuyến. Để khắc phục, Quiz Craft đã tích hợp sẵn **Liên kết thi trực tiếp (`play.html#id.xxxxx`)** và **Mã QR mở nhanh**: học sinh dùng iPhone/iPad chỉ cần mở liên kết hoặc quét mã QR bằng **Safari** (hoặc Chrome) là có thể vào thi mượt mà với đầy đủ tính năng.
+
+## 16) Nếu học sinh đổi sang máy khác hoặc dùng trình duyệt ẩn danh (nick khách) để thi lại thì hệ thống có nhận ra không?
+**Có, nếu giáo viên bật khóa danh sách theo Excel.** Khi xuất bài tập có chọn danh sách lớp từ Excel, hệ thống không dùng mã khách ngẫu nhiên theo trình duyệt mà cấp một **mã định danh cố định gắn liền với Họ tên và Lớp** của học sinh đó. Vì vậy, dù học sinh chuyển sang thiết bị khác hay mở tab ẩn danh, hệ thống vẫn nhận diện chính xác lịch sử đã dự thi từ máy chủ: tự động hiển thị kết quả lần trước, tính dồn vào giới hạn tối đa 10 lượt làm (nếu cho phép làm lại) hoặc khóa lượt thi nếu giáo viên tắt quyền làm lại.
 
 # 6. Kiến trúc kỹ thuật ở mức có thể xác minh
 | Lớp | Thành phần thấy trong ZIP | Vai trò |
