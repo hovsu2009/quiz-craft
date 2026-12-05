@@ -11,6 +11,66 @@
 <script>
 (async function(){
   const st = document.getElementById('st');
+  const DB_NAME = 'qc-offline-exams-v1';
+
+  function idbOpen() {
+    return new Promise((res, rej) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('exams');
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    });
+  }
+  async function idbGet(k) {
+    try {
+      const db = await idbOpen();
+      return await new Promise((res) => {
+        const req = db.transaction('exams', 'readonly').objectStore('exams').get(k);
+        req.onsuccess = () => res(req.result || null);
+        req.onerror = () => res(null);
+      });
+    } catch (e) { return null; }
+  }
+  async function idbSet(k, val) {
+    try {
+      const db = await idbOpen();
+      await new Promise((res) => {
+        const tx = db.transaction('exams', 'readwrite');
+        tx.objectStore('exams').put(val, k);
+        tx.oncomplete = () => res(true);
+        tx.onerror = () => res(false);
+      });
+    } catch (e) {}
+  }
+
+  async function fetchDriveFast(fileId, gasUrl) {
+    const cleanId = encodeURIComponent(fileId);
+    const urls = [
+      `https://googleusercontent.com{cleanId}`,
+      `https://google.com{cleanId}&export=download&confirm=t`,
+      `${gasUrl}?action=getDriveJson&fileId=${cleanId}`
+    ];
+
+    for (const u of urls) {
+      try {
+        const ctrl = new AbortController();
+        const tm = setTimeout(() => ctrl.abort(), 8000);
+        const r = await fetch(u, { signal: ctrl.signal });
+        clearTimeout(tm);
+        if (!r.ok) continue;
+        const raw = await r.text();
+        if (raw.trim().startsWith('{')) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.ok && typeof parsed.data === 'string') {
+            return JSON.parse(parsed.data);
+          }
+          if (parsed && (parsed.q || parsed.exams)) return parsed;
+        }
+      } catch (e) {}
+    }
+    throw new Error('Không tải được tệp đề từ Google Drive (giáo viên có thể đã xóa hoặc tắt chia sẻ tệp).');
+  }
+
   try {
     const SB2_URL = 'https://' + 'hxcyjzjzkjxkaodrxlvm.supabase.co';
     const SB2_KEY = 'sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC';
@@ -23,33 +83,37 @@
     if (hash.startsWith('id.')) {
       const shortId = hash.slice(3).trim();
       if (!shortId) throw new Error('Mã bài thi không hợp lệ.');
-      st.textContent = '⏳ Đang tải dữ liệu đề thi từ máy chủ...';
-      const res = await fetch(SB2_URL + '/rest/v1/rpc/qc_get_stored_exam', {
-        method: 'POST',
-        headers: {
-          'apikey': SB2_KEY,
-          'Authorization': 'Bearer ' + SB2_KEY,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ p_short_id: shortId })
-      });
-      if (!res.ok) throw new Error('Không thể kết nối kho lưu trữ đề (' + res.status + ').');
-      let payload = await res.json();
-      if (!payload) throw new Error('Đề thi không tồn tại hoặc đã hết hạn do lâu không sử dụng.');
-      if (payload && payload.gd) {
-        st.textContent = '⏳ Đang tải đề thi từ Google Drive của giáo viên...';
-        const fileId = encodeURIComponent(payload.gd);
-        const gasUrl = ['https:/', 'script.' + 'google.com', 'macros', 's', 'AKfycbxdrAzg3UBfot07RpFghNVxpfPmC7jAtw99txEclZTVAcNT3lPwjpkTdz-FzNLPdQVsjQ', 'exec'].join('/') + '?action=getDriveJson&fileId=' + fileId;
-        const r = await fetch(gasUrl);
-        if (!r.ok) throw new Error('Không kết nối được máy chủ trung gian tải đề (' + r.status + ').');
-        const resJson = await r.json();
-        if (!resJson || !resJson.ok || !resJson.data) {
-          throw new Error(resJson && resJson.error || 'Không tải được tệp đề từ Google Drive (giáo viên có thể đã xóa hoặc tắt chia sẻ tệp).');
+
+      const cachedExam = await idbGet('exam_' + shortId);
+      if (cachedExam) {
+        st.textContent = '⚡ Đang mở đề thi từ bộ nhớ máy...';
+        text = JSON.stringify(cachedExam);
+        isJsonPkg = true;
+      } else {
+        st.textContent = '⏳ Đang kết nối phòng thi...';
+        const res = await fetch(SB2_URL + '/rest/v1/rpc/qc_get_stored_exam', {
+          method: 'POST',
+          headers: {
+            'apikey': SB2_KEY,
+            'Authorization': 'Bearer ' + SB2_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ p_short_id: shortId })
+        });
+        if (!res.ok) throw new Error('Không thể kết nối kho lưu trữ đề (' + res.status + ').');
+        let payload = await res.json();
+        if (!payload) throw new Error('Đề thi không tồn tại hoặc đã hết hạn do lâu không sử dụng.');
+
+        if (payload && payload.gd) {
+          st.textContent = '⏳ Đang tải đề thi tốc độ cao...';
+          const gasUrl = ['https:/', 'script.' + 'google.com', 'macros', 's', 'AKfycbxdrAzg3UBfot07RpFghNVxpfPmC7jAtw99txEclZTVAcNT3lPwjpkTdz-FzNLPdQVsjQ', 'exec'].join('/');
+          payload = await fetchDriveFast(payload.gd, gasUrl);
         }
-        payload = JSON.parse(resJson.data);
+
+        await idbSet('exam_' + shortId, payload);
+        text = JSON.stringify(payload);
+        isJsonPkg = true;
       }
-      text = JSON.stringify(payload);
-      isJsonPkg = true;
     } else {
       isJsonPkg = hash.startsWith('q.');
       const rawB64 = isJsonPkg ? hash.slice(2) : hash;
@@ -65,18 +129,16 @@
     let finalHtml = text;
     if (isJsonPkg) {
       st.textContent = '⏳ Đang nạp giao diện phòng thi...';
-      let shellRes = null;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          shellRes = await fetch('https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html', { cache: 'no-cache' });
-          if (shellRes.ok) break;
-        } catch (err) {
-          if (attempt === 2) throw new Error('Không tải được khung đề thi (' + (err.message || 'Failed to fetch') + '). Hãy tải lại trang (F5).');
-          await new Promise(r => setTimeout(r, 600));
-        }
+      let shellHtml = await idbGet('qc_exam_shell_html');
+      const fetchShellPromise = fetch('https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html', { cache: 'no-cache' })
+        .then(r => r.ok ? r.text() : null)
+        .then(html => { if (html) idbSet('qc_exam_shell_html', html); return html; })
+        .catch(() => null);
+
+      if (!shellHtml) {
+        shellHtml = await fetchShellPromise;
+        if (!shellHtml) throw new Error('Không tải được khung đề thi. Hãy kiểm tra mạng và tải lại trang (F5).');
       }
-      if (!shellRes || !shellRes.ok) throw new Error('Không tìm thấy file vỏ exam-shell.html trên máy chủ.');
-      const shellHtml = await shellRes.text();
       const rawPkg = JSON.parse(text);
       let pkg = rawPkg;
       if (rawPkg && rawPkg.multi && Array.isArray(rawPkg.exams) && rawPkg.exams.length) {
