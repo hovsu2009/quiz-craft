@@ -3836,7 +3836,7 @@ NGUYÊN TẮC CUỐI CÙNG:
 </div>
 </div>
 <button class="button button-primary button-wide" id="saveSettingsBtnExport" type="button">Tải file học sinh</button>
-<button class="button button-ghost button-wide" id="switchAccountExportBtn" type="button" style="margin-top:8px;border-color:var(--line);font-size:12px">🔄 Đổi tài khoản giáo viên (<span id="exportCurTeacherName">Chưa đăng nhập</span>)</button>
+<button class="button button-ghost button-wide" id="switchDriveAccountBtn" type="button" style="margin-top:8px;border-color:rgba(56,189,248,.45);color:#7dd3fc;font-size:12px">🔄 Đổi tài khoản Google Drive</button>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px">
   <button class="button button-ghost" id="copyDirectPlayLinkBtn" style="min-height:42px;padding:0 10px;border-color:var(--primary);color:var(--primary);font-size:12px" type="button">🔗 Sao chép liên kết</button>
   <button class="button button-ghost" id="createQuickQrBtn" style="min-height:42px;padding:0 10px;border-color:#34d399;color:#6ee7b7;font-size:12px" type="button">📱 Tạo mã QR mở nhanh</button>
@@ -14344,40 +14344,54 @@ function events(){
   document.getElementById('autoBalanceMultiScoreBtn')?.addEventListener('click',autoBalanceMultiScores);
   document.getElementById('openMultiScoreEditorBtn')?.addEventListener('click',openMultiScoreEditorModal);
   el.saveSettingsBtnExport.addEventListener('click',saveExportSettings);
-  document.getElementById('switchAccountExportBtn')?.addEventListener('click',()=>{
-    el.exportModal.hidden=true;
-    pendingExportAfterAuth=true;
-    el.authForm.reset();
-    authModeSet('login');
-    el.authIntro.textContent='Chọn hoặc đăng nhập tài khoản giáo viên khác để xuất đề.';
-    el.authModal.hidden=false;
-    el.closeAuthBtn.hidden=false;
-  });
   if(el.exportProjectJsonBtn)el.exportProjectJsonBtn.addEventListener('click',downloadProjectJson);
   const QC_GDRIVE_KEY='qc-gdrive-state-v1';
-  let qcDriveToken='',qcDriveTokenExp=0;
   function qcGetDriveState(){try{return JSON.parse(localStorage.getItem(QC_GDRIVE_KEY)||'{}')||{};}catch(e){return {};}}
   function qcSetDriveState(patch){try{localStorage.setItem(QC_GDRIVE_KEY,JSON.stringify({...qcGetDriveState(),...patch}));}catch(e){}}
+  let qcDriveToken=qcGetDriveState().token||'',qcDriveTokenExp=Number(qcGetDriveState().tokenExp)||0;
   const GD_API='https://www.'+'googleapis.com';
-  function qcEnsureDriveToken(interactive=true){
+  function qcEnsureDriveToken(interactive=true,forceSelect=false){
     return new Promise((resolve,reject)=>{
-      if(qcDriveToken&&Date.now()<qcDriveTokenExp-30000)return resolve(qcDriveToken);
+      if(!forceSelect&&qcDriveToken&&Date.now()<qcDriveTokenExp-30000)return resolve(qcDriveToken);
       if(!GOOGLE_CLIENT_ID||!GOOGLE_CLIENT_ID.endsWith('.apps.googleusercontent.com'))return reject(new Error('Chưa cấu hình Google Client ID trong config.js.'));
       if(!window.google?.accounts?.oauth2)return reject(new Error('Thư viện Google chưa tải xong, hãy thử lại sau 2 giây.'));
+      let settled=false;
+      const fail=(msg)=>{if(settled)return;settled=true;reject(new Error(msg));};
+      const st=qcGetDriveState();
       const client=google.accounts.oauth2.initTokenClient({
         client_id:GOOGLE_CLIENT_ID,
         scope:GD_API+'/auth/drive.file',
+        hint:(!forceSelect&&st.driveHint)?st.driveHint:undefined,
         callback:(resp)=>{
-          if(resp?.error||!resp?.access_token)return reject(new Error('Không cấp được quyền Google Drive.'));
+          if(settled)return;
+          if(resp?.error||!resp?.access_token)return fail('Đăng nhập Google Drive thất bại hoặc đã bị hủy.');
+          settled=true;
           qcDriveToken=resp.access_token;
           qcDriveTokenExp=Date.now()+(Number(resp.expires_in)||3500)*1000;
-          qcSetDriveState({linked:true,linkedAt:Date.now()});
+          qcSetDriveState({linked:true,token:qcDriveToken,tokenExp:qcDriveTokenExp,driveHint:st.driveHint||currentTeacherSession()?.email||'',linkedAt:Date.now()});
           resolve(qcDriveToken);
+        },
+        error_callback:(err)=>{
+          fail(err?.type==='popup_closed'?'Đã hủy đăng nhập Google Drive.':'Đăng nhập Google Drive thất bại.');
         }
       });
-      client.requestAccessToken({prompt:interactive?'':'none'});
+      client.requestAccessToken({prompt:forceSelect?'select_account':(interactive?'':'none')});
     });
   }
+  document.getElementById('switchDriveAccountBtn')?.addEventListener('click',async()=>{
+    const btn=document.getElementById('switchDriveAccountBtn'),orig=btn.textContent;
+    btn.disabled=true;btn.textContent='⏳ Đang mở chọn tài khoản Drive...';
+    try{
+      qcDriveToken='';qcDriveTokenExp=0;
+      qcSetDriveState({token:'',tokenExp:0,folderId:'',files:{},backups:{},driveHint:''});
+      await qcEnsureDriveToken(true,true);
+      toast('✅ Đã đổi sang tài khoản Google Drive mới!');
+    }catch(err){
+      toast(err.message||'Đã hủy đổi tài khoản Google Drive.');
+    }finally{
+      btn.disabled=false;btn.textContent=orig;
+    }
+  });
   async function qcGetOrCreateDriveFolder(token){
     const st=qcGetDriveState();
     if(st.folderId){
