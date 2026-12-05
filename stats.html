@@ -514,7 +514,7 @@ function openExcelColumnPickerModal(matrix) {
     const nCol = row.findIndex(c => /^(ho\s*(va\s*)?ten|ten(\s*hoc\s*sinh|\s*hs)?|full\s*name|name)$/.test(c));
     if (nCol >= 0) {
       guessHeader = r; guessName = nCol;
-      guessClass = row.findIndex(c => /^(lop|ma\s*lop|class)$/.test(c));
+      guessClass = row.findIndex(c => /^(?:lop(?:\s+(?:hoc|hoc sinh))?|ten\s+lop(?:\s+hoc)?|ma\s+lop(?:\s+hoc)?|class(?:\s+(?:name|code|room))?|homeroom)$/.test(c));
       break;
     }
   }

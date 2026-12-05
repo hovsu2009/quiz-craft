@@ -3664,11 +3664,11 @@ NGUYÊN TẮC CUỐI CÙNG:
 <h2 style="font-family: 'Be Vietnam Pro', system-ui, -apple-system, Arial, sans-serif !important;">Xuất bài tập</h2>
 <p class="auth-intro">Tạo một file HTML độc lập. Học sinh nhập họ tên và lớp, làm bài ngay trong file; tiến độ được lưu trên thiết bị đang mở file.</p>
 <label for="exportTitleInput">Tên bài tập</label>
-    <input id="exportTitleInput" type="text"/>
+    <input id="exportTitleInput" type="text" autocomplete="off" data-qc-autocomplete="off"/>
     <label for="teacherDisplayNameInput" style="margin-top:12px">Tên giáo viên (không bắt buộc)</label>
-    <input autocomplete="name" id="teacherDisplayNameInput" maxlength="100" placeholder="Tên hiển thị trên bài thi" type="text"/>
+    <input autocomplete="off" data-qc-autocomplete="off" id="teacherDisplayNameInput" maxlength="100" placeholder="Tên hiển thị trên bài thi" type="text"/>
     <label for="exportClassInput" style="margin-top:12px">Lớp (không bắt buộc)</label>
-    <input autocomplete="off" id="exportClassInput" maxlength="30" placeholder="Điền lớp để thống kê riêng cho lớp này" type="text"/>
+    <input autocomplete="off" data-qc-autocomplete="off" id="exportClassInput" maxlength="30" placeholder="Điền lớp để thống kê riêng cho lớp này" type="text"/>
     <div style="margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--paper)">
       <label class="export-check-row" style="margin-top:0;cursor:pointer">
         <input id="useExcelRosterInput" style="width:17px;height:17px;margin:0;flex:none;accent-color:var(--primary);cursor:pointer" type="checkbox"/>
@@ -16761,6 +16761,6 @@ setText('#toggleTfDetailBtn', 'exportModal.tfDetailBtn');
 <script src="./faster_text/keywords_music.txt" onload="qcPushKw()"></script>
 <script src="./faster_text/keywords_defense.txt" onload="qcPushKw()"></script>
 <script>qcPushKw();</script>
-<script src="autocomplete.js"></script>
+<script src="./autocomplete.js?v=20261205-exportsafe1"></script>
 </body>
 </html>

@@ -1062,7 +1062,18 @@
 
   const TARGET_SELECTOR = 'textarea, input[type="text"], #questionText, .option-copy, .tf-st-input, #textAnswer, #explanation, .option-explanation';
 
+  // Các ô cấu hình xuất đề chỉ nhận dữ liệu thông thường, không dùng gợi ý từ khóa môn học.
+  // Loại cả modal thay vì chỉ loại từng ID để những trường mới thêm sau này cũng không bị ảnh hưởng.
+  function isAutocompleteExcluded(target) {
+    return !!(target && target.nodeType === 1 && target.closest && target.closest('#exportModal'));
+  }
+
   function findMatches(input) {
+    if (!input || isAutocompleteExcluded(input)) {
+      if (activeInput === input) activeInput = null;
+      hideAll();
+      return;
+    }
     syncFromDOM();
     const val = input.value || '';
     const caret = input.selectionStart ?? val.length;
@@ -1214,9 +1225,19 @@
   let isComposing = false;
   let isApplying = false;
   document.addEventListener('compositionstart', () => { isComposing = true; });
+  document.addEventListener('focusin', e => {
+    if (!isAutocompleteExcluded(e.target)) return;
+    activeInput = null;
+    hideAll();
+  });
   document.addEventListener('compositionend', e => {
     isComposing = false;
     if (isApplying) return;
+    if (isAutocompleteExcluded(e.target)) {
+      activeInput = null;
+      hideAll();
+      return;
+    }
     if (e.target.matches?.(TARGET_SELECTOR)) {
       activeInput = e.target;
       findMatches(e.target);
@@ -1224,6 +1245,11 @@
   });
   document.addEventListener('input', e => {
     if (isApplying) return;
+    if (isAutocompleteExcluded(e.target)) {
+      activeInput = null;
+      hideAll();
+      return;
+    }
     if (!e.target.matches?.(TARGET_SELECTOR)) return;
     activeInput = e.target;
     findMatches(e.target);
@@ -1236,6 +1262,11 @@
   }, true);
 
   document.addEventListener('keydown', e => {
+    if (isAutocompleteExcluded(e.target)) {
+      activeInput = null;
+      hideAll();
+      return;
+    }
     if (mirror.hidden && popup.hidden) return;
     if (!activeInput || e.target !== activeInput || !currentMatches.length) return;
 
