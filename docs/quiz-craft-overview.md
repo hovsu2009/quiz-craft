@@ -55,7 +55,8 @@ Trong mã nguồn, lớp lưu trữ ưu tiên **IndexedDB**, đồng thời th�
 - Tự động lưu bản nháp và thay đổi của bộ câu hỏi; trạng thái lưu được phản ánh trên giao diện.
 - Có cơ chế khôi phục bản nháp/bài làm chưa nộp sau khi tải lại trang hoặc mở lại trong cùng môi trường lưu trữ.
 - Có thể xuất JSON để sao lưu hoặc chuyển dự án; hướng dẫn cũng khuyên người dùng giữ bản sao độc lập thay vì chỉ dựa vào bộ nhớ trình duyệt.
-> **Điểm cần hiểu đúng:** lưu trong IndexedDB/localStorage là lưu trên thiết bị và trình duyệt đó, không đồng nghĩa tự động đồng bộ toàn bộ ngân hàng câu hỏi lên đám mây. Đổi trình duyệt, xóa dữ liệu website hoặc đổi thiết bị có thể khiến bản lưu cục bộ không còn khả dụng nếu chưa xuất bản sao.
+- **Tích hợp Google Drive cá nhân (tùy chọn):** Khi giáo viên chủ động kết nối Google Drive trong mục **☁️ Đồng bộ từ đám mây**, ứng dụng sử dụng quyền phạm vi hẹp `drive.file` để lưu các bộ đề vào thư mục riêng `Quiz Craft` trên chính Drive của giáo viên, hỗ trợ tách biệt **Bản đang làm** (tự động đồng bộ bản nháp sau 15 giây chỉnh sửa) và **Bản Backup** (sao lưu mốc cố định độc lập).
+> **Điểm cần hiểu đúng:** mặc định IndexedDB/localStorage lưu trên thiết bị và trình duyệt hiện tại; việc đồng bộ sang Google Drive chỉ diễn ra khi người dùng chủ động cấp quyền kết nối tài khoản Google Drive cá nhân.
 
 ## 2.3. Hai cách tạo câu hỏi: thủ công và nhập JSON có AI hỗ trợ
 ### A. Viết thủ công
@@ -112,13 +113,19 @@ Khu vực thống kê yêu cầu đăng nhập tài khoản giáo viên và tả
 - Các kiểu xem gồm biểu đồ cột ngang, biểu đồ đường, biểu đồ tròn phân loại điểm, bảng so sánh và xếp hạng học sinh.
 - Các chỉ số gồm điểm trung bình, số lượt học sinh–đề, phân bố mức điểm, số học sinh, điểm cao nhất/thấp nhất, số lần thi, thời gian và ngày nộp.
 - Có báo cáo riêng từng đề, lịch sử nhiều lượt làm và khả năng lọc theo mã lớp/đề thuộc tài khoản giáo viên.
+## 2.18. Sổ điểm & Thống kê chi tiết (`stats.html`)
+Bên cạnh bảng thống kê nhanh trong `index.html`, Quiz Craft cung cấp trang `stats.html` dạng bảng ma trận (kiểu Excel) để giáo viên quản lý danh sách lớp và điểm số chi tiết:
+- **Quản lý danh sách lớp & Đồng bộ khóa thi:** hỗ trợ nhập danh sách học sinh từ tệp Excel (bao gồm các cột phụ như Ngày sinh, SBD...), chọn lại cột dữ liệu Excel, thêm học sinh thủ công và theo dõi sĩ số. Dữ liệu danh sách lớp và ngày sinh này liên kết trực tiếp với hộp thoại **Xuất bài tập** để khóa đúng danh sách thí sinh được phép vào thi.
+- **Hiển thị ma trận đề – học sinh & Tra cứu tương tác trực tiếp:** tự động xếp các đề của giáo viên thành các cột ngang; hỗ trợ chọn/ẩn cột đề và nhập ghi chú trực tiếp trên ô. Giáo viên có thể **bấm trực tiếp vào tên học sinh** để mở hồ sơ học tập tổng hợp (xem điểm trung bình chung, điểm cao nhất/thấp nhất, thứ hạng và biểu đồ cột so sánh điểm qua từng đề), hoặc **bấm vào từng ô điểm của đề** để kiểm tra chi tiết lịch sử từng lượt làm (tối đa 10 lần gần nhất kèm thời gian làm bài và ngày giờ nộp).
+- **Tùy chọn hiển thị & lọc:** chuyển đổi chỉ số điểm hiển thị trong ô (điểm lần cuối, điểm cao nhất hoặc điểm trung bình kèm số lần làm), lọc theo lớp, tìm kiếm học sinh, lọc trạng thái hoàn thành bài và sắp xếp thứ tự.
+- **Xuất dữ liệu:** xuất bảng tổng hợp ra tệp Excel (`.xls`).
 - Bảng xếp hạng sắp xếp theo điểm và thời gian theo logic phía giao diện; không nên coi xếp hạng là đánh giá toàn diện năng lực học sinh.
 > **Lưu ý về nhãn “Google Sheets”:** trong giao diện có dòng mô tả kết nối Google Sheets, nhưng mã phía trình duyệt trong ZIP hiện có cầu nối Supabase và Apps Script. Không có mã Apps Script hoặc SQL đi kèm để xác định chính xác dịch vụ nào là nguồn dữ liệu cuối cùng của từng thao tác. Câu chữ “Google Sheets kết nối tự động” cần được rà soát để tránh mô tả sai kiến trúc hiện tại.
 
 ## 2.10. Xuất bài tập và cấu hình đề
-Nút “Xuất bài tập” tạo một tệp HTML dành cho học sinh. Theo luồng giao diện hiện tại, giáo viên cần đăng nhập trước khi xuất. Có thể chọn một dự án hoặc nhiều dự án để đóng gói nhiều đề trong cùng tệp HTML; ngoài ra có thể xuất JSON để chuyển bộ câu hỏi.
+Nút “Xuất bài tập” cung cấp 3 hình thức phát hành đề cho học sinh: **Tải tệp HTML độc lập**, **Sao chép liên kết thi trực tiếp (`play.html#id.xxxxx`)** và **Tạo mã QR mở nhanh** (cho phép tải ảnh PNG sắc nét kèm tên đề và mã ngắn). Theo luồng giao diện hiện tại, giáo viên cần đăng nhập trước khi xuất để đồng bộ mã đề duy nhất cho mỗi dự án (`1 dự án = 1 đề`). Có thể chọn một dự án hoặc nhiều dự án để đóng gói nhiều đề trong cùng tệp HTML; ngoài ra có thể xuất JSON để chuyển bộ câu hỏi hoặc khôi phục lại đề từ đám mây thông qua nút **Đồng bộ từ đám mây**.
 Các tùy chọn có trong hộp thoại xuất gồm:
-- **Thông tin:** tên bài tập, tên giáo viên hiển thị và mã lớp.
+- **Thông tin & Khóa danh sách lớp (Excel):** tên bài tập, tên giáo viên hiển thị và mã lớp. Giáo viên có thể tích chọn **“Chọn học sinh theo Excel (Khóa đúng tên & lớp)”** từ danh sách lớp đã nạp ở `stats.html`. Khi bật tính năng này, học sinh bắt buộc phải nhập đúng họ tên có trong danh sách lớp mới được vào làm bài (tránh nhập tên giả/lung tung); nếu tệp Excel có cột **Ngày tháng năm sinh**, hệ thống yêu cầu đối chiếu khớp cả **Họ tên + Ngày sinh** (và hiển thị bảng chọn STT/ngày sinh nếu trong lớp có học sinh trùng tên) để hạn chế nhầm lẫn hoặc oan điểm.
 - **Mật khẩu đề:** mật khẩu dành cho tệp HTML tải về; mã nguồn dùng Web Crypto SHA-256 khi khả dụng và có nhánh dự phòng khác khi không dùng được Web Crypto. Đây là mật khẩu của tệp bài tập, không chứng minh cơ chế mật khẩu tài khoản được băm theo cùng cách.
 - **Quyền truy cập:** công khai hoặc riêng tư.
 - **Khóa bài:** không khóa, khóa theo thời điểm hoặc khóa ngay lập tức; có nút cập nhật trạng thái riêng trong hộp thoại.
@@ -132,14 +139,16 @@ Các tùy chọn có trong hộp thoại xuất gồm:
 - **Email học sinh:** có thể yêu cầu đăng nhập email; khi tắt, luồng bài thi cho phép nhập họ tên/lớp mà không bắt buộc email.
 - **Xuất nhiều đề:** chọn nhiều dự án, chọn tất cả hoặc chỉ xuất dự án hiện tại; JSON nhiều dự án giữ câu hỏi, đáp án và media.
 ## 2.11. Tệp HTML cho học sinh và luồng làm bài
-Tệp HTML xuất ra chứa giao diện làm bài và logic cần thiết để mở bài tập riêng. Học sinh mở tệp, nhập họ tên và lớp; nếu giáo viên bật yêu cầu email thì cần xác thực theo luồng được cung cấp. Nếu đề có mật khẩu, học sinh phải nhập đúng trước khi bắt đầu.
+Tệp HTML xuất ra chứa giao diện làm bài và logic cần thiết để mở bài tập riêng. Học sinh mở tệp, nhập họ tên và lớp (nếu giáo viên bật khóa danh sách Excel thì phải nhập đúng họ tên trong danh sách, kèm **Ngày tháng năm sinh** nếu tệp Excel có dữ liệu ngày sinh; trường hợp trùng tên trong lớp sẽ mở bảng chọn STT + ngày sinh); nếu giáo viên bật yêu cầu email thì cần xác thực theo luồng được cung cấp. Nếu đề có mật khẩu, học sinh phải nhập đúng trước khi bắt đầu.
 - Học sinh trả lời theo bốn dạng câu; có đồng hồ, điều hướng, tiến độ và nút nộp bài.
+- **Định danh học sinh nhất quán xuyên thiết bị (khi khóa theo Excel):** Khi đề thi áp dụng danh sách lớp Excel, hệ thống tạo mã định danh cố định gắn với **Giáo viên + Lớp + Họ tên** (`XLS-...`) thay vì phụ thuộc vào bộ nhớ tạm của trình duyệt. Nhờ đó, dù học sinh đổi sang điện thoại/máy tính khác, xóa cache hay dùng trình duyệt ẩn danh (tài khoản khách), hệ thống vẫn nhận diện đúng người học đó đã từng dự thi — tự động đồng bộ lại kết quả cũ, cộng dồn lượt làm (tối đa 10 lượt) và chặn tình trạng làm lại nhiều lần như một thí sinh mới.
 - Điểm tự động được tính cho trắc nghiệm, Đúng/Sai và trả lời ngắn; tự luận chờ giáo viên nhập điểm.
 - Khi được phép, học sinh có thể xem giải thích/đáp án sau nộp hoặc theo từng câu, và có thể làm lại.
 - Kết quả hiển thị vòng điểm, biểu đồ theo mức độ, câu đúng và phần xem lại; một số luồng có bảng xếp hạng lớp khi dữ liệu được đồng bộ.
 - Tệp có nhiều đề có thể hiển thị bộ chọn đề; đề đã hoàn thành được đánh dấu để người học dễ theo dõi.
 - Khi không có mạng, tệp có thể cung cấp lựa chọn tiếp tục ở chế độ không lưu hoặc in/tải PDF qua chức năng in của trình duyệt; media từ máy chủ ngoài có thể không hiển thị.
-> **Giới hạn xuất bản hiện tại:** mã nguồn có kiểm tra rõ rằng GitHub Pages không hỗ trợ API `/api/quizcraft` để xuất link bài thi trực tuyến. Luồng phát hành đang có trong gói này là tải tệp HTML học sinh và gửi tệp đó cho người làm bài. Không được khẳng định rằng bản GitHub Pages hiện tại luôn tạo được một đường link đề thi online riêng.
+- **Thi trực tiếp qua liên kết ngắn & Mã QR đồng bộ đám mây (Supabase & Google Drive):** Hệ thống lưu trữ dữ liệu đề thi (bao gồm câu hỏi, đáp án và media) lên kho lưu trữ Supabase hoặc lưu trực tiếp vào thư mục `Quiz Craft` trên Google Drive cá nhân của giáo viên (nếu đã kết nối), gắn với mã ngắn 5 ký tự (`play.html#id.xxxxx`). Nhờ đó, đường dẫn và mã QR luôn siêu gọn, dễ quét, tự động cập nhật nội dung mới lên đúng mã cũ khi giáo viên chỉnh sửa đề và tương thích tốt với trình duyệt iOS (Safari) lẫn các thiết bị khác.
+- **Kiến trúc lưu trữ phi tập trung & Tự động dọn dẹp (30 ngày):** Quiz Craft không dùng máy chủ trung gian để giữ nội dung đề thi gốc; toàn bộ bài tập được lưu thẳng vào **Google Drive cá nhân** của người soạn nên có thể mở và chỉnh sửa từ bất kỳ máy tính hay điện thoại nào. Hệ thống Supabase chỉ lưu tên người chơi, bảng xếp hạng và mã kết nối tạm thời. Để tiết kiệm tài nguyên, các tài khoản, bảng xếp hạng và liên kết nếu **30 ngày liên tục không có ai vào** sẽ tự động được dọn dẹp; trong khi đó, **toàn bộ đề thi trên Google Drive của bạn vẫn nằm nguyên vẹn** và chỉ cần xuất lại là có thể sử dụng ngay.
 
 ## 2.12. Cơ chế chống gian lận bốn mức
 Khi giáo viên bật tùy chọn này, trình làm bài theo dõi các dấu hiệu như rời tab/chuyển sang ứng dụng khác hoặc thu nhỏ trình duyệt lâu hơn ngưỡng thiết lập. Giao diện mô tả bốn mức:
@@ -177,6 +186,7 @@ Khi giáo viên bật tùy chọn này, trình làm bài theo dõi các dấu hi
 - Có nhạc/hiệu ứng nghỉ giải lao và tiện ích đồng hồ nhắc nghỉ; người dùng có thể tắt âm thanh nếu không cần.
 ## 2.16. Hiệu ứng sau bài làm và tương tác nhỏ
 Mã nguồn có các chuỗi hoạt ảnh tương tác quanh vòng điểm sau khi hoàn thành bài. Khi màn hình kết quả ở trạng thái phù hợp và người dùng để trang yên, các chữ số có thể tạo cảnh bầu trời, sao băng, đom đóm và các đoạn hội thoại/hành động hoạt hình. Đây là lớp trang trí/giải trí không làm thay đổi điểm số hay đáp án.
+- **Trạm khám phá & 6 Minigame giải trí tích hợp:** Khi nhấn vào biểu tượng **Phi hành gia** (ở giao diện tối) hoặc **Khinh khí cầu** (ở giao diện sáng) trôi nổi trên nền trời, người dùng có thể mở **Trạm Vũ Trụ / Đài Quan Sát Quiz Craft** gồm 3 thẻ: xem nhanh các mẹo sử dụng, đọc thông tin giới thiệu và giải trí với **6 minigame nhẹ** chạy trực tiếp không cần tải thêm (Tính nhẩm nhanh 30s, Oẳn tù tì, Lật thẻ trí nhớ 6 cặp, Cờ caro đa kích thước 3×3 đến 12×12, Đo phản xạ màu và Hứng quà rơi 20s). Các trò chơi này hoàn toàn độc lập, dùng để thư giãn giữa giờ soạn đề và không can thiệp vào dữ liệu hay điểm số bài thi.
 ## 2.17. Khả năng cài đặt và ngoại tuyến
 ZIP có `manifest.json`, nút cài đặt ứng dụng và đoạn đăng ký service worker trong `index.html`. Tuy nhiên, file `sw.js` hiện chỉ khai báo tên cache và danh sách tài nguyên, không có các sự kiện `install`, `activate` hoặc `fetch` để thực hiện vòng đời và phục vụ cache. Do đó, tài liệu chỉ nên nói **có cấu hình PWA ở mức manifest/đăng ký**, chưa nên cam kết bộ vỏ website đã được cache ngoại tuyến đầy đủ.
 Cần phân biệt: tệp HTML bài tập được đóng gói độc lập có thể hỗ trợ làm bài cục bộ; điều này khác với việc toàn bộ website chính có thể hoạt động ngoại tuyến. Đồng bộ điểm, đăng nhập, thống kê, thời tiết và media ngoài vẫn cần kết nối mạng.
@@ -197,6 +207,9 @@ Cần phân biệt: tệp HTML bài tập được đóng gói độc lập có 
 | `llms.txt` | Bản mô tả có cấu trúc để bot/AI dễ hiểu nội dung website; không bảo đảm mọi AI sẽ thu thập hoặc trích dẫn. |
 | `robots.txt`, `sitemap.xml` | Hướng dẫn crawler và liệt kê URL cho công cụ tìm kiếm. |
 | `README.md`, `LICENSE` | Ghi nhận chủ sở hữu và giới hạn sao chép/sử dụng mã nguồn. |
+| `stats.html` | Trang sổ điểm chi tiết dạng ma trận Excel: nhập danh sách lớp từ Excel, theo dõi tối đa 10 lượt thi/HS/đề, ghi chú trực tiếp và xuất tệp `.xls`. |
+| `autocomplete.js` & `theo_mon/*.txt` | Bộ gợi ý nhập liệu thông minh theo 16 môn học (Toán, Lý, Hóa, Sinh, Sử, Địa, Văn, Anh, Tin, Công nghệ, GDKT&PL, Thể dục, Mĩ thuật, Âm nhạc, GDQP&AN và Tổng hợp), hỗ trợ tự động định dạng ký hiệu khoa học và tính phân tử khối Hóa học. |
+
 
 # 4. Cách Quiz Craft vận hành — từ người tạo đề đến học sinh
 ## 4.1. Luồng của giáo viên/người biên soạn
@@ -211,7 +224,7 @@ Cần phân biệt: tệp HTML bài tập được đóng gói độc lập có 
 9. Khi học sinh nộp và dữ liệu được đồng bộ, giáo viên tải thống kê, lọc đề/lớp và xem báo cáo.
 ## 4.2. Luồng của học sinh
 1. Mở tệp HTML hoặc nội dung bài tập do giáo viên cung cấp.
-2. Nhập họ tên và lớp; nếu đề bật bắt buộc email thì xác thực theo điều kiện bài thi.
+2. Nhập họ tên và lớp (nhập thêm **Ngày tháng năm sinh** nếu đề khóa danh sách Excel có cột ngày sinh, hoặc chọn đúng STT khi trùng tên); nếu đề bật bắt buộc email thì xác thực theo điều kiện bài thi.
 3. Nhập mật khẩu đề nếu có, đọc hướng dẫn và bắt đầu làm bài.
 4. Trả lời, điều hướng câu, xem đồng hồ và chịu các giới hạn bài thi mà giáo viên bật.
 5. Nộp bài; hệ thống tính các dạng có thể chấm tự động và để tự luận chờ giáo viên chấm.
@@ -219,7 +232,7 @@ Cần phân biệt: tệp HTML bài tập được đóng gói độc lập có 
 ## 4.3. Dữ liệu được lưu ở đâu?
 | Nhóm dữ liệu | Nơi lưu/thành phần được thấy trong mã | Ghi chú |
 | --- | --- | --- |
-| Dự án và bản nháp giáo viên | IndexedDB, localStorage; có nhánh miniappsAI storage nếu môi trường hỗ trợ | Lưu cục bộ trong trình duyệt; nên xuất JSON để sao lưu. |
+| Dự án, bản nháp và sao lưu giáo viên | IndexedDB, localStorage, miniappsAI storage; tùy chọn đồng bộ **Google Drive cá nhân** (`drive.file`) | Lưu cục bộ trong trình duyệt; khi kết nối Google Drive, giáo viên có thể tự động đồng bộ **Bản đang làm** và lưu **Bản Backup** cố định vào thư mục `Quiz Craft`. |
 | Cài đặt/ngôn ngữ/tiến độ | localStorage và lớp lưu trữ cục bộ | Bao gồm lựa chọn giao diện, ngôn ngữ, trạng thái và tiến độ. |
 | Tài khoản/phiên | Cầu nối Supabase qua REST/RPC; trạng thái phiên cũng lưu ở thiết bị | SQL và RLS không có trong ZIP nên chưa xác minh được chính sách backend. |
 | Thông tin bài thi và kết quả | Cầu nối Supabase/Apps Script; API gửi mã đề, mã lớp, định danh và điểm/thời gian | Không có backend source để xác nhận toàn bộ cột dữ liệu hoặc retention. |
@@ -257,7 +270,7 @@ Kênh liên hệ công bố trong dự án là email `hosu2k9@gmail.com`; các t
 - Nếu đề xuất tài trợ/chi trả/hợp đồng hoặc chia sẻ dữ liệu, cần làm rõ điều kiện bằng văn bản và có người giám hộ đáng tin cậy tham gia khi cần thiết.
 Không có cam kết rằng mọi đề xuất sẽ được chấp nhận; hợp tác phụ thuộc khả năng, phạm vi và định hướng của dự án.
 ## 6) Có bao nhiêu tính năng độc quyền?
-Không thể chứng minh một tính năng là “độc quyền tuyệt đối” chỉ bằng cách đọc ZIP; nhiều nền tảng khác cũng có thể có các chức năng tương tự. Cách nói chính xác hơn là **14 nhóm điểm nhấn tạo nên bản sắc của Quiz Craft** trong phiên bản được rà soát:
+Không thể chứng minh một tính năng là “độc quyền tuyệt đối” chỉ bằng cách đọc ZIP; nhiều nền tảng khác cũng có thể có các chức năng tương tự. Cách nói chính xác hơn là **18 nhóm điểm nhấn tạo nên bản sắc của Quiz Craft** trong phiên bản được rà soát:
 1. Nhập đề JSON có prompt AI hỗ trợ, kiểm tra trước khi áp dụng và cố gắng phục hồi một phần JSON lỗi.
 2. Tách nhiều bộ/mã đề từ gói JSON thành các dự án riêng.
 3. Ngân hàng câu hỏi có bộ lọc câu trùng, đáp án giống, ảnh đi kèm và câu cần ảnh.
@@ -273,6 +286,12 @@ Không thể chứng minh một tính năng là “độc quyền tuyệt đối
 13. Năm ngôn ngữ giao diện chính và mười giao diện màu định sẵn, cộng tự động/tùy chọn.
 14. Đồng hồ bầu trời, hiệu ứng thời tiết/thiên văn, thư viện piano/nhạc MIDI và hoạt ảnh tương tác sau kết quả.
 Đây là số nhóm tính năng nổi bật để mô tả sản phẩm, không phải tuyên bố “14 phát minh chưa từng xuất hiện ở nơi khác”.
+15. Gợi ý soạn câu hỏi thông minh theo 16 môn học (`autocomplete.js` + `theo_mon/*.txt`), tự động chuẩn hóa chỉ số trên/dưới, ký hiệu Toán – Lý – Hóa và tính nhanh phân tử khối ($M$).
+16. Sổ điểm ma trận chi tiết (`stats.html`) cho phép nhập danh sách lớp từ Excel, bấm trực tiếp vào **tên học sinh** để xem hồ sơ + biểu đồ điểm hoặc bấm vào **từng ô điểm** để soi chi tiết tối đa 10 lượt thi, xuất báo cáo `.xls` và **khóa danh sách vào thi theo Excel** (xác thực Họ tên, Lớp, Ngày sinh và giữ nguyên lịch sử thi của học sinh ngay cả khi đổi thiết bị hoặc dùng tài khoản khách).
+17. Chia sẻ bài thi qua liên kết ngắn 5 ký tự (`play.html#id.xxxxx`) đồng bộ đám mây, giữ nguyên link cũ khi giáo viên cập nhật lại đề và hỗ trợ mở trực tiếp trên trình duyệt iOS/Safari.
+18. Tạo mã QR mở nhanh kèm tên đề (tải ảnh `.png`), đồng bộ chung mã đề với tệp HTML để gộp chung bảng điểm thống kê và cho phép giáo viên khôi phục đề về máy qua tính năng **Đồng bộ từ đám mây**.
+19. Hệ thống **Trạm khám phá & 6 Minigame giải trí tích hợp** (Tính nhẩm nhanh, Oẳn tù tì, Lật thẻ trí nhớ, Cờ caro 3×3–12×12, Đo phản xạ màu, Hứng quà rơi) ẩn trong nhân vật Phi hành gia và Khinh khí cầu trên bầu trời, giúp giáo viên và người soạn đề thư giãn nhanh ngay tại trang làm việc.
+20. **Đồng hồ bầu trời thông minh & Hẹn giờ nghỉ ngơi Lo-fi:** Hiển thị giờ thực theo buổi trong ngày, tương tác lời thoại nhắc mẹo soạn đề theo thời tiết và cho phép giáo viên đặt lịch chuông nhắc giải lao kèm hợp âm nhạc Lo-fi thư giãn ngay trên trình duyệt.
 ## 7) Quiz Craft có an toàn không?
 Có các lớp bảo vệ và kiểm soát như đăng nhập, OTP email, mật khẩu đề, quyền riêng tư, trạng thái khóa, QuizGuard, giới hạn hành vi làm bài và quyền xóa tài khoản. Tuy nhiên, **không có cơ sở để tuyên bố an toàn tuyệt đối**. Việc an toàn thực tế còn phụ thuộc triển khai backend, chính sách cơ sở dữ liệu, cách lưu mật khẩu, giới hạn tần suất, cấu hình quyền và kiểm thử bảo mật.
 ### Những gì đã thấy
@@ -321,6 +340,31 @@ Gói mã nguồn cho thấy đây là một dự án web có nhiều trang, quy 
 > Một nền tảng tốt không đòi hỏi người dùng phải tin tưởng tuyệt đối ngay từ đầu. Nó cần đủ minh bạch để người dùng có thể tự kiểm chứng, đủ cởi mở để tiếp nhận hoài nghi và đủ trách nhiệm để không xem niềm tin của người dùng là điều hiển nhiên.
 > — Triết lý phát triển Quiz Craft
 
+## 11) Nếu tệp đề thi hoặc liên kết của tôi bị hết hạn / xóa trên máy chủ thì sao?
+**Không hề mất dữ liệu câu hỏi!** Bạn hoàn toàn yên tâm vì ba lý do:
+- **Bộ câu hỏi gốc vẫn nằm nguyên trên máy của bạn:** Chính sách tự động dọn dẹp sau 30 ngày không hoạt động chỉ áp dụng cho dữ liệu lưu tạm trên máy chủ chung Supabase (liên kết ngắn, mã QR, lượt làm trực tuyến) để tiết kiệm tài nguyên hệ thống. Toàn bộ dự án và câu hỏi bạn đã soạn vẫn được lưu an toàn trong bộ nhớ trình duyệt (IndexedDB/localStorage) trên thiết bị của bạn.
+- **Lưu trữ dài hạn trên Google Drive cá nhân:** Nếu bạn đã kết nối **Google Drive cá nhân** trong mục **☁️ Đồng bộ từ đám mây**, dữ liệu đề thi và các mốc **Bản Backup** được lưu trực tiếp trong thư mục `Quiz Craft` trên Drive của bạn, không bị xóa bởi lịch dọn dẹp 30 ngày của máy chủ chung.
+- **Khôi phục dễ dàng từ chính tệp HTML của học sinh:** Ngay cả khi bạn đã lỡ xóa dự án trên máy tính, chỉ cần mở một tệp HTML bài tập đã từng gửi cho học sinh trước đó: khi tệp báo hết hạn hoặc đã bị xóa trên máy chủ, giao diện sẽ hiển thị sẵn nút **“Tải JSON”** (và **“Tải PDF”**). Bạn chỉ cần bấm tải tệp JSON đó về rồi đưa lại vào mục **“Nhập đề tự động (JSON)”** trên Quiz Craft là toàn bộ câu hỏi, đáp án và hình ảnh sẽ được phục hồi nguyên vẹn để xuất lại đề mới.
+
+## 12) Đang làm bài mà bị mất mạng (rớt Wi-Fi / 4G) thì có bị mất bài không?
+**Không bị mất tiến độ đang làm.** Tệp bài tập HTML được thiết kế để hoạt động độc lập ngay trên trình duyệt:
+- Toàn bộ câu trả lời và thời gian còn lại đều được tự động lưu liên tục vào bộ nhớ cục bộ của thiết bị sau mỗi thao tác.
+- Nếu mở tệp khi không có Internet (hoặc bị rớt mạng giữa chừng), hệ thống sẽ thông báo rõ và cho phép học sinh chọn **“Tiếp tục làm và không lưu dữ liệu”** để hoàn thành bài và xem điểm ngay trên máy (chỉ phần đồng bộ điểm lên bảng xếp hạng của giáo viên mới cần kết nối mạng).
+
+## 13) Tôi đổi sang máy tính hoặc trình duyệt khác thì làm sao lấy lại bộ đề cũ?
+Vì dữ liệu soạn thảo được ưu tiên lưu cục bộ trên trình duyệt để đảm bảo tốc độ và quyền riêng tư, khi sang máy mới bạn có 2 cách để mang bộ đề theo:
+- **Cách 1 (Nhanh nhất qua Đám mây / Google Drive):** Đăng nhập tài khoản giáo viên trên máy mới, bấm nút **“☁️ Đồng bộ từ đám mây”** ngay trên thanh tab để tải về các đề đã tạo mã QR/Liên kết trên Supabase, hoặc kết nối **Google Drive cá nhân** để tải toàn bộ **Bản đang làm** và **Bản Backup** từ thư mục `Quiz Craft` về máy.
+- **Cách 2 (Dùng tệp sao lưu):** Ở máy cũ, mở mục **Xuất bài tập → Xuất JSON để chuyển dự án** (hỗ trợ xuất lẻ từng đề hoặc gộp nhiều đề cùng lúc), sau đó mang tệp `.json` sang máy mới và nhập lại.
+
+## 14) Một học sinh có thể làm lại một đề tối đa bao nhiêu lần?
+Khi giáo viên bật tùy chọn **“Cho phép học sinh làm lại bài”**, học sinh có thể làm lại để luyện tập hoặc chinh phục mức điểm mục tiêu do giáo viên đặt ra. Để tránh spam dữ liệu, hệ thống lưu trữ tối đa **10 lượt làm gần nhất** cho mỗi học sinh trên một đề thi, đồng thời ghi nhận đầy đủ điểm lần cuối, điểm cao nhất và điểm trung bình trên bảng thống kê.
+
+## 15) Tại sao mở tệp HTML bài tập trực tiếp trong Zalo / Messenger trên iPhone (iOS) lại không bấm làm bài được?
+Đây là hạn chế bảo mật từ trình duyệt nhúng (WebView) của ứng dụng trên hệ điều hành iOS khi chặn chạy JavaScript từ tệp ngoại tuyến. Để khắc phục, Quiz Craft đã tích hợp sẵn **Liên kết thi trực tiếp (`play.html#id.xxxxx`)** và **Mã QR mở nhanh**: học sinh dùng iPhone/iPad chỉ cần mở liên kết hoặc quét mã QR bằng **Safari** (hoặc Chrome) là có thể vào thi mượt mà với đầy đủ tính năng.
+
+## 16) Nếu học sinh đổi sang máy khác hoặc dùng trình duyệt ẩn danh (nick khách) để thi lại thì hệ thống có nhận ra không?
+**Có, nếu giáo viên bật khóa danh sách theo Excel.** Khi xuất bài tập có chọn danh sách lớp từ Excel, hệ thống không dùng mã khách ngẫu nhiên theo trình duyệt mà cấp một **mã định danh cố định gắn liền với Họ tên và Lớp** của học sinh đó. Vì vậy, dù học sinh chuyển sang thiết bị khác hay mở tab ẩn danh, hệ thống vẫn nhận diện chính xác lịch sử đã dự thi từ máy chủ: tự động hiển thị kết quả lần trước, tính dồn vào giới hạn tối đa 10 lượt làm (nếu cho phép làm lại) hoặc khóa lượt thi nếu giáo viên tắt quyền làm lại.
+
 # 6. Kiến trúc kỹ thuật ở mức có thể xác minh
 | Lớp | Thành phần thấy trong ZIP | Vai trò |
 | --- | --- | --- |
@@ -330,14 +374,15 @@ Gói mã nguồn cho thấy đây là một dự án web có nhiều trang, quy 
 | Tác vụ/OTP | Google Apps Script endpoint được gọi từ trình duyệt | Được dùng trong luồng gửi OTP/fallback; mã `.gs` không có trong ZIP. |
 | Thời tiết | Open-Meteo API | Thời tiết cho giao diện động; có thể dùng tọa độ nếu được cấp quyền. |
 | AI biên soạn | Liên kết ChatGPT/Gemini và prompt JSON | AI chạy bên ngoài; Quiz Craft nhận kết quả JSON do người dùng đưa vào. |
-| Đóng gói/cài đặt | Manifest, service worker registration, HTML export | Cài ứng dụng và đóng gói bài tập; SW cache chưa hoàn chỉnh. |
+| Lưu trữ đám mây cá nhân | Google Drive REST API v3 (`scope: drive.file`) | Kết nối thư mục `Quiz Craft` trên Google Drive cá nhân của giáo viên để lưu trữ tệp đề thi, tự động đồng bộ **Bản đang làm** (15s) và tạo **Bản Backup** độc lập. |
+| Đóng gói/chia sẻ | Manifest, service worker registration, HTML export, `play.html`, Supabase & Google Drive | Cài ứng dụng, đóng gói bài tập offline, xuất liên kết ngắn (`#id.xxxxx`), tạo mã QR mở nhanh và đồng bộ đề về máy. |
 | Tìm kiếm/AI discovery | robots.txt, sitemap.xml, llms.txt, JSON-LD | Hỗ trợ crawler và mô tả website; không đảm bảo được lập chỉ mục. |
 
 # 7. Kiểm toán độ chính xác: những điều không nên quảng bá quá mức
 | Câu quảng bá dễ gây hiểu nhầm | Cách viết chính xác hơn |
 | --- | --- |
 | “AI tự động tạo đề ngay trong Quiz Craft.” | “Quiz Craft cung cấp prompt và quy trình nhập JSON; người dùng có thể dùng ChatGPT/Gemini bên ngoài để tạo dữ liệu.” |
-| “Có thể tạo link thi online trực tiếp từ GitHub Pages.” | “Trong gói hiện tại, luồng xuất rõ ràng là tải HTML học sinh; code ghi nhận GitHub Pages không hỗ trợ API xuất link online.” |
+| “Đề thi qua link/QR được lưu trữ vô hạn trên máy chủ.” | “Link ngắn (`play.html#id.xxxxx`) và mã QR lưu trữ dữ liệu trên kho đám mây và áp dụng cơ chế tự động xóa nếu 30 ngày liên tục không có người tương tác.” |
 | “Mọi mật khẩu đều được bảo vệ SHA-256.” | “Mã nguồn cho thấy SHA-256 dùng trong mật khẩu đề của file HTML; cơ chế băm mật khẩu tài khoản cần kiểm chứng ở SQL/backend.” |
 | “OTP bảo mật tuyệt đối.” | “Có luồng OTP email; phần kiểm tra client-visible chưa đủ để chứng minh server tự xác thực OTP.” |
 | “Chống gian lận không thể vượt qua.” | “Có cơ chế phát hiện rời trang và phạt theo bốn mức; đây là lớp hỗ trợ, không ngăn mọi hình thức gian lận.” |
