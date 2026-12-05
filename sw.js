@@ -1,8 +1,8 @@
-const CACHE_NAME = 'quiz-craft-pwa-v2';
+const CACHE_NAME = 'quiz-craft-pwa-v3';
 const ASSETS = [
   '/quiz-craft/',
   '/quiz-craft/index.html',
   '/quiz-craft/manifest.json',
-  '/quiz-craft/favicon.svg',
-  '/quiz-craft/favicon.png'
+  '/quiz-craft/icon.svg',
+  '/quiz-craft/icon.png'
 ];

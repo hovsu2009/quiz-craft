@@ -23,9 +23,9 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='48' fill='%231d7a67'/%3E%3Ctext x='96' y='132' font-size='108' font-family='Georgia,serif' font-weight='700' fill='white' text-anchor='middle'%3EQ%3C/text%3E%3C/svg%3E" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d7a67'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Georgia,serif' font-weight='700' fill='white' text-anchor='middle'%3EQ%3C/text%3E%3C/svg%3E" />
-<link rel="shortcut icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d7a67'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Georgia,serif' font-weight='700' fill='white' text-anchor='middle'%3EQ%3C/text%3E%3C/svg%3E" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon.png" />
+<link rel="apple-touch-icon" sizes="192x192" href="./icon.png" />
 <meta property="og:site_name" content="Quiz Craft"/>
 <meta property="og:title" content="Quiz Craft — Tạo Đề Trắc Nghiệm AI & Thi Trực Tuyến Miễn Phí"/>
 <meta property="og:description" content="Biến tài liệu thành đề trắc nghiệm chuẩn xác bằng AI, xuất file làm bài offline/online độc lập và bảng xếp hạng học sinh tự động."/>
@@ -129,7 +129,6 @@
   }
 ]
 </script>
-<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d7a67'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Georgia,serif' font-weight='700' fill='white' text-anchor='middle'%3EQ%3C/text%3E%3C/svg%3E" rel="icon"/>
 <style>
 :root{
   color-scheme:light;
@@ -774,6 +773,11 @@ body:is([data-theme=dark],[data-theme=cyber],[data-theme=matrix],[data-theme=neb
 }
 
 /* Quiz Craft UI refinement: theme-aware scrollbars */
+html,body{overflow-x:hidden;scrollbar-color:#334155 #0b0d14;scrollbar-width:thin}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:8px;height:8px}
+html::-webkit-scrollbar-track,body::-webkit-scrollbar-track{background:#0b0d14}
+html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{background:#334155;border-radius:99px;border:2px solid #0b0d14}
+html::-webkit-scrollbar-thumb:hover,body::-webkit-scrollbar-thumb:hover{background:#475569}
 *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--primary) 72%,var(--muted)) var(--paper)}
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-track{background:var(--paper);border-radius:99px}
