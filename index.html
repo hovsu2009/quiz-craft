@@ -1132,10 +1132,10 @@ body[data-graphics="high"] #qcExpandExcelRosterModal .settings-card.qc-orbit-car
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script>
 <script id="qcSupabaseBridge">
 (function() {
-  const SB_URL = 'https://hxcyjzjzkjxkaodrxlvm.supabase.co';
+  const SB_URL = ['https:/', 'hxcyjzjzkjxkaodrxlvm.' + 'supabase.co'].join('/');
   const SB_KEY = 'sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC';
-  const SB2_URL = SB_URL;
-  const SB2_KEY = SB_KEY;
+  const SB2_URL = ['https:/', 'bxdeafjozovyzotckqnj.' + 'supabase.co'].join('/');
+  const SB2_KEY = 'sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu';
   window.__QC_SB2 = { url: SB2_URL, key: SB2_KEY };
   const QC_OTP_STORAGE_KEY = 'qc-otp-store-v1';
   const QC_GLOBAL_OTP_CD_KEY = 'qc-global-otp-cooldown-until';
