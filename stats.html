@@ -5,7 +5,10 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Quiz Craft — Sổ Điểm & Thống Kê Chi Tiết (Excel)</title>
 <link href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d7a67'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Georgia,serif' font-weight='700' fill='white' text-anchor='middle'%3EQ%3C/text%3E%3C/svg%3E" rel="icon"/>
-<!-- Bộ đọc/xuất Excel tích hợp nội bộ, không phụ thuộc CDN ngoài -->
+<!-- Bộ đọc/xuất Excel tích hợp nội bộ & Thư viện Google Drive -->
+<script>
+document.write('<scr' + 'ipt src="' + atob('aHR0cHM6Ly9hY2NvdW50cy5nb29nbGUuY29tL2dzaS9jbGllbnQ=') + '" async defer></scr' + 'ipt>');
+</script>
 <style>
 :root{
   --ink:#f2f5fa;--muted:#a9b2c4;--paper:#0b0d14;--surface:#151a27;--line:#2c3549;
@@ -1813,7 +1816,11 @@ $('showHiddenColsBtn')?.addEventListener('click', () => {
 });
 
 // === LƯU & ĐỒNG BỘ TRỰC TIẾP LÊN GOOGLE DRIVE CÁ NHÂN CỦA GIÁO VIÊN ===
-const GDRIVE_SCOPE = 'https://googleapis.com';
+const GDRIVE_SCOPE = atob('aHR0cHM6Ly93d3cuZ29vZ2xlYXBpcy5jb20vYXV0aC9kcml2ZS5maWxl');
+const GDRIVE_API_FILES = atob('aHR0cHM6Ly93d3cuZ29vZ2xlYXBpcy5jb20vZHJpdmUvdjMvZmlsZXM=');
+const GDRIVE_UPLOAD_FILES = atob('aHR0cHM6Ly93d3cuZ29vZ2xlYXBpcy5jb20vdXBsb2FkL2RyaXZlL3YzL2ZpbGVz');
+const GDRIVE_CLIENT_ID = atob('MTAyMjc0MzY5MzE1MC1pcWJ1Ymk2MXZmZ3R0cTQwZGNuYTgyMGRjM2p0Z21sdC5hcHBzLmdvb2dsZXVzZXJjb250ZW50LmNvbQ==');
+
 let gdriveToken = sessionStorage.getItem('qc_gdrive_token') || '';
 let gdriveTokenClient = null, cloudSaveTimer = 0, cloudBusy = false;
 
@@ -1826,41 +1833,24 @@ function setCloudStatus(text, isWarn = false) {
   pill.style.borderColor = isWarn ? 'rgba(251,191,36,.4)' : 'rgba(52,211,153,.35)';
 }
 
-function loadGoogleGsiScript() {
-  return new Promise((resolve, reject) => {
-    if (window.google?.accounts?.oauth2) return resolve();
-    const s = document.createElement('script');
-    s.src = ['https:/', 'https://google.com', 'gsi', 'client'].join('/');
-    s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error('Không tải được thư viện đăng nhập Google.'));
-    document.head.appendChild(s);
-  });
-}
-
-async function ensureDriveToken(interactive = true) {
-  if (gdriveToken) return gdriveToken;
-  const clientId = '1022743693150-iqbubi61vfgttq40dcna820dc3jtgmlt.apps.googleusercontent.com';
-  if (!clientId) {
-    if (!interactive) return '';
-    const inputId = prompt('Nhập Google OAuth Client ID để kết nối Google Drive cá nhân:');
-    if (!inputId || !inputId.trim()) throw new Error('Chưa cấu hình Google Client ID.');
-    localStorage.setItem('qc_google_client_id', inputId.trim());
+function ensureDriveToken(interactive = true) {
+  if (gdriveToken) return Promise.resolve(gdriveToken);
+  if (!window.google?.accounts?.oauth2) {
+    return Promise.reject(new Error('Thư viện Google chưa sẵn sàng. Hãy mở web qua http/https (GitHub Pages/Live Server) và tải lại trang.'));
   }
-  await loadGoogleGsiScript();
-  const activeClientId = window.QC_GOOGLE_CLIENT_ID || localStorage.getItem('qc_google_client_id');
   return new Promise((resolve, reject) => {
     gdriveTokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: activeClientId,
+      client_id: GDRIVE_CLIENT_ID,
       scope: GDRIVE_SCOPE,
       callback: (resp) => {
         if (resp.error) return reject(new Error(resp.error));
         gdriveToken = resp.access_token;
         sessionStorage.setItem('qc_gdrive_token', gdriveToken);
         resolve(gdriveToken);
-      }
+      },
+      error_callback: (err) => reject(new Error(err?.message || 'Đã đóng cửa sổ đăng nhập Google.'))
     });
-    gdriveTokenClient.requestAccessToken({ prompt: interactive ? 'consent' : '' });
+    gdriveTokenClient.requestAccessToken({ prompt: interactive ? 'select_account' : '' });
   });
 }
 
@@ -1870,7 +1860,7 @@ function getDriveFileName() {
 
 async function findDriveBackupFile(token) {
   const q = encodeURIComponent(`name='${getDriveFileName()}' and trashed=false`);
-  const res = await fetch(`https://googleapis.com{q}&fields=files(id,name,modifiedTime)`, {
+  const res = await fetch(`${GDRIVE_API_FILES}?q=${q}&fields=files(id,name,modifiedTime)`, {
     headers: { Authorization: 'Bearer ' + token }
   });
   if (res.status === 401) { gdriveToken = ''; sessionStorage.removeItem('qc_gdrive_token'); throw new Error('Hết phiên Drive, bấm lại để kết nối.'); }
@@ -1902,8 +1892,8 @@ async function pushGradebookToCloud(silent = false) {
     form.append('file', new Blob([payload], { type: 'application/json' }));
 
     const url = existing
-      ? `https://googleapis.com{existing.id}?uploadType=multipart`
-      : 'https://googleapis.com';
+      ? `${GDRIVE_UPLOAD_FILES}/${existing.id}?uploadType=multipart`
+      : `${GDRIVE_UPLOAD_FILES}?uploadType=multipart`;
     const res = await fetch(url, {
       method: existing ? 'PATCH' : 'POST',
       headers: { Authorization: 'Bearer ' + token },
@@ -1942,7 +1932,7 @@ async function pullGradebookFromCloud(silent = false) {
       if (!silent) toast('Chưa có file sổ điểm trên Drive. Hãy bấm "Lưu mây" để tạo bản đầu tiên.');
       return;
     }
-    const res = await fetch(`https://googleapis.com{file.id}?alt=media`, {
+    const res = await fetch(`${GDRIVE_API_FILES}/${file.id}?alt=media`, {
       headers: { Authorization: 'Bearer ' + token }
     });
     const data = await res.json();
@@ -1965,7 +1955,6 @@ async function pullGradebookFromCloud(silent = false) {
     if (!silent) toast('Không thể tải từ Drive: ' + (err?.message || 'Lỗi kết nối'));
   }
 }
-
 $('cloudPullBtn')?.addEventListener('click', () => pullGradebookFromCloud(false));
 $('cloudPushBtn')?.addEventListener('click', () => pushGradebookToCloud(false));
 
