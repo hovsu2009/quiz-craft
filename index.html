@@ -4550,6 +4550,7 @@ async function save(){
     saveWriteQueue=write.then(()=>undefined,()=>undefined);
     await write;
     if(revision===saveRevision&&draftRevisionAtSave===draftRevision&&!editorDirty&&el.saveStatus)el.saveStatus.textContent=t('status.saved');
+    if(typeof window.__qcScheduleDriveAutoDraft==='function')window.__qcScheduleDriveAutoDraft();
     qcSaveInFlight=Math.max(0,qcSaveInFlight-1);
     return true;
   }catch(e){
