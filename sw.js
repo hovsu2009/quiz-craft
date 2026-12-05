@@ -1,8 +1,30 @@
-const CACHE_NAME = 'quiz-craft-pwa-v3';
+const CACHE_NAME = 'quiz-craft-pwa-v4';
 const ASSETS = [
-  '/quiz-craft/',
-  '/quiz-craft/index.html',
-  '/quiz-craft/manifest.json',
-  '/quiz-craft/icon.svg',
-  '/quiz-craft/icon.png'
+  './',
+  './index.html',
+  './manifest.json',
+  './icon.svg',
+  './icon.png'
 ];
+
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    fetch(event.request).catch(() => caches.match(event.request))
+  );
+});
