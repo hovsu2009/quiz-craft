@@ -149,7 +149,8 @@
           }
         } catch (netErr) {
           const msg = String(netErr && netErr.message || '');
-          if (msg.includes('không tồn tại') || msg.includes('Google Drive') || msg.includes('tệp đề')) throw netErr;
+          if (msg.includes('không tồn tại') || msg.includes('đã bị xóa')) throw netErr;
+          if (!cachedExam && (msg.includes('Google Drive') || msg.includes('tệp đề'))) throw netErr;
         }
       }
 
