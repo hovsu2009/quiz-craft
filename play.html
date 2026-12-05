@@ -59,14 +59,22 @@
 
   async function fetchDriveFast(fileId, gasUrl) {
     const cleanId = encodeURIComponent(fileId);
+    const apiUrl = gasUrl + '?action=getDriveJson&fileId=' + cleanId;
     try {
-      const resJson = await fetchGasJsonp(gasUrl + '?action=getDriveJson&fileId=' + cleanId);
+      const r = await fetch(apiUrl, { method: 'GET', redirect: 'follow' });
+      if (r.ok) {
+        const resJson = await r.json();
+        if (resJson && resJson.ok && typeof resJson.data === 'string') {
+          return JSON.parse(resJson.data);
+        }
+        if (resJson && resJson.error) throw new Error(resJson.error);
+      }
+    } catch (fetchErr) {
+      const resJson = await fetchGasJsonp(apiUrl);
       if (resJson && resJson.ok && typeof resJson.data === 'string') {
         return JSON.parse(resJson.data);
       }
-      if (resJson && resJson.error) throw new Error(resJson.error);
-    } catch (e) {
-      throw new Error(e.message || 'Không tải được tệp đề từ Google Drive.');
+      throw new Error((resJson && resJson.error) || fetchErr.message || 'Không tải được tệp đề từ Google Drive.');
     }
     throw new Error('Không tải được tệp đề từ Google Drive (giáo viên có thể đã xóa hoặc tắt chia sẻ tệp).');
   }
@@ -281,14 +289,22 @@
               if (typeof studentClassInput !== 'undefined') studentClassInput = sel;
             }
           }
-          var dobWrap = document.getElementById('studentDobWrap'), dobInp = document.getElementById('studentDobInput');
-          if (dobWrap && dobInp) {
-            var todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-            dobInp.min = '1940-01-01';
-            dobInp.max = todayIso;
-            dobWrap.hidden = !rosterHasDob;
-            dobInp.required = !!rosterHasDob;
+          function refreshGateFields() {
+            if (_p.er) encryptedRoster = _p.er;
+            if (_p.rd !== undefined) rosterHasDob = !!_p.rd;
+            var gateH2 = document.querySelector('#identityForm h2');
+            if (gateH2) gateH2.style.setProperty('color', '#f8fafc', 'important');
+            var dobWrap = document.getElementById('studentDobWrap'), dobInp = document.getElementById('studentDobInput');
+            if (dobWrap && dobInp) {
+              var todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+              dobInp.min = '1940-01-01';
+              dobInp.max = todayIso;
+              dobWrap.hidden = !rosterHasDob;
+              dobInp.required = !!rosterHasDob;
+            }
           }
+          refreshGateFields();
+          setTimeout(refreshGateFields, 50);
           if (typeof reveal !== 'undefined') reveal = settings.reveal;
           if (typeof timer !== 'undefined') timer = settings.duration * 60;
           if (typeof showTimer === 'function') showTimer();
@@ -330,14 +346,9 @@
         .replace(/<\/body>/i, autoResumePatch + '</body>');
     }
 
-    const iframe = document.createElement('iframe');
-    iframe.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:0;margin:0;padding:0;background:#03050a';
-    iframe.setAttribute('allow', 'clipboard-read; clipboard-write');
-    document.body.innerHTML = '';
-    document.body.style.margin = '0';
-    document.body.style.overflow = 'hidden';
-    document.body.appendChild(iframe);
-    iframe.srcdoc = finalHtml;
+    document.open();
+    document.write(finalHtml);
+    document.close();
   } catch (e) {
     st.innerHTML = '<b style="color:#f87171;font-size:17px">❌ Không thể mở bài thi từ liên kết này</b><br><small style="color:#94a3b8">' + (e.message || 'Liên kết bị cắt ngắn.') + '</small>';
   }
