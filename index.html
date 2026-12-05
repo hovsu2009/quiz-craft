@@ -3674,7 +3674,8 @@ NGUYÊN TẮC CUỐI CÙNG:
       <div hidden id="excelRosterExpandBox" style="margin-top:10px;display:grid;gap:8px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
           <span style="font-size:12px;font-weight:750;color:var(--muted)">Danh sách lớp từ Excel:</span>
-          <div style="display:flex;align-items:center;gap:6px">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <button class="bank-collapse-btn" id="pullRosterFromDriveBtn" style="min-height:28px;padding:0 10px;font-size:11px;border-color:#38bdf8;color:#7dd3fc" type="button">☁️ Tải lớp từ Drive</button>
             <a class="bank-collapse-btn" href="stats.html" target="_blank" rel="noopener noreferrer" style="min-height:28px;padding:0 10px;font-size:11px;display:inline-flex;align-items:center;text-decoration:none">📊 Sổ điểm Excel ↗</a>
             <button class="bank-collapse-btn" id="openExpandRosterModalBtn" style="min-height:28px;padding:0 10px;font-size:11px" type="button">Mở rộng ⤢</button>
           </div>
@@ -3835,6 +3836,7 @@ NGUYÊN TẮC CUỐI CÙNG:
 </div>
 </div>
 <button class="button button-primary button-wide" id="saveSettingsBtnExport" type="button">Tải file học sinh</button>
+<button class="button button-ghost button-wide" id="switchAccountExportBtn" type="button" style="margin-top:8px;border-color:var(--line);font-size:12px">🔄 Đổi tài khoản giáo viên (<span id="exportCurTeacherName">Chưa đăng nhập</span>)</button>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px">
   <button class="button button-ghost" id="copyDirectPlayLinkBtn" style="min-height:42px;padding:0 10px;border-color:var(--primary);color:var(--primary);font-size:12px" type="button">🔗 Sao chép liên kết</button>
   <button class="button button-ghost" id="createQuickQrBtn" style="min-height:42px;padding:0 10px;border-color:#34d399;color:#6ee7b7;font-size:12px" type="button">📱 Tạo mã QR mở nhanh</button>
@@ -10535,7 +10537,32 @@ function qcRenderExportExcelChecklist(){
     lbl.append(cb,sp);host.append(lbl);
   });
   if(!window.__qcRosterFocusBound){window.__qcRosterFocusBound=true;window.addEventListener('focus',()=>{if(el.exportModal&&!el.exportModal.hidden)qcRenderExportExcelChecklist();});}
-  const expBtn=document.getElementById('openExpandRosterModalBtn');;
+  const pullDrvBtn=document.getElementById('pullRosterFromDriveBtn');
+  if(pullDrvBtn&&!pullDrvBtn.dataset.bound){
+    pullDrvBtn.dataset.bound='1';
+    pullDrvBtn.addEventListener('click',async()=>{
+      const orig=pullDrvBtn.textContent;pullDrvBtn.disabled=true;pullDrvBtn.textContent='⏳ Đang tải...';
+      try{
+        const token=await qcEnsureDriveToken(true);
+        const tid=currentTeacherSession()?.teacherId||'GV';
+        const q=encodeURIComponent(`name='QuizCraft_SoDiem_${tid}.json' and trashed=false`);
+        const r=await fetch(GD_API+'/drive/v3/files?q='+q+'&fields=files(id)',{headers:{Authorization:'Bearer '+token}});
+        const j=await r.json();const fId=j.files?.[0]?.id;
+        if(!fId)throw new Error('Chưa thấy file sổ điểm trên Drive. Hãy bấm "Lưu mây" ở trang Sổ điểm Excel trước.');
+        const dataRes=await fetch(GD_API+'/drive/v3/files/'+fId+'?alt=media',{headers:{Authorization:'Bearer '+token}});
+        const data=await dataRes.json();
+        if(data?.classRosters){
+          const cur=qcGetLinkedExcelData();
+          localStorage.setItem('qc-teacher-class-rosters-v1:'+tid,JSON.stringify({...data.classRosters,...cur.rosters}));
+          localStorage.setItem('qc-teacher-student-extras-v1:'+tid,JSON.stringify({headers:data.extraColHeaders||[],data:{...(data.studentExtras||{}),...cur.extras}}));
+          qcRenderExportExcelChecklist();
+          toast('✅ Đã tải danh sách lớp từ Google Drive về máy này!');
+        }
+      }catch(err){toast(err.message||'Không tải được danh sách lớp từ Drive.');}
+      finally{pullDrvBtn.disabled=false;pullDrvBtn.textContent=orig;}
+    });
+  }
+  const expBtn=document.getElementById('openExpandRosterModalBtn');
   if(expBtn&&!expBtn.dataset.bound){
     expBtn.dataset.bound='1';
     expBtn.addEventListener('click',openExpandExcelRosterModal);
@@ -10763,6 +10790,8 @@ async function openExportModal(){
     qcRenderExportExcelChecklist();
   }
   el.teacherDisplayNameInput.value=settings.teacherDisplayName!==undefined?settings.teacherDisplayName:((currentTeacherSession()||{}).name||'');
+  const curNameEl=document.getElementById('exportCurTeacherName');
+  if(curNameEl)curNameEl.textContent=currentTeacherSession()?.name||currentTeacherSession()?.email||'Chưa đăng nhập';
   el.examPasswordInput.value=settings.savedExamPassword||'';el.examPasswordInput.type='password';if(el.toggleTeacherExamPasswordBtn){el.toggleTeacherExamPasswordBtn.classList.remove('is-visible');el.toggleTeacherExamPasswordBtn.setAttribute('aria-label','Hiện mật khẩu');el.toggleTeacherExamPasswordBtn.title='Hiện mật khẩu';}
   el.examAccessModeInput.value=settings.accessMode==='PRIVATE'?'PRIVATE':'PUBLIC';
   el.examLockModeInput.value=['LOCKED','LOCKED_NOW'].includes(settings.lockMode)?settings.lockMode:'UNLOCKED';
@@ -13612,15 +13641,22 @@ async function loadSession(){
     else raw=await store.getItem(SKEY);
     saved=raw?JSON.parse(raw):null;
     if(saved&&saved.sessionToken){
+      window.quizCraftSession=saved;
+      if(saved.teacherId)TEACHER_CODE=saved.teacherId;
+      authButton(saved);
       let live;
       try{live=await appsScriptJsonp({action:'session',sessionToken:saved.sessionToken,guestId:saved.guestId||''});}
-      catch(networkError){window.quizCraftSession=saved;authButton(saved);return;}
+      catch(networkError){return;}
       if(live&&live.ok&&live.authenticated){
         window.quizCraftSession={...saved,...live.session,sessionToken:saved.sessionToken};
         if(live.session.role==='GIAOVIEN')TEACHER_CODE=live.session.teacherId||TEACHER_CODE;
         await qcSaveTeacherSession(window.quizCraftSession,!fromTemp);authButton(window.quizCraftSession);return;
       }
-      await store.removeItem(SKEY);try{sessionStorage.removeItem(SKEY);}catch(e){}
+      if(live&&live.ok&&live.authenticated===false&&!saved.isGoogle){
+        await store.removeItem(SKEY);try{sessionStorage.removeItem(SKEY);}catch(e){}
+        window.quizCraftSession=null;authButton(null);
+      }
+      return;
     }
     window.quizCraftSession=null;authButton(null);
   }catch(e){
@@ -13663,8 +13699,8 @@ function onGoogleTeacherCredential(response){
   if(!credential){toast('Google không trả về mã xác thực.');return;}
   appsScriptJsonp({action:'googleLogin',idToken:credential,role:'GIAOVIEN',guestId:getGuestId()}).then(async result=>{
     if(!result||!result.ok)throw new Error(result&&result.error||'Đăng nhập Google thất bại.');
-    const session={...result.session,sessionToken:result.sessionToken,guestId:result.session.guestId||getGuestId()};
-    await store.setItem(SKEY,JSON.stringify(session));window.quizCraftSession=session;
+    const session={...result.session,isGoogle:true,sessionToken:result.sessionToken,guestId:result.session.guestId||getGuestId()};
+    await qcSaveTeacherSession(session,true);window.quizCraftSession=session;
     if(session.teacherId)TEACHER_CODE=session.teacherId;
     finishAuthSuccess(session,'Đăng nhập Google thành công.');
   }).catch(error=>{if(el.authError){el.authError.textContent=error.message||'Không thể đăng nhập Google.';el.authError.hidden=false;}});
@@ -14308,6 +14344,15 @@ function events(){
   document.getElementById('autoBalanceMultiScoreBtn')?.addEventListener('click',autoBalanceMultiScores);
   document.getElementById('openMultiScoreEditorBtn')?.addEventListener('click',openMultiScoreEditorModal);
   el.saveSettingsBtnExport.addEventListener('click',saveExportSettings);
+  document.getElementById('switchAccountExportBtn')?.addEventListener('click',()=>{
+    el.exportModal.hidden=true;
+    pendingExportAfterAuth=true;
+    el.authForm.reset();
+    authModeSet('login');
+    el.authIntro.textContent='Chọn hoặc đăng nhập tài khoản giáo viên khác để xuất đề.';
+    el.authModal.hidden=false;
+    el.closeAuthBtn.hidden=false;
+  });
   if(el.exportProjectJsonBtn)el.exportProjectJsonBtn.addEventListener('click',downloadProjectJson);
   const QC_GDRIVE_KEY='qc-gdrive-state-v1';
   let qcDriveToken='',qcDriveTokenExp=0;
@@ -14821,20 +14866,54 @@ function events(){
         toast('🗑️ Đã xóa "'+fName+'" khỏi Google Drive của bạn.');
       }catch(err){toast(err.message||'Không xóa được tệp.');delBtn.disabled=false;delBtn.textContent='🗑️';}
     });
-    const buildActiveDrivePkg=(activeProj)=>({
-      v:1,pk:activeProj.id,id:activeProj.id,n:activeProj.name||'Đề chưa đặt tên',
-      tid:String(teacher?.teacherId||TEACHER_CODE),
-      q:activeProj.questions.map(normalize).filter(valid),
-      excelData:activeProj.excelData||qcGetLinkedExcelData(),
-      savedAt:Date.now()
-    });
+    const pickClassesForDriveSave=(excelObj)=>{
+      const rosters=excelObj?.rosters||{};
+      const clsList=Object.keys(rosters).filter(c=>Array.isArray(rosters[c])&&rosters[c].length>0).sort((a,b)=>a.localeCompare(b,'vi'));
+      if(clsList.length<=1)return Promise.resolve(excelObj);
+      return new Promise(resolve=>{
+        const m=document.createElement('div');m.className='modal';m.style.zIndex='295000';
+        const picked=new Set(clsList);
+        m.innerHTML='<div class="modal-backdrop"></div><section class="settings-card" role="dialog" aria-modal="true" style="max-width:440px"><h2 style="font-family:\'Be Vietnam Pro\',sans-serif;margin-bottom:6px">☁️ Chọn lớp kèm theo lên Drive</h2><p class="auth-intro">Chọn 1 lớp, nhiều lớp hoặc tất cả để lưu cùng đề thi lên Google Drive:</p><div id="drvClsList" style="max-height:230px;overflow-y:auto;display:grid;gap:7px;margin-bottom:14px"></div><div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="button button-ghost" id="drvClsSkipBtn">Chỉ lưu đề (0 lớp)</button><button type="button" class="button button-primary" id="drvClsOkBtn">Lưu kèm ('+clsList.length+' lớp)</button></div></section>';
+        document.body.append(m);
+        const listEl=m.querySelector('#drvClsList'),okBtn=m.querySelector('#drvClsOkBtn');
+        const render=()=>{
+          listEl.replaceChildren();
+          okBtn.textContent=picked.size?'Lưu kèm ('+picked.size+' lớp)':'Chỉ lưu đề';
+          clsList.forEach(c=>{
+            const lbl=document.createElement('label');lbl.className='multi-check-item';
+            const cb=document.createElement('input');cb.type='checkbox';cb.checked=picked.has(c);
+            cb.onchange=()=>{if(cb.checked)picked.add(c);else picked.delete(c);render();};
+            lbl.append(cb,Object.assign(document.createElement('span'),{textContent:(c?'Lớp '+c:'Chưa gắn lớp')+' ('+rosters[c].length+' HS)'}));
+            listEl.append(lbl);
+          });
+        };
+        render();
+        m.querySelector('#drvClsSkipBtn').onclick=()=>{m.remove();resolve({rosters:{},extras:{}});};
+        okBtn.onclick=()=>{
+          const outR={},outE={};
+          picked.forEach(c=>{outR[c]=rosters[c];});
+          Object.entries(excelObj?.extras||{}).forEach(([k,v])=>{const clsPart=k.split('|')[1]||'';if(picked.has(clsPart))outE[k]=v;});
+          m.remove();resolve({rosters:outR,extras:outE});
+        };
+      });
+    };
+    const buildActiveDrivePkg=async(activeProj)=>{
+      const pickedExcel=await pickClassesForDriveSave(activeProj.excelData||qcGetLinkedExcelData());
+      return {
+        v:1,pk:activeProj.id,id:activeProj.id,n:activeProj.name||'Đề chưa đặt tên',
+        tid:String(teacher?.teacherId||TEACHER_CODE),
+        q:activeProj.questions.map(normalize).filter(valid),
+        excelData:pickedExcel,
+        savedAt:Date.now()
+      };
+    };
     ov.querySelector('#qcDriveSaveCurrentBtn')?.addEventListener('click',async()=>{
       flushEditorAutosave();await save();
       const activeProj=projects.find(p=>p.id===activeProjectId);
       if(!activeProj||!Array.isArray(activeProj.questions)||!activeProj.questions.length)return toast('Đề hiện tại chưa có câu hỏi nào để lưu.');
       const sBtn=ov.querySelector('#qcDriveSaveCurrentBtn');sBtn.disabled=true;sBtn.textContent='⏳ Đang lưu...';
       try{
-        const pkg=buildActiveDrivePkg(activeProj);
+        const pkg=await buildActiveDrivePkg(activeProj);
         await qcUploadExamToDrive(activeProj.id,pkg);
         close();toast('✅ Đã cập nhật bản đang làm "'+pkg.n+'" lên Google Drive (không đè lên bản Backup).');
       }catch(err){toast(err.message||'Lỗi lưu lên Google Drive.');sBtn.disabled=false;sBtn.textContent='⬆️ Lưu bản đang làm';}
@@ -14845,7 +14924,7 @@ function events(){
       if(!activeProj||!Array.isArray(activeProj.questions)||!activeProj.questions.length)return toast('Đề hiện tại chưa có câu hỏi nào để sao lưu.');
       const bBtn=ov.querySelector('#qcDriveSaveBackupBtn');bBtn.disabled=true;bBtn.textContent='⏳ Đang sao lưu...';
       try{
-        const pkg=buildActiveDrivePkg(activeProj);
+        const pkg=await buildActiveDrivePkg(activeProj);
         await qcSaveBackupToDrive(activeProj.id,pkg);
         close();toast('🛡️ Đã lưu mốc Backup an toàn cho "'+pkg.n+'"! Bản này được giữ độc lập vĩnh viễn.');
       }catch(err){toast(err.message||'Lỗi lưu bản Backup.');bBtn.disabled=false;bBtn.textContent='🛡️ Lưu bản Backup';}
