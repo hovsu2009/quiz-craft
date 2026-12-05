@@ -63,7 +63,7 @@
     try {
       const directUrl = ['https:/', 'lh3.' + 'googleusercontent.com', 'd', cleanId].join('/') + '?t=' + Date.now();
       const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 15000);
+      const tm = setTimeout(() => ctrl.abort(), 30000);
       const dr = await fetch(directUrl, { cache: 'no-store', signal: ctrl.signal });
       clearTimeout(tm);
       if (dr.ok) {
@@ -115,7 +115,7 @@
         try {
           st.textContent = '⏳ Đang tải dữ liệu phòng thi mới nhất...';
           const ctrl = new AbortController();
-          const tm = setTimeout(() => ctrl.abort(), 15000);
+          const tm = setTimeout(() => ctrl.abort(), 30000);
           const res = await fetch(SB2_URL + '/rest/v1/rpc/qc_get_stored_exam', {
             method: 'POST',
             headers: {
@@ -153,15 +153,16 @@
         }
       }
 
-      if (!loadedFromNet) {
-        if (cachedExam) {
-          st.textContent = '⚡ Đang mở đề thi từ bộ nhớ máy...';
-          text = JSON.stringify(cachedExam);
-          isJsonPkg = true;
-        } else {
-          throw new Error('Không thể kết nối phòng thi. Vui lòng kiểm tra mạng và thử lại.');
-        }
-      }
+           if (!loadedFromNet) {
+            if (cachedExam) {
+              st.textContent = '⚡ Đang mở đề thi từ bộ nhớ máy...';
+              text = JSON.stringify(cachedExam);
+              isJsonPkg = true;
+            } else {
+              throw new Error('Không tải được dữ liệu đề từ máy chủ (mã #' + shortId + '). Hãy kiểm tra mạng hoặc tạo lại liên kết mới.');
+            }
+          }
+
     } else {
       isJsonPkg = hash.startsWith('q.');
       const rawB64 = isJsonPkg ? hash.slice(2) : hash;
@@ -185,7 +186,7 @@
       if (navigator.onLine) {
         try {
           const ctrlS = new AbortController();
-          const tmS = setTimeout(() => ctrlS.abort(), 4000);
+          const tmS = setTimeout(() => ctrlS.abort(), 25000);
           const rShell = await fetch('https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=8&t=' + Date.now(), { cache: 'no-store', signal: ctrlS.signal });
           clearTimeout(tmS);
           if (rShell.ok) {
