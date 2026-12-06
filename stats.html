@@ -169,6 +169,10 @@ table.excel-table tbody tr:hover td{background:color-mix(in srgb,var(--primary) 
       </label>
       <button class="btn btn-primary" type="submit">Đăng nhập & Tải sổ điểm</button>
     </form>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:grid;justify-items:center;gap:8px">
+      <div id="statsGoogleMount" style="display:flex;justify-content:center;width:fit-content;border-radius:999px;overflow:hidden;color-scheme:normal"></div>
+      <span id="statsGoogleNote" style="font-size:11.5px;color:var(--muted)">Đăng nhập nhanh bằng tài khoản Google</span>
+    </div>
   </section>
 
   <!-- Giao diện chính khi đã đăng nhập -->
@@ -1728,6 +1732,7 @@ $('logoutBtn')?.addEventListener('click', async () => {
 });
 $('themeToggleBtn')?.addEventListener('click', () => {
   document.body.dataset.theme = document.body.dataset.theme === 'mint' ? 'dark' : 'mint';
+  if (typeof initStatsGoogleLogin === 'function') initStatsGoogleLogin();
 });
 $('toggleAdvFilterBtn')?.addEventListener('click', () => {
   const box = $('advFilterDrawer');
@@ -2512,7 +2517,74 @@ document.addEventListener('keydown', e => {
   }
 });
 
-init().then(() => { if (session) pullGradebookFromCloud(true); });
+function initStatsGoogleLogin() {
+  const mount = $('statsGoogleMount');
+  if (!mount) return;
+  const renderBtn = () => {
+    if (!window.google?.accounts?.id) return false;
+    const isDark = document.body.dataset.theme !== 'mint';
+    mount.replaceChildren();
+    google.accounts.id.initialize({
+      client_id: GDRIVE_CLIENT_ID,
+      auto_select: false,
+      callback: async (resp) => {
+        const credential = String(resp?.credential || '');
+        if (!credential) return toast('Google không trả về mã xác thực.');
+        try {
+          $('teacherBadge').textContent = 'Đang xác thực Google...';
+          const appsUrl = 'https://google.com';
+          const data = await new Promise((resolve, reject) => {
+            const cb = 'qcStatsGoogleCb_' + Date.now();
+            const sc = document.createElement('script');
+            const timer = setTimeout(() => { delete window[cb]; sc.remove(); reject(new Error('Máy chủ không phản hồi.')); }, 15000);
+            window[cb] = (res) => { clearTimeout(timer); delete window[cb]; sc.remove(); resolve(res); };
+            const u = new URL(appsUrl);
+            u.searchParams.set('action', 'googleLogin');
+            u.searchParams.set('idToken', credential);
+            u.searchParams.set('role', 'GIAOVIEN');
+            u.searchParams.set('callback', cb);
+            sc.onerror = () => { clearTimeout(timer); delete window[cb]; sc.remove(); reject(new Error('Lỗi kết nối Google Login.')); };
+            sc.src = u.toString();
+            document.head.append(sc);
+          });
+          if (!data || !data.ok || !data.session) throw new Error(data?.error || 'Đăng nhập Google thất bại.');
+          session = {
+            ...data.session,
+            isGoogle: true,
+            sessionToken: data.sessionToken || ('SB-SESS-' + data.session.uuid)
+          };
+          localStorage.setItem(SKEY, JSON.stringify(session));
+          await init();
+          if (session) pullGradebookFromCloud(true);
+          toast('Đăng nhập Google thành công!');
+        } catch (err) {
+          $('teacherBadge').textContent = 'Chưa đăng nhập';
+          toast(err?.message || 'Không thể đăng nhập bằng Google.');
+        }
+      }
+    });
+    google.accounts.id.renderButton(mount, {
+      type: 'standard',
+      shape: 'pill',
+      theme: isDark ? 'filled_black' : 'outline',
+      size: 'large',
+      text: 'continue_with',
+      locale: 'vi',
+      width: 320
+    });
+    return true;
+  };
+  let tries = 0;
+  (function waitGsi() {
+    if (renderBtn() || tries++ > 30) return;
+    setTimeout(waitGsi, 250);
+  })();
+}
+
+init().then(() => {
+  initStatsGoogleLogin();
+  if (session) pullGradebookFromCloud(true);
+});
 </script>
 </body>
 </html>
