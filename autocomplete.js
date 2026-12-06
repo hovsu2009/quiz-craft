@@ -483,7 +483,7 @@
       .replace(/(\d+(?:[.,]\d+)?)\s*oC\b/g, '$1°C')
       .replace(/(\d+(?:[.,]\d+)?)\s*do\b/gi, '$1°')
       .replace(/\b(m\/s|cm|dm|mm|km|m)([23])\b/g, (_, unit, p) => unit + (SUP_MAP[p] || p))
-      .replace(/(^|[^A-Za-zÀ-ỹ])(căn|can|sqrt)\s*(?=[0-9(a-zA-Z]|$)/gi, '$1√')
+      .replace(/(^|[^A-Za-zÀ-ỹ0-9]|[0-9]+)(căn|can|sqrt)\s*(?=[0-9(a-zA-Z]|$)/gi, '$1√')
       .replace(/_([0-9a-zA-Z+-]+)/g, (_, sub) => sub.split('').map(c => SUB_MAP[c] || SUB_MAP[c.toLowerCase()] || c).join(''))
       .replace(/\^([0-9a-zA-Z+-]+)/g, (_, exp) => exp.split('').map(c => SUP_MAP[c] || SUP_MAP[c.toLowerCase()] || c).join(''))
       .replace(/([A-Za-z\)])(\d?)([+-])$/g, (full, prefix, chargeNum, sign) => {
@@ -668,22 +668,27 @@
     }
     .rich-sqrt {
       display: inline-flex !important;
-      align-items: baseline !important;
+      align-items: stretch !important;
       vertical-align: baseline !important;
+      margin: 0 1px !important;
     }
     .rich-sqrt-sign {
-      display: inline-block !important;
-      font-size: 1.18em !important;
-      font-weight: 600 !important;
+      display: inline-flex !important;
+      align-items: flex-end !important;
+      font-size: 1.22em !important;
+      font-weight: 500 !important;
       line-height: 1 !important;
-      margin-right: -0.05em !important;
-      transform: translateY(0.06em) !important;
+      margin-right: -0.08em !important;
+      padding-bottom: 0.02em !important;
+      transform: scaleY(1.06) !important;
+      transform-origin: bottom !important;
     }
     .rich-sqrt-body {
       display: inline-block !important;
-      border-top: 1.75px solid currentColor !important;
-      padding: 0.05em 0.18em 0 0.12em !important;
-      line-height: 1.15 !important;
+      border-top: 1.65px solid currentColor !important;
+      padding: 0.08em 0.22em 0 0.14em !important;
+      margin-top: 0.14em !important;
+      line-height: 1.2 !important;
     }
     .qc-rich-input-overlay .rich-frac-num,
     .qc-rich-input-overlay .rich-frac-den,
@@ -1147,12 +1152,11 @@
       }
     }
 
-    const isLikelyFormula = /[0-9\(\)\+\-\^_]/.test(token) || /^[A-Z]/.test(token) || activeSubject === 'chem';
+    const allowChem = (activeSubject === 'chem' || activeSubject === 'all');
+    const isLikelyFormula = /[0-9\(\)\+\-\^_]/.test(token) || (allowChem && /^[A-Z]/.test(token)) || activeSubject === 'chem';
     if (isLikelyFormula && ((activeSubject === 'chem' && token.length >= 1) || token.length >= 2)) {
       const bracketFixed = autoFixBrackets(token);
-      const normalizedToken = (activeSubject === 'all' || activeSubject === 'chem')
-        ? normalizeChemCase(bracketFixed)
-        : bracketFixed;
+      const normalizedToken = allowChem ? normalizeChemCase(bracketFixed) : bracketFixed;
       const directFormatted = formatCleanFractionText(formatScientificText(normalizedToken));
       const directMass = calcMolarMass(normalizedToken);
 
@@ -1353,6 +1357,15 @@
     }
   }
 
+  window.__qcApplyProjectSubject = function(subCode) {
+    const validSubs = ['auto','math','phys','chem','bio','lit','eng','hist','geo','civic','tin','tech','defense','music','art','pe'];
+    const code = validSubs.includes(subCode) ? subCode : 'auto';
+    const sel = document.getElementById('qcSubjectSelect');
+    if (sel) {
+      sel.value = code;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  };
   document.addEventListener('click', () => setTimeout(syncFromDOM, 50));
   setTimeout(syncFromDOM, 150);
 })();

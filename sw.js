@@ -1,8 +1,9 @@
-const CACHE_NAME = 'quiz-craft-pwa-v5';
+const CACHE_NAME = 'quiz-craft-pwa-v6';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
+  './ai-prompt.js',
   './script.js',
   './config.js',
   './qc-i18n.js',

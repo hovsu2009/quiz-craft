@@ -256,6 +256,7 @@ function cache(){
    'authError','authSubmit','authSwitch','authPassword','authPasswordLabel','authOtp','otpField','sendOtpBtn','forgotPasswordBtn','googleAuthMount','googleAuthNote','publishExamLinkBtn','restoreBar','restoreProgressBtn','discardProgressBtn','quizBottomNav',
    'resultCharts','resultPie','resultLegend','resultBars','wrongReview','wrongReviewList']
   .forEach(id=>el[id]=$(id));
+  if(el.jsonPromptText&&window.QC_AI_JSON_PROMPT)el.jsonPromptText.textContent=window.QC_AI_JSON_PROMPT;
 }
 
 function qcShowDialog(type,message,defaultValue){
@@ -7383,7 +7384,7 @@ function renderRichText(input){
   function sqrtAt(start){
     const m=source.slice(start).match(/^(?:(\d+|n)\s*√|√|(?:căn|can|sqrt)(?:\s*bậc\s*(\d+|ba|hai|n)\s*(?:của)?)?(?![A-Za-zÀ-ỹ]))\s*/i);
     if(!m)return null;
-    if(start>0&&/[A-Za-zÀ-ỹ_0-9]/u.test(source[start-1])&&!/^(?:\d*√)/.test(m[0]))return null;
+    if(start>0&&/[A-Za-zÀ-ỹ_]/u.test(source[start-1]))return null;
     let rootDeg=m[1]||m[2]||'';
     if(/^ba$/i.test(rootDeg))rootDeg='3';
     else if(/^hai$/i.test(rootDeg))rootDeg='';
@@ -10413,7 +10414,7 @@ async function applyJsonImport(){
       activeProjectId=createProjectId();createdIds.push(activeProjectId);projectName=name;
       questions=group.questions.slice();
       meta={title:name,description:'Dự án được tự động tạo từ JSON'+(group.examCode?' · Mã đề '+group.examCode:''),...(group.meta||{})};meta.title=name;
-      settings={...defaultSettings(),...(group.settings||{}),assignmentId:'',assignmentOwnerId:'',projectKey:'',points:{...defaultSettings().points,...(group.settings?.points||{})}};
+      settings={...defaultSettings(),...(group.settings||{}),subject:group.subject||'auto',assignmentId:'',assignmentOwnerId:'',projectKey:'',points:{...defaultSettings().points,...(group.settings?.points||{})}};
       projects.push(projectSnapshot());
     });
     const first=projects.find(project=>project.id===createdIds[0]);if(first)hydrateProject(first);
@@ -10478,7 +10479,28 @@ async function applyJsonImport(){
 function events(){
   el.manualModeBtn.addEventListener('click',()=>setCreationMode('manual'));
   el.autoModeBtn.addEventListener('click',()=>setCreationMode('auto'));
-  el.copyJsonPromptBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(el.jsonPromptText.textContent.trim());toast('Đã sao chép câu lệnh AI.');}catch(e){const promptText=el.jsonPromptText.textContent.trim();const fallback=document.createElement('textarea');fallback.value=promptText;fallback.setAttribute('readonly','');fallback.style.position='fixed';fallback.style.opacity='0';document.body.append(fallback);fallback.select();const copied=document.execCommand('copy');fallback.remove();if(copied)toast('Đã sao chép câu lệnh AI.');else toast('Trình duyệt không cho phép sao chép tự động.');}});
+  let copyPromptResetTimer=0;
+  el.copyJsonPromptBtn.addEventListener('click',async()=>{
+    const btn=el.copyJsonPromptBtn;
+    const promptText=el.jsonPromptText.textContent.trim();
+    let copied=false;
+    try{await navigator.clipboard.writeText(promptText);copied=true;}
+    catch(e){
+      const fallback=document.createElement('textarea');fallback.value=promptText;fallback.setAttribute('readonly','');fallback.style.position='fixed';fallback.style.opacity='0';document.body.append(fallback);fallback.select();copied=document.execCommand('copy');fallback.remove();
+    }
+    if(copied){
+      clearTimeout(copyPromptResetTimer);
+      btn.textContent='✓ Đã sao chép';
+      btn.classList.add('is-copied');
+      toast('Đã sao chép câu lệnh AI.');
+      copyPromptResetTimer=setTimeout(()=>{
+        btn.textContent='Sao chép';
+        btn.classList.remove('is-copied');
+      },2500);
+    }else{
+      toast('Trình duyệt không cho phép sao chép tự động.');
+    }
+  });
   el.previewJsonBtn.addEventListener('click',parseJsonImport);
   el.applyJsonImportBtn.addEventListener('click',applyJsonImport);
   el.jsonImportFile.addEventListener('change',async()=>{const file=el.jsonImportFile.files?.[0];if(!file)return;if(file.size>150*1024*1024){toast('Tệp JSON quá lớn (giới hạn 150 MB).');el.jsonImportFile.value='';return;}el.jsonImportStatus.hidden=false;el.jsonImportStatus.classList.remove('error');el.jsonImportStatus.innerHTML='<span class="qc-loading-status"><span class="qc-spinner" aria-hidden="true"></span><span>Đang đọc và phân tích tệp JSON...</span></span>';await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,20)));try{el.jsonImportText.value=await file.text();parseJsonImport();}catch(e){toast('Không đọc được tệp JSON.');}});
