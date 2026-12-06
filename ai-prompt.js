@@ -145,10 +145,10 @@ String.raw`F. CÁCH VIẾT NỘI DUNG, KÝ HIỆU VÀ XUỐNG DÒNG:
 - KHÔNG dùng LaTeX, MathJax hoặc cú pháp toán có dấu $. Không viết dạng như $\vec{a}$, $\frac{1}{2}$, $\sqrt{2}$, $\angle$, $\circ$, \( ... \), \[ ... \]. Không dùng dấu gạch chéo ngược để mã hóa công thức (ngoại trừ ký tự \n để xuống dòng trong chuỗi JSON).
 - XÁC ĐỊNH MÃ MÔN HỌC ("subject") CHO TỪNG PROJECT: Tự nhận diện môn học của đề thi và gán vào trường "subject" bằng đúng một trong các mã sau: "math" (Toán), "phys" (Vật lý), "chem" (Hóa học), "bio" (Sinh học), "lit" (Ngữ văn), "eng" (Tiếng Anh), "hist" (Lịch sử), "geo" (Địa lí), "civic" (GDKT & PL), "tin" (Tin học), "tech" (Công nghệ), "defense" (GDQP & AN), "music" (Âm nhạc), "art" (Mĩ thuật), "pe" (Thể dục). Nếu tài liệu là đề tổng hợp nhiều môn hoặc không xác định được môn học, đặt "subject": "auto".
 - HỆ THỐNG QUIZ CRAFT TỰ ĐỘNG HIỂN THỊ ĐẸP SỐ MŨ, CHỈ SỐ DƯỚI, PHÂN SỐ, DẤU CĂN VÀ MŨI TÊN: Phải viết đúng quy tắc ký hiệu chuẩn của hệ thống:
-  + Số mũ dùng dấu ^: viết "x^2 - 2x + 1", "e^(-λt)", "Fe^3+", "SO4^2-".
+  + Số mũ BẮT BUỘC dùng dấu ^ và bọc ngoặc rõ ràng cả cơ số (nếu có hệ số hoặc là biểu thức) lẫn số mũ để phân biệt chính xác phạm vi: viết "3(x)^(2)" (khác hẳn "(3x)^(2)"), "(x)^(2) - 2x + 1", "(a + b)^(2)", "e^(-λt)", "Fe^(3+)", "SO4^(2-)".
   + Chỉ số dưới dùng dấu _ đặt NGAY SAU ký hiệu cơ sở (không đặt sau dấu ngoặc): viết "log_2(x)", "log_a(b)", "x_1", "u_n", "v_tb", "S_xq" (tuyệt đối không viết "log(2)_3"). Với công thức Hóa học viết liền số sau nguyên tố như "H2O", "CuSO4", "Fe2(SO4)3".
-  + Phân số BẮT BUỘC bọc ngoặc cả tử và mẫu dạng (tử)/(mẫu) để không bao giờ bị dính ký tự xung quanh: viết "(1)/(2)", "(3)/(4)", "(x^2)/(x+1)", "(2x+1)/(x-3)", "(a^2 + b^2)/(2)" (tránh viết trần "1/2" khi đứng cạnh chữ hoặc biểu thức khác).
-  + Dấu căn dùng ký tự √ (hoặc từ khóa can): căn bậc hai viết "√2", "2√3", "√(x^2 + 1)", "√(a^2 + b^2)" (hoặc "can5", "2can3"); căn bậc n viết "3√8" hoặc "n√x".
+  + Phân số BẮT BUỘC bọc ngoặc cả tử và mẫu dạng (tử)/(mẫu) để không bao giờ bị dính ký tự xung quanh: viết "(1)/(2)", "(3)/(4)", "((x)^(2))/(x + 1)", "(2x + 1)/(x - 3)", "((a)^(2) + (b)^(2))/(2)", "(√(3) + 1)/(2)" (tuyệt đối không viết trần "1/2" hay "a/b").
+  + Dấu căn BẮT BUỘC bọc ngoặc tròn cho toàn bộ biểu thức nằm trong dấu căn dạng √(...) để tránh nhầm phạm vi: viết "√(2)", "2√(3)", "√(3) + 1" (khác với "√(3 + 1)"), "√((x)^(2) + 1)", "√((a)^(2) + (b)^(2))"; căn bậc n viết "3√(8)" hoặc "n√(x)" (tuyệt đối không viết trần "√2" hay "√3 + 1" không có ngoặc).
   + Phản ứng hóa học & đơn vị: phản ứng 1 chiều dùng "->", phản ứng thuận nghịch 2 chiều dùng "<=>" (ví dụ: "CH3COOH + C2H5OH <=> CH3COOC2H5 + H2O"); góc độ viết "120°", nhiệt độ viết "25°C".
 - KHÔNG BỎ QUA BẤT KỲ CÂU NÀO NẾU CÓ THỂ GIẢI ĐƯỢC: Phải chuyển đổi đầy đủ tất cả câu hỏi trong tài liệu. Chỉ bỏ qua khi câu hỏi thực sự bị mất trang, rách chữ không thể đọc nổi.
 - Giữ nguyên tiếng Việt, số liệu, đơn vị, dấu âm, phân số, số mũ, căn thức, ký hiệu hóa học và dữ kiện trong bảng.
@@ -160,9 +160,9 @@ Trong file PDF/Word, các công thức Toán/Lý/Hóa (Equation) thường bị 
 
 1. TUYỆT ĐỐI KHÔNG GẮN ẢNH ("needImage": false, "imageSuggestion": "") — BẮT BUỘC GÕ THÀNH VĂN BẢN:
    - Áp dụng cho MỌI biểu thức, công thức, ký hiệu viết thành dòng chữ được (kể cả khi trong file gốc nó là ảnh chụp công thức), bao gồm:
-     + Phân số, hỗn số: luôn bọc ngoặc dạng "(2x+1)/(x-3)", "(3)/(4)", "(a^2 + b^2)/(2)".
-     + Căn thức: viết "√2", "2√3", "√(x^2 + 1)", "3√8" (hoặc "can5", "2can3").
-     + Số mũ, chỉ số dưới, logarit, lượng giác, tích phân, giới hạn, vectơ, hệ phương trình: viết "x^2 - 4x + 3", "log_2(x)", "sin^2(x) + cos^2(x) = 1", "lim(x->2) (x^2-4)/(x-2)", "H2SO4", "Fe3O4", "{ x + y = 5 ; 2x - y = 1 }".
+     + Phân số, hỗn số: luôn bọc ngoặc cả tử và mẫu dạng "(2x + 1)/(x - 3)", "(3)/(4)", "((a)^(2) + (b)^(2))/(2)", "(√(3) + 1)/(2)".
+     + Căn thức: luôn bọc ngoặc biểu thức dưới dấu căn dạng "√(2)", "2√(3)", "√(3) + 1", "√((x)^(2) + 1)", "3√(8)".
+     + Số mũ, chỉ số dưới, logarit, lượng giác, tích phân, giới hạn, vectơ, hệ phương trình: bọc ngoặc rõ cơ số và số mũ dạng "3(x)^(2)", "(3x)^(2)", "(x)^(2) - 4x + 3", "log_2(x)", "sin^(2)(x) + cos^(2)(x) = 1", "lim(x->2) ((x)^(2) - 4)/(x - 2)", "H2SO4", "Fe3O4", "{ x + y = 5 ; 2x - y = 1 }".
    - Vì Quiz Craft tự động biến "a/b" thành phân số 2 tầng, "^" thành số mũ và "√" thành dấu căn đẹp mắt nên việc đánh dấu "needImage": true cho các câu này là DƯ THỪA VÀ SAI QUY TẮC.
    - Chỉ ngoại lệ gắn "needImage": true cho công thức nếu ảnh công thức trong đề bị mờ nhòe, mất nét đến mức không thể đọc ra chữ.
 
