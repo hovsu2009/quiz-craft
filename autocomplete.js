@@ -678,8 +678,9 @@
       align-items: stretch !important;
       width: 0.62em !important;
       flex: none !important;
-      color: transparent !important;
+      color: inherit !important;
       font-size: 1em !important;
+      line-height: 0 !important;
       overflow: hidden !important;
       user-select: none !important;
       background-color: currentColor !important;
