@@ -668,26 +668,24 @@
     }
     .rich-sqrt {
       display: inline-flex !important;
-      align-items: stretch !important;
+      align-items: baseline !important;
       vertical-align: baseline !important;
       font-family: "Cambria Math", "STIX Two Math", Georgia, serif !important;
       margin: 0 1px !important;
     }
     .rich-sqrt-sign {
-      display: inline-flex !important;
-      align-items: flex-end !important;
+      display: inline-block !important;
       font-family: "Cambria Math", "STIX Two Math", Georgia, serif !important;
-      font-size: 1.15em !important;
+      font-size: 1.14em !important;
       font-weight: 400 !important;
       line-height: 1 !important;
-      margin-right: -0.04em !important;
-      padding-bottom: 0.02em !important;
+      margin-right: -0.02em !important;
+      transform: translateY(0.15em) !important;
     }
     .rich-sqrt-body {
       display: inline-block !important;
-      border-top: 1.45px solid currentColor !important;
-      padding: 0.04em 0.18em 0 0.12em !important;
-      margin-top: 0.16em !important;
+      border-top: 1.4px solid currentColor !important;
+      padding: 0.04em 0.16em 0 0.1em !important;
       line-height: 1.15 !important;
     }
 
@@ -824,26 +822,43 @@
           const sel = window.getSelection();
           if (sel && sel.isCollapsed) {
             const node = sel.anchorNode;
-            const prev = node && node.nodeType === 3 && sel.anchorOffset === 0
-              ? node.previousSibling
-              : (node && node.nodeType === 1 && sel.anchorOffset > 0 ? node.childNodes[sel.anchorOffset - 1] : null);
-            const targetWidget = (prev && prev.nodeType === 1 && (prev.classList.contains('rich-sqrt') || prev.classList.contains('rich-frac')))
-              ? prev
-              : (node && node.parentElement && node.parentElement.closest('.rich-sqrt, .rich-frac'));
-            if (targetWidget && (!targetWidget.textContent.trim() || prev === targetWidget)) {
+            const offset = sel.anchorOffset;
+            const unwrapWidget = (widget) => {
               e.preventDefault();
-              const plain = targetWidget.classList.contains('rich-sqrt')
-                ? (targetWidget.querySelector('.rich-sqrt-body')?.textContent || '')
-                : ((targetWidget.querySelector('.rich-frac-num')?.textContent || '') + '/' + (targetWidget.querySelector('.rich-frac-den')?.textContent || ''));
-              const txtNode = document.createTextNode(plain.replace(/^\/|\/$/g, ''));
-              targetWidget.replaceWith(txtNode);
+              e.stopPropagation();
+              const plain = widget.classList.contains('rich-sqrt')
+                ? (widget.querySelector('.rich-sqrt-body')?.textContent || '')
+                : ((widget.querySelector('.rich-frac-num')?.textContent || '') + '/' + (widget.querySelector('.rich-frac-den')?.textContent || ''));
+              const cleanPlain = plain.replace(/\u00A0/g, '').replace(/^\/|\/$/g, '');
+              const txtNode = document.createTextNode(cleanPlain);
+              widget.replaceWith(txtNode);
               const r = document.createRange();
               r.setStart(txtNode, txtNode.length);
               r.collapse(true);
               sel.removeAllRanges();
               sel.addRange(r);
               syncOverlayToTextarea(overlay, input);
-              return;
+            };
+            // Trường hợp 1: Con trỏ đang nằm ngay sau thẻ .rich-sqrt hoặc .rich-frac (kể cả sau dấu cách \u00A0)
+            let prevWidget = null;
+            if (node && node.nodeType === 3) {
+              const beforeText = node.textContent.slice(0, offset).replace(/\u00A0/g, '');
+              if (beforeText.length === 0 && node.previousSibling && node.previousSibling.nodeType === 1 && node.previousSibling.matches('.rich-sqrt, .rich-frac')) {
+                prevWidget = node.previousSibling;
+              }
+            } else if (node && node.nodeType === 1 && offset > 0) {
+              const prevEl = node.childNodes[offset - 1];
+              if (prevEl && prevEl.nodeType === 1 && prevEl.matches('.rich-sqrt, .rich-frac')) prevWidget = prevEl;
+            }
+            if (prevWidget) { unwrapWidget(prevWidget); return; }
+
+            // Trường hợp 2: Con trỏ đang nằm bên trong .rich-sqrt-body ở vị trí đầu tiên (offset === 0) hoặc ruột rỗng
+            const insideWidget = (node && node.nodeType === 3 ? node.parentElement : node)?.closest?.('.rich-sqrt, .rich-frac');
+            if (insideWidget) {
+              const bodyEl = insideWidget.querySelector('.rich-sqrt-body, .rich-frac-num');
+              const isAtStart = (offset === 0 && (!node.previousSibling));
+              const isEmpty = !insideWidget.textContent.replace(/\u00A0/g, '').trim();
+              if (isAtStart || isEmpty) { unwrapWidget(insideWidget); return; }
             }
           }
         }
