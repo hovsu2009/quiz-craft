@@ -7382,9 +7382,9 @@ function renderRichText(input){
     return {end,html:'<span class="rich-math">'+base+'<sup>'+power+'</sup></span>'};
   }
   function sqrtAt(start){
-    const m=source.slice(start).match(/^(?:(\d+|n)\s*√|√|(?:căn|can|sqrt)(?:\s*bậc\s*(\d+|ba|hai|n)\s*(?:của)?)?(?![A-Za-zÀ-ỹ]))\s*/i);
+    const m=source.slice(start).match(/^(?:([3-9]\d*|n)\s*√|√|(?:căn|can|sqrt)(?:\s*bậc\s*(\d+|ba|hai|n)\s*(?:của)?)?(?![A-Za-zÀ-ỹ]))\s*/i);
     if(!m)return null;
-    if(start>0&&/[A-Za-zÀ-ỹ_]/u.test(source[start-1]))return null;
+    if(start>0&&/[A-Za-zÀ-ỹ_0-9]/u.test(source[start-1]))return null;
     let rootDeg=m[1]||m[2]||'';
     if(/^ba$/i.test(rootDeg))rootDeg='3';
     else if(/^hai$/i.test(rootDeg))rootDeg='';
@@ -7892,10 +7892,11 @@ async function exportStudentFile(items,title,config){
 
   css += `
 
-.rich-text{line-height:1.65;overflow-wrap:anywhere}.rich-chem,.rich-math{font-family:"Cambria Math","STIX Two Math",Georgia,serif;white-space:nowrap}.rich-chem sub,.rich-math sub{font-size:.72em;line-height:0;vertical-align:sub}.rich-chem sup,.rich-math sup{font-size:.72em;line-height:0;vertical-align:super}.rich-frac{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;vertical-align:middle;line-height:1.05;margin:0 .14em;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:.96em;white-space:nowrap}.rich-frac-num{display:block;border-bottom:1.35px solid currentColor;padding:0 .18em .08em}.rich-frac-den{display:block;padding:.07em .18em 0}.rich-sqrt{display:inline-flex;align-items:baseline;font-family:"Cambria Math","STIX Two Math",Georgia,serif;white-space:nowrap}
-.rich-sqrt-root{font-size:.68em;line-height:1;vertical-align:super;margin-right:-.08em}
-.rich-sqrt-sign{font-size:1.08em;line-height:1;margin-right:.03em}
-.rich-sqrt-body{display:inline-block;border-top:1.3px solid currentColor;padding:0 .14em;line-height:1.15}
+.rich-text{line-height:1.65;overflow-wrap:anywhere}.rich-chem,.rich-math{font-family:"Cambria Math","STIX Two Math",Georgia,serif;white-space:nowrap}.rich-chem sub,.rich-math sub{font-size:.72em;line-height:0;vertical-align:sub}.rich-chem sup,.rich-math sup{font-size:.72em;line-height:0;vertical-align:super}.rich-frac{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;vertical-align:middle;line-height:1.05;margin:0 .14em;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:.96em;white-space:nowrap}.rich-frac-num{display:block;border-bottom:1.35px solid currentColor;padding:0 .18em .08em}.rich-frac-den{display:block;padding:.07em .18em 0}.rich-sqrt{display:inline-flex;align-items:center;vertical-align:-.14em;white-space:nowrap;margin:0 2px;line-height:1}
+.rich-sqrt-root{font-size:.68em;line-height:1;align-self:flex-start;margin-top:-.15em;margin-right:-.12em}
+.rich-sqrt-svg{width:.62em;height:1.18em;flex:none;display:block;overflow:visible}
+.rich-sqrt-body{display:inline-block;border-top:1.5px solid currentColor;padding:.04em .16em 0 .06em;line-height:1.12}
+
 .rich-sys{display:inline-flex;align-items:center;vertical-align:middle;margin:2px .2em;font-family:"Cambria Math","STIX Two Math",Georgia,serif}
 .rich-sys-brace{font-size:2.35em;line-height:.9;font-weight:300;margin-right:.12em;transform:scaleY(1.1)}
 .rich-sys-rows{display:inline-flex;flex-direction:column;gap:3px;text-align:left;line-height:1.25}

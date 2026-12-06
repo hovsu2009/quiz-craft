@@ -268,7 +268,7 @@
   function hasRealMathFraction(text) {
     if (!text || !text.includes('/')) return false;
     const cleaned = String(text).replace(/(?:ngày|mùng|tháng|hôm|sáng|chiều|tối|đêm|vào)?\s*\b\d{1,2}\s*\/\s*\d{1,2}(?:\s*\/\s*\d{2,4})?\b/gi, ' ');
-    return /(\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹ⁿ]+)\s*\/\s*(\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹ⁿ]+)/.test(cleaned);
+    return /(\([^()\n]+\)|[A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)\s*\/\s*(\([^()\n]+\)|[A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)/.test(cleaned);
   }
 
   function formatCleanFractionText(text) {
@@ -483,6 +483,10 @@
       .replace(/(\d+(?:[.,]\d+)?)\s*oC\b/g, '$1°C')
       .replace(/(\d+(?:[.,]\d+)?)\s*do\b/gi, '$1°')
       .replace(/\b(m\/s|cm|dm|mm|km|m)([23])\b/g, (_, unit, p) => unit + (SUP_MAP[p] || p))
+      .replace(/(?:căn|can|sqrt)\s*bậc\s*(ba|hai|\d+|n)\s*(?:của)?\s*/gi, (_, degree) => {
+        if (/^hai$/i.test(degree)) return '√';
+        return (/^ba$/i.test(degree) ? '3' : degree) + '√';
+      })
       .replace(/(^|[^A-Za-zÀ-ỹ0-9]|[0-9]+)(căn|can|sqrt)\s*(?=[0-9(a-zA-Z]|$)/gi, '$1√')
       .replace(/_([0-9a-zA-Z+-]+)/g, (_, sub) => sub.split('').map(c => SUB_MAP[c] || SUB_MAP[c.toLowerCase()] || c).join(''))
       .replace(/\^([0-9a-zA-Z+-]+)/g, (_, exp) => exp.split('').map(c => SUP_MAP[c] || SUP_MAP[c.toLowerCase()] || c).join(''))
@@ -684,8 +688,8 @@
       overflow: hidden !important;
       user-select: none !important;
       background-color: currentColor !important;
-      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 12 20' preserveAspectRatio='none'%3E%3Cpath d='M0.5 11.5 L3.2 11.5 L5.8 18.8 L11.5 1.2 L12 1.2' fill='none' stroke='%23000' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / 100% 100% !important;
-      mask: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 12 20' preserveAspectRatio='none'%3E%3Cpath d='M0.5 11.5 L3.2 11.5 L5.8 18.8 L11.5 1.2 L12 1.2' fill='none' stroke='%23000' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / 100% 100% !important;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20' preserveAspectRatio='none'%3E%3Cpath d='M0.5 11.5 L3.2 11.5 L5.8 18.8 L11.5 1.2 L12 1.2' fill='none' stroke='%23000' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / 100% 100% !important;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20' preserveAspectRatio='none'%3E%3Cpath d='M0.5 11.5 L3.2 11.5 L5.8 18.8 L11.5 1.2 L12 1.2' fill='none' stroke='%23000' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / 100% 100% !important;
       transform: none !important;
       margin: 0 !important;
     }
@@ -1148,7 +1152,7 @@
     if (caret !== input.selectionEnd) return hideAll();
 
     const textBefore = val.slice(0, caret);
-    const fracMatch = textBefore.match(/((?:\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹ⁿ]+)\s*\/\s*(?:\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹ⁿ]+))$/);
+    const fracMatch = textBefore.match(/((?:\([^()\n]+\)|[A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)\s*\/\s*(?:\([^()\n]+\)|[A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+))$/);
     const sqrtMatch = textBefore.match(/(\d*\s*(?:√|căn|can|sqrt)\s*(?:\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹⁰¹ⁿ₀₁₂₃₄₅₆₇₈₉]+))$/i);
     const tokenMatch = textBefore.match(/([^\s\n]+)$/);
     const token = fracMatch ? fracMatch[1] : (sqrtMatch ? sqrtMatch[1].trimStart() : (tokenMatch ? tokenMatch.at(0) : ''));
