@@ -1,7 +1,17 @@
-const CACHE_NAME = 'quiz-craft-pwa-v4';
+const CACHE_NAME = 'quiz-craft-pwa-v5';
 const ASSETS = [
   './',
   './index.html',
+  './style.css',
+  './script.js',
+  './config.js',
+  './qc-i18n.js',
+  './qc-pwa.js',
+  './qc-human-activity.js',
+  './qc-teacher-navigation-guard.js',
+  './qc-keyword-loader.js',
+  './qc-keywords-finish.js',
+  './autocomplete.js',
   './manifest.json',
   './icon.svg',
   './icon.png'
@@ -25,6 +35,14 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.ok && new URL(event.request.url).origin === location.origin) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request, { ignoreSearch: true }))
   );
 });
