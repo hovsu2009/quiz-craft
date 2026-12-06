@@ -275,7 +275,7 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
       }).join('');
 
       const navBtns = (pkg.q || []).map((_, i) => '<button type="button" class="nav-button" data-jump="' + i + '">' + (i + 1) + '</button>').join('');
-      const bootPatch = '<script>window.__QC_SHELL_PKG=' + JSON.stringify(pkg).replace(/</g, '\\u003c') + ';window.__QC_FORCE_RD=' + (!!pkg.rd) + ';<\/script>';
+      const bootPatch = '<script>window.__QC_SHELL_PKG=' + JSON.stringify(pkg).replace(/</g, '\\u003c') + ';window.__QC_BOOT_CFG=window.__QC_SHELL_PKG;window.__QC_FORCE_RD=' + (!!pkg.rd) + ';<\/script>';
 
       const autoResumePatch = `
         <script>
@@ -326,8 +326,39 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
           }
           document.body.classList.toggle('anti-copy', !!settings.antiCopy);
           if (settings.antiCopy) {
+            var _acCss = document.createElement('style');
+            _acCss.textContent = 'body.anti-copy,body.anti-copy *{-webkit-user-select:none!important;-moz-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}body.anti-copy input,body.anti-copy textarea{-webkit-user-select:text!important;user-select:text!important}';
+            document.head.append(_acCss);
+            document.addEventListener('selectstart', function(e) { if (!e.target.closest('input,textarea')) e.preventDefault(); });
+            document.addEventListener('copy', function(e) { if (!e.target.closest('input,textarea')) e.preventDefault(); });
             document.addEventListener('contextmenu', function(e) { if (!e.target.closest('input,textarea')) e.preventDefault(); });
             document.addEventListener('keydown', function(e) { if ((e.ctrlKey || e.metaKey) && ['c','C','x','X','a','A','u','U','s','S'].indexOf(e.key) >= 0 && !e.target.closest('input,textarea')) e.preventDefault(); });
+          }
+          if (settings.antiCheat) {
+            window.addEventListener('blur', function() {
+              if (!studentStarted || !studentName || submitted || isAntiCheatLocked()) return;
+              if (!studentHiddenAt) studentHiddenAt = Date.now();
+              var st = readAntiCheatState();
+              if (!st.pendingHiddenAt) { st.pendingHiddenAt = studentHiddenAt; writeAntiCheatState(st); }
+              if (studentVisibilityTimer) clearTimeout(studentVisibilityTimer);
+              studentVisibilityTimer = setTimeout(function() {
+                studentVisibilityTimer = null;
+                if ((document.visibilityState === 'hidden' || !document.hasFocus()) && studentHiddenAt && Date.now() - studentHiddenAt >= 1000) {
+                  var p = readAntiCheatState(); p.pendingHiddenAt = 0; writeAntiCheatState(p);
+                  registerAntiCheatViolation('Rời khỏi cửa sổ bài thi hoặc mở ứng dụng khác quá 1 giây');
+                }
+              }, 1050);
+            });
+            window.addEventListener('focus', function() {
+              if (studentVisibilityTimer) { clearTimeout(studentVisibilityTimer); studentVisibilityTimer = null; }
+              if (!studentStarted || !studentName || submitted) return;
+              var st = readAntiCheatState(), hiddenFor = studentHiddenAt ? Date.now() - studentHiddenAt : (Number(st.pendingHiddenAt) ? Date.now() - Number(st.pendingHiddenAt) : 0);
+              if (hiddenFor >= 1000 && !isAntiCheatLocked()) {
+                st.pendingHiddenAt = 0; writeAntiCheatState(st);
+                registerAntiCheatViolation('Chuyển sang cửa sổ hoặc ứng dụng khác quá 1 giây');
+              } else if (st.pendingHiddenAt) { st.pendingHiddenAt = 0; writeAntiCheatState(st); }
+              studentHiddenAt = 0; resumeAntiCheatState();
+            });
           }
           if (settings.antiScreenshot) {
             var _sh = document.getElementById('privacyShield');
@@ -711,6 +742,8 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
         .replace(/__QC_SHELL_TITLE__/g, esc(pkg.n || 'Bài thi Quiz Craft'))
         .replace(/<div class="questions">[\s\S]*?<\/div><div class="single-nav">/, '<div class="questions">' + itemsHtml + '</div><div class="single-nav">')
         .replace(/<div class="nav-list">[\s\S]*?<\/div><span class="muted" id="status">[\s\S]*?<\/span>/, '<div class="nav-list">' + navBtns + '</div><span class="muted" id="status">Đã làm 0/' + (pkg.q || []).length + ' câu</span>')
+        .replace('showTimer();labelSound();', 'showTimer();labelSound();')
+        .replace('var root=document.querySelector(\'.questions\')', '(function(){var b=window.__QC_BOOT_CFG;if(!b)return;var fl=Number(b.fl),hasFl=Number.isFinite(fl)&&b.fl!==undefined;settings.duration=Number(b.d)||0;settings.maxScore=Number(b.m)||10;settings.reveal=b.r||"submit";if(b.p)settings.points=b.p;if(b.tf)settings.tfBreakdown=b.tf;settings.allowRetake=hasFl?!!(fl&1):!!b.rt;settings.retakeTargetEnabled=hasFl?!!(fl&2):false;settings.retakeTargetScore=Number(b.rts)||8;settings.perQuestionTimer=(hasFl&&(fl&4))?(b.pqt||null):null;settings.trackQuestionSpeed=hasFl?!!(fl&8):false;settings.afkWarnEnabled=hasFl?!!(fl&16):false;settings.afkWarnSeconds=Number(b.afk)||45;settings.shuffle=hasFl?!!(fl&32):!!b.sh;settings.antiCheat=hasFl?!!(fl&64):!!b.ac;settings.antiCopy=hasFl?!!(fl&128):!!b.cp;settings.antiScreenshot=hasFl?!!(fl&256):!!b.ss;settings.antiScreenshotWatermark=hasFl?!!(fl&512):false;settings.requireStudentEmail=hasFl?!!(fl&1024):!!b.em;settings.requireEmail=settings.requireStudentEmail;if(settings.shuffle&&typeof qcApplyShuffleOrder==="function")qcApplyShuffleOrder(null);})();var root=document.querySelector(\'.questions\')')
         .replace('<script>(function(){\n  if(encryptedRoster', autoResumePatch + '<script>(function(){\n  if(encryptedRoster')
         .replace(/<\/body>(?![\s\S]*<\/body>)/i, (shellHtml.indexOf('if(encryptedRoster') >= 0 ? '' : autoResumePatch) + forceOverrideScript + '</body>');    }
 
