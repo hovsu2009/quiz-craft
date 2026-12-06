@@ -673,7 +673,7 @@
     .rich-sqrt {
       display: inline-flex !important;
       align-items: stretch !important;
-      vertical-align: baseline !important;
+      vertical-align: 0.08em !important;
       margin: 0 2px !important;
       position: relative !important;
     }
@@ -696,8 +696,8 @@
     .rich-sqrt-body {
       display: inline-block !important;
       border-top: 1.55px solid currentColor !important;
-      padding: 0.06em 0.18em 0 0.08em !important;
-      margin-top: 0.04em !important;
+      padding: 0.02em 0.18em 0 0.08em !important;
+      margin-top: 0 !important;
       line-height: 1.18 !important;
     }
 
