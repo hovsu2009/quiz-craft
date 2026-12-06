@@ -679,7 +679,9 @@
       width: 0.62em !important;
       flex: none !important;
       color: transparent !important;
-      font-size: 0 !important;
+      font-size: 1em !important;
+      overflow: hidden !important;
+      user-select: none !important;
       background-color: currentColor !important;
       -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 12 20' preserveAspectRatio='none'%3E%3Cpath d='M0.5 11.5 L3.2 11.5 L5.8 18.8 L11.5 1.2 L12 1.2' fill='none' stroke='%23000' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / 100% 100% !important;
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 12 20' preserveAspectRatio='none'%3E%3Cpath d='M0.5 11.5 L3.2 11.5 L5.8 18.8 L11.5 1.2 L12 1.2' fill='none' stroke='%23000' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / 100% 100% !important;
