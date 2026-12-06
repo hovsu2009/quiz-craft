@@ -193,15 +193,15 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
         try {
           const ctrlS = new AbortController();
           const tmS = setTimeout(() => ctrlS.abort(), 25000);
-          const rShell = await fetch('https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=8&t=' + Date.now(), { cache: 'no-store', signal: ctrlS.signal });
+          const rShell = await fetch('https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=9&t=' + Date.now(), { cache: 'no-store', signal: ctrlS.signal });
           clearTimeout(tmS);
           if (rShell.ok) {
             shellHtml = await rShell.text();
-            if (shellHtml) await idbSet('qc_exam_shell_v8', shellHtml);
+            if (shellHtml) await idbSet('qc_exam_shell_v9', shellHtml);
           }
         } catch (e) {}
       }
-      if (!shellHtml) shellHtml = await idbGet('qc_exam_shell_v8');
+      if (!shellHtml) shellHtml = await idbGet('qc_exam_shell_v9');
       if (!shellHtml) throw new Error('Không tải được khung đề thi. Hãy kiểm tra mạng và tải lại trang.');
       const rawPkg = JSON.parse(text);
       let pkg = rawPkg;
@@ -299,12 +299,51 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
           settings.maxScore = Number(_p.m) || 10;
           settings.duration = Number(_p.d) || 0;
           settings.reveal = _p.r || 'submit';
-          settings.allowRetake = !!_p.rt;
-          settings.shuffle = !!_p.sh;
-          settings.antiCheat = !!_p.ac;
-          settings.antiCopy = !!_p.cp;
-          settings.antiScreenshot = !!_p.ss;
-          settings.requireEmail = !!_p.em;
+          var _fl = Number(_p.fl);
+          if (Number.isFinite(_fl) && _p.fl !== undefined) {
+            settings.allowRetake = !!(_fl & 1);
+            settings.retakeTargetEnabled = !!(_fl & 2);
+            settings.retakeTargetScore = Number(_p.rts) || 8;
+            settings.perQuestionTimer = (_fl & 4) ? (_p.pqt || null) : null;
+            settings.trackQuestionSpeed = !!(_fl & 8);
+            settings.afkWarnEnabled = !!(_fl & 16);
+            settings.afkWarnSeconds = Number(_p.afk) || 45;
+            settings.shuffle = !!(_fl & 32);
+            settings.antiCheat = !!(_fl & 64);
+            settings.antiCopy = !!(_fl & 128);
+            settings.antiScreenshot = !!(_fl & 256);
+            settings.antiScreenshotWatermark = !!(_fl & 512);
+            settings.requireStudentEmail = !!(_fl & 1024);
+            settings.requireEmail = !!(_fl & 1024);
+          } else {
+            settings.allowRetake = !!_p.rt;
+            settings.shuffle = !!_p.sh;
+            settings.antiCheat = !!_p.ac;
+            settings.antiCopy = !!_p.cp;
+            settings.antiScreenshot = !!_p.ss;
+            settings.requireStudentEmail = !!_p.em;
+            settings.requireEmail = !!_p.em;
+          }
+          document.body.classList.toggle('anti-copy', !!settings.antiCopy);
+          if (settings.antiCopy) {
+            document.addEventListener('contextmenu', function(e) { if (!e.target.closest('input,textarea')) e.preventDefault(); });
+            document.addEventListener('keydown', function(e) { if ((e.ctrlKey || e.metaKey) && ['c','C','x','X','a','A','u','U','s','S'].indexOf(e.key) >= 0 && !e.target.closest('input,textarea')) e.preventDefault(); });
+          }
+          if (settings.antiScreenshot) {
+            var _sh = document.getElementById('privacyShield');
+            window.addEventListener('blur', function() { if (_sh && typeof studentStarted !== 'undefined' && studentStarted && !submitted) _sh.hidden = false; });
+            window.addEventListener('focus', function() { if (_sh && document.visibilityState === 'visible') _sh.hidden = true; });
+            if (settings.antiScreenshotWatermark) {
+              var _wm = document.createElement('div');
+              _wm.style.cssText = 'position:fixed;inset:-15%;z-index:9998;pointer-events:none;overflow:hidden;opacity:0.24;display:grid;grid-template-columns:repeat(3,1fr);gap:24px 18px;align-items:center;justify-items:center;transform:rotate(-18deg);font:800 14px/1.35 Inter,sans-serif;color:#38bdf8;mix-blend-mode:difference;user-select:none';
+              document.body.append(_wm);
+              setInterval(function() {
+                if (typeof studentStarted === 'undefined' || !studentStarted || submitted) { _wm.innerHTML = ''; return; }
+                var tag = (studentName || 'Học sinh') + ' · ' + (studentClass || '') + ' · ' + new Date().toLocaleTimeString('vi-VN');
+                _wm.innerHTML = Array(24).fill('<span>' + tag + '</span>').join('');
+              }, 2000);
+            }
+          }
           if (_p.pw) {
             requiredExamPasswordHash = _p.pw;
             var pwWrap = document.getElementById('examPasswordWrap'), pwField = document.getElementById('examPasswordInput');
