@@ -14,29 +14,29 @@ Dự án được khởi xướng và phát triển bởi **Hồ Viết Sử (ho
 
 ### 📝 Biên soạn câu hỏi
 
-- Tạo và quản lý nhiều dự án câu hỏi.
+- Tạo và quản lý nhiều dự án câu hỏi, hỗ trợ gợi ý từ khóa thông minh theo 16 môn học và định dạng nhanh công thức Toán – Lý – Hóa.
 - Hỗ trợ bốn dạng câu hỏi:
   - Trắc nghiệm.
-  - Đúng / Sai.
-  - Trả lời ngắn.
+  - Đúng / Sai (4 phát biểu, tùy chỉnh điểm theo từng mức).
+  - Trả lời ngắn (chuẩn hóa số thập phân, phân số, số âm).
   - Tự luận.
-- Thêm hình ảnh, âm thanh, video và phần giải thích theo khả năng hỗ trợ của từng dạng câu.
-- Phân loại, lọc, sắp xếp và quản lý ngân hàng câu hỏi.
+- Kéo thả hoặc dán nhanh (`Ctrl + V`) hình ảnh, âm thanh, video trực tiếp vào từng câu hỏi, đáp án và phần giải thích.
+- Phân loại, lọc câu trùng, sắp xếp, chọn hàng loạt và Hoàn tác/Làm lại (`Ctrl + Z` / `Ctrl + Y`).
 
 ### 🤖 Nhập câu hỏi có AI hỗ trợ
 
 - Cung cấp prompt mẫu để sử dụng với ChatGPT hoặc Gemini.
-- Nhập câu hỏi từ dữ liệu JSON.
-- Kiểm tra và xem trước dữ liệu trước khi đưa vào ngân hàng câu hỏi.
+- Dán hoặc **kéo thả trực tiếp tệp `.json`** vào khung Nhập đề tự động.
+- Tự động chuẩn hóa, cứu dữ liệu lỗi một phần, tách nhiều mã đề và xem trước trước khi nhập.
 
 *Lưu ý: AI được sử dụng thông qua các nền tảng bên ngoài, không phải mô hình AI nội bộ của Quiz Craft.*
 
-### 📊 Làm bài và thống kê
+### 📊 Phát hành đề, Làm bài & Sổ điểm Excel (`stats.html`)
 
-- Làm thử trực tiếp trên ứng dụng.
-- Xuất bài tập thành tệp HTML dành cho học sinh.
-- Hỗ trợ thiết lập thời gian, thang điểm, đáp án và quyền làm lại.
-- Theo dõi kết quả và thống kê bài làm theo các chức năng được hỗ trợ.
+- Làm thử trực tiếp trên ứng dụng với đồng hồ đếm ngược và phân tích mức độ.
+- **Phát hành đa kênh:** Tải **tệp HTML độc lập** (chạy tốt cả khi mất mạng) hoặc **tạo Link rút gọn 5 ký tự & Mã QR mở nhanh (`play.html`)** tối ưu cho điện thoại iOS/Android.
+- Hỗ trợ thiết lập mật khẩu đề, thời gian, thang điểm, đảo đề, hiện đáp án và chống gian lận 4 mức.
+- **Sổ điểm chi tiết (`stats.html`):** Quản lý danh sách lớp từ file Excel (`.xlsx`/`.xls`/`.csv`), bảng ma trận điểm theo từng đề, so sánh học sinh và xuất báo cáo `.xls`.
 
 ### 🎨 Trải nghiệm sử dụng
 
@@ -64,6 +64,8 @@ Xem hướng dẫn chi tiết tại: [Hướng dẫn sử dụng](<https://hovsu
 | Tài liệu | Nội dung |
 | --- | --- |
 | [Hồ sơ sản phẩm và tài liệu kỹ thuật](<docs/quiz-craft-overview.md>) | Mô tả sản phẩm, chức năng, công nghệ và giới hạn kỹ thuật |
+| [Phòng thi trực tuyến](<play.html>) | Làm bài trực tiếp qua Link rút gọn 5 ký tự hoặc Mã QR |
+| [Sổ điểm chi tiết](<stats.html>) | Bảng ma trận quản lý danh sách lớp Excel, so sánh học sinh và xuất `.xls` |
 | [Hướng dẫn sử dụng](<guide.html>) | Hướng dẫn thao tác |
 | [Giới thiệu](<about.html>) | Thông tin và định hướng dự án |
 | [Điều khoản sử dụng](<terms.html>) | Quy định sử dụng |
