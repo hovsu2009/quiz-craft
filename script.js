@@ -397,7 +397,7 @@ function exportableQuestionList(source){
   if(!Array.isArray(source))return [];
   return source.map(item=>{try{return normalize(item);}catch(error){return null;}}).filter(valid);
 }
-function projectSnapshot(){return {id:activeProjectId,name:projectName,questions:questions.map(normalize),meta,settings,excelData:qcGetLinkedExcelData()};}
+function projectSnapshot(){if(el.exportModal&&!el.exportModal.hidden&&typeof persistExportModalDraft==='function'){try{const title=String(el.exportTitleInput?.value||'').trim();settings={...settings,exportTitle:title||settings.exportTitle,duration:Math.max(0,Math.min(600,Number(el.durationInput?.value)||0)),maxScore:Math.max(0.1,Number(el.maxScoreInput?.value)||10),answerReveal:['per-question','none'].includes(el.answerRevealMode?.value)?el.answerRevealMode.value:'submit',allowRetake:!!$('allowRetakeInput')?.checked,retakeTargetEnabled:!!$('retakeTargetEnableInput')?.checked,retakeTargetScore:Math.max(0.5,Number($('retakeTargetScoreInput')?.value)||8),perQuestionTimerEnabled:!!$('perQuestionTimerEnableInput')?.checked,perQuestionSeconds:qcReadPerQSecs(),trackQuestionSpeed:!!$('trackQuestionSpeedInput')?.checked,afkWarnEnabled:!!$('afkWarnEnableInput')?.checked,afkWarnSeconds:Math.max(10,Math.floor(Number($('afkWarnSecondsInput')?.value)||45)),shuffle:!!$('shuffleExamInput')?.checked,antiCheat:!!el.antiCheatInput?.checked,antiCopy:!!el.antiCopyInput?.checked,antiScreenshot:!!el.antiScreenshotInput?.checked,antiScreenshotWatermark:!!(el.antiScreenshotInput?.checked&&document.getElementById('antiScreenshotWatermarkInput')?.checked),requireStudentEmail:!!el.requireStudentEmailInput?.checked};}catch(e){}}return {id:activeProjectId,name:projectName,questions:questions.map(normalize),meta,settings,excelData:qcGetLinkedExcelData()};}
 function hydrateProject(p){activeProjectId=p.id;qcPersistActiveProjectId(activeProjectId);projectName=p.name||'Bộ câu hỏi';questions=Array.isArray(p.questions)?p.questions.map(normalize).filter(valid):[];meta={...meta,...(p.meta||{})};const savedSettings=p.settings||{};settings={...settings,assignmentId:'',assignmentOwnerId:'',projectKey:'',...savedSettings,lockMode:savedSettings.lockMode|| (savedSettings.lockAt||savedSettings.lockedUntil?'LOCKED':'UNLOCKED'),lockAt:savedSettings.lockAt||savedSettings.lockedUntil||'',points:{...settings.points,...(savedSettings.points||{})}};if(p.excelData&&p.excelData.rosters&&Object.keys(p.excelData.rosters).length){try{const tid=currentTeacherSession()?.teacherId||'default';const cur=qcGetLinkedExcelData();localStorage.setItem('qc-teacher-class-rosters-v1:'+tid,JSON.stringify({...p.excelData.rosters,...cur.rosters}));localStorage.setItem('qc-teacher-student-extras-v1:'+tid,JSON.stringify({data:{...p.excelData.extras,...cur.extras}}));}catch(e){}}}
 function renderProjects(){if(!el.projectSelect)return;el.projectSelect.replaceChildren();const list=projects.some(p=>p.id===activeProjectId)?projects:[{id:activeProjectId,name:projectName||'Bộ câu hỏi mới'},...projects];list.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent='📁 '+(p.name||'Bộ câu hỏi mới');el.projectSelect.append(o);});el.projectSelect.value=activeProjectId;}
 
@@ -7736,8 +7736,11 @@ function qcVerifyIntegrity(){
 async function exportStudentFile(items,title,config){
   qcVerifyIntegrity();
   const modalOpen=!!(el.exportModal&&!el.exportModal.hidden);
-  const points=config.points||settings.points,max=Number(config.maxScore)||10,duration=Number(config.duration)||0,
-        studentView='single',answerReveal=config.answerReveal||'submit',
+  const points=modalOpen?readExportPoints():(config.points||settings.points),
+        max=modalOpen?(Math.max(0.1,Number(el.maxScoreInput?.value)||10)):(Number(config.maxScore)||10),
+        duration=modalOpen?(Math.max(0,Math.min(600,Number(el.durationInput?.value)||0))):(Number(config.duration)||0),
+        studentView='single',
+        answerReveal=modalOpen?(['per-question','none'].includes(el.answerRevealMode?.value)?el.answerRevealMode.value:'submit'):(config.answerReveal||'submit'),
         allowRetake=modalOpen?!!$('allowRetakeInput')?.checked:!!config.allowRetake,
         retakeTargetEnabled=modalOpen?!!$('retakeTargetEnableInput')?.checked:!!config.retakeTargetEnabled,
         retakeTargetScore=modalOpen?(Number($('retakeTargetScoreInput')?.value)||8):(Number(config.retakeTargetScore)||8),
@@ -10714,8 +10717,9 @@ function events(){
       try{
         const token=await qcEnsureDriveToken(false);
         const folderId=await qcGetOrCreateDriveFolder(token);
-        const st=qcGetDriveState(),fileMap=st.files||{};
+        const st=qcGetDriveState(),fileMap=st.drafts||{};
         let fileId=fileMap[activeProj.id]||'';
+
         if(fileId){
           const chk=await fetch(GD_API+'/drive/v3/files/'+encodeURIComponent(fileId)+'?fields=id,trashed',{headers:{Authorization:'Bearer '+token}});
           if(!chk.ok)fileId='';else{const d=await chk.json();if(d.trashed)fileId='';}
@@ -10767,7 +10771,7 @@ function events(){
           q:activeProj.questions.map(normalize).filter(valid),
           savedAt:Date.now()
         };
-        const meta={name:'qc_'+String(activeProj.id).replace(/[^a-zA-Z0-9_-]/g,'_')+'.json',mimeType:'application/json'};
+        const meta={name:'qc_draft_'+String(activeProj.id).replace(/[^a-zA-Z0-9_-]/g,'_')+'.json',mimeType:'application/json'};
         if(!fileId)meta.parents=[folderId];
         const boundary='-------qcDriveBoundary'+Date.now();
         const body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(pkg)+'\r\n--'+boundary+'--';
@@ -10782,7 +10786,7 @@ function events(){
         if(upRes.ok){
           const savedFile=await upRes.json();
           fileMap[activeProj.id]=savedFile.id;
-          qcSetDriveState({linked:true,files:fileMap});
+          qcSetDriveState({linked:true,drafts:fileMap});
         }
       }catch(e){}
       finally{qcAutoDraftBusy=false;}
