@@ -668,26 +668,32 @@
     }
     .rich-sqrt {
       display: inline-flex !important;
-      align-items: baseline !important;
+      align-items: stretch !important;
       vertical-align: baseline !important;
-      font-family: "Cambria Math", "STIX Two Math", Georgia, serif !important;
-      margin: 0 1px !important;
+      margin: 0 2px !important;
+      position: relative !important;
     }
     .rich-sqrt-sign {
-      display: inline-block !important;
-      font-family: "Cambria Math", "STIX Two Math", Georgia, serif !important;
-      font-size: 1.14em !important;
-      font-weight: 400 !important;
-      line-height: 1 !important;
-      margin-right: -0.02em !important;
-      transform: translateY(0.15em) !important;
+      display: inline-flex !important;
+      align-items: stretch !important;
+      width: 0.62em !important;
+      flex: none !important;
+      color: transparent !important;
+      font-size: 0 !important;
+      background-color: currentColor !important;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 12 20' preserveAspectRatio='none'%3E%3Cpath d='M0.5 11.5 L3.2 11.5 L5.8 18.8 L11.5 1.2 L12 1.2' fill='none' stroke='%23000' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / 100% 100% !important;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 12 20' preserveAspectRatio='none'%3E%3Cpath d='M0.5 11.5 L3.2 11.5 L5.8 18.8 L11.5 1.2 L12 1.2' fill='none' stroke='%23000' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / 100% 100% !important;
+      transform: none !important;
+      margin: 0 !important;
     }
     .rich-sqrt-body {
       display: inline-block !important;
-      border-top: 1.4px solid currentColor !important;
-      padding: 0.04em 0.16em 0 0.1em !important;
-      line-height: 1.15 !important;
+      border-top: 1.55px solid currentColor !important;
+      padding: 0.06em 0.18em 0 0.08em !important;
+      margin-top: 0.04em !important;
+      line-height: 1.18 !important;
     }
+
 
     .qc-rich-input-overlay .rich-frac-num,
     .qc-rich-input-overlay .rich-frac-den,
@@ -812,11 +818,22 @@
       overlay.dataset.for = input.id || 'q';
       overlay._targetInput = input;
 
-      overlay.addEventListener('input', () => {
+      let overlayComposing = false;
+      overlay.addEventListener('compositionstart', () => {
+        overlayComposing = true;
+        overlay._pendingFrac = null;
+        popup.hidden = true;
+      });
+      overlay.addEventListener('compositionend', () => {
+        overlayComposing = false;
         syncOverlayToTextarea(overlay, input);
         handleOverlayTyping(overlay);
       });
-
+      overlay.addEventListener('input', (ev) => {
+        if (overlayComposing || ev.isComposing) return;
+        syncOverlayToTextarea(overlay, input);
+        handleOverlayTyping(overlay);
+      });
       overlay.addEventListener('keydown', e => {
         if (e.key === 'Backspace') {
           const sel = window.getSelection();
