@@ -711,7 +711,8 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
         .replace(/__QC_SHELL_TITLE__/g, esc(pkg.n || 'Bài thi Quiz Craft'))
         .replace(/<div class="questions">[\s\S]*?<\/div><div class="single-nav">/, '<div class="questions">' + itemsHtml + '</div><div class="single-nav">')
         .replace(/<div class="nav-list">[\s\S]*?<\/div><span class="muted" id="status">[\s\S]*?<\/span>/, '<div class="nav-list">' + navBtns + '</div><span class="muted" id="status">Đã làm 0/' + (pkg.q || []).length + ' câu</span>')
-        .replace(/<\/body>(?![\s\S]*<\/body>)/i, autoResumePatch + forceOverrideScript + '</body>');    }
+        .replace('<script>(function(){\n  if(encryptedRoster', autoResumePatch + '<script>(function(){\n  if(encryptedRoster')
+        .replace(/<\/body>(?![\s\S]*<\/body>)/i, (shellHtml.indexOf('if(encryptedRoster') >= 0 ? '' : autoResumePatch) + forceOverrideScript + '</body>');    }
 
     document.open();
     document.write(finalHtml);

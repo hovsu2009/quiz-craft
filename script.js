@@ -5957,11 +5957,12 @@ function persistExportModalDraft(){
   const useExcelEl=document.getElementById('useExcelRosterInput');
   const excelHost=document.getElementById('excelRosterClassChecklist');
   const selectedExcelClasses=excelHost?[...excelHost.querySelectorAll('input:checked')].map(i=>i.value):(settings.selectedExcelClasses||[]);
+  const effectiveUseExcel=!!useExcelEl?.checked&&selectedExcelClasses.length>0;
   settings={
     ...settings,
     exportTitle:title,
     classCode:classCode,
-    useExcelRoster:!!useExcelEl?.checked,
+    useExcelRoster:effectiveUseExcel,
     selectedExcelClasses:selectedExcelClasses,
     teacherDisplayName:teacherDisplayName,
     savedExamPassword:savedExamPassword,
@@ -6912,6 +6913,9 @@ async function openExportModal(){
   el.exportClassInput.value=settings.classCode||'';
   const useExcelChk=document.getElementById('useExcelRosterInput');
   if(useExcelChk){
+    const {rosters:availRosters}=qcGetLinkedExcelData();
+    const validSavedCls=(Array.isArray(settings.selectedExcelClasses)?settings.selectedExcelClasses:[]).filter(c=>Array.isArray(availRosters[c])&&availRosters[c].length>0);
+    if(settings.useExcelRoster&&!validSavedCls.length)settings.useExcelRoster=false;
     useExcelChk.checked=settings.useExcelRoster===true;
     const expandBox=document.getElementById('excelRosterExpandBox');
     if(expandBox)expandBox.hidden=!useExcelChk.checked;
@@ -7742,11 +7746,9 @@ async function exportStudentFile(items,title,config){
   const linkedExtras={...(embExcel.extras||{}),...(localExcel.extras||{})};
   const domPicked=document.getElementById('excelRosterClassChecklist')?[...document.querySelectorAll('#excelRosterClassChecklist input:checked')].map(i=>i.value):[];
   const availableExcelClasses=Object.keys(linkedRosters).filter(c=>Array.isArray(linkedRosters[c])&&linkedRosters[c].length>0);
-  const rawPicked=domPicked.length?domPicked:(Array.isArray(config.selectedExcelClasses)&&config.selectedExcelClasses.length?config.selectedExcelClasses:availableExcelClasses);
+  const hasChecklistDom=!!document.getElementById('excelRosterClassChecklist')&&document.querySelectorAll('#excelRosterClassChecklist input').length>0;
+  const rawPicked=hasChecklistDom?domPicked:(Array.isArray(config.selectedExcelClasses)?config.selectedExcelClasses:[]);
   const pickedClasses=useExcelWanted?rawPicked.filter(c=>Array.isArray(linkedRosters[c])&&linkedRosters[c].length>0):[];
-  if(useExcelWanted&&!pickedClasses.length){
-    throw new Error('Bạn đang bật "Chọn học sinh theo Excel" nhưng máy này chưa có danh sách lớp nào. Hãy bấm "☁️ Tải lớp từ Drive" hoặc nhập Excel ở Sổ điểm trước khi cập nhật!');
-  }
   const hasActiveRoster=pickedClasses.length>0;
   const encryptedRoster={};
   let rosterHasDob=false;
@@ -10733,11 +10735,14 @@ function events(){
             });
           }
         }
+        const pqAuto=pSet.perQuestionTimerEnabled&&pSet.perQuestionSeconds?pSet.perQuestionSeconds:{multiple:0,truefalse:0,short:0,essay:0};
+        const hasPqAuto=Object.values(pqAuto).some(v=>Number(v)>0);
+        const autoFl=(pSet.allowRetake?1:0)|(pSet.retakeTargetEnabled?2:0)|(hasPqAuto?4:0)|(pSet.trackQuestionSpeed?8:0)|(pSet.afkWarnEnabled?16:0)|(pSet.shuffle?32:0)|(pSet.antiCheat?64:0)|(pSet.antiCopy?128:0)|(pSet.antiScreenshot?256:0)|((pSet.antiScreenshot&&pSet.antiScreenshotWatermark)?512:0)|(pSet.requireStudentEmail?1024:0);
         const pkg={
           v:1,pk:activeProj.id,id:String(pSet.assignmentId||activeProj.id),n:activeProj.name||'Đề chưa đặt tên',
           c:autoRc.length>1?'':(autoRc[0]||String(pSet.classCode||'')),tn:String(pSet.teacherDisplayName||''),
           d:Number(pSet.duration)||0,m:Number(pSet.maxScore)||10,r:pSet.answerReveal||'submit',
-          rt:!!pSet.allowRetake,sh:!!pSet.shuffle,ac:!!pSet.antiCheat,cp:!!pSet.antiCopy,ss:!!pSet.antiScreenshot,em:!!pSet.requireStudentEmail,
+          fl:autoFl,rts:Number(pSet.retakeTargetScore)||8,pqt:hasPqAuto?pqAuto:null,afk:Number(pSet.afkWarnSeconds)||45,
           p:pSet.points||settings.points,tf:pSet.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},
           er:autoEr,rc:autoRc,rd:autoRd,
           tid:String(teacher.teacherId||TEACHER_CODE),
@@ -10848,11 +10853,8 @@ function events(){
   const qcUpsertToSb2=async(examId,projectKey,payloadObj)=>{
     const sb2=window.__QC_SB2||{},teacher=currentTeacherSession();
     const tid=String(teacher?.teacherId||TEACHER_CODE);
-    const rawSize=JSON.stringify(payloadObj).length;
     let gdFileId='';
-    if(rawSize>450000||qcGetDriveState().linked){
-      try{gdFileId=await qcUploadExamToDrive(String(projectKey||examId),payloadObj);}catch(e){gdFileId='';}
-    }
+    try{gdFileId=await qcUploadExamToDrive(String(projectKey||examId),payloadObj);}catch(e){gdFileId='';}
     const finalPayload=gdFileId?{gd:gdFileId,n:payloadObj.n||payloadObj.title||'Đề thi Google Drive',id:examId,pk:String(projectKey||''),tid:tid}:payloadObj;
     const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
     for(let retry=0;retry<5;retry++){
