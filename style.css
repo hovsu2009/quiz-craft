@@ -64,7 +64,30 @@ button,textarea,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:8px}
 ::selection{background:color-mix(in srgb,var(--primary) 25%,transparent)}
-.paste-help kbd{padding:2px 5px;border:1px solid var(--line);border-radius:5px;background:var(--surface);font:inherit;font-size:10px}.is-dragging{outline:3px dashed var(--primary)!important;outline-offset:3px;background:var(--soft)!important}
+.paste-help kbd{padding:2px 5px;border:1px solid var(--line);border-radius:5px;background:var(--surface);font:inherit;font-size:10px}
+.is-dragging{
+  position:relative!important;
+  outline:2.5px dashed var(--primary)!important;
+  outline-offset:3px!important;
+  background:color-mix(in srgb,var(--primary) 14%,var(--soft))!important;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 18%,transparent),0 12px 28px rgba(0,0,0,.22)!important;
+  transition:all .16s ease!important;
+}
+.option-row.is-dragging::after,.tf-row.is-dragging::after,.explanation-editor.is-dragging::after{
+  content:"📥 Thả ảnh vào đây";
+  position:absolute;top:6px;right:10px;z-index:10;
+  padding:3px 9px;border-radius:99px;
+  background:var(--primary);color:#07111c;
+  font-size:11px;font-weight:850;pointer-events:none;
+}
+.auto-json-panel.is-dragging::after{
+  content:"📄 Thả tệp JSON vào đây để nhập đề ngay";
+  position:absolute;top:12px;right:14px;z-index:10;
+  padding:5px 12px;border-radius:99px;
+  background:var(--primary);color:#07111c;
+  font-size:11.5px;font-weight:850;pointer-events:none;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
 
 .app-shell{min-height:100vh;display:flex;flex-direction:column}
 .topbar{min-height:74px;padding:14px clamp(18px,5vw,70px);display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--surface) 84%,transparent);backdrop-filter:blur(14px);position:sticky;top:0;z-index:5}
@@ -119,9 +142,10 @@ select{height:45px;margin-top:9px;padding:0 12px;appearance:none;background-imag
 .option-fields{display:grid;gap:9px;margin:10px 0 20px}
 .option-row{display:block;padding:10px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface) 70%,var(--soft));transition:transform .2s,border-color .2s,box-shadow .2s}
 .option-row:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:var(--small-shadow)}
-.option-core{display:grid;grid-template-columns:22px 30px minmax(0,1fr) 92px 58px 28px;align-items:start;gap:7px}
-.option-core:has(.option-upload-preview[hidden]){grid-template-columns:22px 30px minmax(0,1fr) 96px}
+.option-core{display:grid;grid-template-columns:22px 30px minmax(0,1fr) 96px;align-items:start;gap:7px}
 .option-core .qc-drag-handle,.option-core .option-letter{margin-top:6px}
+.option-core .option-upload-preview{grid-column:3 / 4;width:auto;max-width:210px;height:auto;max-height:120px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin-top:4px;justify-self:start}
+.option-core .remove-image{grid-column:4 / 5;justify-self:start;margin-top:4px}
 .option-letter{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:var(--soft);color:var(--primary);font-size:12px;font-weight:800}
 .option-row input,.option-row select{height:42px;margin:0;padding:0 11px;border-radius:11px;font-size:13px}
 .option-row textarea.option-copy{min-height:44px;height:44px;margin:0;padding:10px 11px;border-radius:11px;font-size:13px;line-height:1.45;resize:vertical}
@@ -1392,21 +1416,15 @@ html{scrollbar-gutter:stable}
     border-width:0!important;opacity:0!important;transform:scale(.86)!important;pointer-events:none!important;
   }
 
-  /* Ô chọn đề: thu ngắn 0.6s khi Hiện, giãn dài 1.5s khi Ẩn */
+  /* Ô chọn đề: thu ngắn 0.6s linear khi Hiện, giãn dài 1.5s linear khi Ẩn */
   .workspace-toolbar #projectSelect{
     flex:1 1 165px!important;width:165px!important;min-width:110px!important;max-width:720px!important;
     padding:0 26px 0 11px!important;
-    transition:width .6s cubic-bezier(.16,1,.3,1),flex-basis .6s cubic-bezier(.16,1,.3,1),padding .6s cubic-bezier(.16,1,.3,1),background .45s ease,border-color .45s ease,box-shadow .45s ease,color .2s ease!important;
+    transition:width .6s linear,flex-basis .6s linear,padding .6s linear,background-color .45s ease,border-color .45s ease,box-shadow .45s ease,color .2s ease!important;
   }
   .topbar.is-project-wide .workspace-toolbar #projectSelect{
     flex:1 1 640px!important;width:640px!important;padding:0 36px 0 24px!important;
-    transition-duration:1.5s,1.5s,1.5s,.8s,.8s,.8s,.2s!important;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23a9c3b7' d='M2.5 4.5 6 8l3.5-3.5z'/%3E%3C/svg%3E"),linear-gradient(125deg,rgba(26,37,32,.96) 0%,rgba(23,62,56,.94) 52%,rgba(22,52,70,.95) 100%)!important;
-    background-position:right 14px center,0 0!important;
-    background-size:12px 12px,100% 100%!important;
-    background-repeat:no-repeat!important;
-    border-color:rgba(103,221,255,.42)!important;
-    box-shadow:0 6px 20px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12)!important;
+    transition-duration:1.5s,1.5s,1.5s,.45s,.45s,.45s,.2s!important;
   }
 }
 body[data-graphics="low"] .topbar-primary,
@@ -1646,9 +1664,20 @@ body[data-graphics="low"] *{box-shadow:none!important}
 .workspace-toolbar .lang-header-select{flex:0 1 138px;min-width:105px;height:38px!important;min-height:38px!important;margin:0!important}
 .workspace-toolbar #authBtn{margin-left:0!important;flex:none;white-space:nowrap}
 .qc-piano-dock{position:relative;display:inline-flex;align-items:center;gap:6px;margin-left:auto!important;padding-left:10px;flex:none}
-.qc-piano-player-btn{position:relative!important;overflow:visible!important;flex:none;width:38px;height:38px;min-height:38px;padding:0!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;font-size:14px!important;background:rgba(56,189,248,.16)!important;border:1px solid rgba(103,221,255,.45)!important;color:#7dd3fc!important;box-shadow:0 4px 14px rgba(56,189,248,.22)!important;transition:transform .2s ease,box-shadow .2s ease,background .2s ease!important}
-.qc-piano-player-btn:hover{transform:scale(1.08)!important;background:rgba(56,189,248,.28)!important;color:#fff!important;box-shadow:0 0 18px rgba(103,221,255,.48)!important}
-.qc-piano-player-btn.is-playing{background:linear-gradient(135deg,#10b981,#0d9488)!important;color:#ecfdf5!important;border-color:#6ee7b7!important;box-shadow:0 0 16px rgba(16,185,129,.45)!important}
+#qcPianoPlayBtn.qc-piano-player-btn{position:relative!important;overflow:visible!important;flex:none;width:40px;height:40px;min-height:40px;padding:0!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;font-size:14px!important;background:rgba(15,23,42,.92)!important;border:2px solid rgba(148,163,184,.24)!important;color:#7dd3fc!important;box-shadow:0 4px 14px rgba(0,0,0,.32)!important;transition:transform .2s ease,box-shadow .2s ease,background .2s ease!important}
+#qcPianoPlayBtn.qc-piano-player-btn:hover{transform:scale(1.08)!important;color:#fff!important;box-shadow:0 0 18px rgba(103,221,255,.48)!important}
+#qcPianoPlayBtn.qc-piano-player-btn.is-playing{background:radial-gradient(circle,#134e4a 0%,#0f172a 85%)!important;color:#ecfdf5!important;border-color:transparent!important;box-shadow:0 0 18px rgba(52,211,153,.45)!important}
+#qcPianoPlayBtn.qc-piano-player-btn::after{
+  content:"";position:absolute;inset:-3px;border-radius:50%;pointer-events:none;z-index:3;
+  padding:3px;
+  background:conic-gradient(from 0deg,#fde047 0%, #34d399 calc(var(--music-progress,0%) * 0.5), #38bdf8 var(--music-progress,0%), rgba(148,163,184,.22) var(--music-progress,0%), rgba(148,163,184,.22) 100%);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  filter:drop-shadow(0 0 5px rgba(56,189,248,.65));
+  opacity:0;transition:opacity .25s ease;
+}
+#qcPianoPlayBtn.qc-piano-player-btn.is-playing::after,
+#qcPianoPlayBtn.qc-piano-player-btn[data-has-progress="1"]::after{opacity:1}
 .qc-piano-note-display{display:none!important}
 
 /* Hiệu ứng khi phát nhạc: toàn bộ thanh công cụ lắc lư chill + quét màu + nền mượt không khựng */
@@ -1701,6 +1730,8 @@ body.qc-music-vibing .qc-ambient-saturn svg{
 .workspace-toolbar .save-status.qc-toolbar-glow,
 .workspace-toolbar .header-button.qc-toolbar-glow,
 .workspace-toolbar select.header-button.qc-toolbar-glow,
+.workspace-toolbar #projectSelect.qc-toolbar-glow,
+.workspace-toolbar #exportBtn.qc-toolbar-glow,
 .workspace-toolbar button.qc-toolbar-glow,
 .workspace-toolbar .auth-header-button.qc-toolbar-glow,
 .workspace-toolbar .qc-topbar-collapse-btn.qc-toolbar-glow,
@@ -1724,11 +1755,11 @@ body.qc-music-vibing .qc-headphone-badge{
   animation:qcHeadphoneBob .85s ease-in-out infinite alternate;
 }
 @keyframes qcHeaderChillGlow{0%{border-bottom-color:rgba(52,211,153,.28)}100%{border-bottom-color:rgba(125,211,252,.52)}}
-@keyframes qcBrandChill{0%{transform:translateY(0) rotate(-6deg)}100%{transform:translateY(-3.5px) rotate(5deg)}}
+@keyframes qcBrandChill{0%{transform:translateY(0) rotate(-3deg)}100%{transform:translateY(-2px) rotate(2deg)}}
 @property --qc-vibe-amp{syntax:'<number>';inherits:true;initial-value:0}
 body{--qc-vibe-amp:0;transition:background-color 2.2s ease,color 1.4s ease,border-color 1.4s ease,--qc-vibe-amp 1.6s cubic-bezier(.22,1,.36,1)}
 body.qc-music-vibing{--qc-vibe-amp:1}
-@keyframes qcToolbarChill{0%{transform:translateY(0) rotate(calc(-1.1deg * var(--qc-vibe-amp,0)))}50%{transform:translateY(calc(-2.5px * var(--qc-vibe-amp,0))) rotate(0deg)}100%{transform:translateY(0) rotate(calc(1.1deg * var(--qc-vibe-amp,0)))}}
+@keyframes qcToolbarChill{0%{transform:translateY(0) rotate(calc(-0.35deg * var(--qc-vibe-amp,0)))}50%{transform:translateY(calc(-1px * var(--qc-vibe-amp,0))) rotate(0deg)}100%{transform:translateY(0) rotate(calc(0.35deg * var(--qc-vibe-amp,0)))}}
 @keyframes qcBgChillBreathe{0%{transform:scale(1);filter:brightness(1)}100%{transform:scale(1.018);filter:brightness(1.1)}}
 @keyframes qcSkyChillDance{0%{transform:translateY(0) rotate(-6deg)}100%{transform:translateY(-9px) rotate(6deg)}}
 @keyframes qcHeadphoneBob{0%{transform:translateX(-50%) translateY(0) rotate(-5deg)}100%{transform:translateX(-50%) translateY(-3px) rotate(5deg)}}
@@ -2113,7 +2144,7 @@ body {
   background: linear-gradient(
     115deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0.13) 50%,
     transparent 100%
   );
   transform: skewX(-24deg);

@@ -3398,7 +3398,7 @@ function renderOptions(values=[],medias=[],exps=[]){
     core.append(drag,badge,input,picker,image,remove);row.append(core,note);el.optionFields.append(row);
     input.addEventListener('input',()=>{autoGrow(input,44);syncNoteVisibility();syncCorrect();scheduleDraftSave();});
     file.addEventListener('change',async()=>{const selected=file.files?.[0];if(!selected)return;try{file.dataset.mediaUrl=await fileData(selected);preview(image,file.dataset.mediaUrl,remove);syncCorrect();scheduleDraftSave();}catch(e){toast(t('media.fileFailed'));}});
-    remove.addEventListener('click',()=>{file.value='';file.dataset.mediaUrl='';preview(image,'',remove);syncCorrect();scheduleDraftSave();});
+    remove.addEventListener('click',()=>{file.value='';file.dataset.mediaUrl='';image.style.display='';remove.style.display='';preview(image,'',remove);syncCorrect();scheduleDraftSave();});
   });
   syncCorrect();
 }
@@ -5193,7 +5193,7 @@ function tone(good){
   };
 
   const clearToolbarWave=()=>{
-    clearInterval(toolbarWaveTimer);toolbarWaveTimer=0;
+    clearTimeout(toolbarWaveTimer);toolbarWaveTimer=0;
     while(toolbarWaveStepTimers.length)clearTimeout(toolbarWaveStepTimers.pop());
     document.querySelectorAll('.qc-toolbar-glow').forEach(el=>{
       el.classList.remove('qc-toolbar-glow');
@@ -5231,61 +5231,84 @@ function tone(good){
     if(!isAutoPlayingPiano)return;
     const items=getToolbarLightItems();
     if(!items.length)return;
-    let mode=Math.floor(Math.random()*8);
-    if(mode===lastLightMode)mode=(mode+1)%8;
+    let mode=Math.floor(Math.random()*11);
+    if(mode===lastLightMode)mode=(mode+1)%11;
     lastLightMode=mode;
 
     const basePal=GLOW_PALETTES[Math.floor(Math.random()*GLOW_PALETTES.length)];
     const mid=Math.floor(items.length/2);
 
     if(mode===0){
-      // 0: Lan từ trái sang phải (1 -> 2 -> 3... dẫn đầu sáng rực, đuôi nhạt dần)
       items.forEach((el,i)=>{
-        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,basePal,860,true),i*165));
+        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,basePal,1150,true),i*260));
       });
     }else if(mode===1){
-      // 1: Lan từ phải vào trái
       [...items].reverse().forEach((el,i)=>{
-        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,basePal,860,true),i*165));
+        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,basePal,1150,true),i*260));
       });
     }else if(mode===2){
-      // 2: Tỏa từ giữa ra 2 bên
       items.forEach((el,i)=>{
         const dist=Math.abs(i-mid);
         const pal=GLOW_PALETTES[dist%GLOW_PALETTES.length];
-        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,pal,900,true),dist*195));
+        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,pal,1200,true),dist*300));
       });
     }else if(mode===3){
-      // 3: Hội tụ từ 2 đầu vào giữa
       const maxDist=Math.max(mid,items.length-1-mid);
       items.forEach((el,i)=>{
         const step=maxDist-Math.abs(i-mid);
         const pal=GLOW_PALETTES[step%GLOW_PALETTES.length];
-        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,pal,900,true),step*195));
+        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,pal,1200,true),step*300));
       });
     }else if(mode===4){
-      // 4: Sóng cầu vồng lướt êm ái
       items.forEach((el,i)=>{
         const pal=GLOW_PALETTES[i%GLOW_PALETTES.length];
-        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,pal,980,true),i*160));
+        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,pal,1250,true),i*260));
       });
     }else if(mode===5){
-      // 5: 2 tia sao băng phóng chậm ngược chiều nhau từ 2 đầu
       const palA=GLOW_PALETTES[0],palB=GLOW_PALETTES[3];
       items.forEach((el,i)=>{
-        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,palA,780,true),i*160));
-        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(items[items.length-1-i],palB,780,true),i*160+70));
+        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,palA,1100,true),i*260));
+        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(items[items.length-1-i],palB,1100,true),i*260+110));
       });
     }else if(mode===6){
-      // 6: Tự đổi màu 1 nút ngẫu nhiên rồi nhạt dần tự tắt
       const solo=items[Math.floor(Math.random()*items.length)];
-      lightUpItem(solo,basePal,1650,true);
+      lightUpItem(solo,basePal,1950,true);
+    }else if(mode===8){
+      // 8: Từ giữa tỏa ra 2 đầu -> dội ngược từ 2 đầu chạy về giữa
+      const maxDist=Math.max(mid,items.length-1-mid);
+      const outTime=maxDist*260+320;
+      items.forEach((el,i)=>{
+        const dist=Math.abs(i-mid);
+        const pal1=GLOW_PALETTES[dist%GLOW_PALETTES.length];
+        const pal2=GLOW_PALETTES[(dist+2)%GLOW_PALETTES.length];
+        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,pal1,950,true),dist*260));
+        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,pal2,1050,true),outTime+(maxDist-dist)*260));
+      });
+    }else if(mode===9){
+      // 9: Từ 2 đầu hội tụ vào giữa -> bùng tỏa ngược ra 2 đầu
+      const maxDist=Math.max(mid,items.length-1-mid);
+      const inTime=maxDist*260+320;
+      items.forEach((el,i)=>{
+        const dist=Math.abs(i-mid);
+        const stepIn=maxDist-dist;
+        const pal1=GLOW_PALETTES[stepIn%GLOW_PALETTES.length];
+        const pal2=GLOW_PALETTES[(dist+3)%GLOW_PALETTES.length];
+        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,pal1,950,true),stepIn*260));
+        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,pal2,1050,true),inTime+dist*260));
+      });
+    }else if(mode===10){
+      // 10: Ping-Pong lướt từ trái sang phải rồi bật ngược về trái
+      const backTime=items.length*220+260;
+      items.forEach((el,i)=>{
+        const pal2=GLOW_PALETTES[(i+2)%GLOW_PALETTES.length];
+        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,basePal,900,true),i*220));
+        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,pal2,980,true),backTime+(items.length-1-i)*220));
+      });
     }else{
-      // 7: Đổi màu ngẫu nhiên đa sắc lấp lánh dịu mắt
       const shuffled=[...items].sort(()=>Math.random()-0.5).slice(0,Math.max(5,Math.ceil(items.length*0.75)));
       shuffled.forEach((el,i)=>{
         const pal=GLOW_PALETTES[Math.floor(Math.random()*GLOW_PALETTES.length)];
-        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,pal,920,true),i*210));
+        toolbarWaveStepTimers.push(setTimeout(()=>lightUpItem(el,pal,1200,true),i*310));
       });
     }
   };
@@ -5335,8 +5358,20 @@ function tone(good){
     noteSpawnTimer=setInterval(()=>{if(isAutoPlayingPiano)spawnOneFloatingNote();},340);
     setTimeout(()=>{if(isAutoPlayingPiano)spawnPerchedSkyNote();},1800);
     perchNoteTimer=setInterval(()=>{if(isAutoPlayingPiano)spawnPerchedSkyNote();},5200);
-    setTimeout(()=>{if(isAutoPlayingPiano)runToolbarLightShow();},900);
-    toolbarWaveTimer=setInterval(()=>{if(isAutoPlayingPiano)runToolbarLightShow();},10000);
+    const scheduleNextToolbarWave=()=>{
+      if(!isAutoPlayingPiano)return;
+      const delay=10000+Math.floor(Math.random()*10001);
+      toolbarWaveTimer=setTimeout(()=>{
+        if(!isAutoPlayingPiano)return;
+        runToolbarLightShow();
+        scheduleNextToolbarWave();
+      },delay);
+    };
+    toolbarWaveTimer=setTimeout(()=>{
+      if(!isAutoPlayingPiano)return;
+      runToolbarLightShow();
+      scheduleNextToolbarWave();
+    },900);
   };
 
   // Lưu vĩnh viễn danh sách nhạc (MP3/WAV/OGG/MIDI) vào IndexedDB để F5 không bị mất
@@ -5412,6 +5447,9 @@ function tone(good){
       const seekInp=document.getElementById('qcPpSeek');
       const timeCur=document.getElementById('qcPpTimeCur');
       const timeEnd=document.getElementById('qcPpTimeEnd');
+      const pctStr=dur?Math.min(100,Math.max(0,(cur/dur)*100)).toFixed(1)+'%':'0%';
+      const playBtnEl=document.getElementById('qcPianoPlayBtn');
+      if(playBtnEl){playBtnEl.style.setProperty('--music-progress',pctStr);playBtnEl.dataset.hasProgress=cur>0?'1':'0';}
       if(seekInp&&dur){seekInp.max=String(Math.floor(dur*10));seekInp.value=String(Math.floor(cur*10));}
       if(timeCur)timeCur.textContent=formatMmSs(cur*1000);
       if(timeEnd&&dur)timeEnd.textContent=Math.round((cur/dur)*100)+'% · '+formatMmSs(dur*1000);
@@ -5511,8 +5549,12 @@ function tone(good){
     if(lastLitKeyEl){lastLitKeyEl.classList.remove('qc-piano-lit');lastLitKeyEl=null;}
     const btn=document.getElementById('qcPianoPlayBtn');
     const currentSong=PIANO_SONGS[activeSongIdx];
-    const hasProgress=currentSong?.kind==='audio'?(bgAudioEl&&bgAudioEl.currentTime>0&&!bgAudioEl.ended):(currentSong&&songNoteIdx<currentSong.seq.length);
-    if(btn){btn.textContent='▶';btn.classList.remove('is-playing');btn.title=hasProgress?'Tiếp tục bản nhạc':'Chọn bản nhạc Piano 🎹';}
+    const hasProgress=currentSong?.kind==='audio'?(bgAudioEl&&bgAudioEl.currentTime>0&&!bgAudioEl.ended):(currentSong&&songNoteIdx>0&&songNoteIdx<currentSong.seq.length);
+    if(btn){
+      btn.textContent='▶';btn.classList.remove('is-playing');btn.title=hasProgress?'Tiếp tục bản nhạc':'Chọn bản nhạc Piano 🎹';
+      btn.dataset.hasProgress=hasProgress?'1':'0';
+      if(!hasProgress)btn.style.setProperty('--music-progress','0%');
+    }
     const display=document.getElementById('qcPianoNoteDisplay');
     if(display)display.hidden=true;
     updatePianoLoopButton();
@@ -5738,6 +5780,12 @@ function tone(good){
       const holdMs=Math.max(70,stepMs*(event.rest?0.05:0.9));
       updatePianoNoteDisplay(event,song);
       if(!event.rest)renderPianoNote(event.frequency,event.duration,holdMs,null,event.chord,event.velocity);
+    }
+    const playBtnMidi=document.getElementById('qcPianoPlayBtn');
+    if(playBtnMidi&&song.seq.length){
+      const midiPct=Math.min(100,Math.round((songNoteIdx/song.seq.length)*100))+'%';
+      playBtnMidi.style.setProperty('--music-progress',midiPct);
+      playBtnMidi.dataset.hasProgress=songNoteIdx>0?'1':'0';
     }
     const seekInp=document.getElementById('qcPpSeek');if(seekInp)seekInp.value=String(songNoteIdx);
     autoPianoTimer=setTimeout(stepAutoPiano,stepMs);
@@ -11420,12 +11468,29 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
     await savePrefs();await save();if(key==='title')renderProjects();toast(t('hero.saved'));
   }));
   function resolveEditorImageTarget(node){
-    if(!node)return null;
-    const expEditor=node.closest?.('.explanation-editor');if(expEditor)return expEditor;
-    const tfRow=node.closest?.('.tf-row');if(tfRow)return tfRow;
-    const optionRow=node.closest?.('.option-row');if(optionRow)return optionRow;
-    if(node===el.questionText||node===el.questionMediaFile||node.closest?.('.question-media-dropzone')||node===el.questionMediaPreview||node===el.questionMediaListPreview||node.closest?.('#questionMediaListPreview'))return el.questionText;
+    if(!node||!node.closest)return null;
+    const jsonZone=node.closest('#autoJsonPanel,.json-file-label,#jsonImportText');
+    if(jsonZone)return el.autoJsonPanel||jsonZone;
+    const expEditor=node.closest('.explanation-editor');if(expEditor)return expEditor;
+    const tfRow=node.closest('.tf-row');if(tfRow)return tfRow;
+    const optionRow=node.closest('.option-row');if(optionRow)return optionRow;
+    if(node.closest('#manualQuestionEditor,#questionForm,.editor-panel'))return el.questionText;
     return null;
+  }
+  async function handleDroppedJsonFile(file){
+    if(!file)return;
+    if(file.size>150*1024*1024)return toast('Tệp JSON quá lớn (giới hạn 150 MB).');
+    if(el.autoJsonPanel&&el.autoJsonPanel.hidden)setCreationMode('auto');
+    el.jsonImportStatus.hidden=false;el.jsonImportStatus.classList.remove('error');
+    el.jsonImportStatus.innerHTML='<span class="qc-loading-status"><span class="qc-spinner" aria-hidden="true"></span><span>Đang đọc và phân tích tệp JSON vừa thả...</span></span>';
+    await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,20)));
+    try{
+      el.jsonImportText.value=await file.text();
+      parseJsonImport();
+      toast('📄 Đã nạp tệp JSON: '+file.name);
+    }catch(err){
+      toast('Không đọc được tệp JSON này.');
+    }
   }
   async function attachEditorFiles(files,target){
     const expEditor=target?.closest?.('.explanation-editor');
@@ -11448,7 +11513,21 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
     const row=target?.closest?.('.option-row');
     if(row){
       const imageFiles=Array.from(files||[]).filter(f=>mediaType(f)==='image');if(!imageFiles.length)return;
-      try{const file=imageFiles[0],url=await fileData(file),input=row.querySelector('.option-media-file'),img=row.querySelector('.option-upload-preview'),remove=row.querySelector('.remove-image');if(!input)return;input.value='';input.dataset.mediaUrl=url;preview(img,url,remove);syncCorrect();scheduleDraftSave();toast('Đã thêm ảnh vào đáp án '+(row.querySelector('.option-letter')?.textContent||'')+'.');}catch(error){toast(t('media.fileFailed'));}return;
+      try{
+        const file=imageFiles[0],url=await fileData(file);
+        const input=row.querySelector('.option-media-file'),img=row.querySelector('.option-upload-preview'),remove=row.querySelector('.remove-image');
+        if(!input||!img)return;
+        input.value='';
+        input.dataset.mediaUrl=url;
+        img.src=url;
+        img.hidden=false;
+        img.style.display='block';
+        if(remove){remove.hidden=false;remove.style.display='inline-grid';}
+        syncCorrect();
+        scheduleDraftSave();
+        toast('Đã thêm ảnh vào đáp án '+(row.querySelector('.option-letter')?.textContent||'')+'.');
+      }catch(error){toast(t('media.fileFailed'));}
+      return;
     }
     const list=questionMediaList();let added=0;
     for(const file of Array.from(files||[])){
@@ -11476,14 +11555,46 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
     if(!files.length)return;
     e.preventDefault();await attachEditorFiles(files,target);
   },true);
+  let activeDragTarget=null;
+  const clearAllDragHighlights=()=>{
+    document.querySelectorAll('.is-dragging').forEach(n=>n.classList.remove('is-dragging'));
+    activeDragTarget=null;
+  };
   document.addEventListener('dragover',e=>{
-    if(!el.editorView||el.editorView.hidden)return;const target=resolveEditorImageTarget(e.target);
-    if(target){e.preventDefault();target.classList.add('is-dragging');}
+    if(!el.editorView||el.editorView.hidden)return;
+    const hasFiles=Array.from(e.dataTransfer?.types||[]).includes('Files');
+    if(!hasFiles)return;
+    const target=resolveEditorImageTarget(e.target);
+    if(target){
+      e.preventDefault();
+      e.dataTransfer.dropEffect='copy';
+      if(activeDragTarget&&activeDragTarget!==target)activeDragTarget.classList.remove('is-dragging');
+      activeDragTarget=target;
+      target.classList.add('is-dragging');
+    }else if(activeDragTarget){
+      clearAllDragHighlights();
+    }
   });
-  document.addEventListener('dragleave',e=>{const target=resolveEditorImageTarget(e.target);if(target)target.classList.remove('is-dragging');});
+  document.addEventListener('dragleave',e=>{
+    if(!e.relatedTarget||!document.contains(e.relatedTarget))clearAllDragHighlights();
+  });
+  document.addEventListener('dragend',clearAllDragHighlights);
   document.addEventListener('drop',e=>{
-    if(!el.editorView||el.editorView.hidden)return;const target=resolveEditorImageTarget(e.target);
-    if(target){target.classList.remove('is-dragging');const files=Array.from(e.dataTransfer?.files||[]).filter(f=>mediaType(f)!=='none');if(files.length){e.preventDefault();attachEditorFiles(files,target);}}
+    if(!el.editorView||el.editorView.hidden)return;
+    const target=resolveEditorImageTarget(e.target)||activeDragTarget;
+    clearAllDragHighlights();
+    const allFiles=Array.from(e.dataTransfer?.files||[]);
+    const jsonFile=allFiles.find(f=>/\.json$/i.test(f.name)||f.type==='application/json');
+    if(target&&jsonFile){
+      e.preventDefault();
+      handleDroppedJsonFile(jsonFile);
+      return;
+    }
+    const mediaFiles=allFiles.filter(f=>mediaType(f)!=='none');
+    if(target&&mediaFiles.length){
+      e.preventDefault();
+      attachEditorFiles(mediaFiles,target);
+    }
   });
 }
 

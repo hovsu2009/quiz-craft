@@ -1408,6 +1408,34 @@ $('toggleAdvFilterBtn')?.addEventListener('click', () => {
   $('toggleAdvFilterBtn').textContent = box.hidden ? '⚙️ Lọc & Hiển thị ▾' : '⚙️ Lọc & Hiển thị ▴';
 });
 $('excelRosterInput')?.addEventListener('change', e => { handleExcelUpload(e.target.files?.[0]); e.target.value = ''; });
+(function setupExcelDragDrop() {
+  const dropZone = document.querySelector('#dashboardArea .panel');
+  if (!dropZone) return;
+  let dragDepth = 0;
+  dropZone.addEventListener('dragenter', e => {
+    if (!Array.from(e.dataTransfer?.types || []).includes('Files')) return;
+    e.preventDefault();
+    dragDepth++;
+    dropZone.style.outline = '2.5px dashed var(--primary)';
+    dropZone.style.outlineOffset = '4px';
+    dropZone.style.background = 'color-mix(in srgb, var(--primary) 10%, var(--surface))';
+  });
+  dropZone.addEventListener('dragover', e => {
+    if (!Array.from(e.dataTransfer?.types || []).includes('Files')) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  });
+  dropZone.addEventListener('dragleave', () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) { dropZone.style.outline = ''; dropZone.style.outlineOffset = ''; dropZone.style.background = ''; }
+  });
+  dropZone.addEventListener('drop', e => {
+    dragDepth = 0;
+    dropZone.style.outline = ''; dropZone.style.outlineOffset = ''; dropZone.style.background = '';
+    const file = Array.from(e.dataTransfer?.files || []).find(f => /\.(xlsx|xls|csv)$/i.test(f.name));
+    if (file) { e.preventDefault(); handleExcelUpload(file); }
+  });
+})();
 $('manageRosterBtn')?.addEventListener('click', openRosterManagerModal);
 function openExportClassPickerModal() {
   const { students } = buildMatrixData(true);
