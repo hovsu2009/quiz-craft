@@ -10596,6 +10596,7 @@ function qcRenderExportExcelChecklist(){
   box.hidden=!useChk.checked;
   if(!useChk.checked){
     el.exportClassInput.readOnly=false;
+    el.exportClassInput.placeholder='Điền lớp để thống kê riêng cho lớp này';
     if(dupEl)dupEl.hidden=true;
     return;
   }
@@ -10829,7 +10830,8 @@ function qcUpdateExportExcelSummary(){
     el.exportClassInput.readOnly=true;
     if(statusEl)statusEl.textContent=`✅ Đã chọn 1 lớp: "${picked[0]}" (${totalStu} HS — tự điền lớp khi học sinh vào).`;
   }else{
-    el.exportClassInput.value=picked.join(', ');
+    el.exportClassInput.value='';
+    el.exportClassInput.placeholder=`Đã chọn ${picked.length} lớp Excel: ${picked.join(', ')}`;
     el.exportClassInput.readOnly=true;
     if(statusEl)statusEl.textContent=`✅ Đã chọn ${picked.length} lớp (${picked.join(', ')}) · Tổng ${totalStu} HS (học sinh sẽ chọn lớp từ menu).`;
   }
