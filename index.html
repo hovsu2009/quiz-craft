@@ -10797,6 +10797,20 @@ function qcUpdateExportExcelSummary(){
   const {rosters,extras}=qcGetLinkedExcelData();
   const picked=[...host.querySelectorAll('input:checked')].map(i=>i.value);
   settings.selectedExcelClasses=picked;
+  if(picked.length){
+    const embRosters={},embExtras={};
+    picked.forEach(cls=>{
+      if(Array.isArray(rosters[cls])&&rosters[cls].length){
+        embRosters[cls]=rosters[cls].slice();
+        rosters[cls].forEach(rawN=>{
+          const k=String(rawN||'').normalize('NFC').trim().toLocaleLowerCase()+'|'+(cls||'CHƯA RÕ LỚP');
+          const ex=qcFindLinkedExcelExtra(extras,rawN,cls);
+          if(ex&&Object.keys(ex).length)embExtras[k]=ex;
+        });
+      }
+    });
+    if(Object.keys(embRosters).length)settings.embeddedExcel={rosters:embRosters,extras:embExtras};
+  }
 
   if(!picked.length){
     el.exportClassInput.readOnly=false;
@@ -11684,7 +11698,10 @@ async function exportStudentFile(items,title,config){
         studentView='single',answerReveal=config.answerReveal||'submit',allowRetake=!!config.allowRetake,shuffleEnabled=!!config.shuffle,assignedClassCode=String(config.classCode||'').normalize('NFC').trim(),teacherDisplayName=String(config.teacherDisplayName||'').normalize('NFC').trim(),examPassword=String(config.examPassword||''),examPasswordHash=examPassword?{sha256:(await qcPasswordHash(examPassword)).replace(/^sha256:/,''),fallback:qcPasswordFallbackHash(examPassword)}:null,antiCheatEnabled=!!config.antiCheat,antiCopyEnabled=!!config.antiCopy,antiScreenshotEnabled=!!config.antiScreenshot,requireStudentEmail=!!config.requireStudentEmail,theme='dark';
   const useExcelEl=document.getElementById('useExcelRosterInput');
   const useExcelWanted=useExcelEl?!!useExcelEl.checked:!!config.useExcelRoster;
-  const {rosters:linkedRosters,extras:linkedExtras}=qcGetLinkedExcelData();
+  const localExcel=qcGetLinkedExcelData();
+  const embExcel=(config.embeddedExcel&&config.embeddedExcel.rosters)?config.embeddedExcel:(settings.embeddedExcel||{rosters:{},extras:{}});
+  const linkedRosters={...(embExcel.rosters||{}),...(localExcel.rosters||{})};
+  const linkedExtras={...(embExcel.extras||{}),...(localExcel.extras||{})};
   const domPicked=document.getElementById('excelRosterClassChecklist')?[...document.querySelectorAll('#excelRosterClassChecklist input:checked')].map(i=>i.value):[];
   const availableExcelClasses=Object.keys(linkedRosters).filter(c=>Array.isArray(linkedRosters[c])&&linkedRosters[c].length>0);
   const rawPicked=domPicked.length?domPicked:(Array.isArray(config.selectedExcelClasses)&&config.selectedExcelClasses.length?config.selectedExcelClasses:availableExcelClasses);
@@ -14588,12 +14605,45 @@ function events(){
           if(!chk.ok)fileId='';else{const d=await chk.json();if(d.trashed)fileId='';}
         }
         const pSet=activeProj.settings||{};
+        let autoEr=null,autoRc=[],autoRd=false;
+        if(pSet.useExcelRoster&&pSet.embeddedExcel&&pSet.embeddedExcel.rosters){
+          const rMap=pSet.embeddedExcel.rosters,eMap=pSet.embeddedExcel.extras||{};
+          const clss=Object.keys(rMap).filter(c=>Array.isArray(rMap[c])&&rMap[c].length>0);
+          if(clss.length){
+            autoEr={};autoRc=clss.length>1?clss:[];
+            clss.forEach(cls=>{
+              const cNorm=cls.normalize('NFC').trim().toLocaleLowerCase();
+              const cH=qcPasswordFallbackHash('QC-CLS|'+cNorm);
+              const byN=new Map();
+              rMap[cls].forEach((rn,idx)=>{
+                const cn=String(rn||'').normalize('NFC').trim().replace(/\s+/g,' '),nk=cn.toLocaleLowerCase();
+                if(!nk)return;
+                const dob=qcGetLinkedExcelDob(qcFindLinkedExcelExtra(eMap,cn,cls));
+                if(dob)autoRd=true;
+                if(!byN.has(nk))byN.set(nk,[]);
+                byN.get(nk).push({stt:idx+1,name:cn,dob});
+              });
+              const bucket={};
+              for(const [nk,arr] of byN.entries()){
+                bucket[qcPasswordFallbackHash('QC-NAME|'+cNorm+'|'+nk)]=arr.map((it,i)=>{
+                  const ltr=arr.length>1?String.fromCharCode(65+i):'';
+                  const val=ltr?`${it.name} ${ltr}`:it.name;
+                  const dobH=it.dob?qcPasswordFallbackHash('QC-DOB|'+cNorm+'|'+nk+'|'+it.dob):'';
+                  const lbl=arr.length>1?`${it.stt}. ${it.name}${it.dob?' ('+it.dob+')':''} ${ltr}`:it.name;
+                  return {label:lbl,val,dobHash:dobH};
+                });
+              }
+              autoEr[cH]=bucket;
+            });
+          }
+        }
         const pkg={
           v:1,pk:activeProj.id,id:String(pSet.assignmentId||activeProj.id),n:activeProj.name||'Đề chưa đặt tên',
-          c:String(pSet.classCode||''),tn:String(pSet.teacherDisplayName||''),
+          c:autoRc.length>1?'':(autoRc[0]||String(pSet.classCode||'')),tn:String(pSet.teacherDisplayName||''),
           d:Number(pSet.duration)||0,m:Number(pSet.maxScore)||10,r:pSet.answerReveal||'submit',
           rt:!!pSet.allowRetake,sh:!!pSet.shuffle,ac:!!pSet.antiCheat,cp:!!pSet.antiCopy,ss:!!pSet.antiScreenshot,em:!!pSet.requireStudentEmail,
           p:pSet.points||settings.points,tf:pSet.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},
+          er:autoEr,rc:autoRc,rd:autoRd,
           tid:String(teacher.teacherId||TEACHER_CODE),
           q:activeProj.questions.map(normalize).filter(valid),
           savedAt:Date.now()

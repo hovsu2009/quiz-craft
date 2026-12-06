@@ -109,7 +109,11 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
       const shortId = hash.slice(3).trim();
       if (!shortId) throw new Error('Mã bài thi không hợp lệ.');
 
-      const cachedExam = await idbGet('exam_' + shortId);
+      let cachedExam = await idbGet('exam_' + shortId);
+      if (cachedExam && (!Array.isArray(cachedExam.q) && !Array.isArray(cachedExam.exams))) {
+        cachedExam = null;
+        await idbSet('exam_' + shortId, null);
+      }
       let loadedFromNet = false;
 
       if (navigator.onLine) {
@@ -410,8 +414,9 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
                 if (typeof studentNameInput !== 'undefined' && studentNameInput) studentNameInput.value = savedId.name;
                 if (typeof studentClassInput !== 'undefined' && studentClassInput) studentClassInput.value = savedId.klass;
                 setTimeout(function(){
-                  if (typeof startStudent === 'function' && !studentStarted) startStudent();
-                }, 80);
+                  var fAuto = document.getElementById('identityForm');
+                  if (fAuto && !studentStarted) fAuto.requestSubmit();
+                }, 150);
               }
             }
           } catch (e) {}
