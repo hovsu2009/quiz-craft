@@ -670,26 +670,27 @@
       display: inline-flex !important;
       align-items: stretch !important;
       vertical-align: baseline !important;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif !important;
       margin: 0 1px !important;
     }
     .rich-sqrt-sign {
       display: inline-flex !important;
       align-items: flex-end !important;
-      font-size: 1.22em !important;
-      font-weight: 500 !important;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif !important;
+      font-size: 1.15em !important;
+      font-weight: 400 !important;
       line-height: 1 !important;
-      margin-right: -0.08em !important;
+      margin-right: -0.04em !important;
       padding-bottom: 0.02em !important;
-      transform: scaleY(1.06) !important;
-      transform-origin: bottom !important;
     }
     .rich-sqrt-body {
       display: inline-block !important;
-      border-top: 1.65px solid currentColor !important;
-      padding: 0.08em 0.22em 0 0.14em !important;
-      margin-top: 0.14em !important;
-      line-height: 1.2 !important;
+      border-top: 1.45px solid currentColor !important;
+      padding: 0.04em 0.18em 0 0.12em !important;
+      margin-top: 0.16em !important;
+      line-height: 1.15 !important;
     }
+
     .qc-rich-input-overlay .rich-frac-num,
     .qc-rich-input-overlay .rich-frac-den,
     .qc-rich-input-overlay .rich-sqrt-body {
@@ -819,6 +820,33 @@
       });
 
       overlay.addEventListener('keydown', e => {
+        if (e.key === 'Backspace') {
+          const sel = window.getSelection();
+          if (sel && sel.isCollapsed) {
+            const node = sel.anchorNode;
+            const prev = node && node.nodeType === 3 && sel.anchorOffset === 0
+              ? node.previousSibling
+              : (node && node.nodeType === 1 && sel.anchorOffset > 0 ? node.childNodes[sel.anchorOffset - 1] : null);
+            const targetWidget = (prev && prev.nodeType === 1 && (prev.classList.contains('rich-sqrt') || prev.classList.contains('rich-frac')))
+              ? prev
+              : (node && node.parentElement && node.parentElement.closest('.rich-sqrt, .rich-frac'));
+            if (targetWidget && (!targetWidget.textContent.trim() || prev === targetWidget)) {
+              e.preventDefault();
+              const plain = targetWidget.classList.contains('rich-sqrt')
+                ? (targetWidget.querySelector('.rich-sqrt-body')?.textContent || '')
+                : ((targetWidget.querySelector('.rich-frac-num')?.textContent || '') + '/' + (targetWidget.querySelector('.rich-frac-den')?.textContent || ''));
+              const txtNode = document.createTextNode(plain.replace(/^\/|\/$/g, ''));
+              targetWidget.replaceWith(txtNode);
+              const r = document.createRange();
+              r.setStart(txtNode, txtNode.length);
+              r.collapse(true);
+              sel.removeAllRanges();
+              sel.addRange(r);
+              syncOverlayToTextarea(overlay, input);
+              return;
+            }
+          }
+        }
         if ((e.key === 'Tab' || e.keyCode === 9) && overlay._pendingFrac) {
           e.preventDefault();
           e.stopPropagation();
