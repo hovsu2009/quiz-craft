@@ -670,21 +670,29 @@
       outline: none;
       box-shadow: inset 0 0 0 1.5px var(--primary, #38bdf8);
     }
+    /* Dấu căn có chiều cao ổn định, không co giãn theo baseline của từng dòng. */
     .rich-sqrt {
       display: inline-flex !important;
       align-items: stretch !important;
-      vertical-align: 0.08em !important;
+      vertical-align: baseline !important;
+      line-height: 1.18 !important;
       margin: 0 2px !important;
       position: relative !important;
+      transform: translateY(-0.04em) !important;
+      white-space: nowrap !important;
     }
     .rich-sqrt-sign {
       display: inline-flex !important;
       align-items: stretch !important;
+      align-self: stretch !important;
       width: 0.62em !important;
-      flex: none !important;
+      min-width: 0.62em !important;
+      flex: 0 0 0.62em !important;
+      height: auto !important;
+      min-height: 1.18em !important;
       color: inherit !important;
       font-size: 1em !important;
-      line-height: 0 !important;
+      line-height: 1.18 !important;
       overflow: hidden !important;
       user-select: none !important;
       background-color: currentColor !important;
@@ -695,6 +703,7 @@
     }
     .rich-sqrt-body {
       display: inline-block !important;
+      align-self: stretch !important;
       border-top: 1.55px solid currentColor !important;
       padding: 0.02em 0.18em 0 0.08em !important;
       margin-top: 0 !important;
@@ -931,14 +940,39 @@
       bottom: 'auto',
       right: 'auto'
     });
-    overlay.innerHTML = window.renderRichText(input.value) + '\u00A0';
+    const rawValue = String(input.value || '');
+    const requestedCaret = Math.max(0, Math.min(rawValue.length, input.selectionStart ?? rawValue.length));
+    const caretMarker = '\uE000';
+    const markedValue = rawValue.slice(0, requestedCaret) + caretMarker + rawValue.slice(requestedCaret);
+
+    overlay.innerHTML = window.renderRichText(markedValue) + '\u00A0';
     makeFractionsEditable(overlay);
     livePreview.hidden = true;
     overlay.focus();
 
+    // Đặt con trỏ đúng vị trí cũ thay vì luôn nhảy về cuối ô.
+    const walker = document.createTreeWalker(overlay, NodeFilter.SHOW_TEXT);
+    let markerNode = null;
+    let markerOffset = -1;
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const at = node.textContent.indexOf(caretMarker);
+      if (at !== -1) {
+        markerNode = node;
+        markerOffset = at;
+        node.deleteData(at, caretMarker.length);
+        break;
+      }
+    }
+
     const range = document.createRange();
-    range.selectNodeContents(overlay);
-    range.collapse(false);
+    if (markerNode) {
+      range.setStart(markerNode, markerOffset);
+    } else {
+      range.selectNodeContents(overlay);
+      range.collapse(false);
+    }
+    range.collapse(true);
     const sel = window.getSelection();
     sel.removeAllRanges();
     sel.addRange(range);
@@ -952,7 +986,7 @@
       return;
     }
     const textBefore = sel.anchorNode.textContent.slice(0, sel.anchorOffset);
-    const fracMatch = textBefore.match(/((?:\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹⁰¹ⁿ]+)\s*\/\s*(?:\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹⁰¹ⁿ]+))$/);
+    const fracMatch = textBefore.match(/((?:\([^()\n]+\)|[A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)\s*\/\s*(?:\([^()\n]+\)|[A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+))$/);
     const sqrtMatch = textBefore.match(/(\d*\s*(?:√|căn|can|sqrt)\s*(?:\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹⁰¹ⁿ₀₁₂₃₄₅₆₇₈₉]+))$/i);
     const tokenMatch = textBefore.match(/([^\s\n]+)$/);
     const rawExpr = fracMatch ? fracMatch[1] : (sqrtMatch ? sqrtMatch[1].trimStart() : (tokenMatch ? tokenMatch[1] : ''));
