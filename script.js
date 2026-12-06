@@ -7137,8 +7137,7 @@ async function updateExamAccessOnly(){
   const register=()=>appsScriptJsonp(teacherApiParams({action:'registerExam',examId:examId,
     projectKey:savedProjectKey||activeProjectId,examTitle:el.exportTitleInput.value.trim()||meta.title||projectName,
     classCode:classCode,questionCount:questions.length,maxScore:settings.maxScore||10,
-    teacherName:String(el.teacherDisplayNameInput.value||'').trim()||teacher.name||'',teacherEmail:teacher.email||'',emailRequired:!!el.requireStudentEmailInput.checked,
-    antiCopy:!!el.antiCopyInput.checked,antiScreenshot:!!el.antiScreenshotInput.checked,
+    teacherName:String(el.teacherDisplayNameInput.value||'').trim()||teacher.name||'',teacherEmail:teacher.email||'',
     accessMode:mode,lockMode:lockMode,lockAt:lockedUntil,lockAtMs:lockedUntil?Date.parse(lockedUntil):0,lockedUntil:'',clearLock:true,updateOnly:true}));
   try{
     el.updateExamAccessBtn.disabled=true;
@@ -7736,8 +7735,27 @@ function qcVerifyIntegrity(){
 }
 async function exportStudentFile(items,title,config){
   qcVerifyIntegrity();
+  const modalOpen=!!(el.exportModal&&!el.exportModal.hidden);
   const points=config.points||settings.points,max=Number(config.maxScore)||10,duration=Number(config.duration)||0,
-        studentView='single',answerReveal=config.answerReveal||'submit',allowRetake=!!config.allowRetake,shuffleEnabled=!!config.shuffle,assignedClassCode=String(config.classCode||'').normalize('NFC').trim(),teacherDisplayName=String(config.teacherDisplayName||'').normalize('NFC').trim(),examPassword=String(config.examPassword||''),examPasswordHash=examPassword?{sha256:(await qcPasswordHash(examPassword)).replace(/^sha256:/,''),fallback:qcPasswordFallbackHash(examPassword)}:null,antiCheatEnabled=!!config.antiCheat,antiCopyEnabled=!!config.antiCopy,antiScreenshotEnabled=!!config.antiScreenshot,requireStudentEmail=!!config.requireStudentEmail,theme='dark';
+        studentView='single',answerReveal=config.answerReveal||'submit',
+        allowRetake=modalOpen?!!$('allowRetakeInput')?.checked:!!config.allowRetake,
+        retakeTargetEnabled=modalOpen?!!$('retakeTargetEnableInput')?.checked:!!config.retakeTargetEnabled,
+        retakeTargetScore=modalOpen?(Number($('retakeTargetScoreInput')?.value)||8):(Number(config.retakeTargetScore)||8),
+        perQTimerOn=modalOpen?!!$('perQuestionTimerEnableInput')?.checked:!!config.perQuestionTimerEnabled,
+        trackSpeedOn=modalOpen?!!$('trackQuestionSpeedInput')?.checked:!!config.trackQuestionSpeed,
+        afkWarnOn=modalOpen?!!$('afkWarnEnableInput')?.checked:!!config.afkWarnEnabled,
+        afkWarnSec=modalOpen?(Number($('afkWarnSecondsInput')?.value)||45):(Number(config.afkWarnSeconds)||45),
+        shuffleEnabled=modalOpen?!!$('shuffleExamInput')?.checked:!!config.shuffle,
+        assignedClassCode=String(config.classCode||'').normalize('NFC').trim(),
+        teacherDisplayName=String(config.teacherDisplayName||'').normalize('NFC').trim(),
+        examPassword=String(config.examPassword||''),
+        examPasswordHash=examPassword?{sha256:(await qcPasswordHash(examPassword)).replace(/^sha256:/,''),fallback:qcPasswordFallbackHash(examPassword)}:null,
+        antiCheatEnabled=modalOpen?!!el.antiCheatInput?.checked:!!config.antiCheat,
+        antiCopyEnabled=modalOpen?!!el.antiCopyInput?.checked:!!config.antiCopy,
+        antiScreenshotEnabled=modalOpen?!!el.antiScreenshotInput?.checked:!!config.antiScreenshot,
+        antiScreenshotWm=modalOpen?!!(el.antiScreenshotInput?.checked&&$('antiScreenshotWatermarkInput')?.checked):!!(config.antiScreenshot&&config.antiScreenshotWatermark),
+        requireStudentEmail=modalOpen?!!el.requireStudentEmailInput?.checked:!!config.requireStudentEmail,
+        theme='dark';
   const useExcelEl=document.getElementById('useExcelRosterInput');
   const useExcelWanted=useExcelEl?!!useExcelEl.checked:!!config.useExcelRoster;
   const localExcel=qcGetLinkedExcelData();
@@ -7781,7 +7799,7 @@ async function exportStudentFile(items,title,config){
     }
     encryptedRoster[clsHash]=stuBucket;
   }
-  const perQConfig=config.perQuestionTimerEnabled&&config.perQuestionSeconds?config.perQuestionSeconds:{multiple:0,truefalse:0,short:0,essay:0};
+  const perQConfig=perQTimerOn?(modalOpen?qcReadPerQSecs():(config.perQuestionSeconds||{multiple:0,truefalse:0,short:0,essay:0})):{multiple:0,truefalse:0,short:0,essay:0};
   const hasAnyPerQ=Object.values(perQConfig).some(v=>Number(v)>0);
   const effectiveClassCode=pickedClasses.length===1?pickedClasses[0]:(pickedClasses.length>1?'':assignedClassCode);
   const safeTitle=escapeHtml(String(title||'Bài tập').normalize('NFC'));
@@ -8266,7 +8284,7 @@ body.dark .timer{background:var(--qc-soft)!important;color:var(--qc-primary)!imp
 }
 `;
 
-  const featureFlags=(allowRetake?1:0)|(config.retakeTargetEnabled?2:0)|(hasAnyPerQ?4:0)|(config.trackQuestionSpeed?8:0)|(config.afkWarnEnabled?16:0)|(shuffleEnabled?32:0)|(antiCheatEnabled?64:0)|(antiCopyEnabled?128:0)|(antiScreenshotEnabled?256:0)|((antiScreenshotEnabled&&config.antiScreenshotWatermark)?512:0)|(requireStudentEmail?1024:0);
+  const featureFlags=(allowRetake?1:0)|(retakeTargetEnabled?2:0)|(hasAnyPerQ?4:0)|(trackSpeedOn?8:0)|(afkWarnOn?16:0)|(shuffleEnabled?32:0)|(antiCheatEnabled?64:0)|(antiCopyEnabled?128:0)|(antiScreenshotEnabled?256:0)|(antiScreenshotWm?512:0)|(requireStudentEmail?1024:0);
   const js=
     "var assignmentId="+safeJson(assignmentId)+",teacherId="+safeJson(TEACHER_CODE)+",appsScriptUrl="+safeJson(appsScriptUrl)+",assignedClassCode="+safeJson(effectiveClassCode)+",rosterClasses="+safeJson(pickedClasses.length>1?pickedClasses:[])+",encryptedRoster="+safeJson(hasActiveRoster?encryptedRoster:null)+",rosterHasDob="+safeJson(hasActiveRoster&&rosterHasDob)+",requiredExamPasswordHash="+safeJson(examPasswordHash)+",questions=[],fl="+featureFlags+",settings={points:"+safeJson(points)+",tfBreakdown:"+safeJson(config.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1})+",maxScore:"+max+",duration:"+duration+",view:"+safeJson(studentView)+",reveal:"+safeJson(answerReveal)+",allowRetake:!!(fl&1),retakeTargetEnabled:!!(fl&2),retakeTargetScore:"+(Number(config.retakeTargetScore)||8)+",perQuestionTimer:(fl&4)?"+safeJson(hasAnyPerQ?perQConfig:null)+":null,trackQuestionSpeed:!!(fl&8),afkWarnEnabled:!!(fl&16),afkWarnSeconds:"+(Number(config.afkWarnSeconds)||45)+",shuffle:!!(fl&32),antiCheat:!!(fl&64),antiCopy:!!(fl&128),antiScreenshot:!!(fl&256),antiScreenshotWatermark:!!(fl&512),requireStudentEmail:!!(fl&1024),requireEmail:!!(fl&1024),lockMode:"+safeJson(config.lockMode||'UNLOCKED')+",lockAt:"+safeJson(config.lockMode==='LOCKED'?(config.lockAt||''):'')+",accessMode:"+safeJson(config.accessMode||'PUBLIC')+"};if(settings.antiCopy){document.addEventListener('contextmenu',function(e){if(!e.target.closest('input,textarea'))e.preventDefault();});document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&['c','C','x','X','a','A','u','U','s','S'].indexOf(e.key)>=0&&!e.target.closest('input,textarea'))e.preventDefault();});}"+
   "document.querySelectorAll('[data-enc]').forEach(function(f){try{var d=JSON.parse(decodeURIComponent(escape(atob(f.getAttribute('data-enc')))));f.removeAttribute('data-enc');f.dataset.answer=typeof d.a==='object'?JSON.stringify(d.a):String(d.a);if(d.t!==undefined)f.dataset.answerText=String(d.t);f.dataset.exp=JSON.stringify(d.e||[]);}catch(e){}});"+
@@ -9734,7 +9752,7 @@ function qcStudentShowNotice(reason){
   '<div class="qc-student-exit-overlay" id="qcStudentExitConfirm" hidden><section class="qc-student-exit-card" role="dialog" aria-modal="true" aria-labelledby="qcStudentExitTitle"><p class="qc-student-exit-kicker">Quiz Craft · Bài thi</p><h2 id="qcStudentExitTitle">Thoát?</h2><p>Việc này sẽ ảnh hưởng đến bài thi của bạn. Bạn có chắc chắn muốn rời khỏi bài thi không?</p><div class="qc-student-exit-actions"><button id="qcStudentExitCancel" type="button">Hủy bỏ</button><button class="primary" id="qcStudentExitContinue" type="button" disabled>Tiếp tục (5)</button></div></section></div>'+
   '<script>'+ "\nfunction qcShowDialog(type,message,defaultValue){\n  return new Promise(function(resolve){\n    var old=document.getElementById('qcNativeDialog');if(old)old.remove();\n    var overlay=document.createElement('div');overlay.id='qcNativeDialog';\n    overlay.style.cssText='position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:18px;background:rgba(8,15,25,.62);backdrop-filter:blur(5px);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif';\n    var card=document.createElement('section');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.style.cssText='width:min(100%,430px);padding:24px;border:1px solid var(--line,#2c3549);border-radius:20px;background:var(--surface,#151a27);color:var(--ink,#f2f5fa);box-shadow:0 24px 70px rgba(0,0,0,.35)';\n    var heading=document.createElement('h2');heading.textContent=type==='confirm'?'Xác nhận':type==='prompt'?'Nhập thông tin':'Thông báo';heading.style.cssText='margin:0 0 10px;font:600 24px Georgia,serif';\n    var body=document.createElement('p');body.textContent=String(message==null?'':message);body.style.cssText='margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;color:inherit;line-height:1.6';\n    card.append(heading,body);\n    var field=null;if(type==='prompt'){field=document.createElement('input');field.type='text';field.value=defaultValue==null?'':String(defaultValue);field.style.cssText='display:block;width:100%;height:44px;margin:0 0 18px;padding:0 12px;border:1px solid var(--line,#475569);border-radius:11px;background:var(--paper,#0b0d14);color:inherit;font:inherit';card.append(field);}\n    var actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap';\n    function button(label,primary,value){var b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:42px;padding:0 18px;border:1px solid '+(primary?'transparent':'var(--line,#475569)')+';border-radius:11px;background:'+(primary?'var(--primary,#7dd3fc)':'transparent')+';color:'+(primary?'var(--surface,#07111c)':'inherit')+';font:700 13px inherit;cursor:pointer';b.addEventListener('click',function(){overlay.remove();resolve(value);});actions.append(b);return b;}\n    if(type==='confirm'){button('Hủy',false,false);button('Xác nhận',true,true);}\n    else if(type==='prompt'){button('Hủy',false,null);var ok=button('OK',true,field.value);ok.addEventListener('click',function(){});ok.onclick=function(){var value=field.value;overlay.remove();resolve(value);};}\n    else button('Đã hiểu',true,true);\n    card.append(actions);overlay.append(card);overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();resolve(type==='confirm'?false:null);}});\n    document.addEventListener('keydown',function onKey(e){if(!document.getElementById('qcNativeDialog')){document.removeEventListener('keydown',onKey);return;}if(e.key==='Escape'){overlay.remove();resolve(type==='confirm'?false:null);document.removeEventListener('keydown',onKey);}else if(e.key==='Enter'&&type!=='alert'){var primary=actions.lastElementChild;if(primary)primary.click();}});\n    document.body.append(overlay);if(field){field.focus();field.select();}else actions.lastElementChild.focus();\n  });\n}\nwindow.alert=function(message){qcShowDialog('alert',message);};\nwindow.confirm=function(message){return qcShowDialog('confirm',message);};\nwindow.prompt=function(message,value){return qcShowDialog('prompt',message,value);};\n" +'<\/script><script>window.QUIZ_CRAFT_CONFIG=Object.assign({},window.QUIZ_CRAFT_CONFIG||{},{googleClientId:'+JSON.stringify(GOOGLE_CLIENT_ID)+'});<\/script><script src="https://accounts.google.com/gsi/client" async defer><\/script><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"><\/script><script>'+(document.getElementById('qcSupabaseBridge')?.textContent||'')+'\n'+js+'\n'+studentExtras+'\n'+studentNavigationGuard+'<\/script>'+studentLangScript+'<script>var b=document.getElementById("qcIosBanner"),c=document.getElementById("qcIosStartCover");if(b)b.remove();if(c)c.remove();<\/script></body></html>';
 
-  const iosPayload={id:String(registered?.examId||assignmentId||''),tid:String(teacherSession.teacherId||''),pk:stableProjectKey,n:String(title||'Bài tập'),c:effectiveClassCode,tn:teacherDisplayName,pw:examPasswordHash,d:duration,m:max,r:answerReveal,fl:featureFlags,rts:Number(config.retakeTargetScore)||8,pqt:hasAnyPerQ?perQConfig:null,afk:Number(config.afkWarnSeconds)||45,p:points,tf:config.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},er:hasActiveRoster?encryptedRoster:null,rc:pickedClasses.length>1?pickedClasses:[],rd:hasActiveRoster&&rosterHasDob,q:normalizedItems};
+  const iosPayload={id:String(registered?.examId||assignmentId||''),tid:String(teacherSession.teacherId||''),pk:stableProjectKey,n:String(title||'Bài tập'),c:effectiveClassCode,tn:teacherDisplayName,pw:examPasswordHash,d:duration,m:max,r:answerReveal,fl:featureFlags,rts:retakeTargetScore,pqt:hasAnyPerQ?perQConfig:null,afk:afkWarnSec,p:points,tf:config.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},er:hasActiveRoster?encryptedRoster:null,rc:pickedClasses.length>1?pickedClasses:[],rd:hasActiveRoster&&rosterHasDob,q:normalizedItems};
   const iosLinks=await buildCloudIosLinks([{id:assignmentId,pk:stableProjectKey,title:String(title||'Bài tập'),count:normalizedItems.length,payload:iosPayload}]);
   const html=rawHtml.replace('<!--QC_IOS_BANNER-->',renderIosBannerHtml(iosLinks));
   if(config.returnHtml)return {html:html,iosLinks:iosLinks,payload:iosPayload,assignmentId:assignmentId,projectKey:stableProjectKey,assignmentOwnerId:String(teacherSession.teacherId||'')};
@@ -11198,8 +11216,16 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
     };
     const buildActiveDrivePkg=async(activeProj)=>{
       const pickedExcel=await pickClassesForDriveSave(activeProj.excelData||qcGetLinkedExcelData());
+      const pSet=activeProj.settings||{};
+      const pqS=pSet.perQuestionTimerEnabled&&pSet.perQuestionSeconds?pSet.perQuestionSeconds:{multiple:0,truefalse:0,short:0,essay:0};
+      const hasPqS=Object.values(pqS).some(v=>Number(v)>0);
+      const flS=(pSet.allowRetake?1:0)|(pSet.retakeTargetEnabled?2:0)|(hasPqS?4:0)|(pSet.trackQuestionSpeed?8:0)|(pSet.afkWarnEnabled?16:0)|(pSet.shuffle?32:0)|(pSet.antiCheat?64:0)|(pSet.antiCopy?128:0)|(pSet.antiScreenshot?256:0)|((pSet.antiScreenshot&&pSet.antiScreenshotWatermark)?512:0)|(pSet.requireStudentEmail?1024:0);
       return {
-        v:1,pk:activeProj.id,id:activeProj.id,n:activeProj.name||'Đề chưa đặt tên',
+        v:1,pk:activeProj.id,id:String(pSet.assignmentId||activeProj.id),n:activeProj.name||'Đề chưa đặt tên',
+        c:String(pSet.classCode||''),tn:String(pSet.teacherDisplayName||''),
+        d:Number(pSet.duration)||0,m:Number(pSet.maxScore)||10,r:pSet.answerReveal||'submit',
+        fl:flS,rts:Number(pSet.retakeTargetScore)||8,pqt:hasPqS?pqS:null,afk:Number(pSet.afkWarnSeconds)||45,
+        p:pSet.points||settings.points,tf:pSet.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},
         tid:String(teacher?.teacherId||TEACHER_CODE),
         q:activeProj.questions.map(normalize).filter(valid),
         excelData:pickedExcel,
@@ -11250,7 +11276,8 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
         picked.forEach(idx=>{
           const ex=cloudExams[idx];if(!ex)return;
           const exP=projects.find(p=>String(p.id)===ex.pk||String(p.settings?.assignmentId||'')===String(ex.id||''));
-          const sSet={duration:Number(ex.d)||0,maxScore:Number(ex.m)||10,answerReveal:ex.r||'submit',allowRetake:!!ex.rt,shuffle:!!ex.sh,antiCheat:!!ex.ac,antiCopy:!!ex.cp,antiScreenshot:!!ex.ss,requireStudentEmail:!!ex.em,classCode:ex.c||'',teacherDisplayName:ex.tn||'',points:ex.p||settings.points,tfBreakdown:ex.tf||{1:0.1,2:0.25,3:0.5,4:1},assignmentId:ex.id||'',assignmentOwnerId:String(teacher.teacherId),projectKey:ex.pk};
+          const fl=Number(ex.fl),hasFl=Number.isFinite(fl)&&ex.fl!==undefined;
+          const sSet={duration:Number(ex.d)||0,maxScore:Number(ex.m)||10,answerReveal:ex.r||'submit',allowRetake:hasFl?!!(fl&1):!!ex.rt,retakeTargetEnabled:hasFl?!!(fl&2):false,retakeTargetScore:Number(ex.rts)||8,perQuestionTimerEnabled:hasFl?!!(fl&4):false,perQuestionSeconds:ex.pqt||{multiple:0,truefalse:0,short:0,essay:0},trackQuestionSpeed:hasFl?!!(fl&8):false,afkWarnEnabled:hasFl?!!(fl&16):false,afkWarnSeconds:Number(ex.afk)||45,shuffle:hasFl?!!(fl&32):!!ex.sh,antiCheat:hasFl?!!(fl&64):!!ex.ac,antiCopy:hasFl?!!(fl&128):!!ex.cp,antiScreenshot:hasFl?!!(fl&256):!!ex.ss,antiScreenshotWatermark:hasFl?!!(fl&512):false,requireStudentEmail:hasFl?!!(fl&1024):!!ex.em,classCode:ex.c||'',teacherDisplayName:ex.tn||'',points:ex.p||settings.points,tfBreakdown:ex.tf||{1:0.1,2:0.25,3:0.5,4:1},assignmentId:ex.id||'',assignmentOwnerId:String(teacher.teacherId),projectKey:ex.pk};
           if(ex.excelData&&ex.excelData.rosters){try{const tid=String(teacher.teacherId||'default');const cur=qcGetLinkedExcelData();localStorage.setItem('qc-teacher-class-rosters-v1:'+tid,JSON.stringify({...ex.excelData.rosters,...cur.rosters}));localStorage.setItem('qc-teacher-student-extras-v1:'+tid,JSON.stringify({data:{...ex.excelData.extras,...cur.extras}}));}catch(e){}}
           if(exP){exP.name=ex.n||exP.name;exP.meta={...(exP.meta||{}),title:ex.n||exP.name};exP.questions=ex.q;exP.excelData=ex.excelData||exP.excelData;exP.settings={...(exP.settings||{}),...sSet};if(!first)first=exP;updated++;}
           else{const cr={id:ex.pk,name:ex.n||'Đề đồng bộ',meta:{title:ex.n||'Đề đồng bộ',description:''},questions:ex.q,excelData:ex.excelData||null,settings:sSet};projects.push(cr);if(!first)first=cr;added++;}
