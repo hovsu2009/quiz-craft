@@ -2532,26 +2532,25 @@ function initStatsGoogleLogin() {
         if (!credential) return toast('Google không trả về mã xác thực.');
         try {
           $('teacherBadge').textContent = 'Đang xác thực Google...';
-          const appsUrl = 'https://google.com';
-          const data = await new Promise((resolve, reject) => {
-            const cb = 'qcStatsGoogleCb_' + Date.now();
-            const sc = document.createElement('script');
-            const timer = setTimeout(() => { delete window[cb]; sc.remove(); reject(new Error('Máy chủ không phản hồi.')); }, 15000);
-            window[cb] = (res) => { clearTimeout(timer); delete window[cb]; sc.remove(); resolve(res); };
-            const u = new URL(appsUrl);
-            u.searchParams.set('action', 'googleLogin');
-            u.searchParams.set('idToken', credential);
-            u.searchParams.set('role', 'GIAOVIEN');
-            u.searchParams.set('callback', cb);
-            sc.onerror = () => { clearTimeout(timer); delete window[cb]; sc.remove(); reject(new Error('Lỗi kết nối Google Login.')); };
-            sc.src = u.toString();
-            document.head.append(sc);
-          });
-          if (!data || !data.ok || !data.session) throw new Error(data?.error || 'Đăng nhập Google thất bại.');
+          const parts = credential.split('.');
+          const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+          const jsonStr = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+          const payload = JSON.parse(jsonStr);
+          const email = String(payload?.email || '').trim().toLowerCase();
+          const name = String(payload?.name || email.split('@')[0]).trim();
+
+          const data = await sbRpc('qc_google_login', { p_email: email, p_name: name, p_role: 'GIAOVIEN' });
+          if (!data || !data.ok || !data.user) throw new Error(data?.error || 'Đăng nhập Google thất bại.');
+
+          const u = data.user;
           session = {
-            ...data.session,
+            uuid: u.uuid,
+            email: u.gmail,
+            name: u.ten_hien_thi || name,
+            role: u.vai_tro || 'GIAOVIEN',
+            teacherId: u.id_gv || '',
             isGoogle: true,
-            sessionToken: data.sessionToken || ('SB-SESS-' + data.session.uuid)
+            sessionToken: 'SB-SESS-' + u.uuid
           };
           localStorage.setItem(SKEY, JSON.stringify(session));
           await init();

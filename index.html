@@ -572,6 +572,40 @@
       return { ok: true, sessionToken: 'SB-SESS-' + uuid, session };
     }
 
+    if (action === 'googleLogin') {
+      const idToken = String(params.idToken || '').trim();
+      const parts = idToken.split('.');
+      if (parts.length < 2) throw new Error('Token Google không hợp lệ.');
+      let payload;
+      try {
+        const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        const jsonStr = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+        payload = JSON.parse(jsonStr);
+      } catch (e) {
+        throw new Error('Không giải mã được thông tin từ Google.');
+      }
+      const email = String(payload?.email || '').trim().toLowerCase();
+      const name = String(payload?.name || email.split('@')[0]).trim();
+      const role = params.role === 'HOCSINH' ? 'HOCSINH' : 'GIAOVIEN';
+      if (!email) throw new Error('Tài khoản Google không cung cấp Email.');
+
+      const res = await sbFetch('rpc/qc_google_login', {
+        method: 'POST',
+        body: JSON.stringify({ p_email: email, p_name: name, p_role: role })
+      });
+      if (!res || !res.ok) throw new Error(res?.error || 'Đăng nhập Google thất bại.');
+      const u = res.user;
+      const session = {
+        uuid: u.uuid,
+        email: u.gmail,
+        name: u.ten_hien_thi || name,
+        role: u.vai_tro || role,
+        teacherId: u.id_gv || '',
+        guestId: params.guestId || ''
+      };
+      return { ok: true, sessionToken: 'SB-SESS-' + u.uuid, session };
+    }
+
     if (action === 'login') {
       const email = String(params.email || '').trim().toLowerCase();
       const pass = String(params.password || '');
