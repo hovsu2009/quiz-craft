@@ -206,6 +206,7 @@ table.excel-table tbody tr:hover td{background:color-mix(in srgb,var(--primary) 
 
           <!-- Cụm 2: Dọn dẹp & Làm mới -->
           <div style="display:inline-flex;gap:6px;align-items:center;padding:4px;border-radius:13px;background:var(--paper);border:1px solid var(--line)">
+            <button class="btn btn-compact btn-danger" id="bannedStudentsBtn" type="button" style="border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.15);color:#fca5a5;font-weight:800">🚫 Cấm thi (<span id="bannedCountPill">0</span>)</button>
             <button class="btn btn-compact btn-danger" id="deleteClassesBtn" type="button" style="border-color:transparent;background:transparent;color:var(--danger)">🗑️ Xóa lớp</button>
             <button class="btn btn-compact btn-danger" id="deleteExamsBtn" type="button" style="border-color:transparent;background:transparent;color:var(--danger)">🗑️ Xóa đề</button>
             <button class="btn btn-compact" id="reloadDataBtn" type="button" title="Tải lại dữ liệu" style="padding:0 10px">↻</button>
@@ -1769,6 +1770,100 @@ $('excelRosterInput')?.addEventListener('change', e => { handleExcelUpload(e.tar
     if (file) { e.preventDefault(); handleExcelUpload(file); }
   });
 })();
+const SB2_BAN_URL = 'https://bxdeafjozovyzotckqnj.' + 'supabase.co';
+const SB2_BAN_KEY = 'sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu';
+let activeBannedList = [];
+
+async function fetchBannedStudents(silent = true) {
+  if (!session?.teacherId) return [];
+  try {
+    const res = await fetch(SB2_BAN_URL + '/rest/v1/rpc/qc_list_teacher_stored_exams', {
+      method: 'POST',
+      headers: { 'apikey': SB2_BAN_KEY, 'Authorization': 'Bearer ' + SB2_BAN_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_teacher_id: String(session.teacherId) })
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    const items = Array.isArray(data?.items) ? data.items : [];
+    activeBannedList = items.filter(it => it.payload && it.payload.banned === true).map(it => ({
+      short_id: it.short_id,
+      exam_id: it.exam_id,
+      ...it.payload
+    }));
+    const pill = $('bannedCountPill');
+    if (pill) pill.textContent = String(activeBannedList.length);
+    return activeBannedList;
+  } catch (e) { return []; }
+}
+
+async function openBannedStudentsModal() {
+  await fetchBannedStudents(false);
+  document.getElementById('qcBannedModal')?.remove();
+  const ov = document.createElement('div'); ov.id = 'qcBannedModal'; ov.className = 'modal'; ov.style.zIndex = '275';
+
+  const renderModal = () => {
+    const listHtml = activeBannedList.length
+      ? activeBannedList.map((b, idx) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border:1px solid rgba(239,68,68,.5);border-radius:12px;background:var(--paper)">
+          <div style="min-width:0">
+            <strong style="display:block;font-size:13.5px;color:#fca5a5">🚫 ${b.stu || 'Học sinh'} · Lớp ${b.c || '—'}</strong>
+            <small style="display:block;color:var(--muted);font-size:11.5px">Đề: ${b.n || 'Đề thi'} · Mã mở khóa: <b style="color:#7dd3fc">${b.code || '—'}</b></small>
+          </div>
+          <button type="button" class="btn btn-primary btn-compact" data-unban-idx="${idx}" style="background:#22c55e;border-color:#22c55e;color:#052e16;white-space:nowrap">🔓 Mở khóa thi tiếp</button>
+        </div>`).join('')
+      : '<p style="font-size:13px;color:var(--muted);text-align:center;padding:18px 0">Hiện không có học sinh nào bị cấm thi.</p>';
+
+    ov.innerHTML = `<div class="modal-card" style="max-width:540px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0;color:#fca5a5">🚫 Học sinh bị cấm thi (Vi phạm lần 4)</h3>
+        <button class="btn" id="closeBanModal" style="min-height:32px;padding:0 10px">×</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:0">Bấm <b>Mở khóa thi tiếp</b> để tự động mở khóa trên máy học sinh, hoặc đọc <b>Mã mở khóa 6 số</b> cho học sinh tự nhập.</p>
+      <div style="display:grid;gap:8px;max-height:320px;overflow-y:auto;margin-bottom:12px">${listHtml}</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn" id="refreshBanListBtn" type="button">↻ Làm mới</button>
+        <button class="btn btn-primary" id="doneBanModalBtn" type="button">Đóng</button>
+      </div>
+    </div>`;
+
+    ov.querySelector('#closeBanModal').onclick = () => ov.remove();
+    ov.querySelector('#doneBanModalBtn').onclick = () => ov.remove();
+    ov.querySelector('#refreshBanListBtn').onclick = async () => { await fetchBannedStudents(false); renderModal(); };
+    ov.querySelectorAll('[data-unban-idx]').forEach(btn => {
+      btn.onclick = async () => {
+        const item = activeBannedList[Number(btn.dataset.unbanIdx)];
+        if (!item) return;
+        btn.disabled = true; btn.textContent = '⏳ Đang mở...';
+        try {
+          const unlockedPayload = { ...item, banned: false, unlockedAt: Date.now() };
+          await fetch(SB2_BAN_URL + '/rest/v1/rpc/qc_upsert_stored_exam', {
+            method: 'POST',
+            headers: { 'apikey': SB2_BAN_KEY, 'Authorization': 'Bearer ' + SB2_BAN_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              p_short_id: item.short_id,
+              p_exam_id: item.exam_id || item.id,
+              p_teacher_id: String(session.teacherId),
+              p_project_key: item.pk || '',
+              p_payload: unlockedPayload
+            })
+          });
+          activeBannedList = activeBannedList.filter(x => x.short_id !== item.short_id);
+          const pill = $('bannedCountPill'); if (pill) pill.textContent = String(activeBannedList.length);
+          renderModal();
+          toast(`✅ Đã mở khóa cho học sinh ${item.stu} thi tiếp!`);
+        } catch (err) {
+          btn.disabled = false; btn.textContent = '🔓 Mở khóa thi tiếp';
+          toast('Không mở khóa được: ' + (err?.message || 'Lỗi kết nối'));
+        }
+      };
+    });
+  };
+
+  renderModal();
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  document.body.append(ov);
+}
+
+$('bannedStudentsBtn')?.addEventListener('click', openBannedStudentsModal);
 $('manageRosterBtn')?.addEventListener('click', openRosterManagerModal);
 $('deleteClassesBtn')?.addEventListener('click', openRosterManagerModal);
 function openExportClassPickerModal() {
@@ -2582,7 +2677,11 @@ function initStatsGoogleLogin() {
 
 init().then(() => {
   initStatsGoogleLogin();
-  if (session) pullGradebookFromCloud(true);
+  if (session) {
+    pullGradebookFromCloud(true);
+    fetchBannedStudents(true);
+    setInterval(() => fetchBannedStudents(true), 15000);
+  }
 });
 </script>
 </body>
