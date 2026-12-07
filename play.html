@@ -357,21 +357,48 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
             document.addEventListener('keydown', function(e) { if ((e.ctrlKey || e.metaKey) && ['c','C','x','X','a','A','u','U','s','S'].indexOf(e.key) >= 0 && !e.target.closest('input,textarea')) e.preventDefault(); });
           }
           if (settings.antiCheat) {
+            var qcCheckSplitScreen = function() {
+              var sw = screen.availWidth || screen.width || window.innerWidth;
+              var sh = screen.availHeight || screen.height || window.innerHeight;
+              var curW = window.innerWidth || window.outerWidth;
+              var curH = window.innerHeight || window.outerHeight;
+              var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || Math.min(sw, sh) <= 820;
+              if (isMobile) {
+                var baseMaxH = Math.max(sh, Number(window.__qcBaseMobH || 0));
+                if (curH > baseMaxH * 0.9) window.__qcBaseMobH = curH;
+                var refH = Math.max(sh, Number(window.__qcBaseMobH || curH));
+                return (curH < refH * 0.72) || (curW < sw * 0.75);
+              }
+              return (sw >= 800 && curW < sw * 0.78) || (sh >= 550 && curH < sh * 0.72);
+            };
             window.addEventListener('blur', function() {
               if (!studentStarted || !studentName || submitted || isAntiCheatLocked()) return;
               if (!studentHiddenAt) studentHiddenAt = Date.now();
               var st = readAntiCheatState();
               if (!st.pendingHiddenAt) { st.pendingHiddenAt = studentHiddenAt; writeAntiCheatState(st); }
               if (studentVisibilityTimer) clearTimeout(studentVisibilityTimer);
-              var graceMs = document.visibilityState === 'hidden' ? 1050 : 1550;
+              var isRealTabSwitch = document.visibilityState === 'hidden';
+              var graceMs = isRealTabSwitch ? 350 : 950;
               studentVisibilityTimer = setTimeout(function() {
                 studentVisibilityTimer = null;
-                if ((document.visibilityState === 'hidden' || !document.hasFocus()) && studentHiddenAt && Date.now() - studentHiddenAt >= (graceMs - 50)) {
+                var stillHidden = document.visibilityState === 'hidden';
+                var lostFocus = !document.hasFocus();
+                if ((stillHidden || lostFocus) && studentHiddenAt && Date.now() - studentHiddenAt >= (graceMs - 40)) {
                   var p = readAntiCheatState(); p.pendingHiddenAt = 0; writeAntiCheatState(p);
-                  registerAntiCheatViolation('Rời khỏi cửa sổ bài thi hoặc mở ứng dụng khác');
+                  registerAntiCheatViolation(stillHidden ? 'Chuyển tab hoặc thoát khỏi ứng dụng thi' : 'Mở cửa sổ nổi / bong bóng chat đè lên bài thi');
                 }
               }, graceMs);
             });
+            window.addEventListener('resize', function() {
+              if (!studentStarted || !studentName || submitted || isAntiCheatLocked()) return;
+              if (document.getElementById('qcStrictBanOverlay')) return;
+              if (qcCheckSplitScreen()) registerAntiCheatViolation('Chia đôi màn hình hoặc thu nhỏ cửa sổ bài thi');
+            });
+            setInterval(function() {
+              if (!studentStarted || !studentName || submitted || isAntiCheatLocked()) return;
+              if (document.getElementById('qcStrictBanOverlay')) return;
+              if (qcCheckSplitScreen()) registerAntiCheatViolation('Chia đôi màn hình hoặc thu nhỏ cửa sổ bài thi');
+            }, 800);
             window.addEventListener('focus', function() {
               if (studentVisibilityTimer) { clearTimeout(studentVisibilityTimer); studentVisibilityTimer = null; }
               if (!studentStarted || !studentName || submitted) return;
@@ -383,7 +410,7 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
                 else { finish(); if (studentHeaderNote) studentHeaderNote.textContent = 'Tự động nộp bài do rời khỏi phòng thi quá 5 phút.'; }
                 return;
               }
-              if (hiddenFor >= 1500 && !isAntiCheatLocked()) {
+              if (hiddenFor >= 950 && !isAntiCheatLocked()) {
                 st.pendingHiddenAt = 0; writeAntiCheatState(st);
                 registerAntiCheatViolation('Chuyển sang cửa sổ hoặc ứng dụng khác');
               } else if (st.pendingHiddenAt) { st.pendingHiddenAt = 0; writeAntiCheatState(st); }
