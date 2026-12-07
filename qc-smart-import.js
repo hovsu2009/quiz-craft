@@ -223,8 +223,13 @@
       '3. truefalse: 4 statements {text, correct}.',
       '4. short: answer là đáp án ngắn gọn chuẩn hóa.',
       '5. Nếu đề không ghi đáp án, hãy tự giải chính xác để điền answer/correct và explanation.',
-      '6. Nếu câu hỏi có hình vẽ/đồ thị minh họa trong ảnh đính kèm thứ imgIndex (0-based), hãy trả về tọa độ khung hình vẽ đó trong "cropBox": [ymin, xmin, ymax, xmax] theo thang 0..1000.',
+      '6. SUY LUẬN KỸ VỊ TRÍ HÌNH ẢNH (CỰC KỲ QUAN TRỌNG): Phải phân biệt chính xác đâu là ảnh của CÂU HỎI và đâu là ảnh của ĐÁP ÁN:',
+      '- Nếu ảnh thuộc đề bài (nằm trên các đáp án A/B/C/D hoặc nằm cạnh lời dẫn câu hỏi): dùng "cropBox":[ymin,xmin,ymax,xmax] (với PDF/ảnh) hoặc "wordImg":"[[IMG_x]]" (với Word).',
+      '- Nếu ảnh thuộc từng lựa chọn A, B, C, D (thường xếp thành hàng ngang/lưới 2x2 ngay sau chữ A., B., C., D.): KHÔNG gộp vào ảnh câu hỏi! Phải tách riêng từng ảnh vào mảng "optionCropBoxes":[[ymin,xmin,ymax,xmax],...] (đủ 4 phần tử tương ứng A,B,C,D, phần tử nào không có ảnh thì để null) hoặc "optionWordImgs":["[[IMG_x]]",...] (tương ứng A,B,C,D, không có thì để ""). Nếu đáp án chỉ có hình không có chữ thì ghi text là "Hình ảnh".',
+      '- Nếu ảnh thuộc từng phát biểu a, b, c, d của câu Đúng/Sai: gán vào "cropBox" hoặc "wordImg" bên trong object statement tương ứng.',
+      '- Mọi thẻ [[IMG_x]] phải được xóa sạch khỏi nội dung chữ (prompt, options, statements).',
       'Chỉ xuất JSON thuần, không markdown.'
+
     ].join(' ');
 
     const userPrompt = sysInstruction + (rawText.trim() ? ('\n\nNội dung đề thi:\n' + rawText.trim()) : '\n\nTrích xuất toàn bộ câu hỏi từ hình ảnh/tài liệu đính kèm:');
@@ -349,19 +354,67 @@
     const list = Array.isArray(parsed) ? parsed : (parsed?.questions || []);
     if (!list.length) throw new Error('AI không tìm thấy câu hỏi nào.');
 
+    const wordImgs = window.__qcLastInlineImages || {};
     const imageAtts = workingAttachments.filter(a => a.kind === 'image');
+    const cleanImgTok = (s) => String(s || '').replace(/\[\[IMG_\d+\]\]/g, '').trim();
+
     for (const q of list) {
-      if (Array.isArray(q.cropBox) && q.cropBox.length === 4 && imageAtts.length) {
-        const idx = Number.isInteger(Number(q.imgIndex)) ? Number(q.imgIndex) : 0;
-        const targetAtt = imageAtts[idx] || imageAtts[0];
+      const pageIdx = Number.isInteger(Number(q.imgIndex)) ? Number(q.imgIndex) : 0;
+      const targetAtt = imageAtts[pageIdx] || imageAtts[0];
+
+      // 1. Ảnh của phần CÂU HỎI (Word hoặc PDF/Ảnh)
+      const qTok = String(q.wordImg || q.prompt || '').match(/\[\[IMG_\d+\]\]/);
+      if (qTok && wordImgs[qTok[0]]) {
+        q.media = { type: 'image', url: wordImgs[qTok[0]] };
+        q.mediaItems = [{ type: 'image', url: wordImgs[qTok[0]] }];
+      } else if (Array.isArray(q.cropBox) && q.cropBox.length === 4 && targetAtt) {
         const croppedUrl = await cropImageFromAttachment(targetAtt, q.cropBox);
         if (croppedUrl) {
           q.media = { type: 'image', url: croppedUrl };
           q.mediaItems = [{ type: 'image', url: croppedUrl }];
         }
       }
+      q.prompt = cleanImgTok(q.prompt);
+
+      // 2. Ảnh của từng ĐÁP ÁN A, B, C, D (Trắc nghiệm)
+      if (q.type === 'multiple' && Array.isArray(q.options)) {
+        const optMedia = [];
+        for (let i = 0; i < q.options.length; i++) {
+          let mUrl = '';
+          const wTok = String(q.optionWordImgs?.[i] || q.options[i] || '').match(/\[\[IMG_\d+\]\]/);
+          if (wTok && wordImgs[wTok[0]]) {
+            mUrl = wordImgs[wTok[0]];
+          } else if (Array.isArray(q.optionCropBoxes?.[i]) && q.optionCropBoxes[i].length === 4 && targetAtt) {
+            mUrl = await cropImageFromAttachment(targetAtt, q.optionCropBoxes[i]);
+          }
+          q.options[i] = cleanImgTok(q.options[i]) || (mUrl ? 'Hình ảnh' : '');
+          optMedia.push(mUrl ? { type: 'image', url: mUrl } : { type: 'none', url: '' });
+        }
+        if (optMedia.some(m => m.url)) q.optionMedia = optMedia;
+      }
+
+      // 3. Ảnh của từng Ý ĐÚNG/SAI (a, b, c, d)
+      if (q.type === 'truefalse' && Array.isArray(q.statements)) {
+        for (const st of q.statements) {
+          let sUrl = '';
+          const sTok = String(st.wordImg || st.text || '').match(/\[\[IMG_\d+\]\]/);
+          if (sTok && wordImgs[sTok[0]]) {
+            sUrl = wordImgs[sTok[0]];
+          } else if (Array.isArray(st.cropBox) && st.cropBox.length === 4 && targetAtt) {
+            sUrl = await cropImageFromAttachment(targetAtt, st.cropBox);
+          }
+          st.text = cleanImgTok(st.text);
+          if (sUrl) st.media = [{ type: 'image', url: sUrl }];
+          delete st.wordImg;
+          delete st.cropBox;
+        }
+      }
+
+      delete q.wordImg;
       delete q.cropBox;
       delete q.imgIndex;
+      delete q.optionWordImgs;
+      delete q.optionCropBoxes;
     }
     return list;
   }
