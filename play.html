@@ -877,6 +877,10 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
   }
 
   var flVal = Number(_p.fl);
+  if (Number.isFinite(flVal) && _p.fl !== undefined) {
+    fl = flVal;
+    if (flVal & 4096) settings.strictBan4Enabled = true;
+  }
   var hasSpotFlag = Number.isFinite(flVal) && _p.fl !== undefined ? !!(flVal & 2048) : !!_p.sp;
   if (hasSpotFlag || settings.antiScreenshotSpotlight) {
     settings.antiScreenshotSpotlight = true;
