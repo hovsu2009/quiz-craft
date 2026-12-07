@@ -313,16 +313,17 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
             settings.antiCopy = !!(_fl & 128);
             settings.antiScreenshot = !!(_fl & 256);
             settings.antiScreenshotWatermark = !!(_fl & 512);
-            settings.requireStudentEmail = !!(_fl & 1024);
-            settings.requireEmail = !!(_fl & 1024);
+            settings.antiScreenshotSpotlight = !!(_fl & 2048);
+            settings.requireStudentEmail = false;
+            settings.requireEmail = false;
           } else {
             settings.allowRetake = !!_p.rt;
             settings.shuffle = !!_p.sh;
             settings.antiCheat = !!_p.ac;
             settings.antiCopy = !!_p.cp;
             settings.antiScreenshot = !!_p.ss;
-            settings.requireStudentEmail = !!_p.em;
-            settings.requireEmail = !!_p.em;
+            settings.requireStudentEmail = false;
+            settings.requireEmail = false;
           }
           document.body.classList.toggle('anti-copy', !!settings.antiCopy);
           if (settings.antiCopy) {
@@ -373,6 +374,47 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
                 var tag = (studentName || 'Học sinh') + ' · ' + (studentClass || '') + ' · ' + new Date().toLocaleTimeString('vi-VN');
                 _wm.innerHTML = Array(24).fill('<span>' + tag + '</span>').join('');
               }, 2000);
+            }
+            if (settings.antiScreenshotSpotlight) {
+              var spSt = document.createElement('style');
+              spSt.textContent = 'body.qc-spot-active .question-card{position:relative;overflow:hidden;cursor:crosshair;touch-action:none}body.qc-spot-active .question-card .choice:has(input:checked),body.qc-spot-active .question-card .tf-st:has(input:checked){position:relative;z-index:5;background:#1e3a5f!important;border:2px solid #38bdf8!important;box-shadow:0 0 14px rgba(56,189,248,.35)!important}.qc-card-spot-mask{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:14px;background:radial-gradient(circle 125px at var(--sx,-300px) var(--sy,-300px),transparent 0%,transparent 65%,rgba(11,16,28,.98) 95%,#0b101c 100%)}.qc-card-spot-hint{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;padding:5px 12px;border-radius:99px;background:rgba(15,23,42,.85);border:1px solid rgba(125,211,252,.3);color:#94a3b8;font-size:11.5px;font-weight:700;white-space:nowrap;transition:opacity .2s}';
+              document.head.append(spSt);
+              document.body.classList.add('qc-spot-active');
+              document.querySelectorAll('.question-card').forEach(function(card) {
+                if (card.querySelector('.qc-card-spot-mask')) return;
+                var mask = document.createElement('div');
+                mask.className = 'qc-card-spot-mask';
+                var hint = document.createElement('div');
+                hint.className = 'qc-card-spot-hint';
+                hint.textContent = '🔦 Di chuột hoặc chạm giữ để soi đề & đáp án';
+                card.append(hint, mask);
+                function moveSpot(cx, cy, isTouch) {
+                  if (typeof submitted !== 'undefined' && submitted) return;
+                  var r = card.getBoundingClientRect();
+                  mask.style.setProperty('--sx', (cx - r.left) + 'px');
+                  mask.style.setProperty('--sy', (cy - r.top - (isTouch ? 60 : 0)) + 'px');
+                  hint.style.opacity = '0';
+                }
+                function hideSpot() {
+                  mask.style.setProperty('--sx', '-300px');
+                  mask.style.setProperty('--sy', '-300px');
+                  hint.style.opacity = '1';
+                }
+                card.addEventListener('mousemove', function(e) { moveSpot(e.clientX, e.clientY, false); });
+                card.addEventListener('mouseleave', hideSpot);
+                card.addEventListener('touchstart', function(e) { if (e.touches[0]) moveSpot(e.touches[0].clientX, e.touches[0].clientY, true); }, { passive: true });
+                card.addEventListener('touchmove', function(e) { if (e.touches[0]) moveSpot(e.touches[0].clientX, e.touches[0].clientY, true); }, { passive: true });
+                card.addEventListener('touchend', hideSpot);
+                card.addEventListener('touchcancel', hideSpot);
+              });
+              var origFinishSpot = typeof finish === 'function' ? finish : null;
+              if (origFinishSpot) {
+                finish = function() {
+                  document.body.classList.remove('qc-spot-active');
+                  document.querySelectorAll('.qc-card-spot-mask,.qc-card-spot-hint').forEach(function(n) { n.remove(); });
+                  return origFinishSpot.apply(this, arguments);
+                };
+              }
             }
           }
           if (_p.pw) {
@@ -743,7 +785,7 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
         .replace(/<div class="questions">[\s\S]*?<\/div><div class="single-nav">/, '<div class="questions">' + itemsHtml + '</div><div class="single-nav">')
         .replace(/<div class="nav-list">[\s\S]*?<\/div><span class="muted" id="status">[\s\S]*?<\/span>/, '<div class="nav-list">' + navBtns + '</div><span class="muted" id="status">Đã làm 0/' + (pkg.q || []).length + ' câu</span>')
         .replace('showTimer();labelSound();', 'showTimer();labelSound();')
-        .replace('var root=document.querySelector(\'.questions\')', '(function(){var b=window.__QC_BOOT_CFG;if(!b)return;var fl=Number(b.fl),hasFl=Number.isFinite(fl)&&b.fl!==undefined;settings.duration=Number(b.d)||0;settings.maxScore=Number(b.m)||10;settings.reveal=b.r||"submit";if(b.p)settings.points=b.p;if(b.tf)settings.tfBreakdown=b.tf;settings.allowRetake=hasFl?!!(fl&1):!!b.rt;settings.retakeTargetEnabled=hasFl?!!(fl&2):false;settings.retakeTargetScore=Number(b.rts)||8;settings.perQuestionTimer=(hasFl&&(fl&4))?(b.pqt||null):null;settings.trackQuestionSpeed=hasFl?!!(fl&8):false;settings.afkWarnEnabled=hasFl?!!(fl&16):false;settings.afkWarnSeconds=Number(b.afk)||45;settings.shuffle=hasFl?!!(fl&32):!!b.sh;settings.antiCheat=hasFl?!!(fl&64):!!b.ac;settings.antiCopy=hasFl?!!(fl&128):!!b.cp;settings.antiScreenshot=hasFl?!!(fl&256):!!b.ss;settings.antiScreenshotWatermark=hasFl?!!(fl&512):false;settings.requireStudentEmail=hasFl?!!(fl&1024):!!b.em;settings.requireEmail=settings.requireStudentEmail;if(settings.shuffle&&typeof qcApplyShuffleOrder==="function")qcApplyShuffleOrder(null);})();var root=document.querySelector(\'.questions\')')
+        .replace('var root=document.querySelector(\'.questions\')', '(function(){var b=window.__QC_BOOT_CFG;if(!b)return;var fl=Number(b.fl),hasFl=Number.isFinite(fl)&&b.fl!==undefined;settings.duration=Number(b.d)||0;settings.maxScore=Number(b.m)||10;settings.reveal=b.r||"submit";if(b.p)settings.points=b.p;if(b.tf)settings.tfBreakdown=b.tf;settings.allowRetake=hasFl?!!(fl&1):!!b.rt;settings.retakeTargetEnabled=hasFl?!!(fl&2):false;settings.retakeTargetScore=Number(b.rts)||8;settings.perQuestionTimer=(hasFl&&(fl&4))?(b.pqt||null):null;settings.trackQuestionSpeed=hasFl?!!(fl&8):false;settings.afkWarnEnabled=hasFl?!!(fl&16):false;settings.afkWarnSeconds=Number(b.afk)||45;settings.shuffle=hasFl?!!(fl&32):!!b.sh;settings.antiCheat=hasFl?!!(fl&64):!!b.ac;settings.antiCopy=hasFl?!!(fl&128):!!b.cp;settings.antiScreenshot=hasFl?!!(fl&256):!!b.ss;settings.antiScreenshotWatermark=hasFl?!!(fl&512):false;settings.antiScreenshotSpotlight=hasFl?!!(fl&2048):false;settings.requireStudentEmail=false;settings.requireEmail=false;if(settings.shuffle&&typeof qcApplyShuffleOrder==="function")qcApplyShuffleOrder(null);})();var root=document.querySelector(\'.questions\')')
         .replace('<script>(function(){\n  if(encryptedRoster', autoResumePatch + '<script>(function(){\n  if(encryptedRoster')
         .replace(/<\/body>(?![\s\S]*<\/body>)/i, (shellHtml.indexOf('if(encryptedRoster') >= 0 ? '' : autoResumePatch) + forceOverrideScript + '</body>');    }
 
