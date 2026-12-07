@@ -373,8 +373,9 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
               var st = readAntiCheatState(), hiddenFor = studentHiddenAt ? Date.now() - studentHiddenAt : (Number(st.pendingHiddenAt) ? Date.now() - Number(st.pendingHiddenAt) : 0);
               if (hiddenFor >= 300000) {
                 st.pendingHiddenAt = 0; st.remainingMs = 0; st.runningSince = 0; st.lockedUntil = 0; writeAntiCheatState(st);
-                hideAntiCheatOverlay(); studentHiddenAt = 0; finish();
-                if (studentHeaderNote) studentHeaderNote.textContent = 'Tự động nộp bài do rời khỏi phòng thi quá 5 phút.';
+                hideAntiCheatOverlay(); studentHiddenAt = 0;
+                if (typeof qcVerifyAndSubmitAway === 'function') qcVerifyAndSubmitAway('Tự động nộp bài do rời khỏi phòng thi quá 5 phút.');
+                else { finish(); if (studentHeaderNote) studentHeaderNote.textContent = 'Tự động nộp bài do rời khỏi phòng thi quá 5 phút.'; }
                 return;
               }
               if (hiddenFor >= 1000 && !isAntiCheatLocked()) {
