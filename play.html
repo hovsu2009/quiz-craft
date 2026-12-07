@@ -898,6 +898,81 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
     }).observe(resScreenDoneObs, { attributes: true, attributeFilter: ['hidden'] });
   }
 
+  (function installHardFullscreenGuard() {
+    var flNum = Number(_p.fl);
+    var acOn = Number.isFinite(flNum) && _p.fl !== undefined ? !!(flNum & 64) : !!(settings.antiCheat || _p.ac);
+    if (!acOn) return;
+    settings.antiCheat = true;
+    var graceTm = 0, warnCnt = 0;
+    var isWindowTooSmall = function() {
+      if (document.fullscreenElement) return false;
+      var sw = Math.max(window.screen.availWidth || 0, window.screen.width || 0);
+      var sh = Math.max(window.screen.availHeight || 0, window.screen.height || 0);
+      var w = window.outerWidth || window.innerWidth;
+      var h = window.outerHeight || window.innerHeight;
+      var isMob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || Math.min(sw, sh) <= 820;
+      if (isMob) {
+        var bH = Math.max(sh, Number(window.__qcMobMaxH || 0));
+        if (window.innerHeight > bH * 0.9) window.__qcMobMaxH = window.innerHeight;
+        var refH = Math.max(sh, Number(window.__qcMobMaxH || window.innerHeight));
+        return (window.innerHeight < refH * 0.75) || (window.innerWidth < sw * 0.80);
+      }
+      return (sw >= 700 && w < sw * 0.85) || (sh >= 500 && h < sh * 0.75);
+    };
+    var checkGuard = function() {
+      var done = (typeof submitted !== 'undefined' && submitted);
+      var locked = (typeof isAntiCheatLocked === 'function' && isAntiCheatLocked());
+      var ex = document.getElementById('qcForceFullscreenOverlay');
+      if (done || locked || document.getElementById('qcStrictBanOverlay')) {
+        if (graceTm) { clearTimeout(graceTm); graceTm = 0; }
+        if (ex) ex.remove();
+        return;
+      }
+      if (isWindowTooSmall()) {
+        if (!ex) {
+          if (typeof pauseExamClock === 'function') pauseExamClock();
+          if (typeof stopAllQuestionMedia === 'function') stopAllQuestionMedia();
+          var ov = document.createElement('div');
+          ov.id = 'qcForceFullscreenOverlay';
+          ov.style.cssText = 'position:fixed;inset:0;z-index:2147483645;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.98);backdrop-filter:blur(16px);font:14px/1.55 Inter,system-ui,sans-serif;color:#f8fafc;text-align:center';
+          ov.innerHTML = '<section style="width:min(100%,440px);padding:26px 22px;border:1.5px solid #38bdf8;border-radius:22px;background:#151a27;box-shadow:0 24px 70px rgba(0,0,0,.85)"><div style="font-size:44px;margin-bottom:8px">⛶</div><h2 style="margin:0 0 10px;color:#7dd3fc;font-size:21px">Vui lòng mở toàn màn hình</h2><p style="margin:0 0 18px;color:#cbd5e1;font-size:13.5px;line-height:1.6">Bài thi yêu cầu hiển thị <b>toàn màn hình</b> (tắt chia đôi màn hình hoặc phóng to cửa sổ trình duyệt) để đảm bảo công bằng.<br>Nội dung đề thi đã tạm ẩn và sẽ tự mở lại ngay khi màn hình đạt chuẩn!</p><button type="button" id="qcReqFsBtn" style="width:100%;min-height:46px;border:0;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-weight:850;font-size:14px;cursor:pointer;box-shadow:0 8px 22px rgba(14,165,233,.35)">⛶ Bật toàn màn hình ngay</button></section>';
+          document.body.append(ov);
+          ov.querySelector('#qcReqFsBtn').onclick = function() {
+            if (document.documentElement.requestFullscreen) {
+              document.documentElement.requestFullscreen().catch(function() {});
+            }
+            setTimeout(checkGuard, 200);
+          };
+          var gate = document.getElementById('identityGate');
+          var started = (typeof studentStarted !== 'undefined' && studentStarted) || (gate && gate.hidden);
+          if (started && !graceTm) {
+            warnCnt++;
+            var wait = warnCnt === 1 ? 5000 : 1000;
+            graceTm = setTimeout(function() {
+              graceTm = 0;
+              if (isWindowTooSmall() && typeof registerAntiCheatViolation === 'function') {
+                registerAntiCheatViolation('Thu nhỏ cửa sổ hoặc chia đôi màn hình quá lâu');
+                checkGuard();
+              }
+            }, wait);
+          }
+        }
+      } else {
+        if (graceTm) { clearTimeout(graceTm); graceTm = 0; }
+        if (ex) {
+          ex.remove();
+          var gate2 = document.getElementById('identityGate');
+          var started2 = (typeof studentStarted !== 'undefined' && studentStarted) || (gate2 && gate2.hidden);
+          if (started2 && !locked && typeof startClock === 'function') startClock();
+        }
+      }
+    };
+    window.addEventListener('resize', checkGuard);
+    document.addEventListener('fullscreenchange', checkGuard);
+    setInterval(checkGuard, 400);
+    setTimeout(checkGuard, 100);
+  })();
+
   if (retakeStudentBtn) retakeStudentBtn.hidden = !settings.allowRetake;
   var legendStyle = document.createElement('style');
   legendStyle.textContent = '.question-card .qc-q-legend{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px;font-family:Inter,"Be Vietnam Pro","Segoe UI",Arial,sans-serif;font-size:clamp(18px,2.4vw,22px);font-weight:750;line-height:1.4;letter-spacing:normal;overflow-wrap:anywhere}.question-card .qc-q-legend .question-heading{flex:1;min-width:0}';
