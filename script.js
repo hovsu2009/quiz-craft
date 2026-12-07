@@ -330,8 +330,7 @@ function qcShowDevelopmentNotice(reason){
     'Dự án cá nhân tâm huyết: Web do một mình tác giả phát triển nên đôi lúc xử lý hơi chậm, mong thầy/cô kiên nhẫn thao tác.',
     'Giữ kết nối mạng ổn định: Nên soạn đề khi có Internet để đồng bộ mã đề, bảng điểm và không đóng tab khi đang tải tệp.',
     'Tự động dọn dẹp sau 30 ngày không hoạt động: Để tiết kiệm tài nguyên hệ thống, mọi đề thi (Link, QR, bảng điểm) và tài khoản khách sẽ tự động xóa nếu không có ai tương tác (kể cả giáo viên lẫn học sinh) trong 30 ngày liên tục.',
-    'Hạn chế trên iOS (iPhone / iPad): Apple chặn chạy tệp offline trong Zalo/Mess nên web chưa hỗ trợ tốt iOS; thầy/cô cân nhắc trước khi dùng.',
-    'Thiết bị & Trình duyệt tối ưu: Khuyến nghị dùng máy tính (Chrome, Edge, Cốc Cốc) hoặc điện thoại Android để làm bài mượt mà nhất.',
+    'Hỗ trợ đa thiết bị & trình duyệt: Hoạt động mượt mà trên máy tính (Chrome, Edge, Cốc Cốc), điện thoại Android và iPhone / iPad (mở bằng Safari).',
     'Văn minh & Bản quyền: Tôn trọng quyền riêng tư, bản quyền học liệu và sử dụng nền tảng đúng mục đích giáo dục lành mạnh.'
   ];
   const list=document.createElement('ol');
@@ -640,7 +639,7 @@ async function deleteCurrentProject(){
   const card=document.createElement('section');card.className='settings-card project-delete-card';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','projectDeleteTitle');
   const closeButton=document.createElement('button');closeButton.type='button';closeButton.className='modal-close';closeButton.setAttribute('aria-label','Đóng');closeButton.textContent='×';
   const heading=document.createElement('h2');heading.id='projectDeleteTitle';heading.textContent='Xóa dự án';
-  const intro=document.createElement('p');intro.className='project-delete-intro';intro.textContent='Chọn một hoặc nhiều dự án cần xóa. Dự án bị xóa sẽ không thể khôi phục!.';
+  const intro=document.createElement('p');intro.className='project-delete-intro';intro.textContent='Chọn một hoặc nhiều dự án cần xóa. Dự án sau khi xóa sẽ không thể khôi phục.';
 
   const selectPanel=document.createElement('div');
   const selectAllLabel=document.createElement('label');selectAllLabel.className='project-delete-select-all';
@@ -693,24 +692,24 @@ async function deleteCurrentProject(){
   selectAllText.textContent='Chọn tất cả dự án ('+allEntries.length+')';
   const checkboxes=[];
   allEntries.forEach(entry=>{
-    const label=document.createElement('label');label.className='project-delete-row';
+    const label=document.createElement('label');label.className='project-delete-row'+(entry.isCurrent?' is-current':'');
     const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.value=entry.key;checkbox.checked=entry.isCurrent;
-    const copy=document.createElement('span');copy.className='project-delete-row-copy';
+    const copy=document.createElement('div');copy.className='project-delete-row-copy';
     const name=document.createElement('strong');name.textContent=entry.name;
-    const info=[];
-    if(entry.questionCount!==null)info.push(entry.questionCount+' câu hỏi');
-    if(entry.isCurrent)info.push('Đang mở');
-    if(entry.isRemote)info.push('Tạo ở thiết bị/trình duyệt khác · Đã đồng bộ');
-    else if(entry.isSynced)info.push('Đã đồng bộ');
-    if(entry.classCode)info.push('Lớp '+entry.classCode);
-    const details=document.createElement('small');details.textContent=info.join(' · ');
-    copy.append(name,details);label.append(checkbox,copy);list.append(label);checkboxes.push(checkbox);
+    const tags=document.createElement('div');tags.className='project-delete-tags';
+    const addTag=(txt,cls='')=>{const s=document.createElement('span');s.className='project-delete-tag'+(cls?' '+cls:'');s.textContent=txt;tags.append(s);};
+    if(entry.isCurrent)addTag('Đang mở','is-active');
+    if(entry.questionCount!==null)addTag(entry.questionCount+' câu hỏi');
+    if(entry.classCode)addTag('Lớp '+entry.classCode);
+    if(entry.isRemote)addTag('Trên đám mây','is-cloud');
+    else if(entry.isSynced)addTag('Đã đồng bộ','is-cloud');
+    copy.append(name,tags);label.append(checkbox,copy);list.append(label);checkboxes.push(checkbox);
   });
   const selectedIds=()=>new Set(checkboxes.filter(checkbox=>checkbox.checked).map(checkbox=>checkbox.value));
   const updateSelection=()=>{
     const selected=checkboxes.filter(checkbox=>checkbox.checked).length;
     selectAll.checked=checkboxes.length>0&&selected===checkboxes.length;
-    selectAll.indeterminate=selected>0&&selected<checkboxes.length;
+    selectAll.indeterminate=false;
     count.textContent='Đã chọn '+selected+' / '+checkboxes.length+' dự án';
     nextButton.disabled=selected===0;
     nextButton.textContent=selected?'Tiếp tục ('+selected+')':'Tiếp tục';
@@ -752,16 +751,24 @@ async function deleteCurrentProject(){
     }
   });
 cancelButton.addEventListener('click',close);backdrop.addEventListener('click',close);
+  warning.textContent='⚠️ Thao tác này sẽ xóa vĩnh viễn dữ liệu và không thể hoàn tác.';
   nextButton.addEventListener('click',()=>{
     const ids=selectedIds();if(!ids.size)return;
     const selected=allEntries.filter(entry=>ids.has(entry.key));
-    confirmIntro.textContent='Bạn đang chọn '+selected.length+' dự án để xóa:';
+    intro.hidden=true;
+    confirmIntro.innerHTML='Bạn sắp xóa <b style="color:var(--danger)">'+selected.length+' dự án</b> sau:';
     confirmList.replaceChildren();
-    selected.forEach(entry=>{const line=document.createElement('p');line.textContent='• '+entry.name+(entry.isRemote?' (trên máy chủ / thiết bị khác)':'');confirmList.append(line);});
-    selectPanel.hidden=true;confirmPanel.hidden=false;heading.textContent='Xác nhận xóa dự án';
+    selected.forEach(entry=>{
+      const item=document.createElement('div');item.className='project-delete-confirm-item';
+      const title=document.createElement('strong');title.textContent=entry.name;
+      const badge=document.createElement('span');badge.className='project-delete-tag'+(entry.isRemote?' is-cloud':'');
+      badge.textContent=entry.isRemote?'Trên đám mây':(entry.isCurrent?'Đang mở':'Trên máy');
+      item.append(title,badge);confirmList.append(item);
+    });
+    selectPanel.hidden=true;confirmPanel.hidden=false;heading.textContent='⚠️ Xác nhận xóa dự án';
     startDeleteCountdown();
   });
-  backButton.addEventListener('click',()=>{stopCountdown();confirmPanel.hidden=true;selectPanel.hidden=false;heading.textContent='Xóa dự án';nextButton.focus();});
+  backButton.addEventListener('click',()=>{stopCountdown();intro.hidden=false;confirmPanel.hidden=true;selectPanel.hidden=false;heading.textContent='Xóa dự án';nextButton.focus();});
   confirmButton.addEventListener('click',async()=>{
     if(confirmButton.disabled)return;
     const ids=selectedIds();if(!ids.size)return;
@@ -914,7 +921,7 @@ function openExpandedExamPickerModal(){
     const visPickedCount=list.filter(x=>idsOf(x).some(id=>draft.has(id))).length;
     if(toggleBtn){
       toggleBtn.checked=list.length>0&&visPickedCount===list.length;
-      toggleBtn.indeterminate=visPickedCount>0&&visPickedCount<list.length;
+      toggleBtn.indeterminate=false;
     }
     if(delBtn){delBtn.disabled=!pickedProj.length;delBtn.style.opacity=pickedProj.length?'1':'0.45';}
     cPill.textContent='Đã chọn: '+pickedProj.length+' / '+all.length+' đề';
@@ -6120,7 +6127,7 @@ function updateMultiExportCount(){
   if(!el.multiExportList||!el.multiExportCount)return;
   const boxes=[...el.multiExportList.querySelectorAll('.multi-export-project-check')];
   const selected=boxes.filter(box=>box.checked).length;
-  if(el.multiExportSelectAll){el.multiExportSelectAll.checked=boxes.length>0&&selected===boxes.length;el.multiExportSelectAll.indeterminate=selected>0&&selected<boxes.length;}
+  if(el.multiExportSelectAll){el.multiExportSelectAll.checked=boxes.length>0&&selected===boxes.length;el.multiExportSelectAll.indeterminate=false;}
   el.multiExportCount.textContent=boxes.length
     ?'Đã chọn '+selected+' / '+boxes.length+' đề. '+(selected>=1?'Sẵn sàng xuất '+selected+' đề trong một file.':'Chọn ít nhất 1 đề để xuất.')
     :'Không có đề nào đủ nội dung để xuất.';
@@ -6242,22 +6249,27 @@ function openMultiScoreEditorModal(){
     4:Math.max(0,Number(document.getElementById('tfPoint4')?.value)||0)
   };
 
-  const old=document.getElementById('qcMultiScoreModal');if(old)old.remove();
-  const ov=document.createElement('div');ov.id='qcMultiScoreModal';ov.className='modal';ov.style.zIndex='260000';
+  if(window.__qcCloseExportSideDrawer?.('multiScore'))return;
+  const shell=window.__qcEnsureExportShell?.()||el.exportModal||document.body;
+  const ov=document.createElement('section');
+  ov.id='qcMultiScoreModal';
+  ov.dataset.sourceId='multiScore';
+  ov.className='settings-card export-side-drawer';
+  ov.setAttribute('role','dialog');
   ov.innerHTML=`
-    <div class="modal-backdrop"></div>
-    <section class="settings-card" role="dialog" aria-modal="true" style="width:min(100%,680px);max-height:88vh;display:flex;flex-direction:column">
       <button type="button" class="modal-close" aria-label="Đóng">×</button>
-      <h2 style="font-family:'Be Vietnam Pro',sans-serif;margin-bottom:6px">Chỉnh điểm riêng từng đề</h2>
-      <p class="auth-intro">Thang điểm chuẩn đang đặt là <strong>${targetMax} điểm</strong>. Chỉnh điểm từng loại câu hỏi bên dưới để tổng mỗi đề bằng đúng ${targetMax}.</p>
-      <div id="qcMultiScoreBody" style="flex:1;overflow-y:auto;display:grid;gap:14px;padding-right:4px"></div>
-      <div style="display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap">
-        <button type="button" class="button button-ghost" id="qcMultiAutoAllBtn">Tự động cân bằng tất cả</button>
-        <button type="button" class="button button-primary" id="qcMultiDoneBtn">Xong & Áp dụng</button>
+      <h2 style="font-family:'Be Vietnam Pro',sans-serif;font-size:18px;margin-bottom:4px;color:var(--primary)">Chỉnh điểm riêng từng đề</h2>
+      <p class="auth-intro" style="margin-bottom:10px;font-size:12px">Thang điểm chuẩn: <strong>${targetMax} điểm</strong>. Chỉnh điểm bên dưới để tổng mỗi đề bằng đúng ${targetMax}.</p>
+      <div id="qcMultiScoreBody" style="flex:1;overflow-y:auto;display:grid;gap:12px;padding-right:4px"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap">
+        <button type="button" class="button button-ghost" id="qcMultiAutoAllBtn" style="min-height:36px;padding:0 12px;font-size:11.5px">⚡ Cân bằng tất cả</button>
+        <button type="button" class="button button-primary" id="qcMultiDoneBtn" style="min-height:36px;padding:0 14px;font-size:12px">Xong & Áp dụng</button>
       </div>
-    </section>
   `;
-  document.body.append(ov);
+  (window.__qcAnimateExportShellShift||(fn=>fn()))(()=>{
+    el.exportModal?.classList.add('has-side-drawer');
+    shell.append(ov);
+  });
   const body=ov.querySelector('#qcMultiScoreBody');
   const typeLabels={multiple:'Trắc nghiệm',truefalse:'Đúng / Sai',short:'Trả lời ngắn',essay:'Tự luận'};
 
@@ -6413,14 +6425,10 @@ function openMultiScoreEditorModal(){
   renderRows();
 
   const close=()=>{
-    if(ov.classList.contains('is-closing'))return;
     checkMultiScoreMismatches();
-    if((document.body.dataset.graphics||'high')==='low'){ov.remove();return;}
-    ov.classList.add('is-closing');
-    setTimeout(()=>ov.remove(),220);
+    window.__qcCloseExportSideDrawer?.();
   };
   ov.querySelector('.modal-close').onclick=close;
-  ov.querySelector('.modal-backdrop').onclick=close;
   ov.querySelector('#qcMultiDoneBtn').onclick=()=>{close();toast('Đã lưu thiết lập điểm riêng cho các đề.');};
   ov.querySelector('#qcMultiAutoAllBtn').onclick=()=>{
     selected.forEach(p=>autoBalanceSingleProject(p,targetMax,basePoints));
@@ -6693,38 +6701,48 @@ function qcRenderExportExcelChecklist(){
 }
 
 function openExpandExcelRosterModal(){
+  if(window.__qcCloseExportSideDrawer?.('excelRoster'))return;
   const {rosters,extras}=qcGetLinkedExcelData();
   const classes=Object.keys(rosters).filter(c=>Array.isArray(rosters[c])&&rosters[c].length>0).sort((a,b)=>a.localeCompare(b,'vi'));
   if(!classes.length)return toast('Chưa có danh sách lớp Excel nào trong máy.');
-  document.getElementById('qcExpandExcelRosterModal')?.remove();
   const host=document.getElementById('excelRosterClassChecklist');
   const draft=new Set([...(host?.querySelectorAll('input:checked')||[])].map(i=>i.value));
   const getGrade=c=>{const m=String(c||'').trim().match(/^(\d{1,2})/);return m?m[1]:'';};
   const grades=[...new Set(classes.map(getGrade).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
-  const gradeOptsHtml='<option value="">Tất cả khối</option>'+grades.map(g=>`<option value="${g}">Khối ${g}</option>`).join('');
-
   const tr=(k,fb,v={})=>{const res=t(k,v);return res===k?fb:res;};
   const gradeOptsLocalized='<option value="">'+escapeHtml(tr('exportModal.rosterGradeAll','Tất cả khối'))+'</option>'+grades.map(g=>`<option value="${g}">${escapeHtml(tr('exportModal.rosterGradeItem','Khối '+g,{grade:g}))}</option>`).join('');
-  const ov=document.createElement('div');ov.id='qcExpandExcelRosterModal';ov.className='modal';ov.style.zIndex='265000';
-  ov.innerHTML=`<div class="modal-backdrop"></div><section class="settings-card qc-orbit-card" role="dialog" aria-modal="true" style="width:min(100%,640px);max-height:86vh;display:flex;flex-direction:column;isolation:isolate">
+
+  window.__qcCloseExportSideDrawer?.('excelRoster',true);
+  const ov=document.createElement('section');
+  ov.id='qcExpandExcelRosterModal';
+  ov.dataset.sourceId='excelRoster';
+  ov.className='settings-card export-side-drawer';
+  ov.setAttribute('role','dialog');
+  ov.setAttribute('aria-label',tr('exportModal.rosterPickerTitle','Chọn lớp từ danh sách Excel'));
+  ov.innerHTML=`
     <button type="button" class="modal-close" aria-label="Đóng">×</button>
-    <h2 style="font-family:'Be Vietnam Pro',sans-serif;margin-bottom:4px">${escapeHtml(tr('exportModal.rosterPickerTitle','Chọn lớp từ danh sách Excel'))}</h2>
-    <p class="auth-intro" style="margin-bottom:12px">${escapeHtml(tr('exportModal.rosterPickerIntro','Tích chọn 1 hoặc nhiều lớp tham gia làm bài thi này.'))}</p>
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
-      <select id="qcExpRosterGrade" aria-label="Lọc theo khối" style="width:auto;min-width:128px;height:40px;margin:0;padding:0 28px 0 11px;font-size:12.5px;font-weight:750">${gradeOptsLocalized}</select>
-      <input id="qcExpRosterSearch" type="search" placeholder="${escapeHtml(tr('exportModal.rosterSearchPlaceholder','Tìm nhanh tên lớp hoặc tên học sinh...'))}" style="flex:1;min-width:170px;height:40px;margin:0;padding:0 12px"/>
-      <label class="button button-ghost" style="min-height:40px;padding:0 12px;font-size:12px;display:inline-flex;align-items:center;gap:7px;margin:0;cursor:pointer">
-        <input id="qcExpRosterAll" type="checkbox" style="width:16px;height:16px;margin:0;accent-color:var(--primary)"/><span>${escapeHtml(tr('exportModal.rosterSelectAll','Chọn tất cả'))}</span>
+    <h2 style="font-family:'Be Vietnam Pro',sans-serif;font-size:19px;margin-bottom:4px">${escapeHtml(tr('exportModal.rosterPickerTitle','Chọn lớp từ danh sách Excel'))}</h2>
+    <p class="auth-intro" style="margin-bottom:10px;font-size:12px">${escapeHtml(tr('exportModal.rosterPickerIntro','Tích chọn 1 hoặc nhiều lớp tham gia làm bài thi này.'))}</p>
+    <div style="display:flex;gap:7px;align-items:center;margin-bottom:9px;flex-wrap:wrap">
+      <select id="qcExpRosterGrade" aria-label="Lọc theo khối" style="width:auto;min-width:118px;height:36px;margin:0;padding:0 26px 0 10px;font-size:12px;font-weight:750">${gradeOptsLocalized}</select>
+      <input id="qcExpRosterSearch" type="search" placeholder="${escapeHtml(tr('exportModal.rosterSearchPlaceholder','Tìm tên lớp, học sinh...'))}" style="flex:1;min-width:140px;height:36px;margin:0;padding:0 11px;font-size:12px"/>
+    </div>
+    <div style="display:flex;gap:7px;align-items:center;justify-content:space-between;margin-bottom:9px;flex-wrap:wrap">
+      <label class="button button-ghost" style="min-height:34px;padding:0 10px;font-size:11.5px;display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer">
+        <input id="qcExpRosterAll" type="checkbox" style="width:15px;height:15px;margin:0;accent-color:var(--primary)"/><span>${escapeHtml(tr('exportModal.rosterSelectAll','Chọn tất cả'))}</span>
       </label>
-      <button type="button" class="button button-ghost" id="qcExpRosterDelBtn" style="min-height:40px;padding:0 12px;font-size:12px;border-color:rgba(239,68,68,.5);color:#fca5a5">${escapeHtml(tr('exportModal.rosterDeleteBtn','🗑️ Xóa lớp'))}</button>
+      <button type="button" class="button button-ghost" id="qcExpRosterDelBtn" style="min-height:34px;padding:0 10px;font-size:11.5px;border-color:rgba(239,68,68,.5);color:#fca5a5">${escapeHtml(tr('exportModal.rosterDeleteBtn','🗑️ Xóa lớp'))}</button>
     </div>
-    <div id="qcExpRosterGrid" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px;padding-right:4px"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px">
-      <span class="count-pill" id="qcExpRosterCount"></span>
-      <button type="button" class="button button-primary" id="qcExpRosterDoneBtn">${escapeHtml(tr('exportModal.rosterConfirmBtn','Xác nhận chọn lớp'))}</button>
-    </div>
-  </section>`;
-  document.body.append(ov);
+    <div id="qcExpRosterGrid" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:8px;padding-right:4px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+      <span class="count-pill" id="qcExpRosterCount" style="font-size:11.5px"></span>
+      <button type="button" class="button button-primary" id="qcExpRosterDoneBtn" style="min-height:38px;padding:0 16px;font-size:12.5px">${escapeHtml(tr('exportModal.rosterConfirmBtn','Xác nhận'))}</button>
+    </div>`;
+  const shell=window.__qcEnsureExportShell?.()||el.exportModal||document.body;
+  (window.__qcAnimateExportShellShift||(fn=>fn()))(()=>{
+    el.exportModal?.classList.add('has-side-drawer');
+    shell.append(ov);
+  });
   const grid=ov.querySelector('#qcExpRosterGrid'),gSel=ov.querySelector('#qcExpRosterGrade'),sInp=ov.querySelector('#qcExpRosterSearch'),allChk=ov.querySelector('#qcExpRosterAll'),delBtn=ov.querySelector('#qcExpRosterDelBtn'),cntEl=ov.querySelector('#qcExpRosterCount');
   const getFilteredClasses=()=>{
     const kw=String(sInp.value||'').trim().toLocaleLowerCase();
@@ -6734,7 +6752,7 @@ function openExpandExcelRosterModal(){
   const render=()=>{
     const filtered=getFilteredClasses();
     allChk.checked=filtered.length>0&&filtered.every(c=>draft.has(c));
-    allChk.indeterminate=filtered.some(c=>draft.has(c))&&!allChk.checked;
+    allChk.indeterminate=false;
     cntEl.textContent=tr('exportModal.rosterSelectedCount',`Đã chọn: ${draft.size} / ${classes.length} lớp`,{selected:draft.size,total:classes.length});
     if(delBtn){
       delBtn.disabled=draft.size===0;
@@ -6819,8 +6837,8 @@ function openExpandExcelRosterModal(){
     render();
     toast(`Đã xóa ${targets.length} lớp khỏi danh sách Excel.`);
   });
-  const close=()=>ov.remove();
-  ov.querySelector('.modal-close').onclick=close;ov.querySelector('.modal-backdrop').onclick=close;
+  const close=()=>window.__qcCloseExportSideDrawer?.();
+  ov.querySelector('.modal-close').onclick=close;
   ov.querySelector('#qcExpRosterDoneBtn').onclick=()=>{
     if(host)host.querySelectorAll('input[type="checkbox"]').forEach(b=>b.checked=draft.has(b.value));
     qcUpdateExportExcelSummary();close();
@@ -6994,7 +7012,22 @@ async function openExportModal(){
     el.exportModal.dataset.helpSyncBound='1';
     el.exportModal.addEventListener('change',syncExportHelpVisibility);
     document.getElementById('togglePerQDetailBtn')?.addEventListener('click',()=>{
-      const b=document.getElementById('perQDetailBox');if(b)b.hidden=!b.hidden;
+      const b=document.getElementById('perQDetailBox');if(!b)return;
+      const origParent=b.parentElement;
+      if(!origParent.id)origParent.id='qcPerQDetailOrigParent';
+      window.__qcOpenExportSideDrawer(
+        'perQDetail',
+        'Thời gian từng loại câu',
+        'Cài đặt số giây làm bài riêng cho từng dạng câu hỏi (0s = không giới hạn riêng).',
+        (body,drawer)=>{
+          drawer.dataset.returnParentId=origParent.id;
+          b.hidden=false;
+          b.style.marginTop='0';
+          b.style.borderTop='0';
+          b.style.paddingTop='0';
+          body.append(b);
+        }
+      );
     });
     document.getElementById('perQSecDefault')?.addEventListener('input',()=>qcHandlePerQInput('default'));
     ['Multiple','Truefalse','Short','Essay'].forEach(nm=>{
@@ -7046,12 +7079,7 @@ async function openExportModal(){
   renderMultiExportProjects();
   checkMultiScoreMismatches();
   if(el.saveSettingsBtnExport)el.saveSettingsBtnExport.textContent=forceMultiExport?'Xuất bộ nhiều đề':(settings.assignmentId?'Cập nhật đề và tải file học sinh':'Tải file học sinh');
-  const exportCard=el.exportModal.querySelector('.settings-card');
-  if(exportCard){
-    exportCard.classList.add('qc-orbit-card');
-    exportCard.style.isolation='isolate';
-    qcAttachSmartBorderGlow(exportCard);
-  }
+  window.__qcEnsureExportShell?.();
   el.exportModal.hidden=false;el.exportTitleInput.focus();
 }
 function saveExportSettings(delivery){
@@ -10137,10 +10165,44 @@ let pendingJsonSkipped=0;
 let pendingJsonSkipDetails=[];
 function setCreationMode(mode){
   const automatic=mode==='auto';
+  if(el.autoModeBtn)el.autoModeBtn.textContent='✨ Nhập đề tự động';
   el.manualQuestionEditor.hidden=automatic;el.autoJsonPanel.hidden=!automatic;
   el.manualModeBtn.classList.toggle('button-primary',!automatic);el.manualModeBtn.classList.toggle('button-ghost',automatic);
   el.autoModeBtn.classList.toggle('button-primary',automatic);el.autoModeBtn.classList.toggle('button-ghost',!automatic);
   el.manualModeBtn.setAttribute('aria-pressed',String(!automatic));el.autoModeBtn.setAttribute('aria-pressed',String(automatic));
+  if(automatic&&el.autoJsonPanel&&!el.autoJsonPanel.dataset.qcRemade){
+    el.autoJsonPanel.dataset.qcRemade='1';
+    const aiCard=[...el.autoJsonPanel.children].find(n=>n.textContent.includes('Gemini')||n.querySelector('input[type="file"]'));
+    const restNodes=[...el.autoJsonPanel.children].filter(n=>n!==aiCard);
+    if(aiCard&&restNodes.length){
+      aiCard.style.cssText='border:0;padding:0;margin:0;background:transparent;box-shadow:none';
+      aiCard.querySelectorAll('h2,h3,h4,p,span,small,div').forEach(elNode=>{
+        const txt=elNode.textContent.trim();
+        if(/^✨?\s*Nhập Đề Bằng Google Gemini AI$/i.test(txt)||/Kéo thả PDF\s*·\s*Ảnh\s*·\s*Word/i.test(txt)){
+          elNode.hidden=true;
+        }
+        if(elNode.children.length===0&&/Kéo thả file PDF/i.test(txt)){
+          elNode.textContent='📂 Chọn hoặc kéo thả PDF, Ảnh, Word (.docx)';
+        }
+      });
+      const bar=document.createElement('div');
+      bar.className='qc-auto-mode-switch';
+      bar.innerHTML=`<button type="button" class="qc-auto-mode-tab is-active" data-sub="ai">🤖 Nhập bằng AI</button><button type="button" class="qc-auto-mode-tab" data-sub="file">📄 Nhập bằng JSON</button>`;
+      const filePane=document.createElement('div');
+      filePane.style.cssText='display:flex;flex-direction:column;gap:10px';
+      filePane.hidden=true;
+      restNodes.forEach(n=>filePane.append(n));
+      bar.onclick=e=>{
+        const btn=e.target.closest('[data-sub]');if(!btn)return;
+        const isAi=btn.dataset.sub==='ai';
+        bar.querySelectorAll('[data-sub]').forEach(b=>b.classList.toggle('is-active',b===btn));
+        aiCard.hidden=!isAi;
+        filePane.hidden=isAi;
+      };
+      el.autoJsonPanel.prepend(bar);
+      el.autoJsonPanel.append(filePane);
+    }
+  }
 }
 function normalizeImportedQuestion(raw,index){
   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new Error('Dữ liệu câu hỏi không hợp lệ.');
@@ -10569,10 +10631,30 @@ function events(){
   el.goEditorBtn2.addEventListener('click',()=>view('editor'));
   el.retryBtn.addEventListener('click',async()=>{await clearProgress();startQuiz();});
   document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>view(tab.dataset.view)));
-  el.exportBtn.addEventListener('click',requestExport);
-  el.closeExportBtn.addEventListener('click',()=>el.exportModal.hidden=true);
+  el.exportBtn.addEventListener('click',()=>{
+    el.exportModal.querySelectorAll('[data-export-tab]').forEach(t=>t.classList.toggle('is-active',t.dataset.exportTab==='1'));
+    el.exportModal.querySelectorAll('[data-export-pane]').forEach(p=>p.classList.toggle('is-active',p.dataset.exportPane==='1'));
+    requestExport();
+  });
+  el.closeExportBtn.addEventListener('click',()=>{window.__qcCloseExportSideDrawer?.();el.exportModal.hidden=true;});
   el.exportModal.addEventListener('click',e=>{
-    if(e.target.dataset.closeExport!==undefined)el.exportModal.hidden=true;
+    const tabBtn=e.target.closest('[data-export-tab]');
+    if(tabBtn){
+      const idx=tabBtn.dataset.exportTab;
+      el.exportModal.querySelectorAll('.export-nav-tab').forEach(t=>t.classList.toggle('is-active',t.dataset.exportTab===idx));
+      el.exportModal.querySelectorAll('[data-export-pane]').forEach(p=>{
+        const active=p.dataset.exportPane===idx;
+        p.classList.toggle('is-active',active);
+        if(active)p.scrollTop=0;
+      });
+      if(idx==='2'){
+        window.__qcOpenAcSideDrawer?.(true);
+      }else if(idx==='1'&&(questionCounts().truefalse||0)>0){
+        document.getElementById('toggleTfDetailBtn')?.click();
+      }
+      return;
+    }
+    if(e.target.dataset.closeExport!==undefined){window.__qcCloseExportSideDrawer?.();el.exportModal.hidden=true;}
     if(e.target.dataset.duration!==undefined){el.durationInput.value=e.target.dataset.duration;persistExportModalDraft();}
   });
   el.exportModal.addEventListener('input',persistExportModalDraft);
@@ -10585,9 +10667,207 @@ function events(){
   });
   el.maxScoreInput.addEventListener('input',()=>{qcMultiPointOverrides={};rebalanceEssayForMaxScore();});
   el.maxScoreInput.addEventListener('change',()=>{qcMultiPointOverrides={};finalizeMaxScoreEdit();});
+  window.__qcAnimateExportShellShift=(fn)=>{if(typeof fn==='function')fn();};
+  window.__qcRenderDefaultExportSidePanel=()=>{
+    const shell=window.__qcEnsureExportShell();
+    if(!shell)return;
+    ['qcExpandExcelRosterModal','qcMultiScoreModal'].forEach(id=>document.getElementById(id)?.remove());
+    let drawer=document.getElementById('qcExportSideDrawerHost');
+    if(!drawer){
+      drawer=document.createElement('section');
+      drawer.id='qcExportSideDrawerHost';
+      drawer.className='settings-card export-side-drawer';
+      drawer.setAttribute('role','region');
+      shell.append(drawer);
+    }
+    if(drawer.dataset.returnParentId){
+      const oldBody=drawer.querySelector('.qc-drawer-body');
+      const child=oldBody?.firstElementChild;
+      let park=document.getElementById('qcHiddenDrawerStorage');
+      if(!park){
+        park=document.createElement('div');
+        park.id='qcHiddenDrawerStorage';
+        park.hidden=true;
+        el.exportModal?.append(park);
+      }
+      if(child){child.hidden=true;park.append(child);}
+      delete drawer.dataset.returnParentId;
+    }
+    drawer.dataset.sourceId='defaultSummary';
+    const counts=questionCounts();
+    const totalQ=TYPES.reduce((s,k)=>s+(counts[k]||0),0);
+    const maxSc=Number(el.maxScoreInput?.value)||settings.maxScore||10;
+    const dur=Number(el.durationInput?.value)||0;
+    const acOn=!!el.antiCheatInput?.checked;
+    const clsName=String(el.exportClassInput?.value||'').trim()||'Tự do (Học sinh tự nhập)';
+    drawer.innerHTML=`
+      <h2 style="font-family:'Be Vietnam Pro',sans-serif;font-size:18px;margin-bottom:4px;color:var(--primary)">📋 Tóm tắt cấu hình đề</h2>
+      <p class="auth-intro" style="margin-bottom:12px;font-size:12px">Bảng chi tiết bên phải luôn sẵn sàng khi bạn bấm chỉnh điểm, chọn lớp Excel hoặc xem ví dụ chống gian lận.</p>
+      <div class="qc-drawer-body" style="flex:1;overflow-y:auto;display:grid;gap:9px;align-content:start;padding-right:4px">
+        <div style="padding:11px 13px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12.5px;color:var(--muted)">Tổng số câu hỏi</span>
+          <strong style="font-size:14px;color:var(--ink)">${totalQ} câu</strong>
+        </div>
+        <div style="padding:11px 13px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12.5px;color:var(--muted)">Thang điểm tối đa</span>
+          <strong style="font-size:14px;color:var(--primary)">${maxSc} điểm</strong>
+        </div>
+        <div style="padding:11px 13px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12.5px;color:var(--muted)">Thời gian làm bài</span>
+          <strong style="font-size:14px;color:var(--ink)">${dur>0?dur+' phút':'Không giới hạn'}</strong>
+        </div>
+        <div style="padding:11px 13px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12.5px;color:var(--muted)">Đối tượng / Lớp</span>
+          <strong style="font-size:13px;color:var(--ink);text-align:right;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(clsName)}</strong>
+        </div>
+        <div style="padding:11px 13px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12.5px;color:var(--muted)">Chống gian lận</span>
+          <strong style="font-size:13px;color:${acOn?'#34d399':'var(--muted)'}">${acOn?'🛡️ Đang bật':'Đang tắt'}</strong>
+        </div>
+        <div style="margin-top:4px;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,var(--primary) 9%,var(--surface));border:1px dashed color-mix(in srgb,var(--primary) 35%,var(--line));font-size:12px;line-height:1.5;color:var(--muted)">
+          💡 <strong style="color:var(--ink)">Mẹo nhanh:</strong> Bấm vào <strong style="color:var(--primary)">Chi tiết ý ▾</strong> ở mục Đúng/Sai hoặc bật <strong style="color:var(--primary)">Chống gian lận</strong> để tùy chỉnh và xem trực tiếp tại khung này.
+        </div>
+      </div>`;
+  };
+  window.__qcEnsureExportShell=()=>{
+    if(!el.exportModal)return null;
+    let shell=el.exportModal.querySelector('.export-unified-shell');
+    if(!shell){
+      shell=document.createElement('div');
+      shell.className='export-unified-shell qc-orbit-card';
+      qcAttachSmartBorderGlow(shell);
+      const card=el.exportModal.querySelector('.export-tabbed-card');
+      if(card){
+        card.classList.remove('qc-orbit-card');
+        el.exportModal.append(shell);
+        shell.append(card);
+      }
+    }
+    if(el.closeExportBtn&&el.closeExportBtn.parentElement!==shell){
+      el.closeExportBtn.style.zIndex='20';
+      shell.append(el.closeExportBtn);
+    }
+    if(!shell.querySelector('.export-side-drawer')){
+      setTimeout(()=>window.__qcRenderDefaultExportSidePanel?.(),0);
+    }
+    return shell;
+  };
+  window.__qcCloseExportSideDrawer=(keepTargetId='')=>{
+    const host=document.getElementById('qcExportSideDrawerHost');
+    const wasSame=!!(keepTargetId&&host&&host.dataset.sourceId===keepTargetId);
+    if(wasSame){
+      window.__qcRenderDefaultExportSidePanel();
+      return true;
+    }
+    if(!keepTargetId){
+      window.__qcRenderDefaultExportSidePanel();
+    }
+    return false;
+  };
+  window.__qcOpenExportSideDrawer=(sourceId,titleText,subText,buildFn)=>{
+    if(window.__qcCloseExportSideDrawer(sourceId))return null;
+    const shell=window.__qcEnsureExportShell()||el.exportModal;
+    ['qcExpandExcelRosterModal','qcMultiScoreModal'].forEach(id=>document.getElementById(id)?.remove());
+    let drawer=document.getElementById('qcExportSideDrawerHost');
+    if(!drawer){
+      drawer=document.createElement('section');
+      drawer.id='qcExportSideDrawerHost';
+      drawer.className='settings-card export-side-drawer';
+      drawer.setAttribute('role','region');
+      shell.append(drawer);
+    }
+    if(drawer.dataset.returnParentId){
+      const oldBody=drawer.querySelector('.qc-drawer-body');
+      const child=oldBody?.firstElementChild;
+      let park=document.getElementById('qcHiddenDrawerStorage');
+      if(!park){
+        park=document.createElement('div');
+        park.id='qcHiddenDrawerStorage';
+        park.hidden=true;
+        el.exportModal?.append(park);
+      }
+      if(child){child.hidden=true;park.append(child);}
+      delete drawer.dataset.returnParentId;
+    }
+    drawer.dataset.sourceId=sourceId;
+    drawer.innerHTML=`
+      <h2 style="font-family:'Be Vietnam Pro',sans-serif;font-size:18px;margin-bottom:4px;padding-right:30px;color:var(--primary)">${escapeHtml(titleText)}</h2>
+      ${subText?`<p class="auth-intro" style="margin-bottom:12px;font-size:12px">${subText}</p>`:''}
+      <div class="qc-drawer-body" style="flex:1;overflow-y:auto;padding-right:4px"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+        <button type="button" class="button button-primary qc-drawer-done" style="min-height:38px;padding:0 18px;font-size:12.5px">Xong</button>
+      </div>`;
+    const closeFn=()=>window.__qcRenderDefaultExportSidePanel();
+    drawer.querySelector('.qc-drawer-done').onclick=closeFn;
+    if(typeof buildFn==='function')buildFn(drawer.querySelector('.qc-drawer-body'),drawer,closeFn);
+    return drawer;
+  };
+
   document.getElementById('toggleTfDetailBtn')?.addEventListener('click',()=>{
     const box=document.getElementById('tfDetailBox');
-    if(box)box.hidden=!box.hidden;
+    if(!box)return;
+    const origParent=box.parentElement;
+    if(!origParent.id)origParent.id='qcTfDetailOrigParent';
+    window.__qcOpenExportSideDrawer(
+      'tfDetail',
+      'Thang điểm Đúng / Sai',
+      'Thiết lập điểm chi tiết theo số ý trả lời đúng (1 đến 4 ý).',
+      (body,drawer)=>{
+        drawer.dataset.returnParentId=origParent.id;
+        box.hidden=false;
+        box.style.marginTop='0';
+        const oldSmallSplit=document.getElementById('splitTfEqualBtn');
+        if(oldSmallSplit)oldSmallSplit.hidden=true;
+        body.append(box);
+
+        let presetBar=document.getElementById('qcTfPresetActions');
+        if(!presetBar){
+          presetBar=document.createElement('div');
+          presetBar.id='qcTfPresetActions';
+          presetBar.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px';
+          presetBar.innerHTML=`
+            <button type="button" class="button button-ghost" id="qcTfEqualBigBtn" style="min-height:44px;font-size:13px;font-weight:800">⚖️ Chia đều</button>
+            <button type="button" class="button button-ghost" id="qcTfBgdBigBtn" style="min-height:44px;font-size:13px;font-weight:800">🎓 Chia theo BGD</button>
+          `;
+        }
+        const eqBtn=presetBar.querySelector('#qcTfEqualBigBtn');
+        const bgdBtn=presetBar.querySelector('#qcTfBgdBigBtn');
+        const syncPresetActive=()=>{
+          const totalTf=Math.max(0,Number(pointField('truefalse').value)||0);
+          const v=[1,2,3,4].map(k=>Number(document.getElementById('tfPoint'+k)?.value)||0);
+          const isEqual=totalTf>0&&[0.25,0.5,0.75,1].every((r,i)=>Math.abs(v[i]-totalTf*r)<0.0005);
+          const isBgd=totalTf>0&&[0.1,0.25,0.5,1].every((r,i)=>Math.abs(v[i]-totalTf*r)<0.0005);
+          eqBtn.className='button '+(isEqual?'button-primary':'button-ghost');
+          bgdBtn.className='button '+(isBgd&&!isEqual?'button-primary':'button-ghost');
+        };
+        eqBtn.onclick=()=>{
+          const totalTf=Math.max(0,Number(pointField('truefalse').value)||0);
+          [1,2,3,4].forEach(k=>{
+            const inp=document.getElementById('tfPoint'+k);
+            if(inp)inp.value=String(Number(((totalTf*k)/4).toFixed(4)));
+          });
+          syncPresetActive();
+          persistExportModalDraft();
+          toast('Đã chia đều điểm cho 4 ý Đúng / Sai.');
+        };
+        bgdBtn.onclick=()=>{
+          const totalTf=Math.max(0,Number(pointField('truefalse').value)||0);
+          syncTfBreakdownWithMain(totalTf);
+          syncPresetActive();
+          persistExportModalDraft();
+          toast('Đã chia theo chuẩn Bộ GD&ĐT (tỉ lệ 0,1 — 0,25 — 0,5 — 1,0).');
+        };
+        [1,2,3,4].forEach(k=>{
+          const inp=document.getElementById('tfPoint'+k);
+          if(inp&&!inp.dataset.presetSyncBound){
+            inp.dataset.presetSyncBound='1';
+            inp.addEventListener('input',syncPresetActive);
+          }
+        });
+        syncPresetActive();
+        body.append(presetBar);
+      }
+    );
   });
   document.getElementById('splitTfEqualBtn')?.addEventListener('click',()=>{
     const totalTf=Math.max(0,Number(pointField('truefalse').value)||0);
@@ -10869,14 +11149,14 @@ function events(){
     return new Promise(resolve=>{
       document.getElementById('qcDriveDelModal')?.remove();
       const ov=document.createElement('div');ov.id='qcDriveDelModal';ov.className='modal';ov.style.zIndex='310000';
-      ov.innerHTML='<div class="modal-backdrop"></div><section class="settings-card" role="dialog" aria-modal="true" style="max-width:410px"><h2 style="font-family:\'Be Vietnam Pro\',sans-serif;margin-bottom:8px;color:#fca5a5">Xóa trên Google Drive</h2><p class="auth-intro" style="margin-bottom:16px">Xóa <b>'+escapeHtml(label)+'</b> khỏi Drive cá nhân? (Không ảnh hưởng file trên máy).</p><div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="button button-ghost" id="qcDrvDelNo">Hủy</button><button type="button" class="button button-primary" id="qcDrvDelYes" disabled style="background:#dc2626;border-color:#ef4444;color:#fff;opacity:.45;cursor:not-allowed">Xóa (3s)</button></div></section>';
+      ov.innerHTML='<div class="modal-backdrop"></div><section class="settings-card" role="dialog" aria-modal="true" style="max-width:440px;border:1.5px solid #ef4444;box-shadow:0 24px 70px rgba(0,0,0,.75),0 0 30px rgba(239,68,68,.24)"><h2 style="font-family:\'Be Vietnam Pro\',sans-serif;margin-bottom:8px;color:#f87171;font-size:21px">⚠️ Xóa tệp trên Google Drive</h2><p class="auth-intro" style="margin-bottom:18px;color:#e2e8f0;font-size:13.5px">Xóa vĩnh viễn <b style="color:#fde047">'+escapeHtml(label)+'</b> khỏi Drive cá nhân?<br><small style="color:#94a3b8">(Dữ liệu đang lưu trên máy tính này vẫn được giữ nguyên).</small></p><div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" class="button button-ghost" id="qcDrvDelNo">Hủy bỏ</button><button type="button" class="button" id="qcDrvDelYes" disabled style="min-width:140px;background:#991b1b;border:1px solid #ef4444;color:#fecaca;opacity:.55;cursor:not-allowed;font-weight:850">Xác nhận (3s)</button></div></section>';
       document.body.append(ov);
-      const yes=ov.querySelector('#qcDrvDelYes');let sec=3;
-      const tId=setInterval(()=>{sec--;if(sec>0)yes.textContent='Xóa ('+sec+'s)';else{clearInterval(tId);yes.disabled=false;yes.style.opacity='1';yes.style.cursor='pointer';yes.textContent='Xóa ngay';yes.focus();}},1000);
+      const yes=ov.querySelector('#qcDrvDelYes');let sec=3,unlocked=false;
+      const tId=setInterval(()=>{sec--;if(sec>0)yes.textContent='Xác nhận ('+sec+'s)';else{clearInterval(tId);unlocked=true;yes.disabled=false;yes.style.background='linear-gradient(135deg,#ef4444,#dc2626)';yes.style.color='#fff';yes.style.opacity='1';yes.style.cursor='pointer';yes.style.boxShadow='0 8px 22px rgba(239,68,68,.45)';yes.textContent='Xác nhận';yes.focus();}},1000);
       const done=v=>{clearInterval(tId);ov.remove();resolve(v);};
       ov.querySelector('.modal-backdrop').onclick=()=>done(false);
       ov.querySelector('#qcDrvDelNo').onclick=()=>done(false);
-      yes.onclick=()=>{if(!yes.disabled)done(true);};
+      yes.onclick=e=>{e.preventDefault();if(unlocked&&!yes.disabled)done(true);};
     });
   }
   async function qcDeleteDriveFileById(fileId){
@@ -11143,9 +11423,9 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
     document.getElementById('qcCloudSyncModal')?.remove();
     const ov=document.createElement('div');ov.id='qcCloudSyncModal';ov.className='modal';ov.style.zIndex='275000';
     const driveBarHtml=driveLinked
-      ?'<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:12px;border:1px solid #34d399;background:rgba(16,185,129,.12);font-size:12px"><span style="color:#6ee7b7;font-weight:750">✅ Google Drive (2 bản độc lập)</span><div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="button button-primary" id="qcDriveSaveCurrentBtn" style="min-height:30px;padding:0 10px;font-size:11px">⬆️ Lưu bản đang làm</button><button type="button" class="button button-ghost" id="qcDriveSaveBackupBtn" style="min-height:30px;padding:0 10px;font-size:11px;border-color:#fbbf24;color:#fde047">🛡️ Lưu bản Backup</button><button type="button" class="button button-ghost" id="qcDriveToggleLinkBtn" style="min-height:30px;padding:0 10px;font-size:11px;border-color:#f87171;color:#fca5a5">Ngắt kết nối</button></div></div>'
-      :'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;margin-bottom:10px;border-radius:12px;border:1px solid var(--primary);background:var(--soft);font-size:12px"><span style="color:var(--ink);font-weight:700">📁 Chưa kết nối Google Drive cá nhân</span><button type="button" class="button button-primary" id="qcDriveToggleLinkBtn" style="min-height:32px;padding:0 12px;font-size:11.5px">Kết nối Google Drive</button></div>';
-    ov.innerHTML='<div class="modal-backdrop"></div><section class="settings-card qc-orbit-card qc-cloud-card" role="dialog" aria-modal="true"><button type="button" class="modal-close">×</button><h2 style="font-family:\'Be Vietnam Pro\',sans-serif;margin-bottom:4px">☁️ Đồng bộ từ đám mây</h2><p class="auth-intro" style="margin-bottom:8px">Tài khoản: <b>'+escapeHtml(teacher.name||teacher.email)+'</b> · Tích chọn đề từ Supabase hoặc Google Drive để tải về máy này.</p>'+driveBarHtml+'<div class="export-check-row qc-cloud-selectall" style="display:flex;align-items:center;justify-content:space-between;gap:8px" '+(cloudExams.length?'':'hidden')+'><label style="display:inline-flex;align-items:center;gap:9px;margin:0;cursor:pointer"><input type="checkbox" id="qcSyncSelectAll"><span>Chọn tất cả ('+cloudExams.length+' đề)</span></label><button type="button" class="button button-ghost" id="qcDriveBulkDelBtn" hidden style="min-height:30px;padding:0 10px;font-size:11px;border-color:rgba(248,113,113,.5);color:#fca5a5">🗑️ Xóa trên Drive</button></div><div id="qcSyncListHost" style="display:block;flex:1;min-height:0;max-height:46vh;overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 4px 2px"></div><div style="display:flex;justify-content:flex-end;gap:9px;margin-top:14px"><button type="button" class="button button-ghost" id="qcSyncCloseBtn">Đóng</button><button type="button" class="button button-primary" id="qcSyncConfirmBtn" '+(cloudExams.length?'':'hidden')+'>📥 Tải về máy</button></div></section>';
+      ?'<div class="qc-drive-bar"><span class="qc-drive-status"><i class="qc-drive-dot"></i>Google Drive · Đã kết nối</span><div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="button button-primary" id="qcDriveSaveCurrentBtn" style="min-height:32px;padding:0 12px;font-size:11.5px">⬆️ Lưu bản đang làm</button><button type="button" class="button button-ghost" id="qcDriveSaveBackupBtn" style="min-height:32px;padding:0 12px;font-size:11.5px">🛡️ Lưu Backup</button><button type="button" class="button button-ghost" id="qcDriveToggleLinkBtn" style="min-height:32px;padding:0 11px;font-size:11.5px">Ngắt kết nối</button></div></div>'
+      :'<div class="qc-drive-bar"><span style="color:var(--muted);font-size:12.5px;font-weight:700">📁 Chưa kết nối Google Drive cá nhân</span><button type="button" class="button button-primary" id="qcDriveToggleLinkBtn" style="min-height:34px;padding:0 14px;font-size:12px">Kết nối Google Drive</button></div>';
+    ov.innerHTML='<div class="modal-backdrop"></div><section class="settings-card qc-orbit-card qc-cloud-card" role="dialog" aria-modal="true"><button type="button" class="modal-close">×</button><h2 style="font-family:\'Be Vietnam Pro\',sans-serif;margin-bottom:4px">☁️ Đồng bộ từ đám mây</h2><p class="auth-intro" style="margin-bottom:8px">Tài khoản: <b>'+escapeHtml(teacher.name||teacher.email)+'</b> · Chọn đề từ đám mây hoặc Google Drive để tải về máy.</p>'+driveBarHtml+'<div class="export-check-row qc-cloud-selectall" id="qcSyncSelectAllBar" style="display:flex;align-items:center;justify-content:space-between;gap:8px" '+(cloudExams.length?'':'hidden')+'><label style="display:inline-flex;align-items:center;gap:10px;margin:0;cursor:pointer;flex:1"><input type="checkbox" id="qcSyncSelectAll"><span>Chọn tất cả ('+cloudExams.length+' đề)</span></label><button type="button" class="button button-ghost" id="qcDriveBulkDelBtn" hidden style="min-height:32px;padding:0 12px;font-size:11.5px;border-color:rgba(248,113,113,.5);color:#fca5a5">🗑️ Xóa trên Drive</button></div><div id="qcSyncListHost" style="display:block;flex:1;min-height:0;max-height:46vh;overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 4px 2px"></div><div style="display:flex;justify-content:flex-end;gap:9px;margin-top:14px"><button type="button" class="button button-ghost" id="qcSyncCloseBtn">Đóng</button><button type="button" class="button button-primary" id="qcSyncConfirmBtn" '+(cloudExams.length?'':'hidden')+'>📥 Tải về máy</button></div></section>';
     document.body.append(ov);
     const cardEl=ov.querySelector('.qc-cloud-card');
     if(cardEl&&typeof qcAttachSmartBorderGlow==='function')qcAttachSmartBorderGlow(cardEl);
@@ -11197,13 +11477,13 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
       items.forEach(({ex,idx,localP})=>{
         const isDiff=localP&&(localP.questions.length!==ex.q.length||String(localP.name||'')!==String(ex.n||''));
         const statusHtml=ex.isBackup
-          ?'<span style="color:#fde047;font-weight:800">🛡️ Bản sao lưu cố định</span>'
-          :(isDiff?'<span style="color:#fbbf24;font-weight:800">⚠️ Khác bản trên máy ('+localP.questions.length+' câu)</span>':'<span style="color:'+accentColor+';font-weight:750">'+badgeText+'</span>');
+          ?'<span class="qc-cloud-pill is-bk">🛡️ Backup</span>'
+          :(isDiff?'<span class="qc-cloud-pill is-warn">⚠️ Khác trên máy ('+localP.questions.length+' câu)</span>':'<span class="qc-cloud-pill" style="color:'+accentColor+'">✓ '+badgeText+'</span>');
         const delDriveHtml=ex.fromDrive&&ex.driveFileId
-          ?'<button type="button" data-del-drive-id="'+escapeHtml(ex.driveFileId)+'" data-del-drive-name="'+escapeHtml(ex.n||'tệp này')+'" title="Xóa tệp này trên Google Drive cá nhân của bạn" style="margin-left:auto;padding:4px 8px;border:1px solid rgba(248,113,113,.45);border-radius:8px;background:rgba(239,68,68,.12);color:#fca5a5;font-size:11px;font-weight:800;cursor:pointer;flex:none">🗑️</button>'
+          ?'<button type="button" class="qc-cloud-del-btn" data-del-drive-id="'+escapeHtml(ex.driveFileId)+'" data-del-drive-name="'+escapeHtml(ex.n||'tệp này')+'" title="Xóa tệp này trên Google Drive">🗑️</button>'
           :'';
         const row=document.createElement('label');row.className='multi-check-item qc-cloud-row';
-        row.innerHTML='<input type="checkbox" value="'+idx+'" '+(defaultChecked?'checked':'')+'><span style="flex:1;min-width:0"><b>'+escapeHtml(ex.n||'Đề trên mây')+'</b> · '+ex.q.length+' câu · Mã: <b>'+escapeHtml(ex.short_id)+'</b> · '+statusHtml+'</span>'+delDriveHtml;
+        row.innerHTML='<input type="checkbox" value="'+idx+'" '+(defaultChecked?'checked':'')+'><div class="qc-cloud-info"><strong class="qc-cloud-name">'+escapeHtml(ex.n||'Đề trên mây')+'</strong><div class="qc-cloud-meta"><span class="qc-cloud-pill">'+ex.q.length+' câu</span><span class="qc-cloud-pill">Mã: '+escapeHtml(ex.short_id)+'</span>'+statusHtml+'</div></div>'+delDriveHtml;
         const cb=row.querySelector('input');
         if(cb)itemBoxes.push(cb);
         bodyInner.append(row);
@@ -11224,8 +11504,8 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
       sec.append(head,collapseWrap);
       host.append(sec);
     };
-    renderCloudSection('✨ Chưa có trên máy','Sẵn sàng tải về thiết bị này',newGroup,true,'#34d399','linear-gradient(145deg,rgba(16,185,129,0.18),rgba(6,78,59,0.22))','rgba(16,185,129,0.18)','rgba(16,185,129,0.34)','Mới từ đám mây',true);
-    renderCloudSection('🔄 Đã có trên máy','Tích ô bên trái để chọn tất cả · Bấm thanh này để mở danh sách',existingGroup,false,'#38bdf8','linear-gradient(145deg,rgba(56,189,248,0.16),rgba(12,74,110,0.22))','rgba(56,189,248,0.16)','rgba(56,189,248,0.34)','Đã đồng bộ',true);
+    renderCloudSection('✨ Chưa có trên máy','Sẵn sàng tải về thiết bị này',newGroup,true,'#34d399','linear-gradient(145deg,rgba(16,185,129,0.09),var(--paper))','rgba(16,185,129,0.10)','rgba(16,185,129,0.22)','Mới từ đám mây',true);
+    renderCloudSection('🔄 Đã có trên máy','Tích ô bên trái để chọn nhanh · Bấm thanh này để mở danh sách',existingGroup,false,'#38bdf8','linear-gradient(145deg,rgba(56,189,248,0.08),var(--paper))','rgba(56,189,248,0.10)','rgba(56,189,248,0.22)','Đã đồng bộ',true);
     host.addEventListener('change',()=>groupSyncFns.forEach(fn=>fn()));
     const bulkDelBtn=ov.querySelector('#qcDriveBulkDelBtn');
     const getPickedDriveFiles=()=>{
@@ -11245,6 +11525,11 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
     };
     updateCount();host.addEventListener('change',updateCount);
     selAll.onchange=()=>{host.querySelectorAll('input[type="checkbox"]').forEach(b=>b.checked=selAll.checked);updateCount();};
+    ov.querySelector('#qcSyncSelectAllBar')?.addEventListener('click',e=>{
+      if(e.target.closest('button,input,label'))return;
+      selAll.checked=!selAll.checked;
+      selAll.dispatchEvent(new Event('change'));
+    });
     bulkDelBtn?.addEventListener('click',async()=>{
       const targets=getPickedDriveFiles();if(!targets.length)return;
       if(!await qcConfirmDriveDelete(targets.length+' tệp đã chọn'))return;
@@ -11333,7 +11618,7 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
       try{
         const pkg=await buildActiveDrivePkg(activeProj);
         await qcUploadExamToDrive(activeProj.id,pkg);
-        close();toast('✅ Đã cập nhật bản đang làm "'+pkg.n+'" lên Google Drive (không đè lên bản Backup).');
+        close();toast('✅ Đã lưu bản đang làm lên Google Drive.');
       }catch(err){toast(err.message||'Lỗi lưu lên Google Drive.');sBtn.disabled=false;sBtn.textContent='⬆️ Lưu bản đang làm';}
     });
     ov.querySelector('#qcDriveSaveBackupBtn')?.addEventListener('click',async()=>{
@@ -11344,7 +11629,7 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
       try{
         const pkg=await buildActiveDrivePkg(activeProj);
         await qcSaveBackupToDrive(activeProj.id,pkg);
-        close();toast('🛡️ Đã lưu mốc Backup an toàn cho "'+pkg.n+'"! Bản này được giữ độc lập vĩnh viễn.');
+        close();toast('🛡️ Đã tạo bản sao lưu độc lập trên Google Drive.');
       }catch(err){toast(err.message||'Lỗi lưu bản Backup.');bBtn.disabled=false;bBtn.textContent='🛡️ Lưu bản Backup';}
     });
     ov.querySelector('#qcDriveToggleLinkBtn')?.addEventListener('click',async()=>{
@@ -11750,6 +12035,10 @@ function initGraphicsQuality(){
 async function boot(){
   initGraphicsQuality();
   cache();
+  const lockAutoBtnLabel=()=>{if(el.autoModeBtn&&el.autoModeBtn.textContent!=='✨ Nhập đề tự động')el.autoModeBtn.textContent='✨ Nhập đề tự động';};
+  lockAutoBtnLabel();
+  setTimeout(lockAutoBtnLabel,120);
+  setTimeout(lockAutoBtnLabel,500);
   if(el.saveStatus)el.saveStatus.textContent='Đang tải...';
   try{
     const rawSess=sessionStorage.getItem(SKEY)||localStorage.getItem(SKEY);
@@ -11856,55 +12145,215 @@ async function qcSplitQuestionsToNewProject(listToSplit){
 function openImportFromOtherProjectModal(){
   const others=projects.filter(p=>p.id!==activeProjectId&&Array.isArray(p.questions)&&p.questions.length>0);
   if(!others.length)return toast('Chưa có dự án khác nào có câu hỏi để nhập.');
-  const old=document.getElementById('qcImportProjectModal');if(old)old.remove();
+  document.getElementById('qcImportProjectModal')?.remove();
   const ov=document.createElement('div');ov.id='qcImportProjectModal';ov.className='modal';ov.style.zIndex='250000';
-  ov.innerHTML=`<div class="modal-backdrop"></div><section class="settings-card" role="dialog" aria-modal="true" style="width:min(100%,640px);max-height:86vh;display:flex;flex-direction:column">
-    <button type="button" class="modal-close" aria-label="Đóng">×</button>
-    <h2 style="font-family:'Be Vietnam Pro',sans-serif">Nhập câu hỏi từ dự án khác</h2>
-    <p class="auth-intro">Chọn dự án nguồn, mở các thư mục dạng câu bên dưới để chọn 1 hoặc nhiều câu ghép vào cuối đề hiện tại.</p>
-    <label for="qcSourceProjectSel">Dự án nguồn</label>
-    <select id="qcSourceProjectSel" style="margin:6px 0 14px"></select>
-    <div id="qcSourceFolders" style="flex:1;overflow-y:auto;padding-right:4px"></div>
-    <div style="display:flex;justify-content:flex-end;gap:9px;margin-top:16px">
-      <button type="button" class="button button-ghost" id="qcImpProjCancel">Hủy</button>
-      <button type="button" class="button button-primary" id="qcImpProjConfirm">Xác nhận thêm (0 câu)</button>
+  const isNarrow=window.innerWidth<900;
+  ov.innerHTML=`<div class="modal-backdrop"></div>
+  <section class="settings-card qc-orbit-card" role="dialog" aria-modal="true" style="width:min(100%,980px);max-width:calc(100vw - 24px);max-height:90vh;padding:0;display:flex;flex-direction:column;border:1px solid color-mix(in srgb,var(--primary) 45%,var(--line));box-shadow:0 28px 80px rgba(0,0,0,.72);overflow:${isNarrow?'auto':'hidden'}">
+    <button type="button" class="modal-close" aria-label="Đóng" style="z-index:10">×</button>
+    <div style="display:grid;grid-template-columns:${isNarrow?'minmax(0,1fr)':'minmax(0,0.88fr) minmax(0,1.32fr)'};flex:1;min-height:0">
+      <div style="min-width:0;${isNarrow?'':'max-height:90vh;'}display:flex;flex-direction:column;padding:22px">
+        <h2 style="font-family:'Be Vietnam Pro',sans-serif;font-size:20px;margin-bottom:4px;padding-right:26px;color:var(--ink)">📥 Nhập từ dự án khác</h2>
+        <p class="auth-intro" style="margin-bottom:12px;font-size:12px">Ghép vào cuối đề <strong style="color:var(--primary)">${escapeHtml(projectName)}</strong>.</p>
+        <label for="qcSourceProjectSel" style="font-size:12px;margin-bottom:5px">Dự án nguồn</label>
+        <select id="qcSourceProjectSel" style="height:40px;margin:0 0 9px;font-size:12.5px;font-weight:750"></select>
+        <input id="qcImpSearchInput" type="search" placeholder="🔍 Tìm nội dung câu hỏi..." style="height:40px;margin:0 0 10px;padding:0 12px;font-size:12.5px"/>
+        <div id="qcImpLeftSelectAllBar" role="checkbox" tabindex="0" aria-checked="false" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;padding:9px 12px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line);cursor:pointer;user-select:none;transition:all .15s ease">
+          <span style="display:inline-flex;align-items:center;gap:9px">
+            <input type="checkbox" id="qcImpSelectAllChk" hidden/>
+            <span id="qcImpLeftAllPill" style="width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:12.5px;font-weight:900;color:transparent;transition:all .15s ease">✓</span>
+            <span style="font-size:12.5px;font-weight:800;color:var(--ink)">Chọn tất cả</span>
+          </span>
+          <span class="count-pill" id="qcImpPickedPill" style="font-size:11.5px">Đã chọn: 0</span>
+        </div>
+        <div style="font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:6px">Thư mục dạng câu (bấm để lọc)</div>
+        <div id="qcSourceFolders" style="flex:1;overflow-y:auto;padding-right:2px;display:grid;gap:7px;align-content:start"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+          <button type="button" class="button button-ghost" id="qcImpProjCancel" style="min-height:40px;padding:0 14px">Hủy</button>
+          <button type="button" class="button button-primary" id="qcImpProjConfirm" style="min-height:40px;padding:0 16px" disabled>Thêm (0 câu)</button>
+        </div>
+      </div>
+      <aside id="qcImpPreviewPane" style="min-width:0;${isNarrow?'border-top:1px solid var(--line);':'max-height:90vh;border-left:1px solid var(--line);'}display:flex;flex-direction:column;padding:22px;background:color-mix(in srgb,var(--paper) 68%,var(--surface))">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:42px;margin-bottom:4px">
+          <h3 id="qcImpRightTitle" style="font-family:'Be Vietnam Pro',sans-serif;font-size:17px;margin:0;color:var(--primary)">📋 Danh sách câu hỏi</h3>
+          <span id="qcImpRightCount" style="font-size:11.5px;font-weight:750;color:var(--muted)"></span>
+        </div>
+        <p class="auth-intro" style="margin-bottom:10px;font-size:12px">Bấm trực tiếp vào từng câu hỏi bên dưới để tick chọn nhanh.</p>
+        <div id="qcImpRightSelectAllBar" role="checkbox" tabindex="0" aria-checked="false" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;padding:9px 13px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;user-select:none;transition:all .15s ease">
+          <span style="display:inline-flex;align-items:center;gap:10px">
+            <span id="qcImpRightAllPill" style="width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);background:var(--paper);display:grid;place-items:center;font-size:12.5px;font-weight:900;color:transparent;transition:all .15s ease">✓</span>
+            <strong id="qcImpRightAllLabel" style="font-size:12.5px;color:var(--ink)">Chọn tất cả câu hỏi đang hiển thị</strong>
+          </span>
+          <span id="qcImpRightPickedSub" style="font-size:11.5px;font-weight:800;color:var(--primary)">0 / 0</span>
+        </div>
+        <div id="qcImpPreviewBody" style="flex:1;min-height:220px;${isNarrow?'max-height:46vh;':''}overflow-y:auto;padding-right:4px;display:grid;gap:8px;align-content:start"></div>
+      </aside>
     </div>
   </section>`;
   document.body.append(ov);
-  const sel=ov.querySelector('#qcSourceProjectSel'),foldersHost=ov.querySelector('#qcSourceFolders'),confirmBtn=ov.querySelector('#qcImpProjConfirm');
-  others.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name+' ('+p.questions.length+' câu)';sel.append(o);});
-  const updateBtn=()=>{const n=foldersHost.querySelectorAll('input[type="checkbox"]:checked').length;confirmBtn.textContent='Xác nhận thêm ('+n+' câu)';confirmBtn.disabled=n===0;};
-  const renderFolders=()=>{
-    foldersHost.replaceChildren();
-    const proj=others.find(p=>p.id===sel.value)||others[0];
-    const groups=[['multiple','Trắc nghiệm'],['truefalse','Đúng / Sai'],['short','Trả lời ngắn'],['essay','Tự luận']];
-    groups.forEach(([type,title])=>{
-      const list=(proj.questions||[]).map((q,idx)=>({q:normalize(q),idx})).filter(x=>typeOf(x.q)===type);
-      if(!list.length)return;
-      const box=document.createElement('div');box.className='import-folder';
-      const head=document.createElement('div');head.className='import-folder-head';
-      head.innerHTML=`<span>📁 ${title} (${list.length} câu)</span><span>▾</span>`;
-      head.onclick=()=>box.classList.toggle('is-closed');
-      const body=document.createElement('div');body.className='import-folder-list';
-      list.forEach(({q},i)=>{
-        const row=document.createElement('label');row.className='import-q-row';
-        const cb=document.createElement('input');cb.type='checkbox';cb.dataset.qJson=JSON.stringify(q);
-        cb.onchange=updateBtn;
-        const txt=document.createElement('span');txt.innerHTML=`<b>Câu ${i+1}:</b> ${renderRichText(cleanQuestionPrompt(q.prompt)||'Câu hỏi hình ảnh')}`;
-        row.append(cb,txt);body.append(row);
-      });
-      box.append(head,body);foldersHost.append(box);
-    });
-    updateBtn();
+  const cardEl=ov.querySelector('.settings-card');
+  if(cardEl&&typeof qcAttachSmartBorderGlow==='function')qcAttachSmartBorderGlow(cardEl);
+  qcInitImportProjectModalBody(ov,others);
+}
+
+function qcInitImportProjectModalBody(ov,others){
+  const sel=ov.querySelector('#qcSourceProjectSel'),searchInp=ov.querySelector('#qcImpSearchInput'),selectAllChk=ov.querySelector('#qcImpSelectAllChk');
+  const leftAllBar=ov.querySelector('#qcImpLeftSelectAllBar'),leftAllPill=ov.querySelector('#qcImpLeftAllPill');
+  const pickedPill=ov.querySelector('#qcImpPickedPill'),foldersHost=ov.querySelector('#qcSourceFolders'),confirmBtn=ov.querySelector('#qcImpProjConfirm');
+  const rightList=ov.querySelector('#qcImpPreviewBody'),rightTitle=ov.querySelector('#qcImpRightTitle'),rightCount=ov.querySelector('#qcImpRightCount');
+  const rightAllBar=ov.querySelector('#qcImpRightSelectAllBar'),rightAllPill=ov.querySelector('#qcImpRightAllPill'),rightAllLabel=ov.querySelector('#qcImpRightAllLabel'),rightPickedSub=ov.querySelector('#qcImpRightPickedSub');
+  others.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent='📁 '+(p.name||p.meta?.title||'Dự án không tên')+' ('+p.questions.length+' câu)';sel.append(o);});
+  const pickedKeys=new Set(),keyOf=(pid,idx)=>pid+'::'+idx;
+  let activeTypeFilter='all';
+  const getItems=(proj,tp='all')=>{
+    const kw=String(searchInp.value||'').trim().toLocaleLowerCase();
+    return (proj.questions||[]).map((q,idx)=>({q:normalize(q),idx})).filter(x=>(tp==='all'||typeOf(x.q)===tp)&&(!kw||cleanQuestionPrompt(x.q.prompt).toLocaleLowerCase().includes(kw)));
   };
-  sel.onchange=renderFolders;renderFolders();
-  const close=()=>ov.remove();
+  const paintCheckBox=(bar,pill,isAll,isPartial)=>{
+    if(!bar||!pill)return;
+    bar.setAttribute('aria-checked',String(isAll));
+    bar.style.borderColor=isAll?'var(--primary)':(isPartial?'color-mix(in srgb,var(--primary) 50%,var(--line))':'var(--line)');
+    bar.style.background=isAll?'color-mix(in srgb,var(--primary) 14%,var(--surface))':'var(--surface)';
+    pill.style.background=isAll?'var(--primary)':(isPartial?'color-mix(in srgb,var(--primary) 30%,var(--paper))':'var(--paper)');
+    pill.style.borderColor=(isAll||isPartial)?'var(--primary)':'var(--line)';
+    pill.style.color=isAll?'#07111c':(isPartial?'var(--primary)':'transparent');
+    pill.textContent=isAll?'✓':(isPartial?'–':'✓');
+  };
+  const syncState=()=>{
+    const proj=others.find(p=>p.id===sel.value)||others[0];
+    const allProjItems=getItems(proj,'all');
+    const allProjPicked=allProjItems.length>0&&allProjItems.every(x=>pickedKeys.has(keyOf(proj.id,x.idx)));
+    const partProjPicked=!allProjPicked&&allProjItems.some(x=>pickedKeys.has(keyOf(proj.id,x.idx)));
+    selectAllChk.checked=allProjPicked;selectAllChk.indeterminate=partProjPicked;
+    paintCheckBox(leftAllBar,leftAllPill,allProjPicked,partProjPicked);
+
+    const vis=[...rightList.querySelectorAll('.qc-imp-q-chk')],cnt=vis.filter(b=>b.checked).length,allOn=vis.length>0&&cnt===vis.length,partOn=cnt>0&&cnt<vis.length;
+    paintCheckBox(rightAllBar,rightAllPill,allOn,partOn);
+    if(rightPickedSub)rightPickedSub.textContent=cnt+' / '+vis.length;
+    pickedPill.textContent='Đã chọn: '+pickedKeys.size+' câu';confirmBtn.textContent='Thêm ('+pickedKeys.size+' câu)';confirmBtn.disabled=pickedKeys.size===0;
+
+    foldersHost.querySelectorAll('[data-folder-type]').forEach(r=>{
+      const items=getItems(proj,r.dataset.folderType),fPill=r.querySelector('.qc-imp-folder-pill');
+      if(fPill&&items.length){
+        const c=items.filter(x=>pickedKeys.has(keyOf(proj.id,x.idx))).length;
+        const fAll=c===items.length,fPart=c>0&&c<items.length;
+        r.style.borderColor=fAll?'var(--primary)':(fPart?'color-mix(in srgb,var(--primary) 55%,var(--line))':'var(--line)');
+        r.style.background=fAll?'color-mix(in srgb,var(--primary) 15%,var(--paper))':(fPart?'color-mix(in srgb,var(--primary) 8%,var(--paper))':'var(--paper)');
+        fPill.style.background=fAll?'var(--primary)':(fPart?'color-mix(in srgb,var(--primary) 30%,var(--surface))':'var(--surface)');
+        fPill.style.borderColor=(fAll||fPart)?'var(--primary)':'var(--line)';
+        fPill.style.color=fAll?'#07111c':(fPart?'var(--primary)':'transparent');
+        fPill.textContent=fAll?'✓':(fPart?'–':'✓');
+      }
+    });
+  };
+  const renderAll=()=>{
+    const proj=others.find(p=>p.id===sel.value)||others[0];
+    const groups=[['multiple','Trắc nghiệm','🔘'],['truefalse','Đúng / Sai','⚖️'],['short','Trả lời ngắn','✏️'],['essay','Tự luận','📝']];
+    if(activeTypeFilter!=='all'&&!getItems(proj,activeTypeFilter).length)activeTypeFilter='all';
+    foldersHost.replaceChildren();
+    groups.forEach(([tp,title,icon])=>{
+      const list=getItems(proj,tp);if(!list.length)return;
+      const row=document.createElement('div');
+      row.dataset.folderType=tp;
+      row.setAttribute('role','checkbox');
+      row.tabIndex=0;
+      row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;user-select:none;transition:all .15s ease';
+      const left=document.createElement('div');left.style.cssText='display:flex;align-items:center;gap:10px;min-width:0;flex:1';
+      const fPill=document.createElement('span');
+      fPill.className='qc-imp-folder-pill';
+      fPill.style.cssText='width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:12.5px;font-weight:900;color:transparent;flex:none;transition:all .15s ease';
+      fPill.textContent='✓';
+      const lbl=document.createElement('span');
+      lbl.style.cssText='font-size:13px;font-weight:750;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+      lbl.textContent=icon+' '+title;
+      left.append(fPill,lbl);
+      const badge=document.createElement('span');badge.style.cssText='font-size:11.5px;font-weight:800;color:var(--muted);flex:none';badge.textContent=list.length+' câu';
+      row.append(left,badge);
+      const toggleFolder=()=>{
+        const shouldPick=!list.every(x=>pickedKeys.has(keyOf(proj.id,x.idx)));
+        list.forEach(x=>{if(shouldPick)pickedKeys.add(keyOf(proj.id,x.idx));else pickedKeys.delete(keyOf(proj.id,x.idx));});
+        activeTypeFilter=tp;
+        renderAll();
+      };
+      row.onclick=toggleFolder;
+      row.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();toggleFolder();}};
+      foldersHost.append(row);
+    });
+    rightList.replaceChildren();
+    const visible=getItems(proj,activeTypeFilter),curGroup=groups.find(g=>g[0]===activeTypeFilter);
+    if(rightTitle)rightTitle.textContent=(curGroup?curGroup[2]+' '+curGroup[1]:'📚 Tất cả câu hỏi');if(rightCount)rightCount.textContent=visible.length+' câu';
+    if(!visible.length){rightList.innerHTML=`<p class="field-help" style="text-align:center;padding:32px 12px">Không tìm thấy câu hỏi nào khớp với từ khóa.</p>`;syncState();return;}
+    const cntMap={multiple:0,truefalse:0,short:0,essay:0};
+    visible.forEach(({q,idx})=>{
+      const tp=typeOf(q);cntMap[tp]=(cntMap[tp]||0)+1;const k=keyOf(proj.id,idx);
+      const row=document.createElement('div');
+      row.setAttribute('role','checkbox');
+      row.tabIndex=0;
+      row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;margin:0;border-radius:13px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;user-select:none;transition:transform .12s ease,border-color .15s ease,background .15s ease';
+      const cb=document.createElement('input');cb.type='checkbox';cb.className='qc-imp-q-chk';cb.checked=pickedKeys.has(k);cb.hidden=true;
+      const checkPill=document.createElement('span');
+      checkPill.style.cssText='width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:900;flex:none;transition:all .15s ease';
+      const paint=()=>{
+        const on=cb.checked;
+        row.setAttribute('aria-checked',String(on));
+        row.style.borderColor=on?'var(--primary)':'var(--line)';
+        row.style.background=on?'color-mix(in srgb,var(--primary) 15%,var(--surface))':'var(--surface)';
+        checkPill.style.background=on?'var(--primary)':'var(--paper)';
+        checkPill.style.border=on?'1.5px solid var(--primary)':'1.5px solid var(--line)';
+        checkPill.style.color=on?'#07111c':'transparent';
+        checkPill.textContent='✓';
+      };
+      const togglePick=()=>{
+        cb.checked=!cb.checked;
+        if(cb.checked)pickedKeys.add(k);else pickedKeys.delete(k);
+        paint();syncState();
+      };
+      cb.onchange=()=>{if(cb.checked)pickedKeys.add(k);else pickedKeys.delete(k);paint();syncState();};
+      row.onclick=togglePick;
+      row.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();togglePick();}};
+      paint();
+
+      const txt=document.createElement('span');txt.style.cssText='min-width:0;flex:1;font-size:13.5px;font-weight:600;line-height:1.5;color:var(--ink)';
+      const st=tp==='multiple'?'🔘 TN':tp==='truefalse'?'⚖️ Đ/S':tp==='short'?'✏️ TLN':'📝 TL';
+      txt.innerHTML=`<strong style="color:var(--primary)">[${st} · Câu ${cntMap[tp]}]</strong> ${renderRichText(cleanQuestionPrompt(q.prompt)||'Câu hỏi bằng hình ảnh')}`;
+
+      const badges=document.createElement('span');badges.style.cssText='display:inline-flex;gap:5px;flex:none;align-items:center';
+      const lv=levelMark(q);if(lv)badges.innerHTML+=`<span style="padding:3px 7px;border-radius:7px;background:var(--soft);color:var(--primary);font-size:10.5px;font-weight:800">${escapeHtml(lv)}</span>`;
+      if(questionHasImage(q))badges.innerHTML+=`<span title="Có hình ảnh" style="font-size:13px">🖼️</span>`;
+      row.append(cb,checkPill,txt,badges);rightList.append(row);
+    });
+    syncState();
+  };
+  const toggleLeftAll=()=>{
+    const proj=others.find(p=>p.id===sel.value)||others[0];
+    const items=getItems(proj,'all');
+    const shouldPick=!items.every(x=>pickedKeys.has(keyOf(proj.id,x.idx)));
+    items.forEach(x=>{if(shouldPick)pickedKeys.add(keyOf(proj.id,x.idx));else pickedKeys.delete(keyOf(proj.id,x.idx));});
+    activeTypeFilter='all';
+    renderAll();
+  };
+  const toggleRightAll=()=>{
+    const proj=others.find(p=>p.id===sel.value)||others[0];
+    const items=getItems(proj,activeTypeFilter);
+    const shouldPick=!items.every(x=>pickedKeys.has(keyOf(proj.id,x.idx)));
+    items.forEach(x=>{if(shouldPick)pickedKeys.add(keyOf(proj.id,x.idx));else pickedKeys.delete(keyOf(proj.id,x.idx));});
+    renderAll();
+  };
+  selectAllChk.onchange=toggleLeftAll;
+  if(leftAllBar){leftAllBar.onclick=toggleLeftAll;leftAllBar.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();toggleLeftAll();}};}
+  if(rightAllBar){rightAllBar.onclick=toggleRightAll;rightAllBar.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();toggleRightAll();}};}
+  sel.onchange=()=>{activeTypeFilter='all';renderAll();};searchInp.oninput=renderAll;renderAll();
+  const close=()=>{if(ov.classList.contains('is-closing'))return;document.removeEventListener('keydown',onKey);if((document.body.dataset.graphics||'high')==='low'){ov.remove();return;}ov.classList.add('is-closing');setTimeout(()=>ov.remove(),210);};
+  const onKey=e=>{if(e.key==='Escape')close();};document.addEventListener('keydown',onKey);
   ov.querySelector('.modal-close').onclick=close;ov.querySelector('#qcImpProjCancel').onclick=close;ov.querySelector('.modal-backdrop').onclick=close;
   confirmBtn.onclick=async()=>{
-    const picked=[...foldersHost.querySelectorAll('input[type="checkbox"]:checked')].map((cb,i)=>{const q=JSON.parse(cb.dataset.qJson);q.id='q-'+Date.now()+'-'+i+'-'+Math.random().toString(36).slice(2,6);return q;});
+    if(!pickedKeys.size)return;const picked=[];let seq=0;
+    others.forEach(p=>(p.questions||[]).forEach((rawQ,idx)=>{if(pickedKeys.has(keyOf(p.id,idx))){const c=JSON.parse(JSON.stringify(normalize(rawQ)));c.id='q-'+Date.now()+'-'+(seq++)+'-'+Math.random().toString(36).slice(2,6);picked.push(c);}}));
     if(!picked.length)return;
-    questions.push(...picked);await save();renderBank();syncNavigator();close();
-    toast('Đã nhập thêm '+picked.length+' câu hỏi vào đề hiện tại.');
+    const bank=document.querySelector('.bank-panel'),colBtn=document.getElementById('bankCollapseBtn');
+    if(bank?.classList.contains('is-collapsed')){bank.classList.remove('is-collapsed');if(colBtn){colBtn.textContent='Thu gọn';colBtn.setAttribute('aria-expanded','true');}}
+    recentQuestionIds=picked.slice(-2).reverse().map(q=>q.id);questions.push(...picked);await save();renderBank();syncNavigator();close();
+    toast('📥 Đã nhập thêm '+picked.length+' câu hỏi vào đề hiện tại.');
   };
 }
 
@@ -12251,12 +12700,68 @@ document.addEventListener('click',e=>{
     return steps[currentStep] || steps;
   };
 
-  const syncAll = () => {
-    box.hidden = !acInput.checked;
-    if (!acInput.checked) {
-      if (!modal.hidden) modal.hidden = true;
-      return;
+  const origParent = box.parentElement;
+  if (origParent && !origParent.id) origParent.id = 'qcAntiCheatBoxOrigParent';
+
+  const FEATURE_PREVIEWS = {
+    afkWarnEnableInput: {
+      img: 'tips/P6.png',
+      title: 'Cảnh báo dừng quá lâu ở một câu (Chống tra AI)',
+      desc: 'Khi học sinh đứng yên ở một câu hỏi vượt quá số giây quy định (mặc định 45s), hệ thống sẽ bật cảnh báo nhắc tập trung và ghi nhận thời gian dừng để hạn chế việc chép đề sang AI.'
+    },
+    strictBan4Input: {
+      img: 'tips/P7.png',
+      title: 'Cấm thi ngay lần 4 & Chờ giáo viên mở khóa',
+      desc: 'Thay vì tự làm lại từ đầu, ở lần vi phạm thứ 4 màn hình học sinh sẽ bị khóa cứng với thông báo CẤM THI và gửi tín hiệu về máy giáo viên cho tới khi được duyệt mở khóa.'
+    },
+    antiCopyInput: {
+      img: 'tips/P8.png',
+      title: 'Hạn chế sao chép nội dung câu hỏi',
+      desc: 'Khóa thao tác bôi đen văn bản, chuột phải và các phím tắt sao chép (Ctrl+C, Ctrl+A, Ctrl+U) giúp ngăn học sinh copy nhanh nội dung đề sang công cụ khác.'
+    },
+    antiScreenshotInput: {
+      img: 'tips/P9.png',
+      title: 'Bảo vệ màn hình khi rời cửa sổ / chụp ảnh',
+      desc: 'Tự động phủ màn đen che toàn bộ nội dung bài thi ngay khi cửa sổ mất tiêu điểm, nhấn phím PrintScreen hoặc mở hộp thoại in trang.'
+    },
+    antiScreenshotWatermarkInput: {
+      img: 'tips/P10.png',
+      title: 'Phủ mờ tên/lớp định danh & lớp răn đe AI',
+      desc: 'Chèn lưới chữ chìm chứa Họ tên, Lớp, giờ làm bài cùng dòng cảnh báo bản quyền đè chéo lên toàn bộ đề thi để truy vết nếu học sinh chụp lại màn hình.'
+    },
+    antiScreenshotSpotlightInput: {
+      img: 'tips/P11.png',
+      title: 'Chế độ đèn pin soi từng vùng (Chống chụp toàn đề)',
+      desc: 'Che tối toàn bộ thẻ câu hỏi, chỉ mở sáng một vùng tròn nhỏ quanh vị trí con trỏ chuột hoặc ngón tay chạm giữ — khiến việc chụp ảnh toàn màn hình không thể thấy trọn câu hỏi.'
+    },
+    disallowRetakeInput: {
+      img: 'tips/P12.png',
+      title: 'Chỉ cho phép học sinh làm bài 1 lần duy nhất',
+      desc: 'Sau khi học sinh bấm Nộp bài, nút "Làm lại bài" sẽ bị ẩn hoàn toàn và hệ thống chốt kết quả ngay lập tức.'
+    },
+    perQuestionTimerEnableInput: {
+      img: 'tips/P13.png',
+      title: 'Giới hạn thời gian riêng cho từng câu hỏi',
+      desc: 'Mặc định 0s (không giới hạn riêng từng câu). Khi đặt số giây > 0, bài thi tự khóa ở chế độ xem Từng câu; hết giờ của câu nào hệ thống tự chốt và chuyển sang câu tiếp theo, không cho quay lại.'
+    },
+    trackQuestionSpeedInput: {
+      img: 'tips/P14.png',
+      title: 'Đo tốc độ làm bài & Phát hiện khoanh bừa',
+      desc: 'Âm thầm ghi lại số giây học sinh dừng lại ở từng câu. Khi nộp bài sẽ hiển thị thêm thống kê số câu khoanh siêu nhanh (< 2 giây) và câu suy nghĩ lâu nhất.'
+    },
+    shuffleExamInput: {
+      img: 'tips/P15.png',
+      title: 'Đảo đề & Đảo thứ tự đáp án A, B, C, D',
+      desc: 'Tự động xáo trộn thứ tự các câu hỏi và đảo vị trí các đáp án A, B, C, D của từng học sinh khi mở đề.'
+    },
+    useExcelRosterInput: {
+      img: 'tips/P16.png',
+      title: 'Dùng danh sách lớp từ file Excel (Chống giả mạo)',
+      desc: 'Học sinh chỉ được vào thi khi nhập đúng Họ tên có trong danh sách lớp Excel đã tải lên tại Sổ điểm. Nếu lớp có học sinh trùng tên, hệ thống tự hiện bảng chọn đúng STT & Ngày sinh.'
     }
+  };
+
+  const syncAll = () => {
     const info = getStepData();
     inlineImg.src = info.src;
     if (inlineCap) inlineCap.textContent = info.short;
@@ -12273,6 +12778,199 @@ document.addEventListener('click',e=>{
     });
   };
   window.__qcSyncAntiCheatGuide = syncAll;
+
+  const openFeaturePreview = (key) => {
+    const item = FEATURE_PREVIEWS[key];
+    if (!item) return;
+    const host = document.getElementById('qcExportSideDrawerHost');
+    if (host?.dataset.sourceId === 'featurePreview:' + key) return;
+    window.__qcOpenExportSideDrawer?.(
+      'featurePreview:' + key,
+      item.title,
+      'Minh họa trực quan hiển thị trên giao diện học sinh.',
+      (body) => {
+        body.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="border-radius:14px;border:1px solid var(--line);background:#0b0f19;padding:8px;text-align:center">
+              <img src="${item.img}" alt="${escapeHtml(item.title)}" style="display:block;width:100%;max-height:255px;object-fit:contain;border-radius:10px" onerror="this.style.display='none';this.nextElementSibling.hidden=false">
+              <div hidden style="padding:36px 14px;color:var(--muted);font-size:12.5px">🖼️ Chưa có ảnh <b>${item.img}</b> trong thư mục <code>tips/</code></div>
+            </div>
+            <p style="margin:0;padding:11px 13px;border-radius:11px;background:color-mix(in srgb,var(--primary) 10%,var(--paper));border:1px solid color-mix(in srgb,var(--primary) 28%,var(--line));color:var(--ink);font-size:12.5px;line-height:1.55">${escapeHtml(item.desc)}</p>
+          </div>
+        `;
+      }
+    );
+  };
+  window.__qcOpenFeaturePreview = openFeaturePreview;
+
+  // Hiện ảnh P6.png / P7.png ngay bên trong bảng phụ khi tick vào 2 tùy chọn nâng cao của Chống gian lận
+  let subAcCard = document.getElementById('qcSubAcPreviewCard');
+  if (!subAcCard) {
+    subAcCard = document.createElement('div');
+    subAcCard.id = 'qcSubAcPreviewCard';
+    subAcCard.hidden = true;
+    subAcCard.style.cssText = 'margin-top:4px;padding:11px;border-radius:12px;border:1px solid color-mix(in srgb,var(--primary) 42%,var(--line));background:var(--surface);display:flex;flex-direction:column;gap:8px';
+    box.append(subAcCard);
+  }
+  const showInlineAcSubPreview = (key) => {
+    const item = FEATURE_PREVIEWS[key];
+    if (!item) return;
+    subAcCard.hidden = false;
+    subAcCard.innerHTML = `
+      <strong style="font-size:12.5px;color:var(--primary)">${escapeHtml(item.title)}</strong>
+      <div style="border-radius:10px;border:1px solid var(--line);background:#0b0f19;padding:6px;text-align:center">
+        <img src="${item.img}" alt="${escapeHtml(item.title)}" style="display:block;width:100%;max-height:190px;object-fit:contain;border-radius:8px" onerror="this.style.display='none';this.nextElementSibling.hidden=false">
+        <div hidden style="padding:22px 10px;color:var(--muted);font-size:11.5px">🖼️ Chưa có ảnh <b>${item.img}</b></div>
+      </div>
+      <p style="margin:0;font-size:11.5px;line-height:1.45;color:var(--muted)">${escapeHtml(item.desc)}</p>
+    `;
+    subAcCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  ['afkWarnEnableInput', 'strictBan4Input'].forEach(subId => {
+    const subInp = document.getElementById(subId);
+    if (subInp && !subInp.dataset.subPreviewBound) {
+      subInp.dataset.subPreviewBound = '1';
+      subInp.addEventListener('change', () => {
+        if (subInp.checked) showInlineAcSubPreview(subId);
+        else {
+          const otherId = subId === 'afkWarnEnableInput' ? 'strictBan4Input' : 'afkWarnEnableInput';
+          const otherInp = document.getElementById(otherId);
+          if (otherInp?.checked) showInlineAcSubPreview(otherId);
+          else subAcCard.hidden = true;
+        }
+      });
+    }
+  });
+
+  // Đưa phần chọn lớp Excel + ảnh P13.png sang bảng phụ bên phải khi tick chọn Excel
+  const openExcelSideDrawer = () => {
+    const host = document.getElementById('qcExportSideDrawerHost');
+    if (host?.dataset.sourceId === 'excelRosterDrawer') return;
+    const exBox = document.getElementById('excelRosterExpandBox');
+    const item = FEATURE_PREVIEWS.useExcelRosterInput;
+    if (!exBox) { openFeaturePreview('useExcelRosterInput'); return; }
+    const exOrigParent = exBox.parentElement;
+    if (exOrigParent && !exOrigParent.id) exOrigParent.id = 'qcExcelBoxOrigParent';
+    window.__qcOpenExportSideDrawer?.(
+      'excelRosterDrawer',
+      item.title,
+      'Chọn danh sách lớp áp dụng & xem trước kiểm tra tên học sinh.',
+      (body, drawer) => {
+        drawer.dataset.returnParentId = exOrigParent.id;
+        exBox.hidden = false;
+        exBox.style.marginTop = '0';
+        let guideWrap = exBox.querySelector('#qcExcelP13Guide');
+        if (!guideWrap) {
+          guideWrap = document.createElement('div');
+          guideWrap.id = 'qcExcelP13Guide';
+          guideWrap.style.cssText = 'margin-top:12px;display:flex;flex-direction:column;gap:8px';
+          guideWrap.innerHTML = `
+            <div style="border-radius:12px;border:1px solid var(--line);background:#0b0f19;padding:6px;text-align:center">
+              <img src="${item.img}" alt="${escapeHtml(item.title)}" style="display:block;width:100%;max-height:200px;object-fit:contain;border-radius:8px" onerror="this.style.display='none';this.nextElementSibling.hidden=false">
+              <div hidden style="padding:24px 10px;color:var(--muted);font-size:11.5px">🖼️ Chưa có ảnh <b>${item.img}</b></div>
+            </div>
+            <p style="margin:0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--primary) 10%,var(--paper));border:1px solid color-mix(in srgb,var(--primary) 28%,var(--line));color:var(--ink);font-size:12px;line-height:1.5">${escapeHtml(item.desc)}</p>
+          `;
+          exBox.append(guideWrap);
+        }
+        body.append(exBox);
+      }
+    );
+  };
+
+  const openAcSideDrawer = (keepIfOpen = false) => {
+    const currentDrawer = document.getElementById('qcExportSideDrawerHost');
+    if (keepIfOpen && currentDrawer?.dataset.sourceId === 'antiCheatGuide') return;
+    syncAll();
+    window.__qcOpenExportSideDrawer?.(
+      'antiCheatGuide',
+      'Minh họa chống gian lận',
+      'Màn hình cảnh báo hiển thị phía học sinh qua từng lần vi phạm.',
+      (body, drawer) => {
+        if (origParent) drawer.dataset.returnParentId = origParent.id;
+        box.hidden = false;
+        box.style.marginTop = '0';
+        body.append(box);
+      }
+    );
+  };
+  window.__qcOpenAcSideDrawer = openAcSideDrawer;
+
+  // Hàm dùng chung: đưa hộp mở rộng con + ảnh minh họa sang bảng phụ bên phải
+  const openExpandableWithPreview = (sourceId, checkboxEl, featureKey, explicitBoxId = '') => {
+    const host = document.getElementById('qcExportSideDrawerHost');
+    if (host?.dataset.sourceId === sourceId) return;
+    let targetBox = explicitBoxId ? document.getElementById(explicitBoxId) : null;
+    if (!targetBox) {
+      const rowEl = checkboxEl?.closest('.export-check-row') || checkboxEl?.parentElement;
+      let cursor = rowEl?.nextElementSibling;
+      while (cursor && cursor.tagName === 'P') cursor = cursor.nextElementSibling;
+      if (cursor && cursor.tagName === 'DIV' && !cursor.classList.contains('export-step-footer')) targetBox = cursor;
+    }
+    const item = FEATURE_PREVIEWS[featureKey];
+    if (!targetBox || !item) { openFeaturePreview(featureKey); return; }
+    const origBoxParent = targetBox.parentElement;
+    if (origBoxParent && !origBoxParent.id) origBoxParent.id = 'qcOrigParent_' + sourceId;
+    window.__qcOpenExportSideDrawer?.(
+      sourceId,
+      item.title,
+      'Thiết lập tùy chọn chi tiết & xem trước hiển thị.',
+      (body, drawer) => {
+        drawer.dataset.returnParentId = origBoxParent.id;
+        targetBox.hidden = false;
+        targetBox.classList.add('qc-moved-subbox');
+        let guideWrap = targetBox.querySelector('.qc-drawer-inline-guide');
+        if (!guideWrap) {
+          guideWrap = document.createElement('div');
+          guideWrap.className = 'qc-drawer-inline-guide';
+          guideWrap.style.cssText = 'margin-top:8px;display:flex;flex-direction:column;gap:8px';
+          targetBox.append(guideWrap);
+        }
+        const renderSubImg = (info) => {
+          guideWrap.innerHTML = `
+            <div style="border-radius:12px;border:1px solid var(--line);background:#0b0f19;padding:6px;text-align:center">
+              <img src="${info.img}" alt="${escapeHtml(info.title)}" style="display:block;width:100%;max-height:200px;object-fit:contain;border-radius:8px" onerror="this.style.display='none';this.nextElementSibling.hidden=false">
+              <div hidden style="padding:24px 10px;color:var(--muted);font-size:11.5px">🖼️ Chưa có ảnh <b>${info.img}</b></div>
+            </div>
+            <p style="margin:0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--primary) 10%,var(--paper));border:1px solid color-mix(in srgb,var(--primary) 28%,var(--line));color:var(--ink);font-size:12px;line-height:1.5">${escapeHtml(info.desc)}</p>
+          `;
+        };
+        renderSubImg(item);
+        body.append(targetBox);
+
+        // Nếu bên trong hộp con có checkbox con (như Watermark P10 / Đèn pin P11), đổi ảnh ngay khi tick
+        targetBox.querySelectorAll('input[type="checkbox"]').forEach(subEl => {
+          if (!subEl.dataset.subDrawerBound) {
+            subEl.dataset.subDrawerBound = '1';
+            subEl.addEventListener('change', () => {
+              if (subEl.checked && FEATURE_PREVIEWS[subEl.id]) renderSubImg(FEATURE_PREVIEWS[subEl.id]);
+              else {
+                const otherChecked = [...targetBox.querySelectorAll('input[type="checkbox"]:checked')].find(x => FEATURE_PREVIEWS[x.id]);
+                renderSubImg(otherChecked ? FEATURE_PREVIEWS[otherChecked.id] : item);
+              }
+            });
+          }
+        });
+      }
+    );
+  };
+
+  // Bắt sự kiện trên mọi checkbox trong #exportModal
+  const exportModalEl = document.getElementById('exportModal');
+  if (exportModalEl && !exportModalEl.dataset.previewClickBound) {
+    exportModalEl.dataset.previewClickBound = '1';
+    exportModalEl.addEventListener('change', (e) => {
+      if (e.target.closest('#qcExportSideDrawerHost')) return;
+      const inp = e.target;
+      if (!inp?.matches?.('input[type="checkbox"]')) return;
+      if (inp.id === 'antiCheatInput') openAcSideDrawer(false);
+      else if (inp.id === 'useExcelRosterInput') openExcelSideDrawer();
+      else if (inp.id === 'perQuestionTimerEnableInput') openExpandableWithPreview('perQTimerDrawer', inp, 'perQuestionTimerEnableInput', 'perQuestionTimerBox');
+      else if (inp.id === 'antiScreenshotInput') openExpandableWithPreview('antiSsDrawer', inp, 'antiScreenshotInput');
+      else if (FEATURE_PREVIEWS[inp.id]) openFeaturePreview(inp.id);
+    });
+  }
 
   document.querySelectorAll('#antiCheatTipsBox .ac-tip-tab, #antiCheatGuideModal .ac-tip-tab').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -12298,9 +12996,14 @@ document.addEventListener('click',e=>{
     else if (e.key === 'ArrowRight' && currentStep < 4) { currentStep++; syncAll(); }
   }, true);
 
-  acInput.addEventListener('change', syncAll);
+  acInput.addEventListener('change', () => {
+    syncAll();
+  });
   emailInput?.addEventListener('change', syncAll);
-  document.getElementById('exportBtn')?.addEventListener('click', () => setTimeout(syncAll, 50));
+  document.getElementById('exportBtn')?.addEventListener('click', () => {
+    box.hidden = true;
+    setTimeout(syncAll, 50);
+  });
 })();
 (function bindTeacherImageZoom(){
   const st=document.createElement('style');

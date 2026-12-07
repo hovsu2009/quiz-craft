@@ -761,40 +761,36 @@
 </div>
 <div aria-label="Phương thức tạo câu hỏi" class="creation-mode-switch" role="group">
 <button aria-pressed="true" class="button button-primary" id="manualModeBtn" type="button">Viết thủ công</button>
-<button aria-pressed="false" class="button button-ghost" id="autoModeBtn" type="button">Nhập đề tự động (JSON)</button>
+<button aria-pressed="false" class="button button-ghost" data-no-i18n="1" id="autoModeBtn" type="button">✨ Nhập đề tự động</button>
 <button class="button button-ghost" id="importFromProjectBtn" type="button">📂 Nhập từ dự án khác</button>
 </div>
 <section class="auto-json-panel" hidden="" id="autoJsonPanel">
-<div id="qcSmartDropZone" style="padding:15px;border:1.5px solid var(--primary);border-radius:16px;background:color-mix(in srgb,var(--primary) 7%,var(--paper));margin-bottom:14px;transition:border-color .2s,box-shadow .2s,background .2s">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-    <strong style="font-size:14.5px;color:var(--primary)">✨ Nhập Đề Bằng Google Gemini AI</strong>
-    <span class="type-pill">Kéo thả PDF · Ảnh · Word · Tự cắt hình vẽ</span>
-  </div>
-  <label class="file-button" style="width:100%;justify-content:center;gap:8px;min-height:54px;border:1.5px dashed var(--primary);background:var(--surface);color:var(--primary);font-size:13px;font-weight:850;margin-bottom:8px;cursor:pointer;text-align:center;padding:8px 12px">
-    📥 Kéo thả file PDF / Ảnh / Word (.docx) vào đây, bấm để chọn hoặc Ctrl+V dán ảnh
+<div id="qcSmartDropZone" style="transition:border-color .2s,box-shadow .2s,background .2s">
+  <label class="file-button" style="width:100%;justify-content:center;gap:8px;min-height:48px;border:1.5px dashed var(--primary);background:var(--surface);color:var(--primary);font-size:13px;font-weight:850;margin-bottom:8px;cursor:pointer;text-align:center;padding:8px 12px">
+    📂 Chọn hoặc kéo thả PDF, Ảnh, Word (.docx)
     <input accept=".docx,.pdf,.txt,image/*" id="qcSmartDocInput" multiple type="file"/>
   </label>
   <div id="qcSmartMediaStrip" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"></div>
-  <textarea class="json-import-text" id="qcSmartRawText" placeholder="Dán ảnh chụp đề thi (Ctrl+V), kéo thả file hoặc dán văn bản đề thi vào đây..." style="min-height:92px"></textarea>
-  <button class="button button-primary button-wide" id="qcSmartAiParseBtn" type="button" style="min-height:44px;margin-top:8px;font-size:13px">✨ Gemini Tự Động Chia Câu &amp; Giải Đáp Án</button>
-  <details style="margin-top:10px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface)">
-    <summary style="cursor:pointer;font-size:12px;font-weight:750;color:var(--muted)">🔑 Cài đặt Google Gemini API Key miễn phí (Lưu riêng trên máy bạn)</summary>
+  <textarea class="json-import-text" id="qcSmartRawText" placeholder="Dán ảnh đề thi (Ctrl+V) hoặc nội dung đề vào đây..." style="min-height:88px"></textarea>
+  <button class="button button-primary button-wide qc-ai-run-btn" id="qcSmartAiParseBtn" type="button" style="min-height:44px;margin-top:8px;font-size:13.5px">✨ Tự động tách câu &amp; giải đáp án</button>
+  <details class="qc-api-details" style="margin-top:10px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface)">
+    <summary style="cursor:pointer;font-size:12px;font-weight:750;color:var(--muted)">🔑 Cài đặt API Key miễn phí (Lưu trên máy)</summary>
     <div style="margin-top:8px;display:grid;gap:7px">
       <div style="display:flex;gap:6px">
-        <input id="qcUserGeminiKeyInput" type="password" placeholder="Dán mã Google Gemini API Key (AIzaSy... hoặc AQ....) vào đây" style="flex:1;height:38px;margin:0;padding:0 10px;font-size:12px"/>
+        <input id="qcUserGeminiKeyInput" type="password" placeholder="Dán mã API Key vào đây..." style="flex:1;height:38px;margin:0;padding:0 10px;font-size:12px"/>
         <button class="button button-primary" id="qcSaveGeminiKeyBtn" type="button" style="min-height:38px;padding:0 12px;font-size:12px">Lưu Key</button>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)">
-        <span id="qcGeminiKeyStatus">Chưa lưu Google Gemini API Key.</span>
-        <a href="#" onclick="window.open(['https:/','aistudio.google'+'.com','apikey'].join('/'),'_blank','noopener');return false;" style="color:var(--primary);font-weight:800">Lấy mã Gemini miễn phí (Tài khoản ≥ 18 tuổi) ↗</a>
+        <span id="qcGeminiKeyStatus">Chưa lưu API Key.</span>
+        <a href="#" onclick="window.open(['https:/','aistudio.google'+'.com','apikey'].join('/'),'_blank','noopener');return false;" style="color:var(--primary);font-weight:800">Lấy mã miễn phí ↗</a>
       </div>
     </div>
   </details>
 </div>
 <label for="jsonImportText">Dán nội dung JSON</label>
-<textarea class="json-import-text" id="jsonImportText" placeholder="Dán JSON AI trả về tại đây..."></textarea>
-<label class="file-button json-file-label" style="width:100%;justify-content:center;gap:8px;min-height:46px;border:1.5px dashed var(--primary);background:color-mix(in srgb,var(--primary) 16%,var(--surface));color:var(--primary);font-size:13px;font-weight:850;box-shadow:0 6px 18px color-mix(in srgb,var(--primary) 18%,transparent)">📂 Hoặc tải tệp JSON từ thiết bị<input accept=".json,application/json" id="jsonImportFile" type="file"/></label>
-<div class="json-import-actions"><label for="jsonImportMode">Cách nhập</label><select id="jsonImportMode"><option value="append">Thêm vào cuối danh sách hiện tại</option><option value="replace">Thay thế toàn bộ câu hỏi hiện tại</option></select><button class="button button-ghost" id="previewJsonBtn" type="button">Kiểm tra và xem trước</button></div>
+<textarea class="json-import-text" id="jsonImportText" placeholder="Dán JSON tại đây..."></textarea>
+<label class="file-button json-file-label" style="width:100%;justify-content:center;gap:8px;min-height:44px;border:1.5px dashed var(--primary);background:color-mix(in srgb,var(--primary) 16%,var(--surface));color:var(--primary);font-size:13px;font-weight:850">📂 Chọn tệp JSON từ thiết bị<input accept=".json,application/json" id="jsonImportFile" type="file"/></label>
+<div class="json-import-actions"><label for="jsonImportMode">Cách nhập</label><select id="jsonImportMode"><option value="append">Thêm vào cuối đề</option><option value="replace">Thay thế toàn bộ</option></select><button class="button button-ghost" id="previewJsonBtn" type="button">Kiểm tra</button></div>
 <div aria-live="polite" class="json-import-status" hidden="" id="jsonImportStatus"></div>
 <div class="json-import-preview" hidden="" id="jsonImportPreview"></div>
 <button class="button button-primary button-wide" disabled="" id="applyJsonImportBtn" type="button">Thêm câu hỏi vào bộ đề</button>
@@ -1140,11 +1136,18 @@
 <!-- ============ Export modal ============ -->
 <div class="modal" hidden="" id="exportModal">
 <div class="modal-backdrop" data-close-export=""></div>
-<div class="settings-card">
+<div class="settings-card export-tabbed-card">
 <button aria-label="Đóng" class="modal-close" id="closeExportBtn" type="button">×</button>
-<h2 style="font-family: 'Be Vietnam Pro', system-ui, -apple-system, Arial, sans-serif !important;">Xuất bài tập</h2>
-<p class="auth-intro">Tạo một file HTML độc lập. Học sinh nhập họ tên và lớp, làm bài ngay trong file; tiến độ được lưu trên thiết bị đang mở file.</p>
-<label for="exportTitleInput">Tên bài tập</label>
+<h2 style="font-family: 'Be Vietnam Pro', system-ui, -apple-system, Arial, sans-serif !important; margin-bottom:4px">Xuất bài tập</h2>
+<p class="auth-intro" style="margin-bottom:14px">Chọn từng mục bên dưới để thiết lập nhanh trước khi xuất đề.</p>
+
+<div class="export-nav-tabs" role="tablist">
+  <button type="button" class="export-nav-tab is-active" data-export-tab="1">I. Thông tin &amp; Điểm</button>
+  <button type="button" class="export-nav-tab" data-export-tab="2">II. Thi &amp; Chống gian lận</button>
+  <button type="button" class="export-nav-tab" data-export-tab="3">III. Gộp đề &amp; Xuất</button>
+</div>
+<div class="export-tab-pane is-active" data-export-pane="1">
+<label for="exportTitleInput" style="margin-top:0">Tên bài tập</label>
     <input id="exportTitleInput" type="text" autocomplete="off" data-qc-autocomplete="off"/>
     <label for="teacherDisplayNameInput" style="margin-top:12px">Tên giáo viên (không bắt buộc)</label>
     <input autocomplete="off" data-qc-autocomplete="off" id="teacherDisplayNameInput" maxlength="100" placeholder="Tên hiển thị trên bài thi" type="text"/>
@@ -1186,7 +1189,7 @@
       </label>
       <p class="field-help" style="margin-bottom:8px">Bài vẫn mở trước thời điểm này. Khi đến giờ đã chọn sẽ tự khóa.</p>
     </div>
-<button class="button button-primary button-wide" id="updateExamAccessBtn" type="button" title="Cập nhật quyền truy cập và thời điểm khóa mà không cần tải lại tệp">Cập nhật</button>
+<button class="button button-primary button-wide" id="updateExamAccessBtn" type="button" hidden style="display:none">Cập nhật</button>
 <div class="settings-grid" style="margin-top:14px">
 <div><label for="durationInput">Thời gian làm bài (phút)</label><input id="durationInput" max="600" min="0" type="number"/>
 <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
@@ -1223,8 +1226,15 @@
     <label>Đúng 4 ý<input id="tfPoint4" min="0" step="0.01" type="number" value="1"/></label>
   </div>
 </div>
-<div class="settings-subtitle">Tùy chọn cho học sinh</div>
-<label for="answerRevealMode" style="margin-top:12px">Thời điểm hiện đáp án</label>
+<div class="export-step-footer">
+  <span></span>
+  <button type="button" class="button button-primary" data-export-tab="2">Tiếp theo →</button>
+</div>
+</div>
+
+<div class="export-tab-pane" data-export-pane="2">
+<div class="settings-subtitle" style="margin-top:0">Tùy chọn cho học sinh</div>
+<label for="answerRevealMode" style="margin-top:10px">Thời điểm hiện đáp án</label>
 <select id="answerRevealMode">
 <option value="submit">Làm xong thì mới biết đáp án</option>
 <option value="per-question">Làm đến câu nào, hiện đáp án câu đó</option>
@@ -1298,7 +1308,14 @@
   <label class="export-check-row" style="margin-top:8px;background:var(--surface);cursor:pointer"><input id="antiScreenshotSpotlightInput" style="cursor:pointer" type="checkbox"/> Bật đèn pin soi đề &amp; đáp án (chống chụp bằng thiết bị khác)</label>
   <p class="field-help" id="antiScreenshotSpotlightHelp" hidden style="margin:6px 0 0">Che tối toàn bộ câu hỏi và các đáp án chưa chọn; học sinh di chuột hoặc giữ ngón tay để soi sáng từng vùng. Đáp án đã chọn sẽ tự động sáng nổi lên.</p>
 </div>
-<div class="multi-export-options" style="margin:16px 0 12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--paper)">
+<div class="export-step-footer">
+  <button type="button" class="button button-ghost" data-export-tab="1">← Quay lại</button>
+  <button type="button" class="button button-primary" data-export-tab="3">Tiếp theo →</button>
+</div>
+</div>
+
+<div class="export-tab-pane" data-export-pane="3">
+<div class="multi-export-options" style="margin:0 0 14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--paper)">
 <label class="export-check-row" style="margin-top:0;cursor:pointer"><input id="multiExportModeInput" style="cursor:pointer" type="checkbox"/> Chọn nhiều đề để xuất chung một file HTML hoặc JSON</label>
 <div hidden id="multiExportPanel" style="margin-top:12px">
 <label class="export-check-row" style="margin-top:0;cursor:pointer"><input id="multiExportSelectAll" style="cursor:pointer" type="checkbox"/> Chọn tất cả đề</label>
@@ -1322,10 +1339,16 @@
 <button class="button button-ghost button-wide" id="switchDriveAccountBtn" type="button" style="margin-top:9px;border-color:rgba(56,189,248,.45);color:#7dd3fc;font-size:12px">🔄 Đổi tài khoản Google Drive</button>
 <p class="field-help" style="margin:6px 0 0;color:#94a3b8">⏳ <b>Lưu ý:</b> Link, mã QR, dữ liệu đề trên máy chủ và tài khoản khách sẽ tự động xóa nếu <b>30 ngày liên tục không có ai sử dụng</b> (kể cả giáo viên lẫn học sinh).</p>
 <button class="button button-ghost button-wide" id="exportProjectJsonBtn" style="margin-top:9px" type="button">Xuất JSON để chuyển dự án</button>
-<p class="field-help">Khi bật chọn nhiều đề, nút này sẽ xuất tất cả đề đang chọn vào một JSON (mảng projects). Khi tắt, chỉ xuất dự án hiện tại. JSON giữ câu hỏi, đáp án và media để nhập sang Quiz Craft khác.</p>
+<p class="field-help" style="margin-bottom:0">Khi bật chọn nhiều đề, nút này sẽ xuất tất cả đề đang chọn vào một JSON (mảng projects). Khi tắt, chỉ xuất dự án hiện tại.</p>
+<div class="export-step-footer">
+  <button type="button" class="button button-ghost" data-export-tab="2">← Quay lại</button>
+  <span></span>
+</div>
+</div>
 </div>
 </div>
 <!-- ============ Anti-cheat Guide Modal ============ -->
+
 <div class="modal" hidden id="antiCheatGuideModal" style="z-index:45">
   <div class="modal-backdrop" id="closeAcGuideBackdrop"></div>
   <section class="ac-modal-card" role="dialog" aria-modal="true" aria-labelledby="acGuideTitle">
@@ -1518,6 +1541,15 @@
 <script src="./qc-human-activity.js"></script>
 <script src="./qc-pwa.js"></script>
 <script id="qcI18nEngine" src="./qc-i18n.js"></script>
+<script>
+(function(){
+  const btn=document.getElementById('autoModeBtn');
+  if(!btn)return;
+  const keep=()=>{if(btn.textContent.includes('JSON'))btn.textContent='✨ Nhập đề tự động';};
+  keep();
+  new MutationObserver(keep).observe(btn,{childList:true,characterData:true,subtree:true});
+})();
+</script>
 <script src="./qc-keyword-loader.js"></script>
 <script src="./faster_text/keywords_all.txt" onload="qcPushKw()"></script>
 <script src="./faster_text/keywords_math.txt" onload="qcPushKw()"></script>
