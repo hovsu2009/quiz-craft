@@ -868,7 +868,7 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
   if (hasSpotFlag || settings.antiScreenshotSpotlight) {
     settings.antiScreenshotSpotlight = true;
     var spSt = document.createElement('style');
-    spSt.textContent = 'body.qc-spot-active .question-card:not([hidden]){display:block!important}body.qc-spot-active .question-card{position:relative!important;overflow:hidden!important;padding:18px!important;border-radius:14px!important;cursor:crosshair!important;touch-action:none!important}body.qc-spot-active .question-card .star-button{position:relative!important;z-index:26!important}body.qc-spot-active .question-card .choice,body.qc-spot-active .question-card .tf-st{position:relative!important;background:transparent!important;border:1px solid rgba(148,163,184,.38)!important;box-shadow:inset 0 0 0 1px rgba(15,23,42,.5)!important}body.qc-spot-active .question-card .choice::before,body.qc-spot-active .question-card .tf-st::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(148,163,184,.35);z-index:22;pointer-events:none}body.qc-spot-active .question-card .choice input,body.qc-spot-active .question-card .qc-opt-letter,body.qc-spot-active .question-card .tf-toggle{position:relative!important;z-index:24!important;color:#cbd5e1!important}body.qc-spot-active .question-card .tf-stt{position:relative!important;z-index:24!important;background:#1e293b!important;color:#7dd3fc!important}body.qc-spot-active .question-card .response-label{position:relative!important;z-index:24!important;color:#e2e8f0!important}body.qc-spot-active .question-card .response-label input,body.qc-spot-active .question-card .response-label textarea{position:relative!important;z-index:25!important;background:#0f172a!important;color:#f8fafc!important;border:1.5px solid rgba(125,211,252,.45)!important}body.qc-spot-active .question-card .qc-opt-body,body.qc-spot-active .question-card .tf-st-text{position:relative!important;z-index:18!important}body.qc-spot-active .question-card .choice:has(input:checked)::before,body.qc-spot-active .question-card .tf-st:has(input:checked)::before{background:rgba(30,58,95,.35)!important;border:2px solid #38bdf8!important;box-shadow:0 0 14px rgba(56,189,248,.45)!important}body.qc-spot-active .question-card .choice:has(input:checked) .qc-opt-letter{color:#7dd3fc!important}.qc-card-spot-mask{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;z-index:20!important;pointer-events:none!important;border-radius:14px!important;background:#03050a}.qc-card-spot-hint{position:absolute!important;top:24px!important;left:50%!important;transform:translateX(-50%)!important;z-index:23!important;pointer-events:none!important;padding:7px 14px!important;border-radius:99px!important;background:#0f172a!important;border:1.5px solid #38bdf8!important;color:#7dd3fc!important;font:800 12.5px Inter,system-ui,sans-serif!important;white-space:nowrap!important;box-shadow:0 8px 24px rgba(0,0,0,.7)!important;transition:opacity .18s}';
+    spSt.textContent = 'body.qc-spot-active .question-card:not([hidden]){display:block!important}body.qc-spot-active .question-card{position:relative!important;overflow:hidden!important;padding:18px!important;border-radius:14px!important;cursor:none!important;touch-action:none!important}body.qc-spot-active .question-card .star-button{position:relative!important;z-index:26!important;cursor:pointer!important}body.qc-spot-active .question-card .choice,body.qc-spot-active .question-card .tf-st{position:relative!important;background:transparent!important;border:1px solid rgba(148,163,184,.38)!important;box-shadow:inset 0 0 0 1px rgba(15,23,42,.5)!important}body.qc-spot-active .question-card .choice::before,body.qc-spot-active .question-card .tf-st::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(148,163,184,.35);z-index:22;pointer-events:none}body.qc-spot-active .question-card .choice input,body.qc-spot-active .question-card .qc-opt-letter,body.qc-spot-active .question-card .tf-toggle{position:relative!important;z-index:24!important;color:#cbd5e1!important}body.qc-spot-active .question-card .tf-stt{position:relative!important;z-index:24!important;background:#1e293b!important;color:#7dd3fc!important}body.qc-spot-active .question-card .response-label{position:relative!important;z-index:24!important;color:#e2e8f0!important}body.qc-spot-active .question-card .response-label input,body.qc-spot-active .question-card .response-label textarea{position:relative!important;z-index:25!important;background:#0f172a!important;color:#f8fafc!important;border:1.5px solid rgba(125,211,252,.45)!important}body.qc-spot-active .question-card .qc-opt-body,body.qc-spot-active .question-card .tf-st-text{position:relative!important;z-index:18!important}body.qc-spot-active .question-card .choice:has(input:checked)::before,body.qc-spot-active .question-card .tf-st:has(input:checked)::before{background:rgba(30,58,95,.35)!important;border:2px solid #38bdf8!important;box-shadow:0 0 14px rgba(56,189,248,.45)!important}body.qc-spot-active .question-card .choice:has(input:checked) .qc-opt-letter{color:#7dd3fc!important}.qc-card-spot-mask{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;z-index:20!important;pointer-events:none!important;border-radius:14px!important;background:#03050a}.qc-card-spot-hint{position:absolute!important;top:24px!important;left:50%!important;transform:translateX(-50%)!important;z-index:23!important;pointer-events:none!important;padding:7px 14px!important;border-radius:99px!important;background:#0f172a!important;border:1.5px solid #38bdf8!important;color:#7dd3fc!important;font:800 12.5px Inter,system-ui,sans-serif!important;white-space:nowrap!important;box-shadow:0 8px 24px rgba(0,0,0,.7)!important;transition:opacity .18s}.qc-card-torch{position:absolute!important;z-index:28!important;width:54px!important;height:145px!important;margin:-110px 0 0 -27px!important;pointer-events:none!important;opacity:0;transition:opacity .14s ease;filter:drop-shadow(0 6px 14px rgba(0,0,0,.75))}@keyframes qcTorchPulse{0%,100%{opacity:.85}50%{opacity:1}}.qc-card-torch-beam{animation:qcTorchPulse 2.2s ease-in-out infinite}';
     document.head.append(spSt);
     function initSpotCards() {
       if (typeof submitted !== 'undefined' && submitted) return;
@@ -879,20 +879,29 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
         mask.className = 'qc-card-spot-mask';
         var hint = document.createElement('div');
         hint.className = 'qc-card-spot-hint';
-        hint.textContent = '🔦 Di chuột hoặc chạm giữ để soi đề & đáp án';
-        card.append(hint, mask);
+        hint.textContent = '🔦 Di chuột hoặc chạm giữ để bật đèn pin soi đề';
+        var torch = document.createElement('div');
+        torch.className = 'qc-card-torch';
+        torch.innerHTML = '<svg viewBox="0 0 64 170" width="54" height="145"><defs><linearGradient id="qcBeamG" x1="50%" y1="100%" x2="50%" y2="0%"><stop offset="0%" stop-color="rgba(254,240,138,0.52)"/><stop offset="55%" stop-color="rgba(125,211,252,0.18)"/><stop offset="100%" stop-color="rgba(125,211,252,0)"/></linearGradient><linearGradient id="qcBodyG" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1e293b"/><stop offset="45%" stop-color="#475569"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><polygon class="qc-card-torch-beam" points="21,105 43,105 62,4 2,4" fill="url(#qcBeamG)"/><ellipse cx="32" cy="105" rx="11" ry="3.5" fill="#fef08a"/><path d="M20 105 L44 105 L40 116 L24 116 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/><rect x="25" y="116" width="14" height="42" rx="4" fill="url(#qcBodyG)" stroke="#64748b" stroke-width="1.2"/><rect x="29.5" y="126" width="5" height="11" rx="2.5" fill="#facc15"/><rect x="24" y="156" width="16" height="6" rx="3" fill="#334155"/></svg>';
+        card.append(hint, mask, torch);
         function moveSpot(cx, cy, isTouch) {
           if (typeof submitted !== 'undefined' && submitted) return;
           var r = card.getBoundingClientRect();
           var isMob = isTouch || window.innerWidth <= 760;
           var rad = isMob ? 92 : 125;
-          var x = Math.round(cx - r.left);
-          var y = Math.round(cy - r.top - (isTouch ? 95 : 0));
-          mask.style.background = 'radial-gradient(circle ' + rad + 'px at ' + x + 'px ' + y + 'px, transparent 0%, transparent 65%, rgba(3,5,10,0.98) 95%, #03050a 100%)';
+          var fingerX = Math.round(cx - r.left);
+          var fingerY = Math.round(cy - r.top);
+          var beamX = fingerX;
+          var beamY = fingerY - (isTouch ? 95 : 42);
+          mask.style.background = 'radial-gradient(circle ' + rad + 'px at ' + beamX + 'px ' + beamY + 'px, transparent 0%, transparent 62%, rgba(3,5,10,0.45) 82%, rgba(3,5,10,0.98) 97%, #03050a 100%)';
+          torch.style.left = fingerX + 'px';
+          torch.style.top = (fingerY - (isTouch ? 24 : 0)) + 'px';
+          torch.style.opacity = '1';
           hint.style.opacity = '0';
         }
         function hideSpot() {
           mask.style.background = '#03050a';
+          torch.style.opacity = '0';
           hint.style.opacity = '1';
         }
         card.addEventListener('mousemove', function(e) { moveSpot(e.clientX, e.clientY, false); });
@@ -908,7 +917,7 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
     if (origFinishSpot) {
       finish = function() {
         document.body.classList.remove('qc-spot-active');
-        document.querySelectorAll('.qc-card-spot-mask,.qc-card-spot-hint').forEach(function(n) { n.remove(); });
+        document.querySelectorAll('.qc-card-spot-mask,.qc-card-spot-hint,.qc-card-torch').forEach(function(n) { n.remove(); });
         return origFinishSpot.apply(this, arguments);
       };
     }
