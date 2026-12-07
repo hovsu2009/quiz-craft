@@ -217,7 +217,7 @@ let projects=[], activeProjectId='', projectName='Bộ câu hỏi mới', questi
     answers={}, essayScores={}, tfAnswers={}, tfConfirmed={}, toastTimer, authMode='login', pendingExportAfterAuth=false,
     currentStreak=0, bestStreak=0, submitted=false, quizStartTime=0, quizElapsedBeforeResume=0, timeTakenSec=0, resultAnimationStarted=false, resultAnimationFrame=0,
     meta={title:'Biến kiến thức thành một bài quiz thú vị.',description:'Tạo câu hỏi, chèn ảnh, đặt thời gian và thử sức ngay trên cùng một trang.'},
-    settings={duration:0,maxScore:10,studentView:'single',answerReveal:'submit',allowRetake:false,shuffle:false,lockMode:'UNLOCKED',lockAt:'',classCode:'',assignmentId:'',projectKey:'',accessMode:'PUBLIC',antiCheat:false,antiCopy:false,antiScreenshot:false,antiScreenshotWatermark:false,antiScreenshotSpotlight:false,points:{multiple:.25,truefalse:.5,short:1,essay:2}};
+    settings={duration:0,maxScore:10,studentView:'single',answerReveal:'submit',allowRetake:true,shuffle:false,lockMode:'UNLOCKED',lockAt:'',classCode:'',assignmentId:'',projectKey:'',accessMode:'PUBLIC',antiCheat:false,antiCopy:false,antiScreenshot:false,antiScreenshotWatermark:false,antiScreenshotSpotlight:false,points:{multiple:.25,truefalse:.5,short:1,essay:2}};
 
 /* Seed: 1 câu mỗi loại. True/False dùng dạng 4 phát biểu. */
 const seed=[
@@ -5973,9 +5973,9 @@ function persistExportModalDraft(){
     duration:Math.max(0,Math.min(600,Number(el.durationInput?.value)||0)),
     maxScore:Math.max(0.1,Number(el.maxScoreInput?.value)||10),
     answerReveal:['per-question','none'].includes(el.answerRevealMode?.value)?el.answerRevealMode.value:'submit',
-    allowRetake:!!$('allowRetakeInput')?.checked,
-    retakeTargetEnabled:!!$('retakeTargetEnableInput')?.checked,
-    retakeTargetScore:Math.max(0.5,Number($('retakeTargetScoreInput')?.value)||8),
+    allowRetake:!$('disallowRetakeInput')?.checked,
+    retakeTargetEnabled:false,
+    retakeTargetScore:8,
     perQuestionTimerEnabled:!!$('perQuestionTimerEnableInput')?.checked,
     perQuestionSeconds:qcReadPerQSecs(),
      trackQuestionSpeed:!!$('trackQuestionSpeedInput')?.checked,
@@ -6950,9 +6950,7 @@ async function openExportModal(){
   if($('antiScreenshotSpotlightInput'))$('antiScreenshotSpotlightInput').checked=!!(settings.antiScreenshot&&settings.antiScreenshotSpotlight);
   el.durationInput.value=settings.duration;el.maxScoreInput.value=settings.maxScore;
   el.answerRevealMode.value=['per-question','none'].includes(settings.answerReveal)?settings.answerReveal:'submit';
-  $('allowRetakeInput').checked=!!settings.allowRetake;
-  if($('retakeTargetEnableInput'))$('retakeTargetEnableInput').checked=!!settings.retakeTargetEnabled;
-  if($('retakeTargetScoreInput'))$('retakeTargetScoreInput').value=settings.retakeTargetScore||8;
+  if($('disallowRetakeInput'))$('disallowRetakeInput').checked=(settings.allowRetake===false);
   if($('perQuestionTimerEnableInput'))$('perQuestionTimerEnableInput').checked=!!settings.perQuestionTimerEnabled;
   const pqSecs=settings.perQuestionSeconds||{multiple:0,truefalse:0,short:0,essay:0};
   if($('perQSecMultiple'))$('perQSecMultiple').value=pqSecs.multiple||0;
@@ -6966,8 +6964,7 @@ async function openExportModal(){
   qcSyncPerQInputsState();
   const syncExportHelpVisibility=()=>{
     [
-      ['allowRetakeInput','allowRetakeExpandBox'],
-      ['retakeTargetEnableInput','retakeTargetBox'],
+      ['disallowRetakeInput','disallowRetakeExpandBox'],
       ['perQuestionTimerEnableInput','perQuestionTimerBox'],
       ['trackQuestionSpeedInput','trackQuestionSpeedHelp'],
       ['afkWarnEnableInput','afkWarnBox'],
@@ -7060,9 +7057,9 @@ function saveExportSettings(delivery){
   settings={...settings,exportTitle:title,savedExamPassword:examPassword,duration:Math.max(0,Math.min(600,Number(el.durationInput.value)||0)),
     maxScore:Math.max(1,Number(el.maxScoreInput.value)||10),
     answerReveal:['per-question','none'].includes(el.answerRevealMode.value)?el.answerRevealMode.value:'submit',
-    allowRetake:$('allowRetakeInput').checked,
-    retakeTargetEnabled:!!$('retakeTargetEnableInput')?.checked,
-    retakeTargetScore:Math.max(0.5,Number($('retakeTargetScoreInput')?.value)||8),
+    allowRetake:!$('disallowRetakeInput')?.checked,
+    retakeTargetEnabled:false,
+    retakeTargetScore:8,
     perQuestionTimerEnabled:!!$('perQuestionTimerEnableInput')?.checked,
     perQuestionSeconds:qcReadPerQSecs(),
     trackQuestionSpeed:!!$('trackQuestionSpeedInput')?.checked,
@@ -7224,7 +7221,7 @@ function downloadProjectJson(){
     duration:Math.max(0,Math.min(600,Number(el.durationInput?.value??settings.duration)||0)),
     maxScore:Math.max(1,Number(el.maxScoreInput?.value??settings.maxScore)||10),
     answerReveal:['per-question','none'].includes(el.answerRevealMode?.value)?el.answerRevealMode.value:(settings.answerReveal||'submit'),
-    allowRetake:$('allowRetakeInput')?!!$('allowRetakeInput').checked:settings.allowRetake!==false,
+    allowRetake:$('disallowRetakeInput')?!$('disallowRetakeInput').checked:settings.allowRetake!==false,
     shuffle:$('shuffleExamInput')?!!$('shuffleExamInput').checked:!!settings.shuffle,
     points:el.pointMultiple?readExportPoints():{...settings.points},
     antiCheat:el.antiCheatInput?!!el.antiCheatInput.checked:!!settings.antiCheat,
@@ -7740,9 +7737,9 @@ async function exportStudentFile(items,title,config){
         duration=modalOpen?(Math.max(0,Math.min(600,Number(el.durationInput?.value)||0))):(Number(config.duration)||0),
         studentView='single',
         answerReveal=modalOpen?(['per-question','none'].includes(el.answerRevealMode?.value)?el.answerRevealMode.value:'submit'):(config.answerReveal||'submit'),
-        allowRetake=modalOpen?!!$('allowRetakeInput')?.checked:!!config.allowRetake,
-        retakeTargetEnabled=modalOpen?!!$('retakeTargetEnableInput')?.checked:!!config.retakeTargetEnabled,
-        retakeTargetScore=modalOpen?(Number($('retakeTargetScoreInput')?.value)||8):(Number(config.retakeTargetScore)||8),
+        allowRetake=modalOpen?!$('disallowRetakeInput')?.checked:(config.allowRetake!==false),
+        retakeTargetEnabled=false,
+        retakeTargetScore=8,
         perQTimerOn=modalOpen?!!$('perQuestionTimerEnableInput')?.checked:!!config.perQuestionTimerEnabled,
         trackSpeedOn=modalOpen?!!$('trackQuestionSpeedInput')?.checked:!!config.trackQuestionSpeed,
         afkWarnOn=modalOpen?!!$('afkWarnEnableInput')?.checked:!!config.afkWarnEnabled,

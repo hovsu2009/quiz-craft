@@ -1219,16 +1219,9 @@
 <option value="per-question">Làm đến câu nào, hiện đáp án câu đó</option>
 <option value="none">Không hiện đáp án</option>
 </select>
-<label class="export-check-row"><input id="allowRetakeInput" style="cursor:pointer" type="checkbox"/> Cho phép học sinh làm lại bài</label>
-<div id="allowRetakeExpandBox" hidden style="margin:6px 0 12px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper)">
-  <p class="field-help" id="allowRetakeHelp" style="margin:0 0 8px">Học sinh có thể nhấn nút "Làm lại bài" sau khi nộp để luyện tập nhiều lần (hệ thống lưu tối đa 10 lượt/học sinh/đề).</p>
-  <label class="export-check-row" style="margin-top:0;background:var(--surface)"><input id="retakeTargetEnableInput" style="cursor:pointer" type="checkbox"/> Làm lại cho đến khi đạt điểm mục tiêu</label>
-  <div id="retakeTargetBox" hidden style="margin-top:8px">
-    <label for="retakeTargetScoreInput" style="margin:0;font-size:12px">Mức điểm mục tiêu để chốt sổ (ví dụ: 8.0)
-      <input id="retakeTargetScoreInput" min="0.5" max="100" step="0.5" type="number" value="8" style="height:38px;margin-top:5px;padding:0 10px"/>
-    </label>
-    <p class="field-help" style="margin:6px 0 0">Nếu chưa đạt mức điểm này, học sinh vẫn thấy nút Làm lại. Ngay khi đạt từ mức điểm này trở lên, hệ thống tự động chốt kết quả.</p>
-  </div>
+<label class="export-check-row" style="cursor:pointer"><input id="disallowRetakeInput" style="cursor:pointer" type="checkbox"/> Không cho phép học sinh làm lại bài (Chỉ làm 1 lần duy nhất)</label>
+<div id="disallowRetakeExpandBox" hidden style="margin:6px 0 12px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper)">
+  <p class="field-help" style="margin:0">Học sinh chỉ được làm bài đúng <b>1 lần duy nhất</b>. Sau khi nộp bài, nút "Làm lại bài" sẽ bị ẩn và hệ thống chốt điểm ngay lập tức.</p>
 </div>
 
 <label class="export-check-row"><input id="perQuestionTimerEnableInput" style="cursor:pointer" type="checkbox"/> Giới hạn thời gian cho từng câu hỏi</label>

@@ -818,6 +818,7 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
     }).observe(resScreenDoneObs, { attributes: true, attributeFilter: ['hidden'] });
   }
 
+  if (retakeStudentBtn) retakeStudentBtn.hidden = !settings.allowRetake;
   var legendStyle = document.createElement('style');
   legendStyle.textContent = '.question-card .qc-q-legend{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px;font-family:Inter,"Be Vietnam Pro","Segoe UI",Arial,sans-serif;font-size:clamp(18px,2.4vw,22px);font-weight:750;line-height:1.4;letter-spacing:normal;overflow-wrap:anywhere}.question-card .qc-q-legend .question-heading{flex:1;min-width:0}';
   document.head.append(legendStyle);
