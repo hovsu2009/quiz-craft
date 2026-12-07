@@ -892,10 +892,10 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
           var fingerX = Math.round(cx - r.left);
           var fingerY = Math.round(cy - r.top);
           var beamX = fingerX;
-          var beamY = fingerY - (isTouch ? 95 : 42);
+          var beamY = fingerY - (isTouch ? 130 : 88);
           mask.style.background = 'radial-gradient(circle ' + rad + 'px at ' + beamX + 'px ' + beamY + 'px, transparent 0%, transparent 62%, rgba(3,5,10,0.45) 82%, rgba(3,5,10,0.98) 97%, #03050a 100%)';
           torch.style.left = fingerX + 'px';
-          torch.style.top = (fingerY - (isTouch ? 24 : 0)) + 'px';
+          torch.style.top = (fingerY + (isTouch ? 18 : 28)) + 'px';
           torch.style.opacity = '1';
           hint.style.opacity = '0';
         }
