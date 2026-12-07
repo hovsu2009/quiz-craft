@@ -274,8 +274,10 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
         return '<div class="question-card" data-card data-index="' + i + '" data-type="' + tp + '" data-level="' + esc(lv) + '" data-points="' + (pts[tp] || 1) + '" data-enc="' + enc + '" data-exp-media="' + expMediaJson + '"><div class="qc-q-legend"><span class="question-heading">' + pr + ' ' + esc(promptTxt) + '</span><button type="button" class="star-button" data-star="' + i + '">☆</button></div>' + imgs + '<label class="response-label">' + (isShort ? 'Câu trả lời của bạn' : 'Bài tự luận của bạn') + (isShort ? '<input class="short" type="text" name="q' + i + '">' : '<textarea name="q' + i + '" rows="5"></textarea>') + '</label>' + (pkg.r === 'per-question' ? '<button type="button" class="confirm-answer" data-confirm="' + i + '">Xác nhận</button>' : '') + '<div class="feedback" hidden></div></div>';
       }).join('');
 
+      const isMultiExamLink = !!(rawPkg && rawPkg.multi && Array.isArray(rawPkg.exams) && rawPkg.exams.length > 1);
+      const multiPickKeyStr = 'qc-play-multipick-' + hash;
       const navBtns = (pkg.q || []).map((_, i) => '<button type="button" class="nav-button" data-jump="' + i + '">' + (i + 1) + '</button>').join('');
-      const bootPatch = '<script>window.__QC_SHELL_PKG=' + JSON.stringify(pkg).replace(/</g, '\\u003c') + ';window.__QC_BOOT_CFG=window.__QC_SHELL_PKG;window.__QC_FORCE_RD=' + (!!pkg.rd) + ';<\/script>';
+      const bootPatch = '<script>window.__QC_SHELL_PKG=' + JSON.stringify(pkg).replace(/</g, '\\u003c') + ';window.__QC_BOOT_CFG=window.__QC_SHELL_PKG;window.__QC_FORCE_RD=' + (!!pkg.rd) + ';window.__QC_IS_MULTI_LINK=' + isMultiExamLink + ';window.__QC_MULTI_PICK_KEY=' + JSON.stringify(multiPickKeyStr) + ';<\/script>';
 
       const autoResumePatch = `
         <script>
@@ -781,12 +783,42 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
   legendStyle.textContent = '.question-card .qc-q-legend{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px;font-family:Inter,"Be Vietnam Pro","Segoe UI",Arial,sans-serif;font-size:clamp(18px,2.4vw,22px);font-weight:750;line-height:1.4;letter-spacing:normal;overflow-wrap:anywhere}.question-card .qc-q-legend .question-heading{flex:1;min-width:0}';
   document.head.append(legendStyle);
 
+  if (window.__QC_IS_MULTI_LINK) {
+    var switchToOtherExam = function() {
+      try { if (window.__QC_MULTI_PICK_KEY) sessionStorage.removeItem(window.__QC_MULTI_PICK_KEY); } catch (e) {}
+      location.reload();
+    };
+    var resActions = document.querySelector('.student-result-actions');
+    if (resActions && !document.getElementById('qcPlaySwitchExamResBtn')) {
+      var resOtherBtn = document.createElement('button');
+      resOtherBtn.type = 'button';
+      resOtherBtn.id = 'qcPlaySwitchExamResBtn';
+      resOtherBtn.className = 'primary';
+      resOtherBtn.textContent = 'Làm đề khác';
+      resOtherBtn.addEventListener('click', switchToOtherExam);
+      resActions.append(resOtherBtn);
+    }
+    var backResBtn = document.getElementById('backToResultsBtn');
+    if (backResBtn && !document.getElementById('qcPlaySwitchExamReviewBtn')) {
+      var revOtherBtn = document.createElement('button');
+      revOtherBtn.type = 'button';
+      revOtherBtn.id = 'qcPlaySwitchExamReviewBtn';
+      revOtherBtn.className = backResBtn.className;
+      revOtherBtn.style.marginLeft = '8px';
+      revOtherBtn.textContent = 'Làm đề khác';
+      revOtherBtn.hidden = backResBtn.hidden;
+      revOtherBtn.addEventListener('click', switchToOtherExam);
+      backResBtn.insertAdjacentElement('afterend', revOtherBtn);
+      new MutationObserver(function() { revOtherBtn.hidden = backResBtn.hidden; }).observe(backResBtn, { attributes: true, attributeFilter: ['hidden'] });
+    }
+  }
+
   var flVal = Number(_p.fl);
   var hasSpotFlag = Number.isFinite(flVal) && _p.fl !== undefined ? !!(flVal & 2048) : !!_p.sp;
   if (hasSpotFlag || settings.antiScreenshotSpotlight) {
     settings.antiScreenshotSpotlight = true;
     var spSt = document.createElement('style');
-    spSt.textContent = 'body.qc-spot-active .question-card:not([hidden]){display:block!important}body.qc-spot-active .question-card{position:relative!important;overflow:hidden!important;padding:18px!important;border-radius:14px!important;cursor:crosshair!important;touch-action:none!important}body.qc-spot-active .question-card .star-button{position:relative!important;z-index:26!important}body.qc-spot-active .question-card .choice,body.qc-spot-active .question-card .tf-st{position:relative!important;background:transparent!important;border:1px solid rgba(148,163,184,.38)!important;box-shadow:inset 0 0 0 1px rgba(15,23,42,.5)!important}body.qc-spot-active .question-card .choice::before,body.qc-spot-active .question-card .tf-st::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(148,163,184,.35);z-index:22;pointer-events:none}body.qc-spot-active .question-card .choice input,body.qc-spot-active .question-card .qc-opt-letter,body.qc-spot-active .question-card .tf-stt{position:relative!important;z-index:24!important;color:#cbd5e1!important}body.qc-spot-active .question-card .qc-opt-body,body.qc-spot-active .question-card .tf-st-text,body.qc-spot-active .question-card .tf-toggle{position:relative!important;z-index:18!important}body.qc-spot-active .question-card .choice:has(input:checked),body.qc-spot-active .question-card .tf-st:has(input:checked){position:relative!important;z-index:26!important;background:#1e3a5f!important;border:2px solid #38bdf8!important;box-shadow:0 0 14px rgba(56,189,248,.45)!important}body.qc-spot-active .question-card .choice:has(input:checked) .qc-opt-body,body.qc-spot-active .question-card .tf-st:has(input:checked) .tf-st-text,body.qc-spot-active .question-card .tf-st:has(input:checked) .tf-toggle{z-index:27!important}.qc-card-spot-mask{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;z-index:20!important;pointer-events:none!important;border-radius:14px!important;background:#03050a}.qc-card-spot-hint{position:absolute!important;top:24px!important;left:50%!important;transform:translateX(-50%)!important;z-index:23!important;pointer-events:none!important;padding:7px 14px!important;border-radius:99px!important;background:#0f172a!important;border:1.5px solid #38bdf8!important;color:#7dd3fc!important;font:800 12.5px Inter,system-ui,sans-serif!important;white-space:nowrap!important;box-shadow:0 8px 24px rgba(0,0,0,.7)!important;transition:opacity .18s}';
+    spSt.textContent = 'body.qc-spot-active .question-card:not([hidden]){display:block!important}body.qc-spot-active .question-card{position:relative!important;overflow:hidden!important;padding:18px!important;border-radius:14px!important;cursor:crosshair!important;touch-action:none!important}body.qc-spot-active .question-card .star-button{position:relative!important;z-index:26!important}body.qc-spot-active .question-card .choice,body.qc-spot-active .question-card .tf-st{position:relative!important;background:transparent!important;border:1px solid rgba(148,163,184,.38)!important;box-shadow:inset 0 0 0 1px rgba(15,23,42,.5)!important}body.qc-spot-active .question-card .choice::before,body.qc-spot-active .question-card .tf-st::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(148,163,184,.35);z-index:22;pointer-events:none}body.qc-spot-active .question-card .choice input,body.qc-spot-active .question-card .qc-opt-letter,body.qc-spot-active .question-card .tf-stt,body.qc-spot-active .question-card .tf-toggle{position:relative!important;z-index:24!important;color:#cbd5e1!important}body.qc-spot-active .question-card .response-label{position:relative!important;z-index:24!important;color:#e2e8f0!important}body.qc-spot-active .question-card .response-label input,body.qc-spot-active .question-card .response-label textarea{position:relative!important;z-index:25!important;background:#0f172a!important;color:#f8fafc!important;border:1.5px solid rgba(125,211,252,.45)!important}body.qc-spot-active .question-card .qc-opt-body,body.qc-spot-active .question-card .tf-st-text{position:relative!important;z-index:18!important}body.qc-spot-active .question-card .choice:has(input:checked),body.qc-spot-active .question-card .tf-st:has(input:checked){position:relative!important;z-index:26!important;background:#1e3a5f!important;border:2px solid #38bdf8!important;box-shadow:0 0 14px rgba(56,189,248,.45)!important}body.qc-spot-active .question-card .choice:has(input:checked) .qc-opt-body,body.qc-spot-active .question-card .tf-st:has(input:checked) .tf-st-text,body.qc-spot-active .question-card .tf-st:has(input:checked) .tf-toggle{z-index:27!important}.qc-card-spot-mask{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;z-index:20!important;pointer-events:none!important;border-radius:14px!important;background:#03050a}.qc-card-spot-hint{position:absolute!important;top:24px!important;left:50%!important;transform:translateX(-50%)!important;z-index:23!important;pointer-events:none!important;padding:7px 14px!important;border-radius:99px!important;background:#0f172a!important;border:1.5px solid #38bdf8!important;color:#7dd3fc!important;font:800 12.5px Inter,system-ui,sans-serif!important;white-space:nowrap!important;box-shadow:0 8px 24px rgba(0,0,0,.7)!important;transition:opacity .18s}';
     document.head.append(spSt);
     document.body.classList.add('qc-spot-active');
     document.querySelectorAll('.question-card').forEach(function(card) {
