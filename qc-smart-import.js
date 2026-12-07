@@ -11,7 +11,7 @@
     const k = String(key || '').trim();
     if (k.startsWith('sk-or-')) return 'openrouter';
     if (k.startsWith('gsk_')) return 'groq';
-    if (k.startsWith('AIza')) return 'gemini';
+    if (k.startsWith('AIza') || k.startsWith('AQ.')) return 'gemini';
     return '';
   }
 
@@ -211,7 +211,7 @@
 
   async function runGeminiDirectParse(apiKey, rawText, attachments, onProgress) {
     const provider = detectAiProvider(apiKey);
-    if (!provider) throw new Error('API Key không hợp lệ. Mã phải bắt đầu bằng "sk-or-" (OpenRouter), "gsk_" (Groq) hoặc "AIza" (Gemini).');
+    if (!provider) throw new Error('API Key không hợp lệ. Mã phải bắt đầu bằng "sk-or-" (OpenRouter), "gsk_" (Groq) hoặc "AIza" / "AQ." (Gemini).');
 
     const sysInstruction = [
       'Bạn là bộ trích xuất đề thi chuyên nghiệp cho Quiz Craft.',
@@ -346,7 +346,7 @@
 
     document.getElementById('qcSaveGeminiKeyBtn')?.addEventListener('click', () => {
       const val = String(getKeyInp()?.value || '').trim();
-      if (val && !detectAiProvider(val)) return toast('Mã Key phải bắt đầu bằng "sk-or-" (OpenRouter), "gsk_" (Groq) hoặc "AIza" (Gemini).');
+      if (val && !detectAiProvider(val)) return toast('Mã Key phải bắt đầu bằng "sk-or-" (OpenRouter), "gsk_" (Groq) hoặc "AIza" / "AQ." (Gemini).');
       try {
         if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
         else localStorage.removeItem(GEMINI_KEY_STORAGE);
