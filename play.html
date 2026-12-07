@@ -376,19 +376,20 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
             var qcSyncFullscreenOverlay = function() {
               var isDone = (typeof submitted !== 'undefined' && submitted);
               var existing = document.getElementById('qcForceFullscreenOverlay');
-              if (isDone || isAntiCheatLocked() || document.getElementById('qcStrictBanOverlay')) {
+              if (isDone || document.getElementById('qcStrictBanOverlay')) {
                 if (qcSplitGraceTimer) { clearTimeout(qcSplitGraceTimer); qcSplitGraceTimer = 0; }
                 if (existing) existing.remove();
                 return false;
               }
               var needFull = qcCheckSplitScreen();
               if (needFull) {
+                if (isAntiCheatLocked() && typeof pauseAntiCheatCountdown === 'function') pauseAntiCheatCountdown();
                 if (!existing) {
                   if (typeof pauseExamClock === 'function') pauseExamClock();
                   if (typeof stopAllQuestionMedia === 'function') stopAllQuestionMedia();
                   var ov = document.createElement('div');
                   ov.id = 'qcForceFullscreenOverlay';
-                  ov.style.cssText = 'position:fixed;inset:0;z-index:2147483645;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.97);backdrop-filter:blur(14px);font:14px/1.55 Inter,system-ui,sans-serif;color:#f8fafc;text-align:center';
+                  ov.style.cssText = 'position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.98);backdrop-filter:blur(16px);font:14px/1.55 Inter,system-ui,sans-serif;color:#f8fafc;text-align:center';
                   ov.innerHTML = '<section style="width:min(100%,440px);padding:26px 22px;border:1.5px solid #38bdf8;border-radius:22px;background:#151a27;box-shadow:0 24px 70px rgba(0,0,0,.75)"><div style="font-size:44px;margin-bottom:8px">⛶</div><h2 style="margin:0 0 10px;color:#7dd3fc;font-size:21px">Vui lòng mở toàn màn hình</h2><p style="margin:0 0 18px;color:#cbd5e1;font-size:13.5px;line-height:1.6">Bài thi yêu cầu hiển thị <b>toàn màn hình</b> (tắt chia đôi màn hình hoặc phóng to cửa sổ trình duyệt) để đảm bảo công bằng.<br>Nội dung đề thi đã tạm ẩn và sẽ tự mở lại ngay khi màn hình đạt chuẩn!</p><button type="button" id="qcReqFsBtn" style="width:100%;min-height:46px;border:0;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-weight:850;font-size:14px;cursor:pointer;box-shadow:0 8px 22px rgba(14,165,233,.35)">⛶ Bật toàn màn hình ngay</button></section>';
                   document.body.append(ov);
                   ov.querySelector('#qcReqFsBtn').onclick = function() {
@@ -397,19 +398,19 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
                     }
                     setTimeout(qcSyncFullscreenOverlay, 250);
                   };
-                  var gate = document.getElementById('identityGate');
-                  var started = (typeof studentStarted !== 'undefined' && studentStarted) || (gate && gate.hidden);
-                  if (started && !isAntiCheatLocked() && !qcSplitGraceTimer) {
-                    qcSplitWarnCount++;
-                    var waitMs = qcSplitWarnCount === 1 ? 5000 : 1000;
-                    qcSplitGraceTimer = setTimeout(function() {
-                      qcSplitGraceTimer = 0;
-                      if (qcCheckSplitScreen() && !isAntiCheatLocked() && !document.getElementById('qcStrictBanOverlay')) {
-                        registerAntiCheatViolation('Thu nhỏ cửa sổ hoặc chia đôi màn hình quá lâu');
-                        qcSyncFullscreenOverlay();
-                      }
-                    }, waitMs);
-                  }
+                }
+                var gate = document.getElementById('identityGate');
+                var started = (typeof studentStarted !== 'undefined' && studentStarted) || (gate && gate.hidden);
+                if (started && !isAntiCheatLocked() && !qcSplitGraceTimer) {
+                  qcSplitWarnCount++;
+                  var waitMs = qcSplitWarnCount === 1 ? 5000 : 2000;
+                  qcSplitGraceTimer = setTimeout(function() {
+                    qcSplitGraceTimer = 0;
+                    if (qcCheckSplitScreen() && !isAntiCheatLocked() && !document.getElementById('qcStrictBanOverlay')) {
+                      registerAntiCheatViolation('Thu nhỏ cửa sổ hoặc chia đôi màn hình quá lâu');
+                      if (typeof pauseAntiCheatCountdown === 'function') pauseAntiCheatCountdown();
+                    }
+                  }, waitMs);
                 }
                 return true;
               } else {
@@ -418,7 +419,10 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
                   existing.remove();
                   var gate2 = document.getElementById('identityGate');
                   var started2 = (typeof studentStarted !== 'undefined' && studentStarted) || (gate2 && gate2.hidden);
-                  if (started2 && !isAntiCheatLocked() && typeof startClock === 'function') startClock();
+                  if (started2) {
+                    if (isAntiCheatLocked() && typeof resumeAntiCheatState === 'function') resumeAntiCheatState();
+                    else if (!isAntiCheatLocked() && typeof startClock === 'function') startClock();
+                  }
                 }
               }
               return false;
@@ -923,18 +927,19 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
       var done = (typeof submitted !== 'undefined' && submitted);
       var locked = (typeof isAntiCheatLocked === 'function' && isAntiCheatLocked());
       var ex = document.getElementById('qcForceFullscreenOverlay');
-      if (done || locked || document.getElementById('qcStrictBanOverlay')) {
+      if (done || document.getElementById('qcStrictBanOverlay')) {
         if (graceTm) { clearTimeout(graceTm); graceTm = 0; }
         if (ex) ex.remove();
         return;
       }
       if (isWindowTooSmall()) {
+        if (locked && typeof pauseAntiCheatCountdown === 'function') pauseAntiCheatCountdown();
         if (!ex) {
           if (typeof pauseExamClock === 'function') pauseExamClock();
           if (typeof stopAllQuestionMedia === 'function') stopAllQuestionMedia();
           var ov = document.createElement('div');
           ov.id = 'qcForceFullscreenOverlay';
-          ov.style.cssText = 'position:fixed;inset:0;z-index:2147483645;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.98);backdrop-filter:blur(16px);font:14px/1.55 Inter,system-ui,sans-serif;color:#f8fafc;text-align:center';
+          ov.style.cssText = 'position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.98);backdrop-filter:blur(16px);font:14px/1.55 Inter,system-ui,sans-serif;color:#f8fafc;text-align:center';
           ov.innerHTML = '<section style="width:min(100%,440px);padding:26px 22px;border:1.5px solid #38bdf8;border-radius:22px;background:#151a27;box-shadow:0 24px 70px rgba(0,0,0,.85)"><div style="font-size:44px;margin-bottom:8px">⛶</div><h2 style="margin:0 0 10px;color:#7dd3fc;font-size:21px">Vui lòng mở toàn màn hình</h2><p style="margin:0 0 18px;color:#cbd5e1;font-size:13.5px;line-height:1.6">Bài thi yêu cầu hiển thị <b>toàn màn hình</b> (tắt chia đôi màn hình hoặc phóng to cửa sổ trình duyệt) để đảm bảo công bằng.<br>Nội dung đề thi đã tạm ẩn và sẽ tự mở lại ngay khi màn hình đạt chuẩn!</p><button type="button" id="qcReqFsBtn" style="width:100%;min-height:46px;border:0;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-weight:850;font-size:14px;cursor:pointer;box-shadow:0 8px 22px rgba(14,165,233,.35)">⛶ Bật toàn màn hình ngay</button></section>';
           document.body.append(ov);
           ov.querySelector('#qcReqFsBtn').onclick = function() {
@@ -943,19 +948,19 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
             }
             setTimeout(checkGuard, 200);
           };
-          var gate = document.getElementById('identityGate');
-          var started = (typeof studentStarted !== 'undefined' && studentStarted) || (gate && gate.hidden);
-          if (started && !graceTm) {
-            warnCnt++;
-            var wait = warnCnt === 1 ? 5000 : 1000;
-            graceTm = setTimeout(function() {
-              graceTm = 0;
-              if (isWindowTooSmall() && typeof registerAntiCheatViolation === 'function') {
-                registerAntiCheatViolation('Thu nhỏ cửa sổ hoặc chia đôi màn hình quá lâu');
-                checkGuard();
-              }
-            }, wait);
-          }
+        }
+        var gate = document.getElementById('identityGate');
+        var started = (typeof studentStarted !== 'undefined' && studentStarted) || (gate && gate.hidden);
+        if (started && !locked && !graceTm) {
+          warnCnt++;
+          var wait = warnCnt === 1 ? 5000 : 2000;
+          graceTm = setTimeout(function() {
+            graceTm = 0;
+            if (isWindowTooSmall() && typeof isAntiCheatLocked === 'function' && !isAntiCheatLocked() && typeof registerAntiCheatViolation === 'function') {
+              registerAntiCheatViolation('Thu nhỏ cửa sổ hoặc chia đôi màn hình quá lâu');
+              if (typeof pauseAntiCheatCountdown === 'function') pauseAntiCheatCountdown();
+            }
+          }, wait);
         }
       } else {
         if (graceTm) { clearTimeout(graceTm); graceTm = 0; }
@@ -963,7 +968,10 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
           ex.remove();
           var gate2 = document.getElementById('identityGate');
           var started2 = (typeof studentStarted !== 'undefined' && studentStarted) || (gate2 && gate2.hidden);
-          if (started2 && !locked && typeof startClock === 'function') startClock();
+          if (started2) {
+            if (locked && typeof resumeAntiCheatState === 'function') resumeAntiCheatState();
+            else if (!locked && typeof startClock === 'function') startClock();
+          }
         }
       }
     };
