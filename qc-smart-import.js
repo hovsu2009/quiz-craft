@@ -1,0 +1,469 @@
+(function () {
+  const GEMINI_KEY_STORAGE = 'qc-user-gemini-api-key-v1';
+  let smartAttachments = [];
+
+  const getKeyInp = () => document.getElementById('qcUserGeminiKeyInput');
+  const getStatusEl = () => document.getElementById('qcGeminiKeyStatus');
+  const getStripEl = () => document.getElementById('qcSmartMediaStrip');
+  const getTextEl = () => document.getElementById('qcSmartRawText');
+
+  function detectAiProvider(key) {
+    const k = String(key || '').trim();
+    if (k.startsWith('sk-or-')) return 'openrouter';
+    if (k.startsWith('gsk_')) return 'groq';
+    if (k.startsWith('AIza')) return 'gemini';
+    return '';
+  }
+
+  function syncKeyStatus() {
+    let saved = '';
+    try { saved = localStorage.getItem(GEMINI_KEY_STORAGE) || ''; } catch (e) {}
+    const inp = getKeyInp(), st = getStatusEl();
+    if (inp && saved && !inp.value) inp.value = saved;
+    const prov = detectAiProvider(saved);
+    const names = { openrouter: 'OpenRouter AI', groq: 'Groq AI', gemini: 'Google Gemini' };
+    if (st) st.textContent = prov ? `✅ Đã lưu API Key (${names[prov]}) — sẵn sàng chạy!` : 'Chưa lưu API Key cá nhân.';
+  }
+
+  function renderAttachments() {
+    const strip = getStripEl();
+    if (!strip) return;
+    strip.replaceChildren();
+    smartAttachments.forEach((att, idx) => {
+      const chip = document.createElement('div');
+      chip.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font-size:11.5px;color:var(--ink)';
+      chip.innerHTML = `<span>${att.kind === 'pdf' ? '📕' : '🖼️'} ${escapeHtml(att.name)}</span><button type="button" style="border:0;background:transparent;color:var(--danger);font-weight:900;cursor:pointer;padding:0 2px">×</button>`;
+      chip.querySelector('button').onclick = () => { smartAttachments.splice(idx, 1); renderAttachments(); };
+      strip.append(chip);
+    });
+  }
+
+  function pushToJsonPreview(questionsArr, sourceLabel) {
+    el.jsonImportText.value = JSON.stringify({ questions: questionsArr }, null, 2);
+    parseJsonImport();
+    toast(`✨ ${sourceLabel}: Đã bóc tách ${questionsArr.length} câu hỏi! Kiểm tra bên dưới rồi bấm "Thêm câu hỏi vào bộ đề".`);
+    el.jsonImportPreview?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  async function extractDocxWithImages(file) {
+    if (typeof window.JSZip === 'undefined') throw new Error('Thư viện đọc Word đang tải, thử lại sau 2 giây.');
+    const zip = await window.JSZip.loadAsync(await file.arrayBuffer());
+    const docXml = await zip.file('word/document.xml')?.async('string');
+    if (!docXml) throw new Error('Không đọc được file Word (.docx).');
+    const relsMap = {};
+    const relsXml = await zip.file('word/_rels/document.xml.rels')?.async('string');
+    if (relsXml) {
+      new DOMParser().parseFromString(relsXml, 'text/xml').querySelectorAll('Relationship').forEach(rel => {
+        const id = rel.getAttribute('Id'), target = rel.getAttribute('Target');
+        if (id && target) relsMap[id] = target.startsWith('/') ? target.slice(1) : ('word/' + target.replace(/^\.\//, ''));
+      });
+    }
+    const imgCache = {};
+    const getEmbedUrl = async (rId) => {
+      if (imgCache[rId]) return imgCache[rId];
+      const path = relsMap[rId];
+      const zFile = path && zip.file(path);
+      if (!zFile) return '';
+      const ext = path.split('.').pop().toLowerCase();
+      const mime = ext === 'png' ? 'image/png' : ext === 'gif' ? 'image/gif' : 'image/jpeg';
+      imgCache[rId] = `data:${mime};base64,${await zFile.async('base64')}`;
+      return imgCache[rId];
+    };
+    const xmlDoc = new DOMParser().parseFromString(docXml, 'text/xml');
+    const lines = [], inlineImages = {};
+    let imgSeq = 0;
+    for (const p of Array.from(xmlDoc.getElementsByTagName('w:p'))) {
+      let lineText = '';
+      for (const r of Array.from(p.getElementsByTagName('w:r'))) {
+        Array.from(r.getElementsByTagName('w:t')).forEach(t => { lineText += t.textContent || ''; });
+        for (const b of Array.from(r.getElementsByTagName('a:blip'))) {
+          const url = await getEmbedUrl(b.getAttribute('r:embed'));
+          if (url) { const tok = `[[IMG_${++imgSeq}]]`; inlineImages[tok] = url; lineText += ` ${tok} `; }
+        }
+      }
+      if (lineText.trim()) lines.push(lineText.trim());
+    }
+    return { text: lines.join('\n'), inlineImages };
+  }
+
+  async function extractPdfText(file) {
+    if (typeof window.pdfjsLib === 'undefined') throw new Error('Thư viện đọc PDF đang tải, thử lại sau 2 giây.');
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = ['https:/', 'cdn.jsdelivr' + '.net', 'npm', 'pdfjs-dist@3.11.174', 'build', 'pdf.worker.min.js'].join('/');
+    const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    const pages = [];
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const tc = await (await pdf.getPage(p)).getTextContent();
+      let lastY = null, str = '';
+      tc.items.forEach(it => {
+        const y = it.transform ? it.transform[5] : null;
+        if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) str += '\n';
+        else if (str && !str.endsWith(' ') && !str.endsWith('\n')) str += ' ';
+        str += it.str || '';
+        lastY = y;
+      });
+      pages.push(str);
+    }
+    return pages.join('\n');
+  }
+
+  function parseStructuredExamText(rawText, inlineImages = {}) {
+    const text = String(rawText || '').replace(/\r/g, '');
+    if (!text.trim()) throw new Error('Chưa có nội dung đề thi để bóc tách.');
+    const ansSplit = text.split(/(?:^|\n)\s*(?:BẢNG\s+ĐÁP\s+ÁN|ĐÁP\s+ÁN\s*(?:CHI\s+TIẾT|THAM\s+KHẢO)?|HƯỚNG\s+DẪN\s+CHẤM)\s*[:\-]?\s*(?:\n|$)/i);
+    const bodyText = ansSplit[0] || text, keyText = ansSplit.slice(1).join('\n');
+    const mcqKey = {}, tfKey = {}, shortKey = {};
+    if (keyText) {
+      for (const m of keyText.matchAll(/(?:Câu\s*)?(\d{1,3})\s*[:.\-–]?\s*([A-D])(?![a-zA-ZÀ-ỹ])/g)) mcqKey[Number(m[1])] = m[2].toUpperCase().charCodeAt(0) - 65;
+      for (const m of keyText.matchAll(/(?:Câu\s*)?(\d{1,3})\s*[:.\-–]?\s*([ĐS]{4}|[TF]{4})/gi)) tfKey[Number(m[1])] = m[2].toUpperCase().split('').map(c => c === 'Đ' || c === 'T');
+      for (const m of keyText.matchAll(/(?:^|\n)\s*(?:Câu\s*)?(\d{1,3})\s*[:.\-–]\s*([^\n]{1,40})/g)) {
+        const n = Number(m[1]), v = m[2].trim();
+        if (!/^[A-D]$/i.test(v) && !/^[ĐSTF]{4}$/i.test(v)) shortKey[n] = v;
+      }
+    }
+    const extractTokens = (str) => {
+      const mediaItems = [];
+      const clean = String(str || '').replace(/\[\[IMG_(\d+)\]\]/g, tok => {
+        if (inlineImages[tok]) mediaItems.push({ type: 'image', url: inlineImages[tok] });
+        return '';
+      }).replace(/\s+/g, ' ').trim();
+      return { clean, mediaItems };
+    };
+    const blocks = bodyText.split(/(?=(?:^|\n)\s*Câu\s+\d+\s*[:.)\-–])/i).map(b => b.trim()).filter(b => /^Câu\s+\d+/i.test(b));
+    if (!blocks.length) throw new Error('Không thấy mẫu "Câu 1...", "Câu 2...". Hãy dùng Tầng 2 (AI Gemini) cho đề tự do!');
+    const out = [];
+    blocks.forEach((blk, idx) => {
+      const nm = blk.match(/^Câu\s+(\d+)\s*[:.)\-–]\s*/i);
+      const qNum = nm ? Number(nm[1]) : (idx + 1);
+      const rest = blk.slice(nm ? nm[0].length : 0).trim();
+      const tfM = rest.match(/(?:^|\n)\s*a[.)]\s+/i);
+      if (tfM && /(?:^|\n)\s*b[.)]\s+/i.test(rest)) {
+        const { clean: prompt, mediaItems } = extractTokens(rest.slice(0, tfM.index));
+        const parts = rest.slice(tfM.index).split(/(?:^|\n)\s*[a-d][.)]\s+/i).map(s => s.trim()).filter(Boolean).slice(0, 4);
+        const kArr = tfKey[qNum] || [true, false, true, false];
+        if (parts.length >= 2) {
+          out.push({ type: 'truefalse', prompt, mediaItems, statements: parts.map((pt, j) => { const e = extractTokens(pt); return { text: e.clean, correct: !!kArr[j], media: e.mediaItems }; }), explanation: '' });
+          return;
+        }
+      }
+      const optS = rest.search(/(?:^|\n|\s{2,})A[.)]\s+/);
+      if (optS >= 0 && /(?:^|\n|\s{2,})B[.)]\s+/.test(rest)) {
+        const { clean: prompt, mediaItems } = extractTokens(rest.slice(0, optS));
+        const rawOpts = rest.slice(optS).split(/(?:^|\n|\s{2,})[A-D][.)]\s+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
+        if (rawOpts.length >= 2) {
+          const options = [], optionMedia = [];
+          rawOpts.forEach(ro => { const e = extractTokens(ro); options.push(e.clean || 'Hình ảnh'); optionMedia.push(e.mediaItems[0] || { type: 'none', url: '' }); });
+          const ansIdx = Number.isInteger(mcqKey[qNum]) && mcqKey[qNum] < options.length ? mcqKey[qNum] : 0;
+          out.push({ type: 'multiple', prompt, mediaItems, options, optionMedia, answer: ansIdx, explanation: '' });
+          return;
+        }
+      }
+      const { clean: prompt, mediaItems } = extractTokens(rest);
+      out.push(shortKey[qNum] ? { type: 'short', prompt, mediaItems, answer: shortKey[qNum], explanation: '' } : { type: 'essay', prompt, mediaItems, answer: '', explanation: '' });
+    });
+    return out;
+  }
+  async function cropImageFromAttachment(att, box) {
+    if (!att || att.kind !== 'image' || !Array.isArray(box) || box.length !== 4) return '';
+    const [ymin, xmin, ymax, xmax] = box.map(Number);
+    if (![ymin, xmin, ymax, xmax].every(Number.isFinite) || ymax <= ymin || xmax <= xmin) return '';
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const sx = Math.max(0, Math.floor((xmin / 1000) * img.width) - 8);
+        const sy = Math.max(0, Math.floor((ymin / 1000) * img.height) - 8);
+        const sw = Math.min(img.width - sx, Math.ceil(((xmax - xmin) / 1000) * img.width) + 16);
+        const sh = Math.min(img.height - sy, Math.ceil(((ymax - ymin) / 1000) * img.height) + 16);
+        if (sw < 15 || sh < 15) return resolve('');
+        const c = document.createElement('canvas');
+        c.width = sw; c.height = sh;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, sw, sh);
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+        resolve(c.toDataURL('image/jpeg', 0.88));
+      };
+      img.onerror = () => resolve('');
+      img.src = `data:${att.mime};base64,${att.base64}`;
+    });
+  }
+
+  async function renderPdfBase64ToImages(base64Pdf, maxPages = 5, onProgress) {
+    if (typeof window.pdfjsLib === 'undefined') throw new Error('Thư viện đọc PDF đang tải, thử lại sau 2 giây.');
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = ['https:/', 'cdn.jsdelivr' + '.net', 'npm', 'pdfjs-dist@3.11.174', 'build', 'pdf.worker.min.js'].join('/');
+    const bin = atob(base64Pdf);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const pdf = await window.pdfjsLib.getDocument({ data: bytes }).promise;
+    const imgs = [];
+    const total = Math.min(pdf.numPages, maxPages);
+    for (let p = 1; p <= total; p++) {
+      if (onProgress) onProgress(`⏳ Đang chuyển trang PDF ${p}/${total} sang ảnh...`);
+      const page = await pdf.getPage(p);
+      const vp = page.getViewport({ scale: 1.25 });
+      const canvas = document.createElement('canvas');
+      canvas.width = vp.width; canvas.height = vp.height;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+      const b64 = canvas.toDataURL('image/jpeg', 0.78).split(',')[1] || '';
+      if (b64) imgs.push({ kind: 'image', mime: 'image/jpeg', base64: b64, name: `Trang-${p}.jpg` });
+    }
+    return imgs;
+  }
+
+  async function runGeminiDirectParse(apiKey, rawText, attachments, onProgress) {
+    const provider = detectAiProvider(apiKey);
+    if (!provider) throw new Error('API Key không hợp lệ. Mã phải bắt đầu bằng "sk-or-" (OpenRouter), "gsk_" (Groq) hoặc "AIza" (Gemini).');
+
+    const sysInstruction = [
+      'Bạn là bộ trích xuất đề thi chuyên nghiệp cho Quiz Craft.',
+      'Hãy đọc toàn bộ tài liệu/hình ảnh và trả về DUY NHẤT một JSON hợp lệ theo mẫu:',
+      '{"questions":[{"type":"multiple|truefalse|short|essay","level":"nb|th|vd","prompt":"nội dung câu hỏi","options":["A","B","C","D"],"answer":0,"statements":[{"text":"ý a","correct":true}],"explanation":"lời giải ngắn gọn","imgIndex":0,"cropBox":[ymin,xmin,ymax,xmax]}]}',
+      'Quy tắc bắt buộc:',
+      '1. Công thức toán/lý/hóa viết chuẩn ký hiệu dễ đọc (ví dụ: x^2, H2O, √(x+1), góc (P),(Oxy) = 30°).',
+      '2. multiple: 2-4 options (bỏ tiền tố A. B. C. D.), answer là chỉ số 0..3.',
+      '3. truefalse: 4 statements {text, correct}.',
+      '4. short: answer là đáp án ngắn gọn chuẩn hóa.',
+      '5. Nếu đề không ghi đáp án, hãy tự giải chính xác để điền answer/correct và explanation.',
+      '6. Nếu câu hỏi có hình vẽ/đồ thị minh họa trong ảnh đính kèm thứ imgIndex (0-based), hãy trả về tọa độ khung hình vẽ đó trong "cropBox": [ymin, xmin, ymax, xmax] theo thang 0..1000.',
+      'Chỉ xuất JSON thuần, không markdown.'
+    ].join(' ');
+
+    const userPrompt = sysInstruction + (rawText.trim() ? ('\n\nNội dung đề thi:\n' + rawText.trim()) : '\n\nTrích xuất toàn bộ câu hỏi từ hình ảnh/tài liệu đính kèm:');
+    let outText = '';
+    let workingAttachments = attachments.slice();
+
+    if (provider === 'gemini') {
+      const parts = [{ text: userPrompt }];
+      workingAttachments.forEach(att => parts.push({ inline_data: { mime_type: att.mime, data: att.base64 } }));
+      const url = ['https:/', 'generativelanguage.googleapis' + '.com', 'v1beta', 'models', 'gemini-2.5-flash:generateContent?key='].join('/') + encodeURIComponent(apiKey);
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `Lỗi Gemini API (${res.status}).`);
+      outText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    } else {
+      // Chuyển PDF sang ảnh trang nếu dùng OpenRouter hoặc Groq
+      const expanded = [];
+      for (const att of workingAttachments) {
+        if (att.kind === 'pdf') {
+          const pageImgs = await renderPdfBase64ToImages(att.base64, 5, onProgress);
+          expanded.push(...pageImgs);
+        } else {
+          expanded.push(att);
+        }
+      }
+      workingAttachments = expanded;
+      const hasImages = workingAttachments.some(a => a.kind === 'image');
+      const contentArr = [{ type: 'text', text: userPrompt }];
+      workingAttachments.forEach(att => {
+        if (att.kind === 'image') contentArr.push({ type: 'image_url', image_url: { url: `data:${att.mime};base64,${att.base64}` } });
+      });
+
+      if (provider === 'openrouter') {
+        if (onProgress) onProgress('⏳ Đang tìm model AI miễn phí...');
+        const baseApi = ['https:/', 'openrouter' + '.ai', 'api', 'v1'].join('/');
+        let models = ['openrouter/free'];
+        try {
+          const mRes = await fetch(baseApi + '/models');
+          if (mRes.ok) {
+            const mData = await mRes.json();
+            const allFree = (Array.isArray(mData?.data) ? mData.data : []).filter(m => String(m.id || '').endsWith(':free'));
+            const matched = hasImages
+              ? allFree.filter(m => Array.isArray(m.architecture?.input_modalities) && m.architecture.input_modalities.includes('image'))
+              : allFree;
+            const rankScore = (id) => /gemini|qwen.*vl|gemma|mistral|llama/i.test(id) ? 0 : 1;
+            const picked = matched.map(m => m.id).sort((a, b) => rankScore(a) - rankScore(b)).slice(0, 4);
+            if (picked.length) models = [...picked, 'openrouter/free'];
+          }
+        } catch (e) {}
+        let lastErr = 'Không gọi được OpenRouter AI.';
+        for (let idx = 0; idx < models.length; idx++) {
+          const model = models[idx];
+          if (onProgress) onProgress(`⏳ Đang đọc bằng AI (${idx + 1}/${models.length}: ${model.split('/').pop().replace(':free', '')})...`);
+          const ctrl = new AbortController();
+          const tId = setTimeout(() => ctrl.abort(), 25000);
+          try {
+            const res = await fetch(baseApi + '/chat/completions', {
+              method: 'POST',
+              signal: ctrl.signal,
+              headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json', 'HTTP-Referer': location.origin, 'X-Title': 'Quiz Craft' },
+              body: JSON.stringify({ model, messages: [{ role: 'user', content: hasImages ? contentArr : userPrompt }], temperature: 0.1 })
+            });
+            const data = await res.json();
+            if (res.ok && data?.choices?.[0]?.message?.content) {
+              outText = data.choices[0].message.content;
+              break;
+            }
+            lastErr = data?.error?.message || `Lỗi OpenRouter (${res.status})`;
+          } catch (err) {
+            lastErr = err.name === 'AbortError' ? `Model ${model} phản hồi quá 25s, đang chuyển model khác...` : (err.message || lastErr);
+          } finally {
+            clearTimeout(tId);
+          }
+        }
+        if (!outText) throw new Error(lastErr);
+      }
+ else if (provider === 'groq') {
+        const ep = ['https:/', 'api.groq' + '.com', 'openai', 'v1', 'chat', 'completions'].join('/');
+        const model = hasImages ? 'meta-llama/llama-4-scout-17b-16e-instruct' : 'llama-3.3-70b-versatile';
+        const res = await fetch(ep, {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model, messages: [{ role: 'user', content: hasImages ? contentArr : userPrompt }], temperature: 0.1 })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || `Lỗi Groq API (${res.status}).`);
+        outText = data?.choices?.[0]?.message?.content || '';
+      }
+    }
+
+    if (!outText) throw new Error('AI không trả về dữ liệu.');
+    const parsed = parseFlexibleJson(outText);
+    const list = Array.isArray(parsed) ? parsed : (parsed?.questions || []);
+    if (!list.length) throw new Error('AI không tìm thấy câu hỏi nào.');
+
+    const imageAtts = workingAttachments.filter(a => a.kind === 'image');
+    for (const q of list) {
+      if (Array.isArray(q.cropBox) && q.cropBox.length === 4 && imageAtts.length) {
+        const idx = Number.isInteger(Number(q.imgIndex)) ? Number(q.imgIndex) : 0;
+        const targetAtt = imageAtts[idx] || imageAtts[0];
+        const croppedUrl = await cropImageFromAttachment(targetAtt, q.cropBox);
+        if (croppedUrl) {
+          q.media = { type: 'image', url: croppedUrl };
+          q.mediaItems = [{ type: 'image', url: croppedUrl }];
+        }
+      }
+      delete q.cropBox;
+      delete q.imgIndex;
+    }
+    return list;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    syncKeyStatus();
+
+    document.getElementById('qcSaveGeminiKeyBtn')?.addEventListener('click', () => {
+      const val = String(getKeyInp()?.value || '').trim();
+      if (val && !detectAiProvider(val)) return toast('Mã Key phải bắt đầu bằng "sk-or-" (OpenRouter), "gsk_" (Groq) hoặc "AIza" (Gemini).');
+      try {
+        if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
+        else localStorage.removeItem(GEMINI_KEY_STORAGE);
+      } catch (e) {}
+      syncKeyStatus();
+      toast(val ? '✅ Đã lưu API Key trên trình duyệt của bạn!' : 'Đã xóa API Key.');
+    });
+
+    const addFiles = async (files) => {
+      for (const f of Array.from(files || [])) {
+        if (/\.docx$/i.test(f.name)) {
+          toast('⏳ Đang đọc file Word (.docx) và trích xuất ảnh...');
+          const { text, inlineImages } = await extractDocxWithImages(f);
+          window.__qcLastInlineImages = { ...(window.__qcLastInlineImages || {}), ...inlineImages };
+          const ta = getTextEl();
+          if (ta) ta.value = (ta.value ? ta.value + '\n\n' : '') + text;
+          toast(`📄 Đã nạp "${f.name}" (${Object.keys(inlineImages).length} ảnh đi kèm).`);
+        } else if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
+          const b64 = await new Promise((res, rej) => {
+            const r = new FileReader();
+            r.onload = () => res(String(r.result || '').split(',')[1] || '');
+            r.onerror = () => rej(new Error('Không đọc được file PDF.'));
+            r.readAsDataURL(f);
+          });
+          if (b64) {
+            smartAttachments.push({ kind: 'pdf', mime: 'application/pdf', base64: b64, name: f.name });
+            renderAttachments();
+            toast(`📕 Đã đính kèm "${f.name}" — bấm "✨ AI Tự Động Chia Câu" để AI đọc chuẩn cả công thức & hình vẽ!`);
+          }
+        } else if (f.type.startsWith('image/')) {
+          const dataUrl = await fileData(f);
+          const b64 = dataUrl.split(',')[1] || '';
+          if (b64) {
+            smartAttachments.push({ kind: 'image', mime: 'image/jpeg', base64: b64, name: f.name || 'Ảnh chụp đề' });
+            renderAttachments();
+            toast(`🖼️ Đã đính kèm ảnh "${f.name || 'Ảnh dán'}" cho Tầng 2 (AI).`);
+          }
+        } else if (/\.txt$/i.test(f.name)) {
+          const ta = getTextEl();
+          if (ta) ta.value = (ta.value ? ta.value + '\n\n' : '') + await f.text();
+        }
+      }
+    };
+
+    document.getElementById('qcSmartDocInput')?.addEventListener('change', async (e) => {
+      try { await addFiles(e.target.files); } catch (err) { toast(err.message || 'Lỗi đọc file.'); }
+      e.target.value = '';
+    });
+
+    const dropZone = document.getElementById('qcSmartDropZone');
+    if (dropZone) {
+      dropZone.addEventListener('dragover', (e) => {
+        if (!Array.from(e.dataTransfer?.types || []).includes('Files')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.style.boxShadow = '0 0 0 3px color-mix(in srgb,var(--primary) 35%,transparent)';
+        dropZone.style.background = 'color-mix(in srgb,var(--primary) 16%,var(--paper))';
+      });
+      dropZone.addEventListener('dragleave', (e) => {
+        if (dropZone.contains(e.relatedTarget)) return;
+        dropZone.style.boxShadow = '';
+        dropZone.style.background = 'color-mix(in srgb,var(--primary) 7%,var(--paper))';
+      });
+      dropZone.addEventListener('drop', async (e) => {
+        const files = Array.from(e.dataTransfer?.files || []);
+        if (!files.length) return;
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.style.boxShadow = '';
+        dropZone.style.background = 'color-mix(in srgb,var(--primary) 7%,var(--paper))';
+        try { await addFiles(files); } catch (err) { toast(err.message || 'Lỗi đọc file.'); }
+      });
+    }
+
+    getTextEl()?.addEventListener('paste', async (e) => {
+      const items = Array.from(e.clipboardData?.items || []);
+      const imgs = items.filter(it => it.type.startsWith('image/')).map(it => it.getAsFile()).filter(Boolean);
+      if (imgs.length) {
+        e.preventDefault();
+        await addFiles(imgs);
+      }
+    });
+
+    document.getElementById('qcSmartOfflineParseBtn')?.addEventListener('click', () => {
+      try {
+        const list = parseStructuredExamText(getTextEl()?.value || '', window.__qcLastInlineImages || {});
+        pushToJsonPreview(list, 'Tầng 1 (Offline)');
+      } catch (err) {
+        toast(err.message || 'Không tách được đề ở Tầng 1.');
+      }
+    });
+
+    document.getElementById('qcSmartAiParseBtn')?.addEventListener('click', async () => {
+      let apiKey = String(getKeyInp()?.value || '').trim();
+      if (!apiKey) {
+        try { apiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || ''; } catch (e) {}
+      }
+      if (!apiKey) {
+        const det = document.querySelector('#autoJsonPanel details');
+        if (det) det.open = true;
+        getKeyInp()?.focus();
+        return toast('Vui lòng dán Gemini API Key miễn phí của bạn vào mục cài đặt bên dưới trước khi chạy Tầng 2.');
+      }
+      const raw = getTextEl()?.value || '';
+      if (!raw.trim() && !smartAttachments.length) {
+        return toast('Hãy dán văn bản, chọn file PDF/Word hoặc dán ảnh chụp đề thi trước.');
+      }
+      const btn = document.getElementById('qcSmartAiParseBtn'), orig = btn.textContent;
+      btn.disabled = true; btn.textContent = '⏳ AI đang đọc & chia câu...';
+      try {
+        const list = await runGeminiDirectParse(apiKey, raw, smartAttachments);
+        pushToJsonPreview(list, 'AI Bóc Tách');
+      } catch (err) {
+        toast(err.message || 'Lỗi khi gọi AI.');
+      } finally {
+        btn.disabled = false; btn.textContent = orig;
+      }
+    });
+  });
+})();

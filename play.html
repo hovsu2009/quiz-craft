@@ -1033,17 +1033,6 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
       };
     }
   }
-
-  setInterval(function() {
-    if (typeof readAntiCheatState !== 'function' || !studentStarted || !studentName) return;
-    var st5 = readAntiCheatState();
-    if (st5.remainingMs > 5000) {
-      st5.remainingMs = 5000;
-      if (st5.runningSince) st5.runningSince = Date.now();
-      writeAntiCheatState(st5);
-      if (typeof showAntiCheatState === 'function') showAntiCheatState(st5);
-    }
-  }, 200);
   var flVal = Number(_p.fl);
   if (Number.isFinite(flVal) && _p.fl !== undefined) {
     fl = flVal;

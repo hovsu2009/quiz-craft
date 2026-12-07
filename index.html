@@ -765,20 +765,31 @@
 <button class="button button-ghost" id="importFromProjectBtn" type="button">📂 Nhập từ dự án khác</button>
 </div>
 <section class="auto-json-panel" hidden="" id="autoJsonPanel">
-<div class="auto-json-intro"><strong>Nhập đề bằng AI</strong><p>Mở ChatGPT hoặc Gemini, gửi câu lệnh hướng dẫn cùng tài liệu PDF/Word, sau đó dán JSON kết quả vào đây. Bạn cũng có thể tải JSON đã xuất từ Quiz Craft để chuyển toàn bộ câu hỏi và media sang dự án khác.</p></div>
-<div class="ai-link-row">
-<a class="button button-ghost" href="https://chatgpt.com/" rel="noopener noreferrer" target="_blank">Mở ChatGPT ↗</a>
-<a class="button button-ghost" href="https://gemini.google.com/" rel="noopener noreferrer" target="_blank">Mở Gemini ↗</a>
-</div>
-<div class="json-guide-card">
-<div class="json-guide-heading"><strong>Video hướng dẫn</strong><span class="type-pill">Chỉ hiện ở chế độ tự động</span></div>
-<!-- Thay URL bên dưới bằng link nhúng (embed) của video hướng dẫn -->
-<div class="json-video-frame">
-<iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/GiYONxy-wEc" title="Video hướng dẫn nhập đề bằng AI và JSON"></iframe>
-</div>
-</div>
-<div class="json-prompt-card"><div class="json-prompt-heading"><strong>Câu lệnh dành cho ChatGPT / Gemini</strong><button aria-label="Sao chép toàn bộ câu lệnh AI" class="button button-primary" id="copyJsonPromptBtn" type="button">Sao chép</button></div><p class="json-prompt-copy-hint">Dán tài liệu vào ChatGPT hoặc Gemini cùng câu lệnh này. AI sẽ trả về một khối JSON có nút Sao chép. Công thức phải viết bằng chữ/ký hiệu thông thường; câu cần hình chỉ được ghi chú để bạn tự chèn ảnh sau khi nhập.</p>
-<script id="jsonPromptText" type="text/plain"></script>
+<div id="qcSmartDropZone" style="padding:15px;border:1.5px solid var(--primary);border-radius:16px;background:color-mix(in srgb,var(--primary) 7%,var(--paper));margin-bottom:14px;transition:border-color .2s,box-shadow .2s,background .2s">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+    <strong style="font-size:14.5px;color:var(--primary)">✨ Nhập Đề Bằng Google Gemini AI</strong>
+    <span class="type-pill">Kéo thả PDF · Ảnh · Word · Tự cắt hình vẽ</span>
+  </div>
+  <label class="file-button" style="width:100%;justify-content:center;gap:8px;min-height:54px;border:1.5px dashed var(--primary);background:var(--surface);color:var(--primary);font-size:13px;font-weight:850;margin-bottom:8px;cursor:pointer;text-align:center;padding:8px 12px">
+    📥 Kéo thả file PDF / Ảnh / Word (.docx) vào đây, bấm để chọn hoặc Ctrl+V dán ảnh
+    <input accept=".docx,.pdf,.txt,image/*" id="qcSmartDocInput" multiple type="file"/>
+  </label>
+  <div id="qcSmartMediaStrip" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"></div>
+  <textarea class="json-import-text" id="qcSmartRawText" placeholder="Dán ảnh chụp đề thi (Ctrl+V), kéo thả file hoặc dán văn bản đề thi vào đây..." style="min-height:92px"></textarea>
+  <button class="button button-primary button-wide" id="qcSmartAiParseBtn" type="button" style="min-height:44px;margin-top:8px;font-size:13px">✨ Gemini Tự Động Chia Câu &amp; Giải Đáp Án</button>
+  <details style="margin-top:10px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface)">
+    <summary style="cursor:pointer;font-size:12px;font-weight:750;color:var(--muted)">🔑 Cài đặt Google Gemini API Key miễn phí (Lưu riêng trên máy bạn)</summary>
+    <div style="margin-top:8px;display:grid;gap:7px">
+      <div style="display:flex;gap:6px">
+        <input id="qcUserGeminiKeyInput" type="password" placeholder="Dán mã Google Gemini API Key (AIzaSy...) vào đây" style="flex:1;height:38px;margin:0;padding:0 10px;font-size:12px"/>
+        <button class="button button-primary" id="qcSaveGeminiKeyBtn" type="button" style="min-height:38px;padding:0 12px;font-size:12px">Lưu Key</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)">
+        <span id="qcGeminiKeyStatus">Chưa lưu Google Gemini API Key.</span>
+        <a href="#" onclick="window.open(['https:/','aistudio.google'+'.com','apikey'].join('/'),'_blank','noopener');return false;" style="color:var(--primary);font-weight:800">Lấy mã Gemini miễn phí (Tài khoản ≥ 18 tuổi) ↗</a>
+      </div>
+    </div>
+  </details>
 </div>
 <label for="jsonImportText">Dán nội dung JSON</label>
 <textarea class="json-import-text" id="jsonImportText" placeholder="Dán JSON AI trả về tại đây..."></textarea>
@@ -1477,8 +1488,15 @@
   <small hidden id="qcBreakBadge"></small>
 </button>
 <div class="toast" hidden="" id="toast"></div>
+<script>
+[
+  ['https:/', 'cdn.jsdelivr' + '.net', 'npm', 'jszip@3.10.1', 'dist', 'jszip.min.js'].join('/'),
+  ['https:/', 'cdn.jsdelivr' + '.net', 'npm', 'pdfjs-dist@3.11.174', 'build', 'pdf.min.js'].join('/')
+].forEach(function(u) { document.write('<scr' + 'ipt src="' + u + '"></scr' + 'ipt>'); });
+</script>
 <script src="./ai-prompt.js?v=1"></script>
 <script src="./script.js?v=20261208"></script>
+<script src="./qc-smart-import.js?v=1"></script>
 <footer class="qc-footer">
 <div class="qc-footer-brand"><strong>QUIZ CRAFT</strong><span>Nền tảng tạo và làm bài tập trực tuyến</span></div>
 <nav aria-label="Liên kết cuối trang">
