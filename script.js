@@ -10865,6 +10865,20 @@ function events(){
     qcSetDriveState({linked:true,backups:bkMap});
     return savedFile.id;
   }
+  function qcConfirmDriveDelete(label){
+    return new Promise(resolve=>{
+      document.getElementById('qcDriveDelModal')?.remove();
+      const ov=document.createElement('div');ov.id='qcDriveDelModal';ov.className='modal';ov.style.zIndex='310000';
+      ov.innerHTML='<div class="modal-backdrop"></div><section class="settings-card" role="dialog" aria-modal="true" style="max-width:410px"><h2 style="font-family:\'Be Vietnam Pro\',sans-serif;margin-bottom:8px;color:#fca5a5">Xóa trên Google Drive</h2><p class="auth-intro" style="margin-bottom:16px">Xóa <b>'+escapeHtml(label)+'</b> khỏi Drive cá nhân? (Không ảnh hưởng file trên máy).</p><div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="button button-ghost" id="qcDrvDelNo">Hủy</button><button type="button" class="button button-primary" id="qcDrvDelYes" disabled style="background:#dc2626;border-color:#ef4444;color:#fff;opacity:.45;cursor:not-allowed">Xóa (3s)</button></div></section>';
+      document.body.append(ov);
+      const yes=ov.querySelector('#qcDrvDelYes');let sec=3;
+      const tId=setInterval(()=>{sec--;if(sec>0)yes.textContent='Xóa ('+sec+'s)';else{clearInterval(tId);yes.disabled=false;yes.style.opacity='1';yes.style.cursor='pointer';yes.textContent='Xóa ngay';yes.focus();}},1000);
+      const done=v=>{clearInterval(tId);ov.remove();resolve(v);};
+      ov.querySelector('.modal-backdrop').onclick=()=>done(false);
+      ov.querySelector('#qcDrvDelNo').onclick=()=>done(false);
+      yes.onclick=()=>{if(!yes.disabled)done(true);};
+    });
+  }
   async function qcDeleteDriveFileById(fileId){
     if(!fileId)return;
     const token=await qcEnsureDriveToken(true);
@@ -10872,48 +10886,47 @@ function events(){
       method:'DELETE',
       headers:{Authorization:'Bearer '+token}
     });
-    if(!res.ok&&res.status!==404)throw new Error('Không xóa được tệp trên Google Drive của bạn ('+res.status+').');
+    if(!res.ok&&res.status!==404)throw new Error('Không xóa được tệp trên Google Drive ('+res.status+').');
     const st=qcGetDriveState();
-    ['files','backups'].forEach(k=>{
+    ['files','backups','modTimes','cachedExams'].forEach(k=>{
       if(!st[k])return;
-      Object.keys(st[k]).forEach(pk=>{if(st[k][pk]===fileId)delete st[k][pk];});
+      if(k==='modTimes'||k==='cachedExams')delete st[k][fileId];
+      else Object.keys(st[k]).forEach(pk=>{if(st[k][pk]===fileId)delete st[k][pk];});
     });
     qcSetDriveState(st);
   }
   async function qcFetchExamsFromDrive(interactive=false){
     const token=await qcEnsureDriveToken(interactive);
-    const qFolder=encodeURIComponent("name='Quiz Craft' and mimeType='application/vnd.google-apps.folder' and trashed=false");
-    const fRes=await fetch(GD_API+'/drive/v3/files?q='+qFolder+'&fields=files(id)',{headers:{Authorization:'Bearer '+token}});
-    const fData=fRes.ok?await fRes.json():{};
-    const folderId=fData.files?.[0]?.id;
+    const folderId=await qcGetOrCreateDriveFolder(token,false);
     if(!folderId)return [];
     const qFiles=encodeURIComponent("'"+folderId+"' in parents and mimeType='application/json' and trashed=false");
     const lRes=await fetch(GD_API+'/drive/v3/files?q='+qFiles+'&pageSize=100&fields=files(id,name,modifiedTime)',{headers:{Authorization:'Bearer '+token}});
     const lData=lRes.ok?await lRes.json():{};
     const files=Array.isArray(lData.files)?lData.files:[];
-    const st=qcGetDriveState(),timeCache=st.modTimes||{},nextTimeCache={};
+    const st=qcGetDriveState(),timeCache=st.modTimes||{},examCache=st.cachedExams||{},nextTimeCache={},nextExamCache={};
     const results=await Promise.all(files.map(async f=>{
       nextTimeCache[f.id]=f.modifiedTime;
-      const isBk=String(f.name||'').startsWith('qc_bk_');
-      const pkGuess=String(f.name||'').replace(/^qc_(draft_|bk_)?|\.json$/g,'');
-      const localMatch=projects.find(p=>String(p.id)===pkGuess);
-      if(!isBk&&localMatch&&timeCache[f.id]===f.modifiedTime&&Array.isArray(localMatch.questions)&&localMatch.questions.length){
-        return [{pk:String(localMatch.id),id:String(localMatch.settings?.assignmentId||localMatch.id),n:localMatch.name,q:localMatch.questions.map(normalize).filter(valid),short_id:'Drive',fromDrive:true,isBackup:false,driveFileId:f.id}];
+      if(timeCache[f.id]===f.modifiedTime&&Array.isArray(examCache[f.id])){
+        nextExamCache[f.id]=examCache[f.id];
+        return examCache[f.id];
       }
+      const isBk=String(f.name||'').startsWith('qc_bk_');
       try{
         const dRes=await fetch(GD_API+'/drive/v3/files/'+encodeURIComponent(f.id)+'?alt=media',{headers:{Authorization:'Bearer '+token}});
         if(!dRes.ok)return [];
         const p=await dRes.json();
         const bkFlag=isBk||!!p?.isBackup;
         const list=(p?.multi&&Array.isArray(p.exams))?p.exams:(Array.isArray(p?.q)?[p]:[]);
-        return list.map(sub=>{
+        const mapped=list.map(sub=>{
           const qList=(sub.q||[]).map(normalize).filter(valid);if(!qList.length)return null;
           const pKey=String(sub.pk||sub.id||('gd-'+f.id));
           return {...sub,q:qList,pk:pKey,short_id:bkFlag?'Backup':'Drive',fromDrive:true,isBackup:bkFlag,driveFileId:f.id};
         }).filter(Boolean);
+        nextExamCache[f.id]=mapped;
+        return mapped;
       }catch(e){return [];}
     }));
-    qcSetDriveState({modTimes:nextTimeCache});
+    qcSetDriveState({modTimes:nextTimeCache,cachedExams:nextExamCache});
     return results.flat();
   }
 
@@ -11132,7 +11145,7 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
     const driveBarHtml=driveLinked
       ?'<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:12px;border:1px solid #34d399;background:rgba(16,185,129,.12);font-size:12px"><span style="color:#6ee7b7;font-weight:750">✅ Google Drive (2 bản độc lập)</span><div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="button button-primary" id="qcDriveSaveCurrentBtn" style="min-height:30px;padding:0 10px;font-size:11px">⬆️ Lưu bản đang làm</button><button type="button" class="button button-ghost" id="qcDriveSaveBackupBtn" style="min-height:30px;padding:0 10px;font-size:11px;border-color:#fbbf24;color:#fde047">🛡️ Lưu bản Backup</button><button type="button" class="button button-ghost" id="qcDriveToggleLinkBtn" style="min-height:30px;padding:0 10px;font-size:11px;border-color:#f87171;color:#fca5a5">Ngắt kết nối</button></div></div>'
       :'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;margin-bottom:10px;border-radius:12px;border:1px solid var(--primary);background:var(--soft);font-size:12px"><span style="color:var(--ink);font-weight:700">📁 Chưa kết nối Google Drive cá nhân</span><button type="button" class="button button-primary" id="qcDriveToggleLinkBtn" style="min-height:32px;padding:0 12px;font-size:11.5px">Kết nối Google Drive</button></div>';
-    ov.innerHTML='<div class="modal-backdrop"></div><section class="settings-card qc-orbit-card qc-cloud-card" role="dialog" aria-modal="true"><button type="button" class="modal-close">×</button><h2 style="font-family:\'Be Vietnam Pro\',sans-serif;margin-bottom:4px">☁️ Đồng bộ từ đám mây</h2><p class="auth-intro" style="margin-bottom:8px">Tài khoản: <b>'+escapeHtml(teacher.name||teacher.email)+'</b> · Tích chọn đề từ Supabase hoặc Google Drive để tải về máy này.</p>'+driveBarHtml+'<label class="export-check-row qc-cloud-selectall" '+(cloudExams.length?'':'hidden')+'><input type="checkbox" id="qcSyncSelectAll"><span>Chọn tất cả ('+cloudExams.length+' đề)</span></label><div id="qcSyncListHost" style="display:block;flex:1;min-height:0;max-height:46vh;overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 4px 2px"></div><div style="display:flex;justify-content:flex-end;gap:9px;margin-top:14px"><button type="button" class="button button-ghost" id="qcSyncCloseBtn">Đóng</button><button type="button" class="button button-primary" id="qcSyncConfirmBtn" '+(cloudExams.length?'':'hidden')+'>📥 Tải về máy</button></div></section>';
+    ov.innerHTML='<div class="modal-backdrop"></div><section class="settings-card qc-orbit-card qc-cloud-card" role="dialog" aria-modal="true"><button type="button" class="modal-close">×</button><h2 style="font-family:\'Be Vietnam Pro\',sans-serif;margin-bottom:4px">☁️ Đồng bộ từ đám mây</h2><p class="auth-intro" style="margin-bottom:8px">Tài khoản: <b>'+escapeHtml(teacher.name||teacher.email)+'</b> · Tích chọn đề từ Supabase hoặc Google Drive để tải về máy này.</p>'+driveBarHtml+'<div class="export-check-row qc-cloud-selectall" style="display:flex;align-items:center;justify-content:space-between;gap:8px" '+(cloudExams.length?'':'hidden')+'><label style="display:inline-flex;align-items:center;gap:9px;margin:0;cursor:pointer"><input type="checkbox" id="qcSyncSelectAll"><span>Chọn tất cả ('+cloudExams.length+' đề)</span></label><button type="button" class="button button-ghost" id="qcDriveBulkDelBtn" hidden style="min-height:30px;padding:0 10px;font-size:11px;border-color:rgba(248,113,113,.5);color:#fca5a5">🗑️ Xóa trên Drive</button></div><div id="qcSyncListHost" style="display:block;flex:1;min-height:0;max-height:46vh;overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 4px 2px"></div><div style="display:flex;justify-content:flex-end;gap:9px;margin-top:14px"><button type="button" class="button button-ghost" id="qcSyncCloseBtn">Đóng</button><button type="button" class="button button-primary" id="qcSyncConfirmBtn" '+(cloudExams.length?'':'hidden')+'>📥 Tải về máy</button></div></section>';
     document.body.append(ov);
     const cardEl=ov.querySelector('.qc-cloud-card');
     if(cardEl&&typeof qcAttachSmartBorderGlow==='function')qcAttachSmartBorderGlow(cardEl);
@@ -11214,13 +11227,32 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
     renderCloudSection('✨ Chưa có trên máy','Sẵn sàng tải về thiết bị này',newGroup,true,'#34d399','linear-gradient(145deg,rgba(16,185,129,0.18),rgba(6,78,59,0.22))','rgba(16,185,129,0.18)','rgba(16,185,129,0.34)','Mới từ đám mây',true);
     renderCloudSection('🔄 Đã có trên máy','Tích ô bên trái để chọn tất cả · Bấm thanh này để mở danh sách',existingGroup,false,'#38bdf8','linear-gradient(145deg,rgba(56,189,248,0.16),rgba(12,74,110,0.22))','rgba(56,189,248,0.16)','rgba(56,189,248,0.34)','Đã đồng bộ',true);
     host.addEventListener('change',()=>groupSyncFns.forEach(fn=>fn()));
+    const bulkDelBtn=ov.querySelector('#qcDriveBulkDelBtn');
+    const getPickedDriveFiles=()=>{
+      const seen=new Set(),list=[];
+      host.querySelectorAll('input[type="checkbox"][value]:checked').forEach(b=>{
+        const ex=cloudExams[Number(b.value)];
+        if(ex?.fromDrive&&ex.driveFileId&&!seen.has(ex.driveFileId)){seen.add(ex.driveFileId);list.push({fId:ex.driveFileId,row:b.closest('.qc-cloud-row')});}
+      });
+      return list;
+    };
     const updateCount=()=>{
       const boxes=[...host.querySelectorAll('input[type="checkbox"][value]')],n=boxes.filter(b=>b.checked).length;
       selAll.checked=boxes.length>0&&n===boxes.length;selAll.indeterminate=false;
       okBtn.disabled=n===0;okBtn.textContent='📥 Tải về máy ('+n+' đề)';
+      const drvN=getPickedDriveFiles().length;
+      if(bulkDelBtn){bulkDelBtn.hidden=drvN===0;bulkDelBtn.textContent='🗑️ Xóa trên Drive ('+drvN+')';}
     };
     updateCount();host.addEventListener('change',updateCount);
     selAll.onchange=()=>{host.querySelectorAll('input[type="checkbox"]').forEach(b=>b.checked=selAll.checked);updateCount();};
+    bulkDelBtn?.addEventListener('click',async()=>{
+      const targets=getPickedDriveFiles();if(!targets.length)return;
+      if(!await qcConfirmDriveDelete(targets.length+' tệp đã chọn'))return;
+      bulkDelBtn.disabled=true;bulkDelBtn.textContent='⏳ Đang xóa...';
+      await Promise.all(targets.map(t=>qcDeleteDriveFileById(t.fId).then(()=>t.row?.remove()).catch(()=>{})));
+      bulkDelBtn.disabled=false;updateCount();
+      toast('🗑️ Đã xóa '+targets.length+' tệp khỏi Google Drive.');
+    });
     const close=()=>{
       if(ov.classList.contains('is-closing'))return;
       if((document.body.dataset.graphics||'high')==='low'){ov.remove();return;}
@@ -11235,12 +11267,13 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
       if(!delBtn)return;
       e.preventDefault();e.stopPropagation();
       const fId=delBtn.dataset.delDriveId,fName=delBtn.dataset.delDriveName;
-      if(!await confirm('Xóa tệp "'+fName+'" khỏi Google Drive cá nhân của bạn?\n(Chỉ xóa trên Drive của bạn, không đụng tới máy tính hoặc Drive người khác).'))return;
+      if(!await qcConfirmDriveDelete('"'+fName+'"'))return;
       delBtn.disabled=true;delBtn.textContent='⏳';
       try{
         await qcDeleteDriveFileById(fId);
         delBtn.closest('.qc-cloud-row')?.remove();
-        toast('🗑️ Đã xóa "'+fName+'" khỏi Google Drive của bạn.');
+        updateCount();
+        toast('🗑️ Đã xóa "'+fName+'" khỏi Google Drive.');
       }catch(err){toast(err.message||'Không xóa được tệp.');delBtn.disabled=false;delBtn.textContent='🗑️';}
     });
     const pickClassesForDriveSave=(excelObj)=>{
