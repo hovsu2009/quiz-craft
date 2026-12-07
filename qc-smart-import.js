@@ -234,16 +234,31 @@
     if (provider === 'gemini') {
       const parts = [{ text: userPrompt }];
       workingAttachments.forEach(att => parts.push({ inline_data: { mime_type: att.mime, data: att.base64 } }));
-      const url = ['https:/', 'generativelanguage.googleapis' + '.com', 'v1beta', 'models', 'gemini-3.5-flash-lite:generateContent?key='].join('/') + encodeURIComponent(apiKey);
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || `Lỗi Gemini API (${res.status}).`);
-      outText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    } else {
+      const geminiModels = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+      let lastGeminiErr = 'Lỗi kết nối Gemini API.';
+      for (let i = 0; i < geminiModels.length; i++) {
+        const mName = geminiModels[i];
+        if (onProgress) onProgress(`⏳ Đang gọi Gemini (${mName})...`);
+        const url = ['https:/', 'generativelanguage.googleapis' + '.com', 'v1beta', 'models', `${mName}:generateContent?key=`].join('/') + encodeURIComponent(apiKey);
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } })
+          });
+          const data = await res.json();
+          if (res.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
+            outText = data.candidates[0].content.parts[0].text;
+            break;
+          }
+          lastGeminiErr = data?.error?.message || `Lỗi Gemini (${res.status})`;
+        } catch (err) {
+          lastGeminiErr = err.message || lastGeminiErr;
+        }
+      }
+      if (!outText) throw new Error(lastGeminiErr);
+    }
+ else {
       // Chuyển PDF sang ảnh trang nếu dùng OpenRouter hoặc Groq
       const expanded = [];
       for (const att of workingAttachments) {
