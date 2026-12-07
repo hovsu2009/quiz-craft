@@ -884,9 +884,11 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
         function moveSpot(cx, cy, isTouch) {
           if (typeof submitted !== 'undefined' && submitted) return;
           var r = card.getBoundingClientRect();
+          var isMob = isTouch || window.innerWidth <= 760;
+          var rad = isMob ? 72 : 125;
           var x = Math.round(cx - r.left);
-          var y = Math.round(cy - r.top - (isTouch ? 60 : 0));
-          mask.style.background = 'radial-gradient(circle 125px at ' + x + 'px ' + y + 'px, transparent 0%, transparent 65%, rgba(3,5,10,0.98) 95%, #03050a 100%)';
+          var y = Math.round(cy - r.top - (isTouch ? 48 : 0));
+          mask.style.background = 'radial-gradient(circle ' + rad + 'px at ' + x + 'px ' + y + 'px, transparent 0%, transparent 65%, rgba(3,5,10,0.98) 95%, #03050a 100%)';
           hint.style.opacity = '0';
         }
         function hideSpot() {
