@@ -375,46 +375,46 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
                 _wm.innerHTML = Array(24).fill('<span>' + tag + '</span>').join('');
               }, 2000);
             }
-            if (settings.antiScreenshotSpotlight) {
-              var spSt = document.createElement('style');
-              spSt.textContent = 'body.qc-spot-active .question-card{position:relative;overflow:hidden;cursor:crosshair;touch-action:none}body.qc-spot-active .question-card .choice:has(input:checked),body.qc-spot-active .question-card .tf-st:has(input:checked){position:relative;z-index:5;background:#1e3a5f!important;border:2px solid #38bdf8!important;box-shadow:0 0 14px rgba(56,189,248,.35)!important}.qc-card-spot-mask{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:14px;background:radial-gradient(circle 125px at var(--sx,-300px) var(--sy,-300px),transparent 0%,transparent 65%,rgba(11,16,28,.98) 95%,#0b101c 100%)}.qc-card-spot-hint{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;padding:5px 12px;border-radius:99px;background:rgba(15,23,42,.85);border:1px solid rgba(125,211,252,.3);color:#94a3b8;font-size:11.5px;font-weight:700;white-space:nowrap;transition:opacity .2s}';
-              document.head.append(spSt);
-              document.body.classList.add('qc-spot-active');
-              document.querySelectorAll('.question-card').forEach(function(card) {
-                if (card.querySelector('.qc-card-spot-mask')) return;
-                var mask = document.createElement('div');
-                mask.className = 'qc-card-spot-mask';
-                var hint = document.createElement('div');
-                hint.className = 'qc-card-spot-hint';
-                hint.textContent = '🔦 Di chuột hoặc chạm giữ để soi đề & đáp án';
-                card.append(hint, mask);
-                function moveSpot(cx, cy, isTouch) {
-                  if (typeof submitted !== 'undefined' && submitted) return;
-                  var r = card.getBoundingClientRect();
-                  mask.style.setProperty('--sx', (cx - r.left) + 'px');
-                  mask.style.setProperty('--sy', (cy - r.top - (isTouch ? 60 : 0)) + 'px');
-                  hint.style.opacity = '0';
-                }
-                function hideSpot() {
-                  mask.style.setProperty('--sx', '-300px');
-                  mask.style.setProperty('--sy', '-300px');
-                  hint.style.opacity = '1';
-                }
-                card.addEventListener('mousemove', function(e) { moveSpot(e.clientX, e.clientY, false); });
-                card.addEventListener('mouseleave', hideSpot);
-                card.addEventListener('touchstart', function(e) { if (e.touches[0]) moveSpot(e.touches[0].clientX, e.touches[0].clientY, true); }, { passive: true });
-                card.addEventListener('touchmove', function(e) { if (e.touches[0]) moveSpot(e.touches[0].clientX, e.touches[0].clientY, true); }, { passive: true });
-                card.addEventListener('touchend', hideSpot);
-                card.addEventListener('touchcancel', hideSpot);
-              });
-              var origFinishSpot = typeof finish === 'function' ? finish : null;
-              if (origFinishSpot) {
-                finish = function() {
-                  document.body.classList.remove('qc-spot-active');
-                  document.querySelectorAll('.qc-card-spot-mask,.qc-card-spot-hint').forEach(function(n) { n.remove(); });
-                  return origFinishSpot.apply(this, arguments);
-                };
+          }
+          if (settings.antiScreenshotSpotlight) {
+            var spSt = document.createElement('style');
+            spSt.textContent = 'body.qc-spot-active .question-card{position:relative!important;overflow:hidden!important;padding:18px!important;border-radius:14px!important;cursor:crosshair;touch-action:none}body.qc-spot-active .question-card .choice:has(input:checked),body.qc-spot-active .question-card .tf-st:has(input:checked){position:relative!important;z-index:5!important;background:#1e3a5f!important;border:2px solid #38bdf8!important;box-shadow:0 0 14px rgba(56,189,248,.35)!important}.qc-card-spot-mask{position:absolute!important;inset:0!important;z-index:4!important;pointer-events:none!important;border-radius:14px!important;background:radial-gradient(circle 125px at var(--sx,-300px) var(--sy,-300px),transparent 0%,transparent 65%,rgba(11,16,28,.98) 95%,#0b101c 100%)!important}.qc-card-spot-hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;padding:8px 14px;border-radius:99px;background:rgba(15,23,42,.92);border:1px solid rgba(125,211,252,.4);color:#7dd3fc;font-size:12.5px;font-weight:800;white-space:nowrap;transition:opacity .2s}';
+            document.head.append(spSt);
+            document.body.classList.add('qc-spot-active');
+            document.querySelectorAll('.question-card').forEach(function(card) {
+              if (card.querySelector('.qc-card-spot-mask')) return;
+              var mask = document.createElement('div');
+              mask.className = 'qc-card-spot-mask';
+              var hint = document.createElement('div');
+              hint.className = 'qc-card-spot-hint';
+              hint.textContent = '🔦 Di chuột hoặc chạm giữ để soi đề & đáp án';
+              card.append(hint, mask);
+              function moveSpot(cx, cy, isTouch) {
+                if (typeof submitted !== 'undefined' && submitted) return;
+                var r = card.getBoundingClientRect();
+                mask.style.setProperty('--sx', (cx - r.left) + 'px');
+                mask.style.setProperty('--sy', (cy - r.top - (isTouch ? 60 : 0)) + 'px');
+                hint.style.opacity = '0';
               }
+              function hideSpot() {
+                mask.style.setProperty('--sx', '-300px');
+                mask.style.setProperty('--sy', '-300px');
+                hint.style.opacity = '1';
+              }
+              card.addEventListener('mousemove', function(e) { moveSpot(e.clientX, e.clientY, false); });
+              card.addEventListener('mouseleave', hideSpot);
+              card.addEventListener('touchstart', function(e) { if (e.touches[0]) moveSpot(e.touches[0].clientX, e.touches[0].clientY, true); }, { passive: true });
+              card.addEventListener('touchmove', function(e) { if (e.touches[0]) moveSpot(e.touches[0].clientX, e.touches[0].clientY, true); }, { passive: true });
+              card.addEventListener('touchend', hideSpot);
+              card.addEventListener('touchcancel', hideSpot);
+            });
+            var origFinishSpot = typeof finish === 'function' ? finish : null;
+            if (origFinishSpot) {
+              finish = function() {
+                document.body.classList.remove('qc-spot-active');
+                document.querySelectorAll('.qc-card-spot-mask,.qc-card-spot-hint').forEach(function(n) { n.remove(); });
+                return origFinishSpot.apply(this, arguments);
+              };
             }
           }
           if (_p.pw) {
