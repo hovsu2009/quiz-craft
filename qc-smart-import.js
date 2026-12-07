@@ -232,6 +232,16 @@
     let workingAttachments = attachments.slice();
 
     if (provider === 'gemini') {
+      const expandedGemini = [];
+      for (const att of workingAttachments) {
+        if (att.kind === 'pdf') {
+          const pageImgs = await renderPdfBase64ToImages(att.base64, 8, onProgress);
+          expandedGemini.push(...pageImgs);
+        } else {
+          expandedGemini.push(att);
+        }
+      }
+      workingAttachments = expandedGemini;
       const parts = [{ text: userPrompt }];
       workingAttachments.forEach(att => parts.push({ inline_data: { mime_type: att.mime, data: att.base64 } }));
       const geminiModels = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
