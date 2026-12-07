@@ -357,7 +357,9 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
             document.addEventListener('keydown', function(e) { if ((e.ctrlKey || e.metaKey) && ['c','C','x','X','a','A','u','U','s','S'].indexOf(e.key) >= 0 && !e.target.closest('input,textarea')) e.preventDefault(); });
           }
           if (settings.antiCheat) {
+            var qcSplitGraceTimer = 0, qcSplitWarnCount = 0;
             var qcCheckSplitScreen = function() {
+              if (document.fullscreenElement) return false;
               var sw = screen.availWidth || screen.width || window.innerWidth;
               var sh = screen.availHeight || screen.height || window.innerHeight;
               var curW = window.innerWidth || window.outerWidth;
@@ -367,12 +369,63 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
                 var baseMaxH = Math.max(sh, Number(window.__qcBaseMobH || 0));
                 if (curH > baseMaxH * 0.9) window.__qcBaseMobH = curH;
                 var refH = Math.max(sh, Number(window.__qcBaseMobH || curH));
-                return (curH < refH * 0.72) || (curW < sw * 0.75);
+                return (curH < refH * 0.75) || (curW < sw * 0.80);
               }
-              return (sw >= 800 && curW < sw * 0.78) || (sh >= 550 && curH < sh * 0.72);
+              return (sw >= 700 && curW < sw * 0.85) || (sh >= 500 && curH < sh * 0.75);
+            };
+            var qcSyncFullscreenOverlay = function() {
+              var isDone = (typeof submitted !== 'undefined' && submitted);
+              var existing = document.getElementById('qcForceFullscreenOverlay');
+              if (isDone || isAntiCheatLocked() || document.getElementById('qcStrictBanOverlay')) {
+                if (qcSplitGraceTimer) { clearTimeout(qcSplitGraceTimer); qcSplitGraceTimer = 0; }
+                if (existing) existing.remove();
+                return false;
+              }
+              var needFull = qcCheckSplitScreen();
+              if (needFull) {
+                if (!existing) {
+                  if (typeof pauseExamClock === 'function') pauseExamClock();
+                  if (typeof stopAllQuestionMedia === 'function') stopAllQuestionMedia();
+                  var ov = document.createElement('div');
+                  ov.id = 'qcForceFullscreenOverlay';
+                  ov.style.cssText = 'position:fixed;inset:0;z-index:2147483645;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.97);backdrop-filter:blur(14px);font:14px/1.55 Inter,system-ui,sans-serif;color:#f8fafc;text-align:center';
+                  ov.innerHTML = '<section style="width:min(100%,440px);padding:26px 22px;border:1.5px solid #38bdf8;border-radius:22px;background:#151a27;box-shadow:0 24px 70px rgba(0,0,0,.75)"><div style="font-size:44px;margin-bottom:8px">⛶</div><h2 style="margin:0 0 10px;color:#7dd3fc;font-size:21px">Vui lòng mở toàn màn hình</h2><p style="margin:0 0 18px;color:#cbd5e1;font-size:13.5px;line-height:1.6">Bài thi yêu cầu hiển thị <b>toàn màn hình</b> (tắt chia đôi màn hình hoặc phóng to cửa sổ trình duyệt) để đảm bảo công bằng.<br>Nội dung đề thi đã tạm ẩn và sẽ tự mở lại ngay khi màn hình đạt chuẩn!</p><button type="button" id="qcReqFsBtn" style="width:100%;min-height:46px;border:0;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-weight:850;font-size:14px;cursor:pointer;box-shadow:0 8px 22px rgba(14,165,233,.35)">⛶ Bật toàn màn hình ngay</button></section>';
+                  document.body.append(ov);
+                  ov.querySelector('#qcReqFsBtn').onclick = function() {
+                    if (document.documentElement.requestFullscreen) {
+                      document.documentElement.requestFullscreen().catch(function() {});
+                    }
+                    setTimeout(qcSyncFullscreenOverlay, 250);
+                  };
+                  var gate = document.getElementById('identityGate');
+                  var started = (typeof studentStarted !== 'undefined' && studentStarted) || (gate && gate.hidden);
+                  if (started && !isAntiCheatLocked() && !qcSplitGraceTimer) {
+                    qcSplitWarnCount++;
+                    var waitMs = qcSplitWarnCount === 1 ? 5000 : 1000;
+                    qcSplitGraceTimer = setTimeout(function() {
+                      qcSplitGraceTimer = 0;
+                      if (qcCheckSplitScreen() && !isAntiCheatLocked() && !document.getElementById('qcStrictBanOverlay')) {
+                        registerAntiCheatViolation('Thu nhỏ cửa sổ hoặc chia đôi màn hình quá lâu');
+                        qcSyncFullscreenOverlay();
+                      }
+                    }, waitMs);
+                  }
+                }
+                return true;
+              } else {
+                if (qcSplitGraceTimer) { clearTimeout(qcSplitGraceTimer); qcSplitGraceTimer = 0; }
+                if (existing) {
+                  existing.remove();
+                  var gate2 = document.getElementById('identityGate');
+                  var started2 = (typeof studentStarted !== 'undefined' && studentStarted) || (gate2 && gate2.hidden);
+                  if (started2 && !isAntiCheatLocked() && typeof startClock === 'function') startClock();
+                }
+              }
+              return false;
             };
             window.addEventListener('blur', function() {
               if (!studentStarted || !studentName || submitted || isAntiCheatLocked()) return;
+              if (qcCheckSplitScreen()) { qcSyncFullscreenOverlay(); return; }
               if (!studentHiddenAt) studentHiddenAt = Date.now();
               var st = readAntiCheatState();
               if (!st.pendingHiddenAt) { st.pendingHiddenAt = studentHiddenAt; writeAntiCheatState(st); }
@@ -381,6 +434,7 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
               var graceMs = isRealTabSwitch ? 350 : 950;
               studentVisibilityTimer = setTimeout(function() {
                 studentVisibilityTimer = null;
+                if (qcCheckSplitScreen()) { qcSyncFullscreenOverlay(); return; }
                 var stillHidden = document.visibilityState === 'hidden';
                 var lostFocus = !document.hasFocus();
                 if ((stillHidden || lostFocus) && studentHiddenAt && Date.now() - studentHiddenAt >= (graceMs - 40)) {
@@ -389,16 +443,10 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
                 }
               }, graceMs);
             });
-            window.addEventListener('resize', function() {
-              if (!studentStarted || !studentName || submitted || isAntiCheatLocked()) return;
-              if (document.getElementById('qcStrictBanOverlay')) return;
-              if (qcCheckSplitScreen()) registerAntiCheatViolation('Chia đôi màn hình hoặc thu nhỏ cửa sổ bài thi');
-            });
-            setInterval(function() {
-              if (!studentStarted || !studentName || submitted || isAntiCheatLocked()) return;
-              if (document.getElementById('qcStrictBanOverlay')) return;
-              if (qcCheckSplitScreen()) registerAntiCheatViolation('Chia đôi màn hình hoặc thu nhỏ cửa sổ bài thi');
-            }, 800);
+            window.addEventListener('resize', qcSyncFullscreenOverlay);
+            document.addEventListener('fullscreenchange', qcSyncFullscreenOverlay);
+            setInterval(qcSyncFullscreenOverlay, 500);
+            setTimeout(qcSyncFullscreenOverlay, 200);
             window.addEventListener('focus', function() {
               if (studentVisibilityTimer) { clearTimeout(studentVisibilityTimer); studentVisibilityTimer = null; }
               if (!studentStarted || !studentName || submitted) return;
