@@ -10687,12 +10687,9 @@ function events(){
       btn.disabled=false;btn.textContent=orig;
     }
   });
-  async function qcGetOrCreateDriveFolder(token){
+  async function qcGetOrCreateDriveFolder(token,forceRefresh=false){
     const st=qcGetDriveState();
-    if(st.folderId){
-      const chk=await fetch(GD_API+'/drive/v3/files/'+encodeURIComponent(st.folderId)+'?fields=id,trashed',{headers:{Authorization:'Bearer '+token}});
-      if(chk.ok){const info=await chk.json();if(info.id&&!info.trashed)return info.id;}
-    }
+    if(!forceRefresh&&st.folderId)return st.folderId;
     const q=encodeURIComponent("name='Quiz Craft' and mimeType='application/vnd.google-apps.folder' and trashed=false");
     const listRes=await fetch(GD_API+'/drive/v3/files?q='+q+'&fields=files(id)',{headers:{Authorization:'Bearer '+token}});
     if(listRes.ok){const list=await listRes.json();if(list.files?.[0]?.id){qcSetDriveState({folderId:list.files[0].id});return list.files[0].id;}}
@@ -10708,35 +10705,43 @@ function events(){
   }
   async function qcUploadExamToDrive(projectKey,payloadObj){
     const token=await qcEnsureDriveToken(true);
-    const folderId=await qcGetOrCreateDriveFolder(token);
-    const st=qcGetDriveState(),fileMap=st.files||{};
+    const st=qcGetDriveState(),fileMap=st.files||{},permSet=st.sharedIds||{};
     let fileId=fileMap[projectKey]||'';
-    if(fileId){
-      const chk=await fetch(GD_API+'/drive/v3/files/'+encodeURIComponent(fileId)+'?fields=id,trashed',{headers:{Authorization:'Bearer '+token}});
-      if(!chk.ok)fileId='';else{const d=await chk.json();if(d.trashed)fileId='';}
+    const sendMultipart=async(targetId,folderId)=>{
+      const meta={name:'qc_'+String(projectKey).replace(/[^a-zA-Z0-9_-]/g,'_')+'.json',mimeType:'application/json'};
+      if(!targetId)meta.parents=[folderId];
+      const boundary='-------qcDriveBoundary'+Date.now();
+      const body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(payloadObj)+'\r\n--'+boundary+'--';
+      const upUrl=targetId
+        ?(GD_API+'/upload/drive/v3/files/'+encodeURIComponent(targetId)+'?uploadType=multipart&fields=id,modifiedTime')
+        :(GD_API+'/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime');
+      return fetch(upUrl,{
+        method:targetId?'PATCH':'POST',
+        headers:{Authorization:'Bearer '+token,'Content-Type':'multipart/related; boundary='+boundary},
+        body
+      });
+    };
+    let upRes=fileId?await sendMultipart(fileId,''):null;
+    if(!upRes||!upRes.ok){
+      fileId='';
+      let folderId=await qcGetOrCreateDriveFolder(token,false);
+      upRes=await sendMultipart('',folderId);
+      if(!upRes.ok){folderId=await qcGetOrCreateDriveFolder(token,true);upRes=await sendMultipart('',folderId);}
     }
-    const meta={name:'qc_'+String(projectKey).replace(/[^a-zA-Z0-9_-]/g,'_')+'.json',mimeType:'application/json'};
-    if(!fileId)meta.parents=[folderId];
-    const boundary='-------qcDriveBoundary'+Date.now();
-    const body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(payloadObj)+'\r\n--'+boundary+'--';
-    const upUrl=fileId
-      ?(GD_API+'/upload/drive/v3/files/'+encodeURIComponent(fileId)+'?uploadType=multipart&fields=id')
-      :(GD_API+'/upload/drive/v3/files?uploadType=multipart&fields=id');
-    const upRes=await fetch(upUrl,{
-      method:fileId?'PATCH':'POST',
-      headers:{Authorization:'Bearer '+token,'Content-Type':'multipart/related; boundary='+boundary},
-      body
-    });
     if(!upRes.ok)throw new Error('Lỗi tải đề lên Google Drive ('+upRes.status+').');
     const savedFile=await upRes.json();
     fileId=savedFile.id;
-    await fetch(GD_API+'/drive/v3/files/'+encodeURIComponent(fileId)+'/permissions',{
-      method:'POST',
-      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-      body:JSON.stringify({role:'reader',type:'anyone',allowFileDiscovery:false})
-    });
+    if(!permSet[fileId]){
+      await fetch(GD_API+'/drive/v3/files/'+encodeURIComponent(fileId)+'/permissions',{
+        method:'POST',
+        headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+        body:JSON.stringify({role:'reader',type:'anyone',allowFileDiscovery:false})
+      });
+      permSet[fileId]=1;
+    }
     fileMap[projectKey]=fileId;
-    qcSetDriveState({linked:true,files:fileMap});
+    const modTimes={...(st.modTimes||{}),[fileId]:savedFile.modifiedTime||''};
+    qcSetDriveState({linked:true,files:fileMap,sharedIds:permSet,modTimes});
     return fileId;
   }
   window.__qcUploadExamToDrive=(pk,obj)=>qcGetDriveState().linked?qcUploadExamToDrive(pk,obj):Promise.resolve('');
@@ -10754,13 +10759,8 @@ function events(){
       try{
         const token=await qcEnsureDriveToken(false);
         const folderId=await qcGetOrCreateDriveFolder(token);
-        const st=qcGetDriveState(),fileMap=st.drafts||{};
+        const st=qcGetDriveState(),fileMap=st.files||{};
         let fileId=fileMap[activeProj.id]||'';
-
-        if(fileId){
-          const chk=await fetch(GD_API+'/drive/v3/files/'+encodeURIComponent(fileId)+'?fields=id,trashed',{headers:{Authorization:'Bearer '+token}});
-          if(!chk.ok)fileId='';else{const d=await chk.json();if(d.trashed)fileId='';}
-        }
         const pSet=activeProj.settings||{};
         let autoEr=null,autoRc=[],autoRd=false;
         if(pSet.useExcelRoster&&pSet.embeddedExcel&&pSet.embeddedExcel.rosters){
@@ -10823,7 +10823,7 @@ function events(){
         if(upRes.ok){
           const savedFile=await upRes.json();
           fileMap[activeProj.id]=savedFile.id;
-          qcSetDriveState({linked:true,drafts:fileMap});
+          qcSetDriveState({linked:true,files:fileMap});
         }
       }catch(e){}
       finally{qcAutoDraftBusy=false;}
@@ -10888,25 +10888,33 @@ function events(){
     const folderId=fData.files?.[0]?.id;
     if(!folderId)return [];
     const qFiles=encodeURIComponent("'"+folderId+"' in parents and mimeType='application/json' and trashed=false");
-    const lRes=await fetch(GD_API+'/drive/v3/files?q='+qFiles+'&pageSize=100&fields=files(id,name)',{headers:{Authorization:'Bearer '+token}});
+    const lRes=await fetch(GD_API+'/drive/v3/files?q='+qFiles+'&pageSize=100&fields=files(id,name,modifiedTime)',{headers:{Authorization:'Bearer '+token}});
     const lData=lRes.ok?await lRes.json():{};
     const files=Array.isArray(lData.files)?lData.files:[];
-    const out=[];
-    for(const f of files){
+    const st=qcGetDriveState(),timeCache=st.modTimes||{},nextTimeCache={};
+    const results=await Promise.all(files.map(async f=>{
+      nextTimeCache[f.id]=f.modifiedTime;
+      const isBk=String(f.name||'').startsWith('qc_bk_');
+      const pkGuess=String(f.name||'').replace(/^qc_(draft_|bk_)?|\.json$/g,'');
+      const localMatch=projects.find(p=>String(p.id)===pkGuess);
+      if(!isBk&&localMatch&&timeCache[f.id]===f.modifiedTime&&Array.isArray(localMatch.questions)&&localMatch.questions.length){
+        return [{pk:String(localMatch.id),id:String(localMatch.settings?.assignmentId||localMatch.id),n:localMatch.name,q:localMatch.questions.map(normalize).filter(valid),short_id:'Drive',fromDrive:true,isBackup:false,driveFileId:f.id}];
+      }
       try{
         const dRes=await fetch(GD_API+'/drive/v3/files/'+encodeURIComponent(f.id)+'?alt=media',{headers:{Authorization:'Bearer '+token}});
-        if(!dRes.ok)continue;
+        if(!dRes.ok)return [];
         const p=await dRes.json();
-        const isBk=!!p?.isBackup||String(f.name||'').startsWith('qc_bk_');
+        const bkFlag=isBk||!!p?.isBackup;
         const list=(p?.multi&&Array.isArray(p.exams))?p.exams:(Array.isArray(p?.q)?[p]:[]);
-        list.forEach(sub=>{
-          const qList=(sub.q||[]).map(normalize).filter(valid);if(!qList.length)return;
+        return list.map(sub=>{
+          const qList=(sub.q||[]).map(normalize).filter(valid);if(!qList.length)return null;
           const pKey=String(sub.pk||sub.id||('gd-'+f.id));
-          out.push({...sub,q:qList,pk:pKey,short_id:isBk?'Backup':'Drive',fromDrive:true,isBackup:isBk,driveFileId:f.id});
-        });
-      }catch(e){}
-    }
-    return out;
+          return {...sub,q:qList,pk:pKey,short_id:bkFlag?'Backup':'Drive',fromDrive:true,isBackup:bkFlag,driveFileId:f.id};
+        }).filter(Boolean);
+      }catch(e){return [];}
+    }));
+    qcSetDriveState({modTimes:nextTimeCache});
+    return results.flat();
   }
 
   const qcUpsertToSb2=async(examId,projectKey,payloadObj)=>{
