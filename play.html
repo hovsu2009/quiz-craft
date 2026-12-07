@@ -327,6 +327,7 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
             settings.afkWarnSeconds = Number(_p.afk) || 45;
             settings.shuffle = !!(_fl & 32);
             settings.antiCheat = !!(_fl & 64);
+            settings.strictBan4Enabled = !!(_fl & 4096);
             settings.antiCopy = !!(_fl & 128);
             settings.antiScreenshot = !!(_fl & 256);
             settings.antiScreenshotWatermark = !!(_fl & 512);
@@ -337,11 +338,14 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
             settings.allowRetake = !!_p.rt;
             settings.shuffle = !!_p.sh;
             settings.antiCheat = !!_p.ac;
+            settings.strictBan4Enabled = !!_p.sb4;
             settings.antiCopy = !!_p.cp;
             settings.antiScreenshot = !!_p.ss;
             settings.requireStudentEmail = false;
             settings.requireEmail = false;
           }
+          var dndTipEl = document.getElementById('qcDndTip');
+          if (dndTipEl) dndTipEl.hidden = !settings.antiCheat;
           document.body.classList.toggle('anti-copy', !!settings.antiCopy);
           if (settings.antiCopy) {
             var _acCss = document.createElement('style');
@@ -359,13 +363,14 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
               var st = readAntiCheatState();
               if (!st.pendingHiddenAt) { st.pendingHiddenAt = studentHiddenAt; writeAntiCheatState(st); }
               if (studentVisibilityTimer) clearTimeout(studentVisibilityTimer);
+              var graceMs = document.visibilityState === 'hidden' ? 1050 : 1550;
               studentVisibilityTimer = setTimeout(function() {
                 studentVisibilityTimer = null;
-                if ((document.visibilityState === 'hidden' || !document.hasFocus()) && studentHiddenAt && Date.now() - studentHiddenAt >= 1000) {
+                if ((document.visibilityState === 'hidden' || !document.hasFocus()) && studentHiddenAt && Date.now() - studentHiddenAt >= (graceMs - 50)) {
                   var p = readAntiCheatState(); p.pendingHiddenAt = 0; writeAntiCheatState(p);
-                  registerAntiCheatViolation('Rời khỏi cửa sổ bài thi hoặc mở ứng dụng khác quá 1 giây');
+                  registerAntiCheatViolation('Rời khỏi cửa sổ bài thi hoặc mở ứng dụng khác');
                 }
-              }, 1050);
+              }, graceMs);
             });
             window.addEventListener('focus', function() {
               if (studentVisibilityTimer) { clearTimeout(studentVisibilityTimer); studentVisibilityTimer = null; }
@@ -378,9 +383,9 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
                 else { finish(); if (studentHeaderNote) studentHeaderNote.textContent = 'Tự động nộp bài do rời khỏi phòng thi quá 5 phút.'; }
                 return;
               }
-              if (hiddenFor >= 1000 && !isAntiCheatLocked()) {
+              if (hiddenFor >= 1500 && !isAntiCheatLocked()) {
                 st.pendingHiddenAt = 0; writeAntiCheatState(st);
-                registerAntiCheatViolation('Chuyển sang cửa sổ hoặc ứng dụng khác quá 1 giây');
+                registerAntiCheatViolation('Chuyển sang cửa sổ hoặc ứng dụng khác');
               } else if (st.pendingHiddenAt) { st.pendingHiddenAt = 0; writeAntiCheatState(st); }
               studentHiddenAt = 0; resumeAntiCheatState();
             });
@@ -957,7 +962,7 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
         .replace(/<div class="questions">[\s\S]*?<\/div><div class="single-nav">/, '<div class="questions">' + itemsHtml + '</div><div class="single-nav">')
         .replace(/<div class="nav-list">[\s\S]*?<\/div><span class="muted" id="status">[\s\S]*?<\/span>/, '<div class="nav-list">' + navBtns + '</div><span class="muted" id="status">Đã làm 0/' + (pkg.q || []).length + ' câu</span>')
         .replace('showTimer();labelSound();', 'showTimer();labelSound();')
-        .replace('var root=document.querySelector(\'.questions\')', '(function(){var b=window.__QC_BOOT_CFG;if(!b)return;var fl=Number(b.fl),hasFl=Number.isFinite(fl)&&b.fl!==undefined;settings.duration=Number(b.d)||0;settings.maxScore=Number(b.m)||10;settings.reveal=b.r||"submit";if(b.p)settings.points=b.p;if(b.tf)settings.tfBreakdown=b.tf;settings.allowRetake=hasFl?!!(fl&1):!!b.rt;settings.retakeTargetEnabled=hasFl?!!(fl&2):false;settings.retakeTargetScore=Number(b.rts)||8;settings.perQuestionTimer=(hasFl&&(fl&4))?(b.pqt||null):null;settings.trackQuestionSpeed=hasFl?!!(fl&8):false;settings.afkWarnEnabled=hasFl?!!(fl&16):false;settings.afkWarnSeconds=Number(b.afk)||45;settings.shuffle=hasFl?!!(fl&32):!!b.sh;settings.antiCheat=hasFl?!!(fl&64):!!b.ac;settings.antiCopy=hasFl?!!(fl&128):!!b.cp;settings.antiScreenshot=hasFl?!!(fl&256):!!b.ss;settings.antiScreenshotWatermark=hasFl?!!(fl&512):false;settings.antiScreenshotSpotlight=hasFl?!!(fl&2048):false;settings.requireStudentEmail=false;settings.requireEmail=false;if(settings.shuffle&&typeof qcApplyShuffleOrder==="function")qcApplyShuffleOrder(null);})();var root=document.querySelector(\'.questions\')')
+        .replace('var root=document.querySelector(\'.questions\')', '(function(){var b=window.__QC_BOOT_CFG;if(!b)return;var fl=Number(b.fl),hasFl=Number.isFinite(fl)&&b.fl!==undefined;settings.duration=Number(b.d)||0;settings.maxScore=Number(b.m)||10;settings.reveal=b.r||"submit";if(b.p)settings.points=b.p;if(b.tf)settings.tfBreakdown=b.tf;settings.allowRetake=hasFl?!!(fl&1):!!b.rt;settings.retakeTargetEnabled=hasFl?!!(fl&2):false;settings.retakeTargetScore=Number(b.rts)||8;settings.perQuestionTimer=(hasFl&&(fl&4))?(b.pqt||null):null;settings.trackQuestionSpeed=hasFl?!!(fl&8):false;settings.afkWarnEnabled=hasFl?!!(fl&16):false;settings.afkWarnSeconds=Number(b.afk)||45;settings.shuffle=hasFl?!!(fl&32):!!b.sh;settings.antiCheat=hasFl?!!(fl&64):!!b.ac;settings.strictBan4Enabled=hasFl?!!(fl&4096):!!b.sb4;settings.strictBan4Enabled=hasFl?!!(fl&4096):!!b.sb4;settings.antiCopy=hasFl?!!(fl&128):!!b.cp;settings.antiScreenshot=hasFl?!!(fl&256):!!b.ss;settings.antiScreenshotWatermark=hasFl?!!(fl&512):false;settings.antiScreenshotSpotlight=hasFl?!!(fl&2048):false;settings.requireStudentEmail=false;settings.requireEmail=false;if(settings.shuffle&&typeof qcApplyShuffleOrder==="function")qcApplyShuffleOrder(null);})();var root=document.querySelector(\'.questions\')')
         .replace('<script>(function(){\n  if(encryptedRoster', autoResumePatch + '<script>(function(){\n  if(encryptedRoster')
         .replace(/<\/body>(?![\s\S]*<\/body>)/i, (shellHtml.indexOf('if(encryptedRoster') >= 0 ? '' : autoResumePatch) + forceOverrideScript + '</body>');    }
 
