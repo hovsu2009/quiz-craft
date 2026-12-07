@@ -11019,10 +11019,12 @@ function events(){
         const liveUseExcelQr=!!document.getElementById('useExcelRosterInput')?.checked;
 const liveExcelClassesQr=document.getElementById('excelRosterClassChecklist')?[...document.querySelectorAll('#excelRosterClassChecklist input:checked')].map(x=>x.value):(settings.selectedExcelClasses||[]);
 const liveClassCodeQr=String(el.exportClassInput?.value||settings.classCode||'').normalize('NFC').trim();
+const liveAntiCheatQr=!!el.antiCheatInput?.checked;
+const liveStrictBan4Qr=liveAntiCheatQr&&!!document.getElementById('strictBan4Input')?.checked;
 const liveAntiSsQr=!!el.antiScreenshotInput?.checked;
 const liveWmQr=liveAntiSsQr&&!!document.getElementById('antiScreenshotWatermarkInput')?.checked;
 const liveSpotQr=liveAntiSsQr&&!!document.getElementById('antiScreenshotSpotlightInput')?.checked;
-const syncedQr=await exportStudentFile(its,item.title,{...settings,...item.settings,antiScreenshot:liveAntiSsQr,antiScreenshotWatermark:liveWmQr,antiScreenshotSpotlight:liveSpotQr,classCode:liveClassCodeQr,useExcelRoster:liveUseExcelQr,selectedExcelClasses:liveExcelClassesQr,assignmentId:item.settings?.assignmentId||settings.assignmentId||'',assignmentOwnerId:item.settings?.assignmentOwnerId||settings.assignmentOwnerId||'',savedProjectKey:item.settings?.projectKey||settings.projectKey||projKey,points:effPoints,returnHtml:true,projectKey:projKey,examPassword:String(el.examPasswordInput.value||'')});
+const syncedQr=await exportStudentFile(its,item.title,{...settings,...item.settings,antiCheat:liveAntiCheatQr,strictBan4Enabled:liveStrictBan4Qr,antiScreenshot:liveAntiSsQr,antiScreenshotWatermark:liveWmQr,antiScreenshotSpotlight:liveSpotQr,classCode:liveClassCodeQr,useExcelRoster:liveUseExcelQr,selectedExcelClasses:liveExcelClassesQr,assignmentId:item.settings?.assignmentId||settings.assignmentId||'',assignmentOwnerId:item.settings?.assignmentOwnerId||settings.assignmentOwnerId||'',savedProjectKey:item.settings?.projectKey||settings.projectKey||projKey,points:effPoints,returnHtml:true,projectKey:projKey,examPassword:String(el.examPasswordInput.value||'')});
 
         const examId=syncedQr.assignmentId||'';
         if(examId){
@@ -11088,10 +11090,12 @@ const syncedQr=await exportStudentFile(its,item.title,{...settings,...item.setti
         const liveUseExcel=!!document.getElementById('useExcelRosterInput')?.checked;
 const liveExcelClasses=document.getElementById('excelRosterClassChecklist')?[...document.querySelectorAll('#excelRosterClassChecklist input:checked')].map(x=>x.value):(settings.selectedExcelClasses||[]);
 const liveClassCode=String(el.exportClassInput?.value||settings.classCode||'').normalize('NFC').trim();
+const liveAntiCheat=!!el.antiCheatInput?.checked;
+const liveStrictBan4=liveAntiCheat&&!!document.getElementById('strictBan4Input')?.checked;
 const liveAntiSs=!!el.antiScreenshotInput?.checked;
 const liveWm=liveAntiSs&&!!document.getElementById('antiScreenshotWatermarkInput')?.checked;
 const liveSpot=liveAntiSs&&!!document.getElementById('antiScreenshotSpotlightInput')?.checked;
-const synced=await exportStudentFile(its,item.title,{...settings,...item.settings,antiScreenshot:liveAntiSs,antiScreenshotWatermark:liveWm,antiScreenshotSpotlight:liveSpot,classCode:liveClassCode,useExcelRoster:liveUseExcel,selectedExcelClasses:liveExcelClasses,assignmentId:item.settings?.assignmentId||settings.assignmentId||'',assignmentOwnerId:item.settings?.assignmentOwnerId||settings.assignmentOwnerId||'',savedProjectKey:item.settings?.projectKey||settings.projectKey||projKey,points:effPoints,returnHtml:true,projectKey:projKey,examPassword:String(el.examPasswordInput.value||'')});
+const synced=await exportStudentFile(its,item.title,{...settings,...item.settings,antiCheat:liveAntiCheat,strictBan4Enabled:liveStrictBan4,antiScreenshot:liveAntiSs,antiScreenshotWatermark:liveWm,antiScreenshotSpotlight:liveSpot,classCode:liveClassCode,useExcelRoster:liveUseExcel,selectedExcelClasses:liveExcelClasses,assignmentId:item.settings?.assignmentId||settings.assignmentId||'',assignmentOwnerId:item.settings?.assignmentOwnerId||settings.assignmentOwnerId||'',savedProjectKey:item.settings?.projectKey||settings.projectKey||projKey,points:effPoints,returnHtml:true,projectKey:projKey,examPassword:String(el.examPasswordInput.value||'')});
         if(synced.assignmentId){
           const targetProj=projects.find(p=>String(p.id)===projKey);
           if(targetProj){targetProj.settings={...(targetProj.settings||{}),assignmentId:synced.assignmentId,assignmentOwnerId:synced.assignmentOwnerId||'',projectKey:projKey};}

@@ -876,10 +876,80 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
     }
   }
 
+  if (typeof registerAntiCheatViolation === 'function') {
+    var origRegViol5s = registerAntiCheatViolation;
+    registerAntiCheatViolation = function() {
+      var res = origRegViol5s.apply(this, arguments);
+      var st5 = readAntiCheatState();
+      if (st5.remainingMs > 5000) {
+        st5.remainingMs = 5000;
+        if (st5.runningSince) st5.runningSince = Date.now();
+        writeAntiCheatState(st5);
+        if (typeof showAntiCheatState === 'function') showAntiCheatState(st5);
+      }
+      return res;
+    };
+  }
   var flVal = Number(_p.fl);
   if (Number.isFinite(flVal) && _p.fl !== undefined) {
     fl = flVal;
     if (flVal & 4096) settings.strictBan4Enabled = true;
+  }
+  if (settings.strictBan4Enabled) {
+    window.qcUnlockCodeForStudent = function(stName, stCls, exId) {
+      var raw = 'QC-UNBAN|' + String(exId || '') + '|' + String(stName || '').normalize('NFC').trim().toLocaleLowerCase() + '|' + String(stCls || '').normalize('NFC').trim().toUpperCase();
+      var h = 0;
+      for (var i = 0; i < raw.length; i++) h = (Math.imul(h ^ raw.charCodeAt(i), 2654435761)) >>> 0;
+      return String(100000 + (h % 900000));
+    };
+    window.showStrictBan4Overlay = function() {
+      if (typeof pauseExamClock === 'function') pauseExamClock();
+      if (typeof stopAllQuestionMedia === 'function') stopAllQuestionMedia();
+      var old = document.getElementById('qcStrictBanOverlay');
+      if (old) old.remove();
+      var ov = document.createElement('div');
+      ov.id = 'qcStrictBanOverlay';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.95);backdrop-filter:blur(12px);font:14px/1.55 Inter,system-ui,sans-serif;color:#f8fafc';
+      var unbanCode = qcUnlockCodeForStudent(studentName, studentClass, assignmentId);
+      ov.innerHTML = '<section style="width:min(100%,450px);padding:26px;border:2px solid #ef4444;border-radius:22px;background:#151a27;text-align:center;box-shadow:0 24px 70px rgba(239,68,68,.35)"><div style="font-size:44px;margin-bottom:6px">🚫</div><h2 style="margin:0 0 8px;color:#fca5a5;font-size:22px">BẠN ĐÃ BỊ CẤM THI!</h2><p style="margin:0 0 14px;color:#cbd5e1;font-size:13.5px">Học sinh <b>' + studentName + '</b> (Lớp <b>' + studentClass + '</b>):<br>Do bạn đã vi phạm quy chế và nhận đủ <b>3 lần nhắc nhở</b> nhưng vẫn tiếp tục tái phạm nên bạn đã bị <b>cấm thi</b>.<br>Để tiếp tục thi, hãy liên hệ ngay tới giáo viên phụ trách!</p><div style="padding:12px;border-radius:12px;background:#0b0d14;border:1px solid #334155;margin-bottom:14px"><span style="display:block;font-size:11.5px;color:#94a3b8;margin-bottom:6px">Hoặc nhập mã mở khóa 6 số do giáo viên cấp:</span><div style="display:flex;gap:8px"><input id="qcUnbanCodeInp" inputmode="numeric" maxlength="6" placeholder="Nhập mã 6 số..." style="flex:1;height:42px;padding:0 12px;border-radius:10px;border:1px solid #475569;background:#151a27;color:#fff;font-weight:800;text-align:center;letter-spacing:3px"><button type="button" id="qcUnbanSubmitBtn" style="height:42px;padding:0 16px;border:0;border-radius:10px;background:#38bdf8;color:#07111c;font-weight:800;cursor:pointer">Mở khóa</button></div><p id="qcUnbanErr" hidden style="margin:6px 0 0;color:#fca5a5;font-size:12px"></p></div><div id="qcBanSyncStatus" style="font-size:12px;color:#fbbf24">⏳ Đang báo trạng thái cấm thi tới giáo viên...</div></section>';
+      document.body.append(ov);
+      var doUnlock = function() {
+        var st = readAntiCheatState();
+        st.strictBanned = false; st.count = 0; st.remainingMs = 0; st.runningSince = 0; st.lockedUntil = 0;
+        writeAntiCheatState(st);
+        ov.remove();
+        if (typeof startClock === 'function') startClock();
+      };
+      ov.querySelector('#qcUnbanSubmitBtn').onclick = function() {
+        var val = String(ov.querySelector('#qcUnbanCodeInp').value || '').trim();
+        if (val === unbanCode) doUnlock();
+        else { var err = ov.querySelector('#qcUnbanErr'); err.hidden = false; err.textContent = 'Mã mở khóa chưa đúng!'; }
+      };
+      var sb2Url = 'https://bxdeafjozovyzotckqnj.' + 'supabase.co', sb2Key = 'sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu';
+      var banPayload = { id: 'BAN|' + assignmentId + '|' + studentClass + '|' + studentName, tid: teacherId, pk: 'BAN:' + assignmentId, n: document.title || 'Đề thi', c: studentClass, stu: studentName, banned: true, code: unbanCode, at: Date.now(), q: [] };
+      var banSid = 'BAN' + qcPasswordFallbackHash(banPayload.id).slice(0, 8);
+      fetch(sb2Url + '/rest/v1/rpc/qc_upsert_stored_exam', { method: 'POST', headers: { 'apikey': sb2Key, 'Authorization': 'Bearer ' + sb2Key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_short_id: banSid, p_exam_id: banPayload.id, p_teacher_id: teacherId, p_project_key: 'BAN:' + assignmentId, p_payload: banPayload }) })
+        .then(function() { var sEl = ov.querySelector('#qcBanSyncStatus'); if (sEl) sEl.textContent = '📡 Đã gửi tín hiệu cấm thi tới giáo viên. Đang chờ giáo viên mở khóa...'; }).catch(function() {});
+      var pollUnban = setInterval(function() {
+        if (!document.getElementById('qcStrictBanOverlay')) { clearInterval(pollUnban); return; }
+        fetch(sb2Url + '/rest/v1/rpc/qc_get_stored_exam', { method: 'POST', headers: { 'apikey': sb2Key, 'Authorization': 'Bearer ' + sb2Key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_short_id: banSid }) })
+          .then(function(r) { return r.ok ? r.json() : null; }).then(function(d) { if (d && d.banned === false) { clearInterval(pollUnban); doUnlock(); } }).catch(function() {});
+      }, 3500);
+    };
+    var origForceReauth = typeof forceStudentReauth === 'function' ? forceStudentReauth : null;
+    forceStudentReauth = function() {
+      var st = readAntiCheatState();
+      if (st.count >= 4) {
+        st.needsReauth = false; st.strictBanned = true;
+        writeAntiCheatState(st);
+        showStrictBan4Overlay();
+        return;
+      }
+      if (origForceReauth) origForceReauth.apply(this, arguments);
+    };
+    if (typeof studentStarted !== 'undefined' && studentStarted && readAntiCheatState().strictBanned) {
+      showStrictBan4Overlay();
+    }
   }
   var hasSpotFlag = Number.isFinite(flVal) && _p.fl !== undefined ? !!(flVal & 2048) : !!_p.sp;
   if (hasSpotFlag || settings.antiScreenshotSpotlight) {
