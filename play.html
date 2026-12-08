@@ -193,15 +193,15 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
         try {
           const ctrlS = new AbortController();
           const tmS = setTimeout(() => ctrlS.abort(), 25000);
-          const rShell = await fetch('https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=10&t=' + Date.now(), { cache: 'no-store', signal: ctrlS.signal });
+          const rShell = await fetch('https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=11&t=' + Date.now(), { cache: 'no-store', signal: ctrlS.signal });
           clearTimeout(tmS);
           if (rShell.ok) {
             shellHtml = await rShell.text();
-            if (shellHtml) await idbSet('qc_exam_shell_v10', shellHtml);
+            if (shellHtml) await idbSet('qc_exam_shell_v11', shellHtml);
           }
         } catch (e) {}
       }
-      if (!shellHtml) shellHtml = await idbGet('qc_exam_shell_v10');
+      if (!shellHtml) shellHtml = await idbGet('qc_exam_shell_v11');
       if (!shellHtml) throw new Error('Không tải được khung đề thi. Hãy kiểm tra mạng và tải lại trang.');
       const rawPkg = JSON.parse(text);
       let pkg = rawPkg;

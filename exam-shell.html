@@ -2493,20 +2493,19 @@ function qcStudentShowNotice(reason){
     if(!settings.trackQuestionSpeed||submitted||reviewMode||mode!=='single'||!qcHasAnyPick(current)){onDone();return;}
     if(qcRushPenaltyTimer)return;
     var staySec=(qTimeSpent[current]||0)+(qEnteredAt>0?(Date.now()-qEnteredAt)/1000:0);
-    if(staySec>=2){onDone();return;}
-    qcRushPenaltyUntil=Date.now()+2000;
+    if(staySec>=1.5){onDone();return;}
+    qcRushPenaltyUntil=Date.now()+5000;
     var toastEl=document.getElementById('qcRushPenaltyToast');
     if(!toastEl){
       toastEl=document.createElement('div');toastEl.id='qcRushPenaltyToast';
-      toastEl.style.cssText='position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:99999;padding:10px 16px;border-radius:12px;background:#451a03;border:1.5px solid #f59e0b;color:#fef3c7;font:750 12.5px/1.4 Inter,system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.55);max-width:min(92vw,440px);text-align:center';
+      toastEl.style.cssText='position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:99999;padding:11px 18px;border-radius:12px;background:#451a03;border:1.5px solid #f59e0b;color:#fef3c7;font:750 13px/1.4 Inter,system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.55);max-width:min(92vw,440px);text-align:center';
       document.body.append(toastEl);
     }
     var origBtnLabel=activeBtn?activeBtn.textContent:'';
     var updatePenaltyUi=function(){
-      var rem=Math.max(0,qcRushPenaltyUntil-Date.now());
-      var secTxt=(rem/1000).toFixed(1)+'s';
-      if(toastEl)toastEl.innerHTML='⏳ Bạn chọn đáp án dưới 2 giây — vui lòng đợi <b>'+secTxt+'</b> để chuyển tiếp...';
-      if(activeBtn)activeBtn.textContent='Đợi '+secTxt+'...';
+      var remSec=Math.max(1,Math.ceil((qcRushPenaltyUntil-Date.now())/1000));
+      if(toastEl)toastEl.innerHTML='⏳ Khoanh quá nhanh (&lt; 1,5s) — vui lòng đợi <b>'+remSec+'s</b> để chuyển tiếp...';
+      if(activeBtn)activeBtn.textContent='Đợi '+remSec+'s...';
     };
     updatePenaltyUi();
     qcRushPenaltyTimer=setInterval(function(){
@@ -2518,7 +2517,7 @@ function qcStudentShowNotice(reason){
       }else{
         updatePenaltyUi();
       }
-    },100);
+    },200);
   }
   var perQRemain=0,perQTotal=0,perQLocked=new Set(),perQBadge=null;
   var pqCfg=settings.perQuestionTimer;
