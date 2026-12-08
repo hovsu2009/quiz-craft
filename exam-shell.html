@@ -2476,6 +2476,50 @@ function qcStudentShowNotice(reason){
   };
   if(identityForm){identityForm.removeEventListener('submit',baseStart);identityForm.addEventListener('submit',startStudent);}
   var qTimeSpent=cards.map(function(){return 0;}),qEnteredAt=0,lastActivityAt=Date.now(),afkWarnedThisQ=false;
+  var qcRushPenaltyTimer=0,qcRushPenaltyUntil=0;
+  function qcClearRushPenalty(){
+    if(qcRushPenaltyTimer){clearInterval(qcRushPenaltyTimer);qcRushPenaltyTimer=0;}
+    qcRushPenaltyUntil=0;
+    var toastEl=document.getElementById('qcRushPenaltyToast');
+    if(toastEl)toastEl.remove();
+    if(typeof updateNav==='function')updateNav();
+  }
+  function qcHasAnyPick(idx){
+    var f=card(idx);if(!f)return false;
+    if(f.dataset.type==='truefalse')return f.querySelectorAll('.tf-st input:checked').length>0;
+    return answered(idx);
+  }
+  function qcGuardRushAction(onDone,activeBtn){
+    if(!settings.trackQuestionSpeed||submitted||reviewMode||mode!=='single'||!qcHasAnyPick(current)){onDone();return;}
+    if(qcRushPenaltyTimer)return;
+    var staySec=(qTimeSpent[current]||0)+(qEnteredAt>0?(Date.now()-qEnteredAt)/1000:0);
+    if(staySec>=2){onDone();return;}
+    qcRushPenaltyUntil=Date.now()+2000;
+    var toastEl=document.getElementById('qcRushPenaltyToast');
+    if(!toastEl){
+      toastEl=document.createElement('div');toastEl.id='qcRushPenaltyToast';
+      toastEl.style.cssText='position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:99999;padding:10px 16px;border-radius:12px;background:#451a03;border:1.5px solid #f59e0b;color:#fef3c7;font:750 12.5px/1.4 Inter,system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.55);max-width:min(92vw,440px);text-align:center';
+      document.body.append(toastEl);
+    }
+    var origBtnLabel=activeBtn?activeBtn.textContent:'';
+    var updatePenaltyUi=function(){
+      var rem=Math.max(0,qcRushPenaltyUntil-Date.now());
+      var secTxt=(rem/1000).toFixed(1)+'s';
+      if(toastEl)toastEl.innerHTML='⏳ Bạn chọn đáp án dưới 2 giây — vui lòng đợi <b>'+secTxt+'</b> để chuyển tiếp...';
+      if(activeBtn)activeBtn.textContent='Đợi '+secTxt+'...';
+    };
+    updatePenaltyUi();
+    qcRushPenaltyTimer=setInterval(function(){
+      if(submitted||reviewMode){qcClearRushPenalty();return;}
+      if(Date.now()>=qcRushPenaltyUntil){
+        if(activeBtn)activeBtn.textContent=origBtnLabel;
+        qcClearRushPenalty();
+        onDone();
+      }else{
+        updatePenaltyUi();
+      }
+    },100);
+  }
   var perQRemain=0,perQTotal=0,perQLocked=new Set(),perQBadge=null;
   var pqCfg=settings.perQuestionTimer;
   var hasPerQ=pqCfg&&Object.keys(pqCfg).some(function(k){return Number(pqCfg[k])>0;});
@@ -2496,7 +2540,22 @@ function qcStudentShowNotice(reason){
     if(perQBadge){perQBadge.hidden=sec<=0;if(sec>0)perQBadge.textContent='⏳ Câu '+(idx+1)+': '+sec+'s';}
   }
   var origGo=go;
-  go=function(i){if(hasPerQ&&!submitted&&!reviewMode&&i<current)return;flushQTime();afkWarnedThisQ=false;lastActivityAt=Date.now();origGo(i);initPerQFor(current);};
+  function performGo(i){
+    qcClearRushPenalty();
+    flushQTime();afkWarnedThisQ=false;lastActivityAt=Date.now();origGo(i);initPerQFor(current);
+  }
+  go=function(i){
+    var target=Math.max(0,Math.min(cards.length-1,i));
+    if(hasPerQ&&!submitted&&!reviewMode&&target<current)return;
+    if(target===current){performGo(target);return;}
+    var btn=target>current?nextBtn:prevBtn;
+    qcGuardRushAction(function(){performGo(target);},btn);
+  };
+  var origAttemptSubmit=attemptSubmit;
+  attemptSubmit=function(){
+    var self=this,args=arguments;
+    qcGuardRushAction(function(){origAttemptSubmit.apply(self,args);},nextBtn);
+  };
   var origStartClock=startClock;
   startClock=function(){origStartClock();qEnteredAt=Date.now();lastActivityAt=Date.now();initPerQFor(current);};
   ['pointerdown','keydown','input','change','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){lastActivityAt=Date.now();},{passive:true});});
@@ -2536,14 +2595,8 @@ function qcStudentShowNotice(reason){
   }
   var origRenderResults=renderStudentResults;
   renderStudentResults=function(){
+    qcClearRushPenalty();
     flushQTime();origRenderResults();
-    if(settings.trackQuestionSpeed&&studentResultStats){
-      var fastCount=0,slowIdx=0,slowSec=0;
-      cards.forEach(function(f,i){if(f.dataset.type==='essay')return;var t=Math.round(qTimeSpent[i]||0);if(answered(i)&&t<2)fastCount++;if(t>slowSec){slowSec=t;slowIdx=i;}});
-      var b1=document.createElement('div');b1.className='student-result-stat';b1.innerHTML='<strong style="color:'+(fastCount>0?'#f59e0b':'#22c55e')+'">'+fastCount+' câu</strong><span>Khoanh nhanh (&lt; 2s)</span>';
-      var b2=document.createElement('div');b2.className='student-result-stat';b2.innerHTML='<strong>Câu '+(slowIdx+1)+' ('+slowSec+'s)</strong><span>Suy nghĩ lâu nhất</span>';
-      studentResultStats.append(b1,b2);
-    }
     if(settings.allowRetake&&settings.retakeTargetEnabled&&retakeStudentBtn){
       var curScore=Number(String(studentScore&&studentScore.textContent||'0').replace(',','.'))||0,target=Number(settings.retakeTargetScore)||8;
       if(curScore>=target){retakeStudentBtn.hidden=true;if(studentResultFootnote)studentResultFootnote.textContent+=' 🎉 Chúc mừng! Bạn đã đạt mức điểm mục tiêu ('+target+' điểm) nên hệ thống đã chốt kết quả.';}
