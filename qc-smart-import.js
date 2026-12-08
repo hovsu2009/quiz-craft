@@ -39,10 +39,87 @@
   }
 
   function pushToJsonPreview(questionsArr, sourceLabel) {
-    el.jsonImportText.value = JSON.stringify({ questions: questionsArr }, null, 2);
-    parseJsonImport();
-    toast(`✨ ${sourceLabel}: Đã bóc tách ${questionsArr.length} câu hỏi! Kiểm tra bên dưới rồi bấm "Thêm câu hỏi vào bộ đề".`);
-    el.jsonImportPreview?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    document.getElementById('qcAiPreviewModal')?.remove();
+    const ov = document.createElement('div');
+    ov.id = 'qcAiPreviewModal';
+    ov.className = 'modal';
+    ov.style.zIndex = '285000';
+
+    const typeMap = { multiple: 'Trắc nghiệm', truefalse: 'Đúng / Sai', short: 'Trả lời ngắn', essay: 'Tự luận' };
+    const autoTitle = String(window.__qcLastDetectedExamTitle || '').trim();
+    const cardsHtml = questionsArr.map((q, idx) => {
+      const qImg = q.media?.url || q.mediaItems?.[0]?.url || '';
+      let bodyHtml = '';
+      if (q.type === 'multiple' && Array.isArray(q.options)) {
+        bodyHtml = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;margin-top:8px">` +
+          q.options.map((opt, oi) => {
+            const isAns = oi === Number(q.answer);
+            const oImg = q.optionMedia?.[oi]?.url || '';
+            return `<div style="padding:7px 10px;border-radius:9px;border:1px solid ${isAns ? '#34d399' : 'var(--line)'};background:${isAns ? 'var(--success-soft)' : 'var(--paper)'};font-size:12px">
+              <div style="font-weight:${isAns ? '800' : '600'};color:${isAns ? '#6ee7b7' : 'var(--ink)'}"><b>${LETTERS[oi]}.</b> ${renderRichText(opt)} ${isAns ? '✓' : ''}</div>
+              ${oImg ? `<img src="${oImg}" style="display:block;max-height:85px;margin-top:5px;border-radius:6px;border:1px solid var(--line)">` : ''}
+            </div>`;
+          }).join('') + `</div>`;
+      } else if (q.type === 'truefalse' && Array.isArray(q.statements)) {
+        bodyHtml = `<div style="display:grid;gap:5px;margin-top:8px">` +
+          q.statements.map((st, si) => {
+            const sImg = st.media?.[0]?.url || '';
+            return `<div style="padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <div><b>${TF_LETTERS[si]})</b> ${renderRichText(st.text)}${sImg ? `<img src="${sImg}" style="display:block;max-height:80px;margin-top:4px;border-radius:6px">` : ''}</div>
+              <span style="font-weight:800;color:${st.correct ? '#34d399' : '#f87171'};white-space:nowrap">${st.correct ? 'Đúng' : 'Sai'}</span>
+            </div>`;
+          }).join('') + `</div>`;
+      } else if (q.answer) {
+        bodyHtml = `<div style="margin-top:7px;padding:6px 10px;border-radius:8px;background:var(--success-soft);color:#6ee7b7;font-size:12px;font-weight:750">Đáp án: ${renderRichText(q.answer)}</div>`;
+      }
+
+      return `<div style="padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+          <span style="padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--primary) 16%,transparent);color:var(--primary);font-size:11px;font-weight:800">Câu ${idx + 1} · ${typeMap[q.type] || 'Trắc nghiệm'}</span>
+          ${qImg ? '<span style="font-size:11px;color:#38bdf8;font-weight:750">🖼️ Ảnh câu hỏi</span>' : ''}
+          ${q.optionMedia?.some(m => m.url) ? '<span style="font-size:11px;color:#34d399;font-weight:750">🖼️ Ảnh đáp án</span>' : ''}
+        </div>
+        <div style="font-size:13px;line-height:1.5;color:var(--ink)">${renderRichText(q.prompt)}</div>
+        ${qImg ? `<img src="${qImg}" style="display:block;max-height:150px;margin-top:8px;border-radius:9px;border:1px solid var(--line)">` : ''}
+        ${bodyHtml}
+      </div>`;
+    }).join('');
+
+    ov.innerHTML = `<div class="modal-backdrop"></div>
+      <section class="settings-card qc-orbit-card" role="dialog" aria-modal="true" style="width:min(100%,860px);max-height:90vh;display:flex;flex-direction:column;padding:24px">
+        <button type="button" class="modal-close" aria-label="Đóng">×</button>
+        <h2 style="font-family:'Be Vietnam Pro',sans-serif;font-size:20px;margin-bottom:4px;color:var(--primary)">✨ Xem trước đề (${questionsArr.length} câu)</h2>
+        <p class="auth-intro" style="margin-bottom:12px;font-size:12.5px">Nguồn: <b>${escapeHtml(sourceLabel)}</b>${autoTitle ? ` · Tên đề: <b style="color:var(--ink)">${escapeHtml(autoTitle)}</b>` : ''}</p>
+        <div style="flex:1;overflow-y:auto;display:grid;gap:10px;padding-right:4px">${cardsHtml}</div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)">
+          <button type="button" class="button button-ghost" id="qcAiPrevCancel">Hủy bỏ</button>
+          <button type="button" class="button button-primary" id="qcAiPrevConfirm" style="min-width:190px">✅ Thêm ${questionsArr.length} câu vào bộ đề</button>
+        </div>
+      </section>`;
+    document.body.append(ov);
+    const close = () => ov.remove();
+    ov.querySelector('.modal-close').onclick = close;
+    ov.querySelector('.modal-backdrop').onclick = close;
+    ov.querySelector('#qcAiPrevCancel').onclick = close;
+    ov.querySelector('#qcAiPrevConfirm').onclick = async () => {
+      close();
+      if (autoTitle && typeof projects !== 'undefined') {
+        projectName = autoTitle;
+        if (typeof meta === 'object') meta.title = autoTitle;
+        const curProj = projects.find(p => String(p.id) === String(activeProjectId));
+        if (curProj) {
+          curProj.name = autoTitle;
+          curProj.meta = { ...(curProj.meta || {}), title: autoTitle };
+        }
+        if (typeof applyMeta === 'function') applyMeta();
+        if (typeof renderProjects === 'function') renderProjects();
+      }
+      el.jsonImportText.value = JSON.stringify({ questions: questionsArr }, null, 2);
+      parseJsonImport();
+      if (el.applyJsonImportBtn && !el.applyJsonImportBtn.disabled) {
+        await applyJsonImport();
+      }
+    };
   }
 
   async function extractDocxWithImages(file) {
@@ -216,7 +293,7 @@
     const sysInstruction = [
       'Bạn là bộ trích xuất đề thi chuyên nghiệp cho Quiz Craft.',
       'Hãy đọc toàn bộ tài liệu/hình ảnh và trả về DUY NHẤT một JSON hợp lệ theo mẫu:',
-      '{"questions":[{"type":"multiple|truefalse|short|essay","level":"nb|th|vd","prompt":"nội dung câu hỏi","options":["A","B","C","D"],"answer":0,"statements":[{"text":"ý a","correct":true}],"explanation":"lời giải ngắn gọn","imgIndex":0,"cropBox":[ymin,xmin,ymax,xmax]}]}',
+      '{"examTitle":"Tên tiêu đề chính xác của đề thi (nếu không thấy thì để chuỗi rỗng)","questions":[{"type":"multiple|truefalse|short|essay","level":"nb|th|vd","prompt":"nội dung câu hỏi","options":["A","B","C","D"],"answer":0,"statements":[{"text":"ý a","correct":true}],"explanation":"lời giải ngắn gọn","imgIndex":0,"cropBox":[ymin,xmin,ymax,xmax]}]}',
       'Quy tắc bắt buộc:',
       '1. Công thức toán/lý/hóa viết chuẩn ký hiệu dễ đọc (ví dụ: x^2, H2O, √(x+1), góc (P),(Oxy) = 30°).',
       '2. multiple: 2-4 options (bỏ tiền tố A. B. C. D.), answer là chỉ số 0..3.',
@@ -353,6 +430,8 @@
     const parsed = parseFlexibleJson(outText);
     const list = Array.isArray(parsed) ? parsed : (parsed?.questions || []);
     if (!list.length) throw new Error('AI không tìm thấy câu hỏi nào.');
+    const rawFileName = (attachments[0]?.name || '').replace(/\.[^.]+$/, '').replace(/-\d{8,}$/, '').replace(/[-_]+/g, ' ').trim();
+    window.__qcLastDetectedExamTitle = String(parsed?.examTitle || rawFileName || '').trim();
 
     const wordImgs = window.__qcLastInlineImages || {};
     const imageAtts = workingAttachments.filter(a => a.kind === 'image');
@@ -489,6 +568,7 @@
         dropZone.style.background = 'color-mix(in srgb,var(--primary) 7%,var(--paper))';
       });
       dropZone.addEventListener('drop', async (e) => {
+        document.querySelectorAll('.is-dragging').forEach(n => n.classList.remove('is-dragging'));
         const files = Array.from(e.dataTransfer?.files || []);
         if (!files.length) return;
         e.preventDefault();
@@ -533,14 +613,14 @@
         return toast('Hãy dán văn bản, chọn file PDF/Word hoặc dán ảnh chụp đề thi trước.');
       }
       const btn = document.getElementById('qcSmartAiParseBtn'), orig = btn.textContent;
-      btn.disabled = true; btn.textContent = '⏳ AI đang đọc & chia câu...';
+      btn.disabled = true; btn.classList.add('is-running'); btn.textContent = '⏳ AI đang đọc & chia câu...';
       try {
-        const list = await runGeminiDirectParse(apiKey, raw, smartAttachments);
+        const list = await runGeminiDirectParse(apiKey, raw, smartAttachments, (msg) => { btn.textContent = msg; });
         pushToJsonPreview(list, 'AI Bóc Tách');
       } catch (err) {
         toast(err.message || 'Lỗi khi gọi AI.');
       } finally {
-        btn.disabled = false; btn.textContent = orig;
+        btn.disabled = false; btn.classList.remove('is-running'); btn.textContent = orig;
       }
     });
   });

@@ -308,7 +308,7 @@ function qcShowDevelopmentNotice(reason){
     const card=document.createElement('section');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','qcDevelopmentNoticeTitle');
     card.style.cssText='position:relative;isolation:isolate;width:min(100%,940px);max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain;padding:clamp(18px,2.8vw,28px);border:1px solid #2c3549;border-radius:20px;background:#151a27;color:#f2f5fa;box-shadow:0 24px 70px rgba(0,0,0,.48);font:14px/1.48 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;scrollbar-color:#475569 #151a27;scrollbar-width:thin;user-select:none;-webkit-user-select:none';
     const style=document.createElement('style');
-    style.textContent='#qcDevelopmentNotice,#qcDevelopmentNotice *{user-select:none!important;-webkit-user-select:none!important}#qcDevelopmentNoticeTitle{margin:0 0 17px!important;text-align:center!important;white-space:nowrap!important;color:#ef4444!important;font-size:clamp(19px,2.7vw,25px)!important;font-weight:850!important;letter-spacing:-.025em!important;line-height:1.2!important}#qcDevelopmentNotice section::before{content:"";position:absolute;inset:0;padding:1.8px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--qc-orbit-angle,0deg),transparent 0deg,transparent 75deg,rgba(56,189,248,.38) 125deg,rgba(125,211,252,.98) 162deg,transparent 180deg,transparent 255deg,rgba(56,189,248,.38) 305deg,rgba(125,211,252,.98) 342deg,transparent 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}#qcDevelopmentNoticeText ol{margin:0;padding:0 0 0 1.45em;column-count:2;column-gap:34px;color:#e2e8f0;font-size:clamp(12.5px,1.35vw,14px);font-weight:550;line-height:1.48}#qcDevelopmentNoticeText li{break-inside:avoid;padding:0 0 8px 5px;color:#e2e8f0}#qcDevelopmentNoticeText li::marker{color:#7dd3fc;font-weight:850}#qcDevelopmentNoticeText a{color:#7dd3fc!important;text-decoration:underline;text-underline-offset:3px;font-weight:800}#qcDevelopmentNotice .qc-notice-dontshow{display:inline-flex;align-items:center;gap:8px;margin-right:16px;color:#cbd5e1;font-size:12px;font-weight:650;cursor:pointer;user-select:auto!important;-webkit-user-select:auto!important}#qcDevelopmentNotice .qc-notice-dontshow input{width:16px;height:16px;margin:0;accent-color:#7dd3fc;cursor:pointer;user-select:auto!important;-webkit-user-select:auto!important}#qcDevelopmentNotice .qc-notice-actions{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:22px 12px 4px;padding:0 6px 2px}#qcDevelopmentNotice .qc-notice-contact{color:#cbd5e1;font-size:12px;font-weight:650;text-align:right;white-space:nowrap}#qcDevelopmentNotice .qc-notice-contact a{color:#7dd3fc!important;font-weight:800;text-decoration:underline;text-underline-offset:3px}#qcDevelopmentNotice .qc-notice-close{display:flex;align-items:center;justify-content:center;position:static;margin:0;min-width:250px;min-height:46px;padding:0 96px;border:1px solid #38bdf8;border-radius:11px;background:#7dd3fc;color:#07111c;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 7px 18px rgba(56,189,248,.16);transition:transform .18s ease,box-shadow .18s ease,background .18s ease}#qcDevelopmentNotice .qc-notice-close:hover{background:#93ddff;box-shadow:0 8px 24px rgba(56,189,248,.28);transform:translateY(-1px)}#qcDevelopmentNotice .qc-notice-close:active{transform:translateY(0)}#qcDevelopmentNotice .qc-notice-offline{margin:0 0 13px;padding:10px 13px;border:1px solid #38516f;border-radius:11px;background:#1a2638;color:#dbeafe;font-size:13px;font-weight:700}@media(max-width:680px){#qcDevelopmentNotice{padding:10px!important}#qcDevelopmentNotice section{width:100%!important;max-height:calc(100dvh - 20px)!important;padding:18px 16px!important;border-radius:17px!important}#qcDevelopmentNoticeTitle{font-size:20px!important;margin-bottom:14px!important}#qcDevelopmentNoticeText ol{column-count:1;font-size:13.5px;line-height:1.5}#qcDevelopmentNoticeText li{padding-bottom:9px}#qcDevelopmentNotice .qc-notice-actions{margin:20px 4px 2px;padding:0 10px 2px;flex-wrap:wrap;gap:12px}#qcDevelopmentNotice .qc-notice-close{width:min(100%,280px);min-width:0;padding:0 42px}}@media(max-height:520px) and (min-width:681px){#qcDevelopmentNotice section{max-height:calc(100dvh - 16px)!important;padding:12px 20px!important}#qcDevelopmentNoticeTitle{margin-bottom:8px!important;font-size:19px!important}#qcDevelopmentNoticeText ol{font-size:12px;line-height:1.35}#qcDevelopmentNoticeText li{padding-bottom:4px}#qcDevelopmentNotice .qc-notice-actions{margin-top:10px}#qcDevelopmentNotice .qc-notice-close{min-height:38px}}';
+    style.textContent='#qcDevelopmentNotice,#qcDevelopmentNotice *{user-select:none!important;-webkit-user-select:none!important}#qcDevelopmentNoticeTitle{margin:0 0 18px!important;text-align:center!important;white-space:nowrap!important;color:#ef4444!important;font-size:clamp(20px,2.7vw,25px)!important;font-weight:850!important;letter-spacing:-.025em!important;line-height:1.2!important}#qcDevelopmentNotice section::before{content:"";position:absolute;inset:0;padding:1.8px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--qc-orbit-angle,0deg),transparent 0deg,transparent 75deg,rgba(56,189,248,.38) 125deg,rgba(125,211,252,.98) 162deg,transparent 180deg,transparent 255deg,rgba(56,189,248,.38) 305deg,rgba(125,211,252,.98) 342deg,transparent 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}#qcDevelopmentNoticeText ol{margin:0;padding:0 6px;list-style-position:inside;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px;align-items:start;color:#e2e8f0;font-size:clamp(13px,1.35vw,14px);font-weight:550;line-height:1.55}#qcDevelopmentNoticeText li{margin:0;padding:0;border:0;background:transparent;color:#e2e8f0}#qcDevelopmentNoticeText li:last-child:nth-child(odd){grid-column:1 / -1;text-align:center;padding-top:4px}#qcDevelopmentNoticeText li::marker{color:#7dd3fc;font-weight:850}#qcDevelopmentNoticeText a{color:#7dd3fc!important;text-decoration:underline;text-underline-offset:3px;font-weight:800}#qcDevelopmentNotice .qc-notice-dontshow{display:inline-flex;align-items:center;justify-self:start;gap:8px;margin:0;color:#cbd5e1;font-size:12.5px;font-weight:650;cursor:pointer;user-select:auto!important;-webkit-user-select:auto!important}#qcDevelopmentNotice .qc-notice-dontshow input{width:16px;height:16px;margin:0;accent-color:#7dd3fc;cursor:pointer;user-select:auto!important;-webkit-user-select:auto!important}#qcDevelopmentNotice .qc-notice-actions{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(148,163,184,.18)}#qcDevelopmentNotice .qc-notice-contact{justify-self:end;color:#cbd5e1;font-size:12.5px;font-weight:650;text-align:right;white-space:nowrap}#qcDevelopmentNotice .qc-notice-contact a{color:#7dd3fc!important;font-weight:800;text-decoration:underline;text-underline-offset:3px}#qcDevelopmentNotice .qc-notice-close{display:flex;align-items:center;justify-content:center;justify-self:center;position:static;margin:0;min-width:164px;min-height:44px;padding:0 44px;border:1px solid #38bdf8;border-radius:11px;background:#7dd3fc;color:#07111c;font-size:13.5px;font-weight:900;cursor:pointer;box-shadow:0 7px 18px rgba(56,189,248,.16);transition:transform .18s ease,box-shadow .18s ease,background .18s ease}#qcDevelopmentNotice .qc-notice-close:hover{background:#93ddff;box-shadow:0 8px 24px rgba(56,189,248,.28);transform:translateY(-1px)}#qcDevelopmentNotice .qc-notice-close:active{transform:translateY(0)}#qcDevelopmentNotice .qc-notice-offline{margin:0 0 13px;padding:10px 13px;border:1px solid #38516f;border-radius:11px;background:#1a2638;color:#dbeafe;font-size:13px;font-weight:700}@media(max-width:680px){#qcDevelopmentNotice{padding:10px!important}#qcDevelopmentNotice section{width:100%!important;max-height:calc(100dvh - 20px)!important;padding:18px 16px!important;border-radius:17px!important}#qcDevelopmentNoticeTitle{font-size:20px!important;margin-bottom:14px!important}#qcDevelopmentNoticeText ol{grid-template-columns:1fr;font-size:13px;line-height:1.5}#qcDevelopmentNoticeText li:last-child:nth-child(odd){text-align:left}#qcDevelopmentNotice .qc-notice-actions{grid-template-columns:1fr;justify-items:center;margin-top:16px;padding-top:14px;gap:12px}#qcDevelopmentNotice .qc-notice-dontshow,#qcDevelopmentNotice .qc-notice-contact{justify-self:center;text-align:center}#qcDevelopmentNotice .qc-notice-close{width:min(100%,260px);min-width:0;padding:0 32px}}@media(max-height:520px) and (min-width:681px){#qcDevelopmentNotice section{max-height:calc(100dvh - 16px)!important;padding:12px 20px!important}#qcDevelopmentNoticeTitle{margin-bottom:8px!important;font-size:19px!important}#qcDevelopmentNoticeText ol{font-size:12px;line-height:1.35}#qcDevelopmentNoticeText li{padding:7px 10px}#qcDevelopmentNotice .qc-notice-actions{margin-top:10px;padding-top:10px}#qcDevelopmentNotice .qc-notice-close{min-height:38px}}';
     const title=document.createElement('h2');title.id='qcDevelopmentNoticeTitle';title.textContent='Thông báo !';
     const body=document.createElement('div');body.id='qcDevelopmentNoticeText';
     const dontShowLabel=document.createElement('label');dontShowLabel.className='qc-notice-dontshow';
@@ -329,7 +329,7 @@ function qcShowDevelopmentNotice(reason){
     'Miễn phí 100% & Không quảng cáo: Cam kết miễn phí mọi tính năng và tuyệt đối không chèn quảng cáo ở hiện tại lẫn tương lai.',
     'Dự án cá nhân tâm huyết: Web do một mình tác giả phát triển nên đôi lúc xử lý hơi chậm, mong thầy/cô kiên nhẫn thao tác.',
     'Giữ kết nối mạng ổn định: Nên soạn đề khi có Internet để đồng bộ mã đề, bảng điểm và không đóng tab khi đang tải tệp.',
-    'Tự động dọn dẹp sau 30 ngày không hoạt động: Để tiết kiệm tài nguyên hệ thống, mọi đề thi (Link, QR, bảng điểm) và tài khoản khách sẽ tự động xóa nếu không có ai tương tác (kể cả giáo viên lẫn học sinh) trong 30 ngày liên tục.',
+    'Tự động dọn dẹp sau 30 ngày: Mọi đề thi (Link, QR, bảng điểm) và tài khoản khách sẽ tự động xóa nếu 30 ngày liên tục không có người sử dụng.',
     'Hỗ trợ đa thiết bị & trình duyệt: Hoạt động mượt mà trên máy tính (Chrome, Edge, Cốc Cốc), điện thoại Android và iPhone / iPad (mở bằng Safari).',
     'Văn minh & Bản quyền: Tôn trọng quyền riêng tư, bản quyền học liệu và sử dụng nền tảng đúng mục đích giáo dục lành mạnh.'
   ];
@@ -345,14 +345,14 @@ function qcShowDevelopmentNotice(reason){
     }else li.textContent=message;
     list.append(li);
   });
-  const supportItem=document.createElement('li');
-  supportItem.style.lineHeight='1.65';
-  const supportBold=document.createElement('strong');supportBold.style.color='#fde047';supportBold.textContent='Tiếp sức & Hỗ trợ: ';
-  const supportLink=document.createElement('a');supportLink.href='#';supportLink.textContent='mời tác giả một ly trà sữa 🧋';supportLink.addEventListener('click',e=>{e.preventDefault();const qrFull='https://hxcyjzjzkjxkaodrxlvm.'+'supabase.co/storage/v1/object/sign/donate/donate.jpg?token=eyJraWQiOiI5ODQzNTYyZi1iYTM2LTQyYTgtYmZhNi1hYzM3OTJmYzI1YzQiLCJhbGciOiJFUzI1NiJ9.'+'eyJ1cmwiOiJkb25hdGUvZG9uYXRlLmpwZyIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTYzOTkxMzcsImV4cCI6MzMzMzIzOTkxMzd9.'+'iiO9R-vRLVFl5wXsZCGpB_uThG1lMpKoIRrE4XTfaw3eFWyIZsuERPSLFQW93hBvi1Ur8eHN2DnUO0ijl-77LA';if(typeof openDonateQrZoomModal==='function'){openDonateQrZoomModal(qrFull);const zm=document.getElementById('qcQrZoomModal');if(zm)zm.style.zIndex='210000';}});
-  const feedbackLink=document.createElement('a');feedbackLink.href='feedback.html';feedbackLink.target='_blank';feedbackLink.rel='noopener noreferrer';feedbackLink.textContent='feedback';
-  supportItem.append(supportBold,document.createTextNode('Hãy '),supportLink,document.createTextNode(' nhé!'),document.createElement('br'),document.createTextNode('Mọi góp ý xin gửi qua '),feedbackLink,document.createTextNode('.'));
-  list.append(supportItem);
   body.append(list);
+  const supportNote=document.createElement('p');
+  supportNote.style.cssText='margin:18px 0 0;padding-top:14px;border-top:1px dashed rgba(148,163,184,.22);text-align:center;font-size:13.5px;line-height:1.6;color:#e2e8f0';
+  const supportBold=document.createElement('strong');supportBold.style.color='#fde047';supportBold.textContent='🧋 Tiếp sức & Hỗ trợ: ';
+  const supportLink=document.createElement('a');supportLink.href='#';supportLink.textContent='mời tác giả một ly trà sữa';supportLink.addEventListener('click',e=>{e.preventDefault();const qrFull='https://hxcyjzjzkjxkaodrxlvm.'+'supabase.co/storage/v1/object/sign/donate/donate.jpg?token=eyJraWQiOiI5ODQzNTYyZi1iYTM2LTQyYTgtYmZhNi1hYzM3OTJmYzI1YzQiLCJhbGciOiJFUzI1NiJ9.'+'eyJ1cmwiOiJkb25hdGUvZG9uYXRlLmpwZyIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTYzOTkxMzcsImV4cCI6MzMzMzIzOTkxMzd9.'+'iiO9R-vRLVFl5wXsZCGpB_uThG1lMpKoIRrE4XTfaw3eFWyIZsuERPSLFQW93hBvi1Ur8eHN2DnUO0ijl-77LA';if(typeof openDonateQrZoomModal==='function'){openDonateQrZoomModal(qrFull);const zm=document.getElementById('qcQrZoomModal');if(zm)zm.style.zIndex='210000';}});
+  const feedbackLink=document.createElement('a');feedbackLink.href='feedback.html';feedbackLink.target='_blank';feedbackLink.rel='noopener noreferrer';feedbackLink.textContent='feedback';
+  supportNote.append(supportBold,document.createTextNode('Nếu thấy hữu ích, hãy '),supportLink,document.createTextNode(' nhé! Mọi ý kiến đóng góp xin gửi trực tiếp tại trang '),feedbackLink,document.createTextNode('.'));
+  body.append(supportNote);
   if(reason==='offline'){const offlineNote=document.createElement('p');offlineNote.className='qc-notice-offline';offlineNote.textContent='Thiết bị đã mất kết nối internet liên tục hơn 5 phút. Một số chức năng trực tuyến hiện có thể tạm thời chưa hoạt động.';body.prepend(offlineNote);}
 }
 function qcInstallNoticeHandlers(){let offlineTimer=null,offlineSince=0;const startOfflineTimer=()=>{clearTimeout(offlineTimer);offlineSince=Date.now();offlineTimer=setTimeout(()=>{if(!navigator.onLine&&offlineSince&&Date.now()-offlineSince>=300000)qcShowDevelopmentNotice('offline');},300000);};window.addEventListener('offline',startOfflineTimer);window.addEventListener('online',()=>{clearTimeout(offlineTimer);offlineTimer=null;offlineSince=0;});if(!navigator.onLine)startOfflineTimer();let firstActionNoticeShown=false;document.addEventListener('click',event=>{if(firstActionNoticeShown||event.target.closest('#qcDevelopmentNotice,input:not([type=button]):not([type=submit]),textarea,select,[contenteditable=true]'))return;if(event.target.closest('button,a,[role=button],.tab,.question-item,.quiz-option,.tf-toggle,.multi-check-item')){firstActionNoticeShown=true;setTimeout(()=>qcShowDevelopmentNotice('action'),0);}},true);}
@@ -606,27 +606,51 @@ async function deleteProjectsByIds(ids, allEntries){
   if(!entries.length)return {deleted:0,failed:[]};
   const teacher=currentTeacherSession();
   const removedLocalIds=[],failed=[];
-  for(const entry of entries){
-    if(teacher&&(entry.isRemote||entry.examId)){
-      try{
-        const remote=await appsScriptJsonpDirect(teacherApiParams({
-          action:'deleteProject',
-          projectKey:String(entry.projectKey||''),
-          examId:String(entry.examId||'')
-        }));
-        if(!remote||!remote.ok)throw new Error(remote&&remote.error||'Không xóa được đề trên Supabase.');
-      }catch(error){
-        failed.push({name:entry.name||'Dự án không tên',message:error.message||'Lỗi đồng bộ xóa.'});
-        continue;
-      }
+  const driveEntries=entries.filter(e=>e.isDrive&&e.driveFileId);
+  const otherEntries=entries.filter(e=>!(e.isDrive&&e.driveFileId));
+
+  // 1. Xóa song song toàn bộ tệp Google Drive theo lô 6 tệp cùng lúc (siêu nhanh)
+  if(driveEntries.length&&typeof window.__qcDeleteDriveFileById==='function'){
+    const BATCH=6;
+    for(let i=0;i<driveEntries.length;i+=BATCH){
+      const chunk=driveEntries.slice(i,i+BATCH);
+      await Promise.all(chunk.map(async(entry)=>{
+        try{
+          await window.__qcDeleteDriveFileById(entry.driveFileId);
+        }catch(error){
+          failed.push({name:entry.name||'Tệp Drive',message:error.message||'Lỗi xóa trên Google Drive.'});
+        }
+      }));
     }
-    if(entry.localId)removedLocalIds.push(String(entry.localId));
   }
+
+  // 2. Xóa các dự án trên máy & Supabase song song theo lô 5 đề
+  const REMOTE_BATCH=5;
+  for(let i=0;i<otherEntries.length;i+=REMOTE_BATCH){
+    const chunk=otherEntries.slice(i,i+REMOTE_BATCH);
+    await Promise.all(chunk.map(async(entry)=>{
+      if(teacher&&(entry.isRemote||entry.examId)){
+        try{
+          const remote=await appsScriptJsonpDirect(teacherApiParams({
+            action:'deleteProject',
+            projectKey:String(entry.projectKey||''),
+            examId:String(entry.examId||'')
+          }));
+          if(!remote||!remote.ok)throw new Error(remote&&remote.error||'Không xóa được đề trên Supabase.');
+        }catch(error){
+          failed.push({name:entry.name||'Dự án không tên',message:error.message||'Lỗi đồng bộ xóa.'});
+          return;
+        }
+      }
+      if(entry.localId)removedLocalIds.push(String(entry.localId));
+    }));
+  }
+
   if(removedLocalIds.length)await removeProjectsLocally(removedLocalIds);
   const okCount=entries.length-failed.length;
   if(failed.length){
-    toast((okCount>0?`Đã xóa ${okCount}/${entries.length} dự án. `:'Không xóa được dự án nào. ')+`${failed[0].name}: ${failed[0].message}`);
-  }else{toast(`Đã xóa ${okCount} dự án đã chọn.`);}
+    toast((okCount>0?`Đã xóa ${okCount}/${entries.length} mục. `:'Không xóa được mục nào. ')+`${failed[0].name}: ${failed[0].message}`);
+  }else{toast(`Đã xóa ${okCount} mục đã chọn.`);}
   return {deleted:okCount,failed};
 }
 
@@ -642,9 +666,19 @@ async function deleteCurrentProject(){
   const intro=document.createElement('p');intro.className='project-delete-intro';intro.textContent='Chọn một hoặc nhiều dự án cần xóa. Dự án sau khi xóa sẽ không thể khôi phục.';
 
   const selectPanel=document.createElement('div');
-  const selectAllLabel=document.createElement('label');selectAllLabel.className='project-delete-select-all';
+  const selectAllLabel=document.createElement('div');selectAllLabel.className='project-delete-select-all';
+  selectAllLabel.style.cssText='justify-content:space-between;gap:10px;flex-wrap:wrap';
+  const selectAllLeft=document.createElement('label');
+  selectAllLeft.style.cssText='display:inline-flex;align-items:center;gap:11px;margin:0;cursor:pointer;flex:1;min-width:160px';
   const selectAll=document.createElement('input');selectAll.type='checkbox';selectAll.setAttribute('aria-label','Chọn tất cả dự án');
-  const selectAllText=document.createElement('span');selectAllText.textContent='Chọn tất cả dự án ('+projects.length+')';selectAllLabel.append(selectAll,selectAllText);
+  const selectAllText=document.createElement('span');selectAllText.textContent='Chọn tất cả dự án ('+projects.length+')';
+  selectAllLeft.append(selectAll,selectAllText);
+  const dupSelectBtn=document.createElement('button');
+  dupSelectBtn.type='button';dupSelectBtn.className='button button-ghost';
+  dupSelectBtn.style.cssText='min-height:32px;padding:0 12px;font-size:11.5px;font-weight:800;border-color:rgba(251,191,36,.45);color:#fde047;white-space:nowrap';
+  dupSelectBtn.textContent='🪞 Chọn đề trùng tên';
+  dupSelectBtn.title='Giữ lại 1 bản gốc và tự động tích chọn các đề bị trùng tên để xóa nhanh';
+  selectAllLabel.append(selectAllLeft,dupSelectBtn);
   const list=document.createElement('div');list.className='project-delete-list';
   const count=document.createElement('p');count.className='project-delete-count';
   const actions=document.createElement('div');actions.className='project-delete-actions';
@@ -682,40 +716,191 @@ async function deleteCurrentProject(){
         catalog.exams.forEach(exam=>{
           const pKey=String(exam.projectKey||'').trim(),eIds=Array.isArray(exam.examIds)?exam.examIds.map(String):[String(exam.examId||'')].filter(Boolean);
           if((pKey&&seenKeys.has(pKey))||eIds.some(id=>seenExamIds.has(id)))return;
-          allEntries.push({key:'remote:'+(pKey||eIds||Math.random()),localId:'',projectKey:pKey,examId:eIds||'',name:exam.title||'Đề trên máy chủ',questionCount:null,isCurrent:false,isSynced:true,isRemote:true,classCode:exam.classCode||''});
+          allEntries.push({key:'remote:'+(pKey||eIds[0]||Math.random()),localId:'',projectKey:pKey,examId:eIds[0]||'',name:exam.title||'Đề trên máy chủ',questionCount:null,isCurrent:false,isSynced:true,isRemote:true,classCode:exam.classCode||''});
         });
       }
     }catch(e){}
   }
+  const driveEntries=[],seenDriveFileIds=new Set();
+  if(typeof window.__qcFetchExamsFromDrive==='function'){
+    try{
+      const gdList=await window.__qcFetchExamsFromDrive(false);
+      gdList.forEach(item=>{
+        const fId=String(item.driveFileId||'');
+        if(!fId||seenDriveFileIds.has(fId))return;
+        seenDriveFileIds.add(fId);
+        const entry={key:'drive:'+fId,driveFileId:fId,localId:'',projectKey:String(item.pk||''),examId:'',name:item.n||'Tệp trên Google Drive',questionCount:Array.isArray(item.q)?item.q.length:null,isCurrent:false,isSynced:false,isRemote:false,isDrive:true,isBackup:!!item.isBackup,classCode:item.c||''};
+        driveEntries.push(entry);
+        allEntries.push(entry);
+      });
+    }catch(e){}
+  }
+  const localEntries=allEntries.filter(e=>!e.isDrive);
   list.replaceChildren();
+  list.style.display='block';
   selectAllLabel.hidden=false;
-  selectAllText.textContent='Chọn tất cả dự án ('+allEntries.length+')';
-  const checkboxes=[];
-  allEntries.forEach(entry=>{
-    const label=document.createElement('label');label.className='project-delete-row'+(entry.isCurrent?' is-current':'');
-    const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.value=entry.key;checkbox.checked=entry.isCurrent;
-    const copy=document.createElement('div');copy.className='project-delete-row-copy';
-    const name=document.createElement('strong');name.textContent=entry.name;
-    const tags=document.createElement('div');tags.className='project-delete-tags';
-    const addTag=(txt,cls='')=>{const s=document.createElement('span');s.className='project-delete-tag'+(cls?' '+cls:'');s.textContent=txt;tags.append(s);};
-    if(entry.isCurrent)addTag('Đang mở','is-active');
-    if(entry.questionCount!==null)addTag(entry.questionCount+' câu hỏi');
-    if(entry.classCode)addTag('Lớp '+entry.classCode);
-    if(entry.isRemote)addTag('Trên đám mây','is-cloud');
-    else if(entry.isSynced)addTag('Đã đồng bộ','is-cloud');
-    copy.append(name,tags);label.append(checkbox,copy);list.append(label);checkboxes.push(checkbox);
-  });
+  selectAllText.textContent='Chọn tất cả ('+allEntries.length+' mục)';
+  const checkboxes=[],groupSyncFns=[];
+
+  const renderDeleteGroup=(groupTitle,subtitleText,entries,accentColor,isDriveGroup)=>{
+    if(!entries.length&&!isDriveGroup)return;
+    const sec=document.createElement('div');
+    sec.className='qc-cloud-sec is-collapsed';
+    sec.style.setProperty('--sec-accent',accentColor);
+    sec.style.setProperty('--sec-bg','color-mix(in srgb,'+accentColor+' 6%,var(--paper))');
+    sec.style.setProperty('--sec-glow','color-mix(in srgb,'+accentColor+' 12%,transparent)');
+    sec.style.setProperty('--sec-glow-hover','color-mix(in srgb,'+accentColor+' 24%,transparent)');
+
+    const head=document.createElement('div');
+    head.className='qc-cloud-head';
+    head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;text-align:left;cursor:pointer';
+    const leftBox=document.createElement('div');
+    leftBox.style.cssText='display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left';
+    const grpChk=document.createElement('input');
+    grpChk.type='checkbox';
+    grpChk.disabled=!entries.length;
+    grpChk.style.cssText='width:18px;height:18px;margin:0;accent-color:'+accentColor+';cursor:pointer;flex:none';
+    grpChk.addEventListener('click',e=>e.stopPropagation());
+    const titleWrap=document.createElement('div');
+    titleWrap.style.cssText='min-width:0;flex:1;text-align:left;line-height:1.4';
+    titleWrap.innerHTML='<strong style="display:block;font-size:14px;color:'+accentColor+'">'+groupTitle+' ('+entries.length+')</strong><small style="display:block;margin-top:2px;font-size:11.5px;color:var(--muted)">'+subtitleText+'</small>';
+    leftBox.append(grpChk,titleWrap);
+    head.append(leftBox);
+
+    if(isDriveGroup&&!entries.length&&typeof window.__qcFetchExamsFromDrive==='function'){
+      const connBtn=document.createElement('button');
+      connBtn.type='button';connBtn.className='button button-ghost';
+      connBtn.style.cssText='min-height:30px;padding:0 10px;font-size:11px;border-color:'+accentColor+';color:'+accentColor;
+      connBtn.textContent='🔄 Tải danh sách Drive';
+      connBtn.onclick=async(e)=>{
+        e.stopPropagation();
+        connBtn.disabled=true;connBtn.textContent='⏳ Đang quét...';
+        try{
+          await window.__qcFetchExamsFromDrive(true);
+          close();setTimeout(()=>deleteCurrentProject(),120);
+        }catch(err){toast(err.message||'Chưa kết nối Google Drive.');connBtn.disabled=false;connBtn.textContent='🔄 Tải danh sách Drive';}
+      };
+      head.append(connBtn);
+    }else if(entries.length){
+      const toggleBadge=document.createElement('span');
+      toggleBadge.className='qc-cloud-toggle';
+      toggleBadge.style.cssText='flex:none;margin-left:auto;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:11.5px;font-weight:750';
+      toggleBadge.innerHTML='<span class="qc-cloud-toggle-txt">Mở rộng</span><span class="qc-cloud-arrow">▾</span>';
+      head.append(toggleBadge);
+      head.addEventListener('click',()=>{
+        const collapsed=sec.classList.toggle('is-collapsed');
+        const txtEl=toggleBadge.querySelector('.qc-cloud-toggle-txt');
+        if(txtEl)txtEl.textContent=collapsed?'Mở rộng':'Thu gọn';
+      });
+    }
+    sec.append(head);
+
+    if(!entries.length){
+      const emptyNote=document.createElement('p');
+      emptyNote.className='field-help';
+      emptyNote.style.cssText='margin:6px 14px 12px;font-size:11.5px;text-align:left';
+      emptyNote.textContent='Chưa có tệp nào hoặc chưa kết nối Google Drive.';
+      sec.append(emptyNote);
+      list.append(sec);
+      return;
+    }
+
+    const collapseWrap=document.createElement('div');
+    collapseWrap.className='qc-cloud-collapse-wrap';
+    const body=document.createElement('div');
+    body.className='qc-cloud-body';
+    const bodyInner=document.createElement('div');
+    bodyInner.className='qc-cloud-body-inner';
+
+    const grid=document.createElement('div');
+    grid.className='project-delete-list';
+    grid.style.cssText='max-height:none;overflow:visible;padding:10px 14px 14px;border-top:1px solid var(--line)';
+    const grpBoxes=[];
+    entries.forEach(entry=>{
+      const label=document.createElement('label');label.className='project-delete-row'+(entry.isCurrent?' is-current':'');
+      const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.value=entry.key;checkbox.checked=false;
+      const copy=document.createElement('div');copy.className='project-delete-row-copy';
+      const name=document.createElement('strong');name.textContent=entry.name;
+      const tags=document.createElement('div');tags.className='project-delete-tags';
+      const addTag=(txt,cls='')=>{const s=document.createElement('span');s.className='project-delete-tag'+(cls?' '+cls:'');s.textContent=txt;tags.append(s);};
+      if(entry.isCurrent)addTag('Đang mở','is-active');
+      if(entry.questionCount!==null)addTag(entry.questionCount+' câu hỏi');
+      if(entry.classCode)addTag('Lớp '+entry.classCode);
+      if(entry.isDrive)addTag(entry.isBackup?'Backup Drive':'Google Drive','is-cloud');
+      else if(entry.isRemote)addTag('Trên đám mây','is-cloud');
+      else if(entry.isSynced)addTag('Đã đồng bộ','is-cloud');
+      copy.append(name,tags);label.append(checkbox,copy);grid.append(label);
+      checkboxes.push(checkbox);grpBoxes.push(checkbox);
+    });
+    grpChk.addEventListener('change',()=>{
+      grpBoxes.forEach(b=>b.checked=grpChk.checked);
+      updateSelection();
+    });
+    groupSyncFns.push(()=>{
+      const c=grpBoxes.filter(b=>b.checked).length;
+      grpChk.checked=grpBoxes.length>0&&c===grpBoxes.length;
+      grpChk.indeterminate=false;
+    });
+    bodyInner.append(grid);
+    body.append(bodyInner);
+    collapseWrap.append(body);
+    sec.append(collapseWrap);
+    list.append(sec);
+  };
+
+  renderDeleteGroup('💻 Dự án hiện tại','Xóa trên máy và dữ liệu đồng bộ máy chủ',localEntries,'#f87171',false);
+  renderDeleteGroup('📁 Dự án trên Google Drive','Chỉ xóa tệp trên Google Drive cá nhân (giữ nguyên trên máy)',driveEntries,'#38bdf8',true);
   const selectedIds=()=>new Set(checkboxes.filter(checkbox=>checkbox.checked).map(checkbox=>checkbox.value));
   const updateSelection=()=>{
     const selected=checkboxes.filter(checkbox=>checkbox.checked).length;
     selectAll.checked=checkboxes.length>0&&selected===checkboxes.length;
     selectAll.indeterminate=false;
-    count.textContent='Đã chọn '+selected+' / '+checkboxes.length+' dự án';
+    groupSyncFns.forEach(fn=>fn());
+    count.textContent='Đã chọn '+selected+' / '+checkboxes.length+' mục';
     nextButton.disabled=selected===0;
-    nextButton.textContent=selected?'Tiếp tục ('+selected+')':'Tiếp tục';
+    nextButton.textContent=selected?'🗑️ Xóa dự án ('+selected+')':'🗑️ Xóa dự án';
+    nextButton.style.background=selected?'linear-gradient(135deg,#ef4444,#dc2626)':'';
+    nextButton.style.borderColor=selected?'#f87171':'';
+    nextButton.style.color=selected?'#fff':'';
+    nextButton.style.boxShadow=selected?'0 8px 20px rgba(239,68,68,.35)':'';
   };
   checkboxes.forEach(checkbox=>checkbox.addEventListener('change',updateSelection));
   selectAll.addEventListener('change',()=>{checkboxes.forEach(checkbox=>checkbox.checked=selectAll.checked);updateSelection();});
+  const normDupName=raw=>String(raw||'').replace(/\s*\[Backup[^\]]*\]\s*$/i,'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase();
+  const findDupKeys=()=>{
+    const seen=new Set(),dupKeys=new Set();
+    // Ưu tiên giữ lại bản đang mở hoặc bản chính (không phải Backup) trước
+    const ordered=[...allEntries].sort((a,b)=>Number(!!b.isCurrent)-Number(!!a.isCurrent)||Number(!!a.isBackup)-Number(!!b.isBackup));
+    ordered.forEach(entry=>{
+      const k=normDupName(entry.name);
+      if(!k)return;
+      if(seen.has(k))dupKeys.add(entry.key);
+      else seen.add(k);
+    });
+    return dupKeys;
+  };
+  const dupKeysInitial=findDupKeys();
+  dupSelectBtn.textContent=dupKeysInitial.size?`🪞 Chọn đề trùng tên (${dupKeysInitial.size})`:'🪞 Không có đề trùng';
+  dupSelectBtn.disabled=!dupKeysInitial.size;
+  dupSelectBtn.style.opacity=dupKeysInitial.size?'1':'0.45';
+  dupSelectBtn.addEventListener('click',(e)=>{
+    e.preventDefault();e.stopPropagation();
+    const dupKeys=findDupKeys();
+    if(!dupKeys.size)return toast('Không có đề nào bị trùng tên.');
+    const allDupsChecked=checkboxes.filter(cb=>dupKeys.has(cb.value)).every(cb=>cb.checked);
+    checkboxes.forEach(cb=>{cb.checked=allDupsChecked?false:dupKeys.has(cb.value);});
+    updateSelection();
+    if(!allDupsChecked){
+      list.querySelectorAll('.qc-cloud-sec').forEach(sec=>{
+        if(sec.querySelector('input[type="checkbox"]:checked')){
+          sec.classList.remove('is-collapsed');
+          const txtEl=sec.querySelector('.qc-cloud-toggle-txt');
+          if(txtEl)txtEl.textContent='Thu gọn';
+        }
+      });
+      toast(`Đã giữ lại 1 bản gốc và tích chọn ${dupKeys.size} bản trùng tên!`);
+    }
+  });
   updateSelection();
 
   let closed=false,countdownTimer=0;
@@ -761,8 +946,8 @@ cancelButton.addEventListener('click',close);backdrop.addEventListener('click',c
     selected.forEach(entry=>{
       const item=document.createElement('div');item.className='project-delete-confirm-item';
       const title=document.createElement('strong');title.textContent=entry.name;
-      const badge=document.createElement('span');badge.className='project-delete-tag'+(entry.isRemote?' is-cloud':'');
-      badge.textContent=entry.isRemote?'Trên đám mây':(entry.isCurrent?'Đang mở':'Trên máy');
+      const badge=document.createElement('span');badge.className='project-delete-tag'+((entry.isRemote||entry.isDrive)?' is-cloud':'');
+      badge.textContent=entry.isDrive?'Google Drive':(entry.isRemote?'Trên đám mây':(entry.isCurrent?'Đang mở':'Trên máy'));
       item.append(title,badge);confirmList.append(item);
     });
     selectPanel.hidden=true;confirmPanel.hidden=false;heading.textContent='⚠️ Xác nhận xóa dự án';
@@ -6115,11 +6300,25 @@ function renderMultiExportProjects(){
     empty.textContent='Chưa có dự án nào chứa câu hỏi hợp lệ để xuất.';
     el.multiExportList.append(empty);
   }
-  eligible.forEach(({project,items})=>{
-    const label=document.createElement('label');label.className='multi-check-item';
+  const kw=String(document.getElementById('multiExportSearchInput')?.value||'').trim().toLocaleLowerCase();
+  const filtered=kw?eligible.filter(({project})=>String(project.name||project.meta?.title||'').toLocaleLowerCase().includes(kw)):eligible;
+  if(!filtered.length&&eligible.length){
+    const noMatch=document.createElement('p');noMatch.className='field-help';noMatch.style.cssText='grid-column:1/-1;margin:8px;text-align:center';
+    noMatch.textContent='Không tìm thấy đề nào khớp từ khóa.';
+    el.multiExportList.append(noMatch);
+  }
+  filtered.forEach(({project,items})=>{
+    const isCur=String(project.id)===String(activeProjectId);
+    const label=document.createElement('label');label.className='qc-multi-card'+(isCur?' is-current':'');
     const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.className='multi-export-project-check';checkbox.value=String(project.id);checkbox.checked=restoredIds.has(String(project.id));
-    const title=document.createElement('span');title.textContent=(project.name||project.meta?.title||'Dự án không tên')+' · '+items.length+' câu';
-    label.append(checkbox,title);el.multiExportList.append(label);
+    const body=document.createElement('div');body.className='qc-multi-card-body';
+    const title=document.createElement('strong');title.textContent=project.name||project.meta?.title||'Dự án không tên';
+    const metaRow=document.createElement('div');metaRow.className='qc-multi-card-meta';
+    const countTag=document.createElement('span');countTag.className='qc-multi-badge';countTag.textContent=items.length+' câu';
+    metaRow.append(countTag);
+    if(isCur){const curTag=document.createElement('span');curTag.className='qc-multi-badge is-active';curTag.textContent='Đang mở';metaRow.append(curTag);}
+    body.append(title,metaRow);
+    label.append(checkbox,body);el.multiExportList.append(label);
   });
   updateMultiExportCount();
 }
@@ -6147,6 +6346,175 @@ function updateMultiExportCount(){
 function selectedMultiExportProjects(){
   const ids=new Set(el.multiExportList?[...el.multiExportList.querySelectorAll('.multi-export-project-check:checked')].map(box=>String(box.value)):[]);
   return projects.filter(project=>ids.has(String(project.id))&&exportableQuestionList(project.questions).length>0);
+}
+let qcLastFocusedMultiProjectId='';
+function qcDockExportButtons(toSideDrawer){
+  const grp=document.getElementById('qcTab3ExportActionGroup');
+  const pane3=el.exportModal?.querySelector('[data-export-pane="3"]');
+  const footer3=pane3?.querySelector('.export-step-footer');
+  if(!grp||!pane3)return;
+  const htmlBtn=document.getElementById('saveSettingsBtnExport');
+  const linkBtn=document.getElementById('copyDirectPlayLinkBtn');
+  const qrBtn=document.getElementById('createQuickQrBtn');
+  const drvBtn=document.getElementById('switchDriveAccountBtn');
+  const jsonBtn=document.getElementById('exportProjectJsonBtn');
+  if(toSideDrawer){
+    const slot=document.getElementById('qcSideDrawerExportSlot');
+    if(slot&&grp.parentElement!==slot)slot.append(grp);
+    if(linkBtn&&htmlBtn&&qrBtn&&!document.getElementById('qcSideTopLink')){
+      linkBtn.id='copyDirectPlayLinkBtn';
+      linkBtn.className='button button-primary button-wide';
+      linkBtn.style.cssText='min-height:44px;font-size:13.5px;font-weight:850;box-shadow:0 8px 22px color-mix(in srgb,var(--primary) 32%,transparent)';
+      const topWrap=document.createElement('div');
+      topWrap.id='qcSideTopLink';
+      topWrap.append(linkBtn);
+      grp.prepend(topWrap);
+
+      const midRow=document.createElement('div');
+      midRow.id='qcSideMidRow';
+      midRow.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px';
+      [drvBtn,qrBtn].filter(Boolean).forEach(b=>{b.style.cssText='min-height:38px;padding:0 8px;font-size:11.5px;font-weight:750;margin:0';midRow.append(b);});
+      if(drvBtn){drvBtn.style.borderColor='rgba(56,189,248,.45)';drvBtn.style.color='#7dd3fc';}
+      qrBtn.style.borderColor='rgba(52,211,153,.45)';qrBtn.style.color='#6ee7b7';
+      grp.append(midRow);
+
+      const botRow=document.createElement('div');
+      botRow.id='qcSideBotRow';
+      botRow.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px';
+      htmlBtn.className='button button-ghost';
+      [htmlBtn,jsonBtn].filter(Boolean).forEach(b=>{b.style.cssText='min-height:36px;padding:0 8px;font-size:11px;font-weight:750;margin:0;border-color:var(--line);color:var(--ink)';botRow.append(b);});
+      grp.append(botRow);
+      [...grp.children].forEach(ch=>{if(!['qcSideTopLink','qcSideMidRow','qcSideBotRow'].includes(ch.id))ch.hidden=true;});
+    }
+  }else{
+    if(document.getElementById('qcSideTopLink')){
+      [...grp.children].forEach(ch=>{ch.hidden=false;});
+      if(htmlBtn){htmlBtn.className='button button-primary button-wide';htmlBtn.style.cssText='';grp.append(htmlBtn);}
+      const pair=document.createElement('div');pair.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px';
+      if(linkBtn){linkBtn.className='button button-ghost';linkBtn.style.cssText='min-height:42px;padding:0 10px;border-color:var(--primary);color:var(--primary);font-size:12px';pair.append(linkBtn);}
+      if(qrBtn){qrBtn.className='button button-ghost';qrBtn.style.cssText='min-height:42px;padding:0 10px;border-color:#34d399;color:#6ee7b7;font-size:12px';pair.append(qrBtn);}
+      grp.append(pair);
+      if(drvBtn){drvBtn.style.cssText='margin-top:9px;border-color:rgba(56,189,248,.45);color:#7dd3fc;font-size:12px';grp.append(drvBtn);}
+      if(jsonBtn){jsonBtn.style.cssText='margin-top:9px';grp.append(jsonBtn);}
+      ['qcSideTopLink','qcSideMidRow','qcSideBotRow'].forEach(id=>document.getElementById(id)?.remove());
+    }
+    if(footer3&&grp.parentElement!==footer3.parentElement)pane3.insertBefore(grp,footer3);
+  }
+}
+function qcBuildQuestionDetailHtml(q){
+  const blocks=[];
+  const imgs=(q.mediaItems?.length?q.mediaItems:[q.media]).map(validMedia).filter(m=>m.url&&m.type==='image');
+  if(imgs.length){
+    blocks.push(`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${imgs.map(m=>`<img src="${escapeHtml(m.url)}" style="max-height:110px;border-radius:8px;border:1px solid var(--line)">`).join('')}</div>`);
+  }
+  if(q.type==='multiple'){
+    const opts=(q.options||[]).map((opt,idx)=>{
+      const isAns=idx===Number(q.answer);
+      const txt=cleanOptionLabel(opt,idx)||'Ảnh lựa chọn';
+      return `<div style="padding:5px 8px;border-radius:7px;font-size:12px;border:1px solid ${isAns?'rgba(52,211,153,.45)':'var(--line)'};background:${isAns?'var(--success-soft)':'var(--paper)'};color:${isAns?'#6ee7b7':'var(--ink)'};font-weight:${isAns?'750':'500'}"><b>${LETTERS[idx]}.</b> ${renderRichText(txt)} ${isAns?'✓':''}</div>`;
+    }).join('');
+    blocks.push(`<div style="display:grid;gap:4px;margin-top:7px">${opts}</div>`);
+  }else if(q.type==='truefalse'){
+    const sts=(q.statements||[]).filter(s=>s.text).map((s,idx)=>`<div style="padding:5px 8px;border-radius:7px;font-size:12px;border:1px solid var(--line);background:var(--paper);display:flex;justify-content:space-between;gap:8px"><span><b>${TF_LETTERS[idx]})</b> ${renderRichText(s.text)}</span><b style="color:${s.correct?'#34d399':'#f87171'};white-space:nowrap">${s.correct?'Đúng':'Sai'}</b></div>`).join('');
+    blocks.push(`<div style="display:grid;gap:4px;margin-top:7px">${sts}</div>`);
+  }else if(q.answer){
+    blocks.push(`<div style="margin-top:7px;padding:6px 9px;border-radius:7px;background:var(--success-soft);color:#6ee7b7;font-size:12px;font-weight:750">Đáp án: ${renderRichText(q.answer)}</div>`);
+  }
+  if(q.explanation){
+    blocks.push(`<div style="margin-top:6px;font-size:11.5px;color:var(--muted);line-height:1.45">💡 <i>${renderRichText(q.explanation)}</i></div>`);
+  }
+  return blocks.join('');
+}
+function renderMultiProjectSidePreview(projectId){
+  const targetId=String(projectId||qcLastFocusedMultiProjectId||'');
+  const proj=projects.find(p=>String(p.id)===targetId);
+  if(!proj){qcDockExportButtons(false);window.__qcRenderDefaultExportSidePanel?.();return;}
+  qcLastFocusedMultiProjectId=targetId;
+  const items=exportableQuestionList(proj.questions);
+  const selectedList=selectedMultiExportProjects();
+  const totalSelectedQ=selectedList.reduce((s,p)=>s+exportableQuestionList(p.questions).length,0);
+  const counts=TYPES.reduce((o,tp)=>(o[tp]=items.filter(q=>typeOf(q)===tp).length,o),{});
+  const title=String(proj.meta?.title||proj.name||'Dự án không tên').trim();
+  const isPicked=selectedList.some(p=>String(p.id)===targetId);
+  const typeTags=[
+    counts.multiple?`🔘 Trắc nghiệm: <b>${counts.multiple}</b>`:'',
+    counts.truefalse?`⚖️ Đúng / Sai: <b>${counts.truefalse}</b>`:'',
+    counts.short?`✏️ Trả lời ngắn: <b>${counts.short}</b>`:'',
+    counts.essay?`📝 Tự luận: <b>${counts.essay}</b>`:''
+  ].filter(Boolean);
+  const sampleHtml=items.map((q,i)=>{
+    const prompt=cleanQuestionPrompt(q.prompt)||'Câu hỏi bằng hình ảnh';
+    return `<div class="qc-side-q-card" data-q-idx="${i}" role="button" tabindex="0" style="cursor:pointer;padding:9px 11px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;line-height:1.48;transition:border-color .16s,background .16s">
+      <div class="qc-side-q-clamp" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere">
+        <span style="color:var(--primary);font-weight:800">Câu ${i+1}:</span> <span style="color:var(--ink)">${renderRichText(prompt)}</span>
+      </div>
+      <div class="qc-side-q-detail" hidden style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)">${qcBuildQuestionDetailHtml(q)}</div>
+    </div>`;
+  }).join('');
+
+  const shell=window.__qcEnsureExportShell?.();
+  if(!shell)return;
+  qcDockExportButtons(false);
+  ['qcExpandExcelRosterModal','qcMultiScoreModal'].forEach(id=>document.getElementById(id)?.remove());
+  let drawer=document.getElementById('qcExportSideDrawerHost');
+  if(!drawer){
+    drawer=document.createElement('section');
+    drawer.id='qcExportSideDrawerHost';
+    drawer.className='settings-card export-side-drawer';
+    drawer.setAttribute('role','region');
+    shell.append(drawer);
+  }
+  drawer.dataset.sourceId='multiProjectPreview:'+targetId;
+  drawer.innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px;padding-right:34px">
+      <span style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--primary)">📄 Chi tiết đề &amp; Xuất</span>
+      <span style="padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;background:${isPicked?'var(--success-soft)':'var(--soft)'};color:${isPicked?'var(--success)':'var(--muted)'}">${isPicked?'✓ Đã tích chọn':'Chưa tích'}</span>
+    </div>
+    <h2 style="font-family:'Be Vietnam Pro',sans-serif;font-size:16.5px;margin:0 0 8px;color:var(--ink);line-height:1.3;overflow-wrap:anywhere">${escapeHtml(title)}</h2>
+    <div class="qc-drawer-body" style="flex:1;min-height:0;overflow-y:auto;display:grid;gap:8px;align-content:start;padding-right:4px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+        <div style="padding:8px 11px;border-radius:11px;background:var(--surface);border:1px solid var(--line)">
+          <span style="display:block;font-size:10.5px;color:var(--muted)">Số câu đề này</span>
+          <strong style="font-size:15px;color:var(--primary)">${items.length} câu</strong>
+        </div>
+        <div style="padding:8px 11px;border-radius:11px;background:var(--surface);border:1px solid var(--line)">
+          <span style="display:block;font-size:10.5px;color:var(--muted)">Tổng gộp (${selectedList.length} đề)</span>
+          <strong style="font-size:15px;color:var(--ink)">${totalSelectedQ} câu</strong>
+        </div>
+      </div>
+      <div style="padding:8px 11px;border-radius:11px;background:var(--surface);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:5px 11px;font-size:11.5px;color:var(--ink)">
+        ${typeTags.length?typeTags.map(t=>`<span>${t}</span>`).join(''):'<span style="color:var(--muted)">Chưa có câu hỏi</span>'}
+      </div>
+      <div style="font-size:11px;font-weight:800;color:var(--muted)">Danh sách câu hỏi (${items.length} câu · bấm vào từng câu để xem chi tiết):</div>
+      <div style="display:grid;gap:6px">${sampleHtml}</div>
+    </div>
+    <div id="qcSideDrawerExportSlot" ${selectedList.length?'':'hidden'} style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"></div>
+    ${selectedList.length?'':`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:7px">
+      <p class="field-help" style="margin:0;text-align:center;font-size:11.5px">Tích chọn ít nhất 1 đề ở cột trái để mở khóa các tùy chọn xuất bài.</p>
+      <button type="button" id="qcQuickPickCurrentSideBtn" class="button button-primary button-wide" style="min-height:40px;font-size:12.5px">✓ Chọn đề này để xuất</button>
+    </div>`}`;
+  qcDockExportButtons(true);
+  document.getElementById('qcQuickPickCurrentSideBtn')?.addEventListener('click',()=>{
+    const targetBox=el.multiExportList?.querySelector(`.multi-export-project-check[value="${CSS.escape(targetId)}"]`);
+    if(targetBox){
+      targetBox.checked=true;
+      targetBox.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+  });
+  drawer.querySelectorAll('.qc-side-q-card').forEach(card=>{
+    const toggle=()=>{
+      const detail=card.querySelector('.qc-side-q-detail');
+      const clamp=card.querySelector('.qc-side-q-clamp');
+      if(!detail||!clamp)return;
+      const open=detail.hidden;
+      detail.hidden=!open;
+      clamp.style.display=open?'block':'-webkit-box';
+      card.style.borderColor=open?'var(--primary)':'var(--line)';
+      card.style.background=open?'color-mix(in srgb,var(--primary) 8%,var(--surface))':'var(--surface)';
+    };
+    card.addEventListener('click',toggle);
+    card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+  });
 }
 let qcMultiPointOverrides={};
 const REVERSE_PRIORITY=['essay','short','truefalse','multiple'];
@@ -6923,11 +7291,9 @@ async function openExportModal(){
   const exportableProjectCount=projects.filter(project=>exportableQuestionList(project.questions).length>0).length;
   if(activeQuestionCount===0&&exportableProjectCount<1)return toast('Chưa có đề nào chứa câu hỏi hợp lệ để xuất. Hãy thêm ít nhất một câu hỏi.');
   const forceMultiExport=activeQuestionCount===0;
-  const lastExportSelection=qcReadExportSelection();
-  const restoreMultiExport=!!(lastExportSelection&&lastExportSelection.mode==='multi'&&lastExportSelection.projectIds.length);
-  const multiModeOn=forceMultiExport||restoreMultiExport;
-  if(el.multiExportModeInput)el.multiExportModeInput.checked=multiModeOn;
-  if(el.multiExportPanel)el.multiExportPanel.hidden=!multiModeOn;
+  const multiModeOn=true;
+  if(el.multiExportModeInput)el.multiExportModeInput.checked=true;
+  if(el.multiExportPanel)el.multiExportPanel.hidden=false;
   el.exportTitleInput.value=settings.exportTitle||meta.title||t('export.defaultName');
   el.exportClassInput.value=settings.classCode||'';
   const useExcelChk=document.getElementById('useExcelRosterInput');
@@ -7080,6 +7446,7 @@ async function openExportModal(){
   checkMultiScoreMismatches();
   if(el.saveSettingsBtnExport)el.saveSettingsBtnExport.textContent=forceMultiExport?'Xuất bộ nhiều đề':(settings.assignmentId?'Cập nhật đề và tải file học sinh':'Tải file học sinh');
   window.__qcEnsureExportShell?.();
+  if(multiModeOn)setTimeout(()=>renderMultiProjectSidePreview(activeProjectId),10);
   el.exportModal.hidden=false;el.exportTitleInput.focus();
 }
 function saveExportSettings(delivery){
@@ -9407,7 +9774,7 @@ function qcStudentShowNotice(reason){
     var card=document.createElement('section');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','qcDevelopmentNoticeTitle');
     card.style.cssText='position:relative;isolation:isolate;width:min(100%,940px);max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain;padding:clamp(18px,2.8vw,28px);border:1px solid #2c3549;border-radius:20px;background:#151a27;color:#f2f5fa;box-shadow:0 24px 70px rgba(0,0,0,.48);font:14px/1.48 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;scrollbar-color:#475569 #151a27;scrollbar-width:thin;user-select:none;-webkit-user-select:none';
     var style=document.createElement('style');
-    style.textContent='#qcDevelopmentNotice,#qcDevelopmentNotice *{user-select:none!important;-webkit-user-select:none!important}#qcDevelopmentNoticeTitle{margin:0 0 17px!important;text-align:center!important;white-space:nowrap!important;color:#ef4444!important;font-size:clamp(19px,2.7vw,25px)!important;font-weight:850!important;letter-spacing:-.025em!important;line-height:1.2!important}#qcDevelopmentNotice section::before{content:"";position:absolute;inset:0;padding:1.8px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--qc-orbit-angle,0deg),transparent 0deg,transparent 75deg,rgba(56,189,248,.38) 125deg,rgba(125,211,252,.98) 162deg,transparent 180deg,transparent 255deg,rgba(56,189,248,.38) 305deg,rgba(125,211,252,.98) 342deg,transparent 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}#qcDevelopmentNoticeText ol{margin:0;padding:0 0 0 1.45em;column-count:2;column-gap:34px;color:#e2e8f0;font-size:clamp(12.5px,1.35vw,14px);font-weight:550;line-height:1.48}#qcDevelopmentNoticeText li{break-inside:avoid;padding:0 0 8px 5px;color:#e2e8f0}#qcDevelopmentNoticeText li::marker{color:#7dd3fc;font-weight:850}#qcDevelopmentNoticeText a{color:#7dd3fc!important;text-decoration:underline;text-underline-offset:3px;font-weight:800}#qcDevelopmentNotice .qc-notice-dontshow{display:inline-flex;align-items:center;gap:8px;margin-right:16px;color:#cbd5e1;font-size:12px;font-weight:650;cursor:pointer;user-select:auto!important;-webkit-user-select:auto!important}#qcDevelopmentNotice .qc-notice-dontshow input{width:16px;height:16px;margin:0;accent-color:#7dd3fc;cursor:pointer;user-select:auto!important;-webkit-user-select:auto!important}#qcDevelopmentNotice .qc-notice-actions{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:22px 12px 4px;padding:0 6px 2px}#qcDevelopmentNotice .qc-notice-contact{color:#cbd5e1;font-size:12px;font-weight:650;text-align:right;white-space:nowrap}#qcDevelopmentNotice .qc-notice-contact a{color:#7dd3fc!important;font-weight:800;text-decoration:underline;text-underline-offset:3px}#qcDevelopmentNotice .qc-notice-close{display:flex;align-items:center;justify-content:center;position:static;margin:0;min-width:250px;min-height:46px;padding:0 96px;border:1px solid #38bdf8;border-radius:11px;background:#7dd3fc;color:#07111c;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 7px 18px rgba(56,189,248,.16);transition:transform .18s ease,box-shadow .18s ease,background .18s ease}#qcDevelopmentNotice .qc-notice-close:hover{background:#93ddff;box-shadow:0 8px 24px rgba(56,189,248,.28);transform:translateY(-1px)}#qcDevelopmentNotice .qc-notice-close:active{transform:translateY(0)}#qcDevelopmentNotice .qc-notice-offline{margin:0 0 13px;padding:10px 13px;border:1px solid #38516f;border-radius:11px;background:#1a2638;color:#dbeafe;font-size:13px;font-weight:700}@media(max-width:680px){#qcDevelopmentNotice{padding:10px!important}#qcDevelopmentNotice section{width:100%!important;max-height:calc(100dvh - 20px)!important;padding:18px 16px!important;border-radius:17px!important}#qcDevelopmentNoticeTitle{font-size:20px!important;margin-bottom:14px!important}#qcDevelopmentNoticeText ol{column-count:1;font-size:13.5px;line-height:1.5}#qcDevelopmentNoticeText li{padding-bottom:9px}#qcDevelopmentNotice .qc-notice-actions{margin:20px 4px 2px;padding:0 10px 2px;flex-wrap:wrap;gap:12px}#qcDevelopmentNotice .qc-notice-close{width:min(100%,280px);min-width:0;padding:0 42px}}@media(max-height:520px) and (min-width:681px){#qcDevelopmentNotice section{max-height:calc(100dvh - 16px)!important;padding:12px 20px!important}#qcDevelopmentNoticeTitle{margin-bottom:8px!important;font-size:19px!important}#qcDevelopmentNoticeText ol{font-size:12px;line-height:1.35}#qcDevelopmentNoticeText li{padding-bottom:4px}#qcDevelopmentNotice .qc-notice-actions{margin-top:10px}#qcDevelopmentNotice .qc-notice-close{min-height:38px}}';
+    style.textContent='#qcDevelopmentNotice,#qcDevelopmentNotice *{user-select:none!important;-webkit-user-select:none!important}#qcDevelopmentNoticeTitle{margin:0 0 18px!important;text-align:center!important;white-space:nowrap!important;color:#ef4444!important;font-size:clamp(20px,2.7vw,25px)!important;font-weight:850!important;letter-spacing:-.025em!important;line-height:1.2!important}#qcDevelopmentNotice section::before{content:"";position:absolute;inset:0;padding:1.8px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--qc-orbit-angle,0deg),transparent 0deg,transparent 75deg,rgba(56,189,248,.38) 125deg,rgba(125,211,252,.98) 162deg,transparent 180deg,transparent 255deg,rgba(56,189,248,.38) 305deg,rgba(125,211,252,.98) 342deg,transparent 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}#qcDevelopmentNoticeText ol{margin:0;padding:0 6px;list-style-position:inside;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px;align-items:start;color:#e2e8f0;font-size:clamp(13px,1.35vw,14px);font-weight:550;line-height:1.55}#qcDevelopmentNoticeText li{margin:0;padding:0;border:0;background:transparent;color:#e2e8f0}#qcDevelopmentNoticeText li:last-child:nth-child(odd){grid-column:1 / -1;text-align:center;padding-top:4px}#qcDevelopmentNoticeText li::marker{color:#7dd3fc;font-weight:850}#qcDevelopmentNoticeText a{color:#7dd3fc!important;text-decoration:underline;text-underline-offset:3px;font-weight:800}#qcDevelopmentNotice .qc-notice-dontshow{display:inline-flex;align-items:center;justify-self:start;gap:8px;margin:0;color:#cbd5e1;font-size:12.5px;font-weight:650;cursor:pointer;user-select:auto!important;-webkit-user-select:auto!important}#qcDevelopmentNotice .qc-notice-dontshow input{width:16px;height:16px;margin:0;accent-color:#7dd3fc;cursor:pointer;user-select:auto!important;-webkit-user-select:auto!important}#qcDevelopmentNotice .qc-notice-actions{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(148,163,184,.18)}#qcDevelopmentNotice .qc-notice-contact{justify-self:end;color:#cbd5e1;font-size:12.5px;font-weight:650;text-align:right;white-space:nowrap}#qcDevelopmentNotice .qc-notice-contact a{color:#7dd3fc!important;font-weight:800;text-decoration:underline;text-underline-offset:3px}#qcDevelopmentNotice .qc-notice-close{display:flex;align-items:center;justify-content:center;justify-self:center;position:static;margin:0;min-width:164px;min-height:44px;padding:0 44px;border:1px solid #38bdf8;border-radius:11px;background:#7dd3fc;color:#07111c;font-size:13.5px;font-weight:900;cursor:pointer;box-shadow:0 7px 18px rgba(56,189,248,.16);transition:transform .18s ease,box-shadow .18s ease,background .18s ease}#qcDevelopmentNotice .qc-notice-close:hover{background:#93ddff;box-shadow:0 8px 24px rgba(56,189,248,.28);transform:translateY(-1px)}#qcDevelopmentNotice .qc-notice-close:active{transform:translateY(0)}#qcDevelopmentNotice .qc-notice-offline{margin:0 0 13px;padding:10px 13px;border:1px solid #38516f;border-radius:11px;background:#1a2638;color:#dbeafe;font-size:13px;font-weight:700}@media(max-width:680px){#qcDevelopmentNotice{padding:10px!important}#qcDevelopmentNotice section{width:100%!important;max-height:calc(100dvh - 20px)!important;padding:18px 16px!important;border-radius:17px!important}#qcDevelopmentNoticeTitle{font-size:20px!important;margin-bottom:14px!important}#qcDevelopmentNoticeText ol{grid-template-columns:1fr;font-size:13px;line-height:1.5}#qcDevelopmentNoticeText li:last-child:nth-child(odd){text-align:left}#qcDevelopmentNotice .qc-notice-actions{grid-template-columns:1fr;justify-items:center;margin-top:16px;padding-top:14px;gap:12px}#qcDevelopmentNotice .qc-notice-dontshow,#qcDevelopmentNotice .qc-notice-contact{justify-self:center;text-align:center}#qcDevelopmentNotice .qc-notice-close{width:min(100%,260px);min-width:0;padding:0 32px}}@media(max-height:520px) and (min-width:681px){#qcDevelopmentNotice section{max-height:calc(100dvh - 16px)!important;padding:12px 20px!important}#qcDevelopmentNoticeTitle{margin-bottom:8px!important;font-size:19px!important}#qcDevelopmentNoticeText ol{font-size:12px;line-height:1.35}#qcDevelopmentNoticeText li{padding:7px 10px}#qcDevelopmentNotice .qc-notice-actions{margin-top:10px;padding-top:10px}#qcDevelopmentNotice .qc-notice-close{min-height:38px}}';
     var title=document.createElement('h2');title.id='qcDevelopmentNoticeTitle';title.textContent='Thông báo !';
     var body=document.createElement('div');body.id='qcDevelopmentNoticeText';
     var dontShowLabel=document.createElement('label');dontShowLabel.className='qc-notice-dontshow';
@@ -10647,8 +11014,13 @@ function events(){
         p.classList.toggle('is-active',active);
         if(active)p.scrollTop=0;
       });
-      if(idx==='2'){
-        window.__qcOpenAcSideDrawer?.(true);
+      if(idx==='3'){
+        if(el.multiExportModeInput)el.multiExportModeInput.checked=true;
+        if(el.multiExportPanel)el.multiExportPanel.hidden=false;
+        updateMultiExportCount();
+        renderMultiProjectSidePreview(qcLastFocusedMultiProjectId||activeProjectId);
+      }else if(idx==='2'){
+        window.__qcRenderAntiCheatSummarySidePanel?.();
       }else if(idx==='1'&&(questionCounts().truefalse||0)>0){
         document.getElementById('toggleTfDetailBtn')?.click();
       }
@@ -10669,6 +11041,7 @@ function events(){
   el.maxScoreInput.addEventListener('change',()=>{qcMultiPointOverrides={};finalizeMaxScoreEdit();});
   window.__qcAnimateExportShellShift=(fn)=>{if(typeof fn==='function')fn();};
   window.__qcRenderDefaultExportSidePanel=()=>{
+    if(typeof qcDockExportButtons==='function')qcDockExportButtons(false);
     const shell=window.__qcEnsureExportShell();
     if(!shell)return;
     ['qcExpandExcelRosterModal','qcMultiScoreModal'].forEach(id=>document.getElementById(id)?.remove());
@@ -10911,9 +11284,48 @@ function events(){
   [el.teacherExamClassFilter,el.teacherExamSort].forEach(node=>node&&node.addEventListener('change',renderTeacherExamOptions));
   document.getElementById('teacherExamQuickSearch')?.addEventListener('input',renderTeacherExamOptions);
   document.getElementById('openTeacherExamPickerBtn')?.addEventListener('click',openExpandedExamPickerModal);
-  if(el.multiExportModeInput)el.multiExportModeInput.addEventListener('change',()=>{if(el.multiExportPanel)el.multiExportPanel.hidden=!el.multiExportModeInput.checked;updateMultiExportCount();checkMultiScoreMismatches();const ids=el.multiExportList?[...el.multiExportList.querySelectorAll('.multi-export-project-check:checked')].map(box=>box.value):[];qcWriteExportSelection(el.multiExportModeInput.checked?'multi':'single',ids.length?ids:[activeProjectId]);if(!el.multiExportModeInput.checked)el.saveSettingsBtnExport.textContent=settings.assignmentId?'Cập nhật đề và tải file học sinh':'Tải file học sinh';});
-  if(el.multiExportList)el.multiExportList.addEventListener('change',(e)=>{if(e.target?.classList?.contains('multi-export-project-check')&&!e.target.checked)delete qcMultiPointOverrides[String(e.target.value)];updateMultiExportCount();checkMultiScoreMismatches();if(el.multiExportModeInput?.checked){const ids=[...el.multiExportList.querySelectorAll('.multi-export-project-check:checked')].map(box=>box.value);qcWriteExportSelection('multi',ids);}});
-  if(el.multiExportSelectAll)el.multiExportSelectAll.addEventListener('change',()=>{if(!el.multiExportSelectAll.checked)qcMultiPointOverrides={};if(el.multiExportList)el.multiExportList.querySelectorAll('.multi-export-project-check').forEach(box=>box.checked=el.multiExportSelectAll.checked);updateMultiExportCount();checkMultiScoreMismatches();if(el.multiExportModeInput?.checked){const ids=[...el.multiExportList.querySelectorAll('.multi-export-project-check:checked')].map(box=>box.value);qcWriteExportSelection('multi',ids);}});
+  if(el.multiExportModeInput)el.multiExportModeInput.addEventListener('change',()=>{
+    if(el.multiExportPanel)el.multiExportPanel.hidden=!el.multiExportModeInput.checked;
+    updateMultiExportCount();checkMultiScoreMismatches();
+    const ids=el.multiExportList?[...el.multiExportList.querySelectorAll('.multi-export-project-check:checked')].map(box=>box.value):[];
+    qcWriteExportSelection(el.multiExportModeInput.checked?'multi':'single',ids.length?ids:[activeProjectId]);
+    if(el.multiExportModeInput.checked){
+      const firstId=qcLastFocusedMultiProjectId||ids[ids.length-1]||activeProjectId;
+      renderMultiProjectSidePreview(firstId);
+    }else{
+      el.saveSettingsBtnExport.textContent=settings.assignmentId?'Cập nhật đề và tải file học sinh':'Tải file học sinh';
+      qcDockExportButtons(false);
+      window.__qcRenderDefaultExportSidePanel?.();
+    }
+  });
+  document.getElementById('multiExportSearchInput')?.addEventListener('input',()=>{
+    const prevChecked=new Set(el.multiExportList?[...el.multiExportList.querySelectorAll('.multi-export-project-check:checked')].map(b=>b.value):[]);
+    renderMultiExportProjects();
+    el.multiExportList?.querySelectorAll('.multi-export-project-check').forEach(b=>{b.checked=prevChecked.has(b.value);});
+    updateMultiExportCount();
+  });
+  if(el.multiExportList)el.multiExportList.addEventListener('change',(e)=>{
+    const cb=e.target;
+    if(cb?.classList?.contains('multi-export-project-check')){
+      if(!cb.checked)delete qcMultiPointOverrides[String(cb.value)];
+      updateMultiExportCount();checkMultiScoreMismatches();
+      const ids=[...el.multiExportList.querySelectorAll('.multi-export-project-check:checked')].map(box=>box.value);
+      if(el.multiExportModeInput?.checked)qcWriteExportSelection('multi',ids);
+      const previewTargetId=cb.checked?cb.value:(ids[ids.length-1]||qcLastFocusedMultiProjectId||activeProjectId);
+      if(previewTargetId)renderMultiProjectSidePreview(previewTargetId);
+    }
+  });
+  if(el.multiExportSelectAll)el.multiExportSelectAll.addEventListener('change',()=>{
+    if(!el.multiExportSelectAll.checked)qcMultiPointOverrides={};
+    const boxes=el.multiExportList?[...el.multiExportList.querySelectorAll('.multi-export-project-check')]:[];
+    boxes.forEach(box=>box.checked=el.multiExportSelectAll.checked);
+    updateMultiExportCount();checkMultiScoreMismatches();
+    const ids=boxes.filter(b=>b.checked).map(b=>b.value);
+    if(el.multiExportModeInput?.checked)qcWriteExportSelection('multi',ids);
+    const lastBox=boxes[boxes.length-1];
+    const targetAfterAll=(el.multiExportSelectAll.checked&&lastBox)?lastBox.value:(qcLastFocusedMultiProjectId||activeProjectId);
+    if(targetAfterAll)renderMultiProjectSidePreview(targetAfterAll);
+  });
   el.exportModal.addEventListener('input',()=>setTimeout(checkMultiScoreMismatches,0));
   el.exportModal.addEventListener('change',()=>setTimeout(checkMultiScoreMismatches,0));
   document.getElementById('autoBalanceMultiScoreBtn')?.addEventListener('click',autoBalanceMultiScores);
@@ -11209,6 +11621,8 @@ function events(){
     qcSetDriveState({modTimes:nextTimeCache,cachedExams:nextExamCache});
     return results.flat();
   }
+  window.__qcFetchExamsFromDrive=qcFetchExamsFromDrive;
+  window.__qcDeleteDriveFileById=qcDeleteDriveFileById;
 
   const qcUpsertToSb2=async(examId,projectKey,payloadObj)=>{
     const sb2=window.__QC_SB2||{},teacher=currentTeacherSession();
@@ -12779,6 +13193,96 @@ document.addEventListener('click',e=>{
   };
   window.__qcSyncAntiCheatGuide = syncAll;
 
+  const renderAntiCheatSummarySidePanel = () => {
+    const rules = [
+      { id: 'disallowRetakeInput', icon: '🔒', label: 'Chỉ làm 1 lần duy nhất' },
+      { id: 'perQuestionTimerEnableInput', icon: '⏳', label: 'Giới hạn thời gian từng câu' },
+      { id: 'trackQuestionSpeedInput', icon: '⚡', label: 'Đo tốc độ & phát hiện khoanh bừa' },
+      { id: 'shuffleExamInput', icon: '🔀', label: 'Đảo đề & đảo đáp án A/B/C/D' },
+      { id: 'antiCheatInput', icon: '🛡️', label: 'Chống gian lận rời tab / ứng dụng' },
+      { id: 'afkWarnEnableInput', icon: '👀', label: 'Cảnh báo dừng quá lâu (chống AI)' },
+      { id: 'strictBan4Input', icon: '🚫', label: 'Cấm thi lần 4 & chờ GV mở khóa' },
+      { id: 'antiCopyInput', icon: '📋', label: 'Khóa sao chép & chuột phải' },
+      { id: 'antiScreenshotInput', icon: '🖥️', label: 'Che màn hình khi chụp / rời cửa sổ' },
+      { id: 'antiScreenshotWatermarkInput', icon: '💧', label: 'Phủ chữ chìm định danh học sinh' },
+      { id: 'antiScreenshotSpotlightInput', icon: '🔦', label: 'Đèn pin soi từng vùng đề' }
+    ];
+    const itemsState = rules.map(r => ({ ...r, active: !!document.getElementById(r.id)?.checked }));
+    const activeCount = itemsState.filter(x => x.active).length;
+
+    const paintSummaryContent = (drawerEl) => {
+      const freshState = rules.map(r => ({ ...r, active: !!document.getElementById(r.id)?.checked }));
+      const count = freshState.filter(x => x.active).length;
+      const allActive = count === freshState.length;
+      const introEl = drawerEl.querySelector('.auth-intro');
+      if (introEl) introEl.textContent = `Đang kích hoạt ${count} / ${freshState.length} lớp bảo vệ. Bấm vào từng dòng để bật / tắt nhanh.`;
+      const body = drawerEl.querySelector('.qc-drawer-body');
+      if (!body) return;
+      body.innerHTML = `
+        <div style="display:grid;gap:7px">
+          <div style="padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--primary) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--primary) 35%,var(--line));display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0">
+              <span style="font-size:12.5px;font-weight:750;color:var(--ink)">Đã bật:</span>
+              <strong style="font-size:15px;color:${count > 0 ? '#34d399' : 'var(--muted)'}">${count} / ${freshState.length}</strong>
+            </div>
+            <button type="button" id="qcToggleAllAcRulesBtn" class="button ${allActive ? 'button-ghost' : 'button-primary'}" style="min-height:30px;padding:0 11px;font-size:11.5px;font-weight:800;white-space:nowrap">${allActive ? '✕ Tắt tất cả' : '⚡ Mở tất cả'}</button>
+          </div>
+          ${freshState.map(it => `
+            <button type="button" data-quick-toggle-rule="${it.id}" style="width:100%;text-align:left;cursor:pointer;padding:8px 11px;border-radius:10px;background:var(--surface);border:1px solid ${it.active ? 'color-mix(in srgb,#34d399 45%,var(--line))' : 'var(--line)'};display:flex;justify-content:space-between;align-items:center;gap:8px;opacity:${it.active ? '1' : '0.72'};transition:transform .14s ease,border-color .18s ease">
+              <span style="font-size:12px;font-weight:650;color:var(--ink)">${it.icon} ${escapeHtml(it.label)}</span>
+              <span style="padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:800;white-space:nowrap;border:1px solid ${it.active ? 'rgba(52,211,153,.4)' : 'var(--line)'};background:${it.active ? 'var(--success-soft)' : 'var(--soft)'};color:${it.active ? '#34d399' : 'var(--muted)'}">${it.active ? 'Đang bật' : 'Tắt'}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      body.querySelector('#qcToggleAllAcRulesBtn')?.addEventListener('click', () => {
+        const nextVal = !allActive;
+        rules.forEach(r => {
+          const inp = document.getElementById(r.id);
+          if (inp) inp.checked = nextVal;
+        });
+        el.exportModal?.dispatchEvent(new Event('change', { bubbles: true }));
+        persistExportModalDraft();
+        paintSummaryContent(drawerEl);
+      });
+      body.querySelectorAll('[data-quick-toggle-rule]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetInp = document.getElementById(btn.dataset.quickToggleRule);
+          if (!targetInp) return;
+          const willEnable = !targetInp.checked;
+          if (willEnable) {
+            if (targetInp.id === 'afkWarnEnableInput' || targetInp.id === 'strictBan4Input') {
+              const parentAc = document.getElementById('antiCheatInput');
+              if (parentAc && !parentAc.checked) parentAc.checked = true;
+            }
+            if (targetInp.id === 'antiScreenshotWatermarkInput' || targetInp.id === 'antiScreenshotSpotlightInput') {
+              const parentSs = document.getElementById('antiScreenshotInput');
+              if (parentSs && !parentSs.checked) parentSs.checked = true;
+            }
+          }
+          targetInp.checked = willEnable;
+          el.exportModal?.dispatchEvent(new Event('change', { bubbles: true }));
+          persistExportModalDraft();
+          paintSummaryContent(drawerEl);
+        });
+      });
+    };
+
+    const existingHost = document.getElementById('qcExportSideDrawerHost');
+    if (existingHost?.dataset.sourceId === 'antiCheatStatusSummary') {
+      paintSummaryContent(existingHost);
+      return;
+    }
+
+    window.__qcOpenExportSideDrawer?.(
+      'antiCheatStatusSummary',
+      '🛡️ Trạng thái Thi & Chống gian lận',
+      `Đang kích hoạt ${activeCount} / ${itemsState.length} lớp bảo vệ. Bấm vào từng dòng để bật / tắt nhanh.`,
+      (body, drawer) => paintSummaryContent(drawer)
+    );
+  };
+  window.__qcRenderAntiCheatSummarySidePanel = renderAntiCheatSummarySidePanel;
+
   const openFeaturePreview = (key) => {
     const item = FEATURE_PREVIEWS[key];
     if (!item) return;
@@ -12803,45 +13307,61 @@ document.addEventListener('click',e=>{
   };
   window.__qcOpenFeaturePreview = openFeaturePreview;
 
-  // Hiện ảnh P6.png / P7.png ngay bên trong bảng phụ khi tick vào 2 tùy chọn nâng cao của Chống gian lận
-  let subAcCard = document.getElementById('qcSubAcPreviewCard');
-  if (!subAcCard) {
-    subAcCard = document.createElement('div');
-    subAcCard.id = 'qcSubAcPreviewCard';
-    subAcCard.hidden = true;
-    subAcCard.style.cssText = 'margin-top:4px;padding:11px;border-radius:12px;border:1px solid color-mix(in srgb,var(--primary) 42%,var(--line));background:var(--surface);display:flex;flex-direction:column;gap:8px';
-    box.append(subAcCard);
-  }
-  const showInlineAcSubPreview = (key) => {
-    const item = FEATURE_PREVIEWS[key];
-    if (!item) return;
-    subAcCard.hidden = false;
-    subAcCard.innerHTML = `
-      <strong style="font-size:12.5px;color:var(--primary)">${escapeHtml(item.title)}</strong>
-      <div style="border-radius:10px;border:1px solid var(--line);background:#0b0f19;padding:6px;text-align:center">
-        <img src="${item.img}" alt="${escapeHtml(item.title)}" style="display:block;width:100%;max-height:190px;object-fit:contain;border-radius:8px" onerror="this.style.display='none';this.nextElementSibling.hidden=false">
-        <div hidden style="padding:22px 10px;color:var(--muted);font-size:11.5px">🖼️ Chưa có ảnh <b>${item.img}</b></div>
+  const buildSmoothGuideHtml = (info) => `
+    <div class="qc-smooth-drawer-card-inner">
+      <div style="padding:9px;border-radius:12px;border:1px solid color-mix(in srgb,var(--primary) 38%,var(--line));background:var(--paper);display:flex;flex-direction:column;gap:7px">
+        <div style="border-radius:10px;border:1px solid var(--line);background:#0b0f19;padding:6px;text-align:center">
+          <img src="${info.img}" alt="${escapeHtml(info.title)}" style="display:block;width:100%;max-height:190px;object-fit:contain;border-radius:8px" onerror="this.style.display='none';this.nextElementSibling.hidden=false">
+          <div hidden style="padding:22px 10px;color:var(--muted);font-size:11.5px">🖼️ Chưa có ảnh <b>${info.img}</b></div>
+        </div>
+        <p style="margin:0;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--primary) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--primary) 26%,var(--line));color:var(--ink);font-size:11.5px;line-height:1.45">${escapeHtml(info.desc)}</p>
       </div>
-      <p style="margin:0;font-size:11.5px;line-height:1.45;color:var(--muted)">${escapeHtml(item.desc)}</p>
-    `;
-    subAcCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    </div>
+  `;
+  const animateRemoveCard = (card) => {
+    if (!card || card.dataset.closing) return;
+    card.dataset.closing = '1';
+    card.style.margin = '0';
+    card.classList.remove('is-open');
+    setTimeout(() => card.remove(), 310);
+  };
+
+  const syncAcSubPreviews = () => {
+    ['afkWarnEnableInput', 'strictBan4Input'].forEach(subId => {
+      const inp = document.getElementById(subId);
+      const item = FEATURE_PREVIEWS[subId];
+      if (!inp || !item) return;
+      const existing = box.querySelector(`.qc-inline-ac-subcard[data-for="${subId}"]`);
+      if (inp.checked) {
+        if (!existing || existing.dataset.closing) {
+          existing?.remove();
+          const row = inp.closest('.export-check-row') || inp.parentElement;
+          let anchor = row;
+          while (anchor?.nextElementSibling && (anchor.nextElementSibling.tagName === 'P' || anchor.nextElementSibling.id === 'afkWarnBox')) {
+            anchor = anchor.nextElementSibling;
+          }
+          const card = document.createElement('div');
+          card.className = 'qc-inline-ac-subcard qc-smooth-drawer-card';
+          card.dataset.for = subId;
+          card.style.margin = '6px 0 12px';
+          card.innerHTML = buildSmoothGuideHtml(item);
+          anchor?.insertAdjacentElement('afterend', card);
+          requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('is-open')));
+        }
+      } else if (existing) {
+        animateRemoveCard(existing);
+      }
+    });
   };
 
   ['afkWarnEnableInput', 'strictBan4Input'].forEach(subId => {
     const subInp = document.getElementById(subId);
     if (subInp && !subInp.dataset.subPreviewBound) {
       subInp.dataset.subPreviewBound = '1';
-      subInp.addEventListener('change', () => {
-        if (subInp.checked) showInlineAcSubPreview(subId);
-        else {
-          const otherId = subId === 'afkWarnEnableInput' ? 'strictBan4Input' : 'afkWarnEnableInput';
-          const otherInp = document.getElementById(otherId);
-          if (otherInp?.checked) showInlineAcSubPreview(otherId);
-          else subAcCard.hidden = true;
-        }
-      });
+      subInp.addEventListener('change', syncAcSubPreviews);
     }
   });
+  setTimeout(syncAcSubPreviews, 0);
 
   // Đưa phần chọn lớp Excel + ảnh P13.png sang bảng phụ bên phải khi tick chọn Excel
   const openExcelSideDrawer = () => {
@@ -12927,29 +13447,55 @@ document.addEventListener('click',e=>{
           guideWrap.style.cssText = 'margin-top:8px;display:flex;flex-direction:column;gap:8px';
           targetBox.append(guideWrap);
         }
-        const renderSubImg = (info) => {
-          guideWrap.innerHTML = `
-            <div style="border-radius:12px;border:1px solid var(--line);background:#0b0f19;padding:6px;text-align:center">
-              <img src="${info.img}" alt="${escapeHtml(info.title)}" style="display:block;width:100%;max-height:200px;object-fit:contain;border-radius:8px" onerror="this.style.display='none';this.nextElementSibling.hidden=false">
-              <div hidden style="padding:24px 10px;color:var(--muted);font-size:11.5px">🖼️ Chưa có ảnh <b>${info.img}</b></div>
-            </div>
-            <p style="margin:0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--primary) 10%,var(--paper));border:1px solid color-mix(in srgb,var(--primary) 28%,var(--line));color:var(--ink);font-size:12px;line-height:1.5">${escapeHtml(info.desc)}</p>
-          `;
+        const renderSubImg = () => {
+          const subChks = [...targetBox.querySelectorAll('input[type="checkbox"]')].filter(c => FEATURE_PREVIEWS[c.id]);
+          const checkedSubs = subChks.filter(c => c.checked);
+
+          let mainCard = guideWrap.querySelector('.qc-main-guide-card');
+          if (!checkedSubs.length) {
+            if (!mainCard || mainCard.dataset.closing) {
+              mainCard?.remove();
+              mainCard = document.createElement('div');
+              mainCard.className = 'qc-main-guide-card qc-smooth-drawer-card';
+              mainCard.innerHTML = buildSmoothGuideHtml(item);
+              guideWrap.append(mainCard);
+              requestAnimationFrame(() => requestAnimationFrame(() => mainCard.classList.add('is-open')));
+            }
+          } else if (mainCard) {
+            animateRemoveCard(mainCard);
+          }
+
+          subChks.forEach(chk => {
+            const subInfo = FEATURE_PREVIEWS[chk.id];
+            const existing = targetBox.querySelector(`.qc-inline-sub-card[data-for="${chk.id}"]`);
+            if (chk.checked) {
+              if (!existing || existing.dataset.closing) {
+                existing?.remove();
+                const row = chk.closest('.export-check-row') || chk.parentElement;
+                let anchor = row;
+                while (anchor?.nextElementSibling && anchor.nextElementSibling.tagName === 'P') {
+                  anchor = anchor.nextElementSibling;
+                }
+                const card = document.createElement('div');
+                card.className = 'qc-inline-sub-card qc-smooth-drawer-card';
+                card.dataset.for = chk.id;
+                card.style.margin = '4px 0 10px';
+                card.innerHTML = buildSmoothGuideHtml(subInfo);
+                anchor?.insertAdjacentElement('afterend', card);
+                requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('is-open')));
+              }
+            } else if (existing) {
+              animateRemoveCard(existing);
+            }
+          });
         };
-        renderSubImg(item);
+        renderSubImg();
         body.append(targetBox);
 
-        // Nếu bên trong hộp con có checkbox con (như Watermark P10 / Đèn pin P11), đổi ảnh ngay khi tick
         targetBox.querySelectorAll('input[type="checkbox"]').forEach(subEl => {
           if (!subEl.dataset.subDrawerBound) {
             subEl.dataset.subDrawerBound = '1';
-            subEl.addEventListener('change', () => {
-              if (subEl.checked && FEATURE_PREVIEWS[subEl.id]) renderSubImg(FEATURE_PREVIEWS[subEl.id]);
-              else {
-                const otherChecked = [...targetBox.querySelectorAll('input[type="checkbox"]:checked')].find(x => FEATURE_PREVIEWS[x.id]);
-                renderSubImg(otherChecked ? FEATURE_PREVIEWS[otherChecked.id] : item);
-              }
-            });
+            subEl.addEventListener('change', renderSubImg);
           }
         });
       }
@@ -12961,13 +13507,23 @@ document.addEventListener('click',e=>{
   if (exportModalEl && !exportModalEl.dataset.previewClickBound) {
     exportModalEl.dataset.previewClickBound = '1';
     exportModalEl.addEventListener('change', (e) => {
-      if (e.target.closest('#qcExportSideDrawerHost')) return;
+      if (e.target.closest('#qcExportSideDrawerHost')) {
+        return;
+      }
       const inp = e.target;
       if (!inp?.matches?.('input[type="checkbox"]')) return;
+      if (inp.id === 'useExcelRosterInput') {
+        if (inp.checked) openExcelSideDrawer();
+        else window.__qcRenderDefaultExportSidePanel?.();
+        return;
+      }
+      if (!inp.checked && (inp.id === 'antiCheatInput' || inp.id === 'perQuestionTimerEnableInput' || inp.id === 'antiScreenshotInput' || FEATURE_PREVIEWS[inp.id])) {
+        renderAntiCheatSummarySidePanel();
+        return;
+      }
       if (inp.id === 'antiCheatInput') openAcSideDrawer(false);
-      else if (inp.id === 'useExcelRosterInput') openExcelSideDrawer();
       else if (inp.id === 'perQuestionTimerEnableInput') openExpandableWithPreview('perQTimerDrawer', inp, 'perQuestionTimerEnableInput', 'perQuestionTimerBox');
-      else if (inp.id === 'antiScreenshotInput') openExpandableWithPreview('antiSsDrawer', inp, 'antiScreenshotInput');
+      else if (inp.id === 'antiScreenshotInput') openExpandableWithPreview('antiSsDrawer', inp, 'antiScreenshotInput', 'antiScreenshotExpandBox');
       else if (FEATURE_PREVIEWS[inp.id]) openFeaturePreview(inp.id);
     });
   }

@@ -1138,8 +1138,7 @@
 <div class="modal-backdrop" data-close-export=""></div>
 <div class="settings-card export-tabbed-card">
 <button aria-label="Đóng" class="modal-close" id="closeExportBtn" type="button">×</button>
-<h2 style="font-family: 'Be Vietnam Pro', system-ui, -apple-system, Arial, sans-serif !important; margin-bottom:4px">Xuất bài tập</h2>
-<p class="auth-intro" style="margin-bottom:14px">Chọn từng mục bên dưới để thiết lập nhanh trước khi xuất đề.</p>
+<h2 style="font-family: 'Be Vietnam Pro', system-ui, -apple-system, Arial, sans-serif !important; margin-bottom:14px">Xuất bài tập</h2>
 
 <div class="export-nav-tabs" role="tablist">
   <button type="button" class="export-nav-tab is-active" data-export-tab="1">I. Thông tin &amp; Điểm</button>
@@ -1315,12 +1314,15 @@
 </div>
 
 <div class="export-tab-pane" data-export-pane="3">
-<div class="multi-export-options" style="margin:0 0 14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--paper)">
-<label class="export-check-row" style="margin-top:0;cursor:pointer"><input id="multiExportModeInput" style="cursor:pointer" type="checkbox"/> Chọn nhiều đề để xuất chung một file HTML hoặc JSON</label>
-<div hidden id="multiExportPanel" style="margin-top:12px">
-<label class="export-check-row" style="margin-top:0;cursor:pointer"><input id="multiExportSelectAll" style="cursor:pointer" type="checkbox"/> Chọn tất cả đề</label>
-<div aria-label="Chọn các đề cần xuất" class="multi-check-list" id="multiExportList" role="group" style="max-height:260px;margin-top:9px"></div>
-<p class="field-help" id="multiExportCount" style="margin:9px 0 0">Chọn ít nhất 1 đề để xuất.</p>
+<div class="multi-export-options" style="margin:0 0 14px;padding:14px;border:1px solid color-mix(in srgb,var(--primary) 32%,var(--line));border-radius:16px;background:linear-gradient(155deg,color-mix(in srgb,var(--primary) 6%,var(--paper)),var(--paper))">
+<label class="export-check-row" hidden style="margin-top:0;cursor:pointer;background:var(--surface)"><input checked id="multiExportModeInput" style="cursor:pointer" type="checkbox"/> <span>📦 Chọn nhiều đề để xuất chung một file HTML hoặc JSON</span></label>
+<div id="multiExportPanel" style="margin-top:0">
+<div class="qc-multi-toolbar">
+  <label class="qc-multi-all-pill" style="margin:0"><input id="multiExportSelectAll" type="checkbox"/><span>Chọn tất cả</span></label>
+  <input id="multiExportSearchInput" type="search" placeholder="🔍 Lọc nhanh tên đề..." autocomplete="off"/>
+</div>
+<div aria-label="Chọn các đề cần xuất" class="qc-multi-grid" id="multiExportList" role="group"></div>
+<p class="field-help" id="multiExportCount" style="margin:10px 0 0;font-weight:750;color:var(--primary)">Chọn ít nhất 1 đề để xuất.</p>
 <div hidden id="multiScoreMismatchBox" style="margin-top:12px;padding:12px 14px;border:1px solid #f59e0b;border-radius:12px;background:rgba(245,158,11,.12)">
   <strong style="display:block;color:#fbbf24;font-size:12.5px;margin-bottom:4px">⚠️ Phát hiện đề chưa khớp thang điểm chuẩn</strong>
   <p id="multiScoreMismatchText" style="margin:0 0 10px;font-size:12px;line-height:1.5;color:var(--ink)"></p>
@@ -1331,15 +1333,15 @@
 </div>
 </div>
 </div>
-<button class="button button-primary button-wide" id="saveSettingsBtnExport" type="button">Tải file học sinh</button>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px">
-  <button class="button button-ghost" id="copyDirectPlayLinkBtn" style="min-height:42px;padding:0 10px;border-color:var(--primary);color:var(--primary);font-size:12px" type="button">🔗 Sao chép liên kết</button>
-  <button class="button button-ghost" id="createQuickQrBtn" style="min-height:42px;padding:0 10px;border-color:#34d399;color:#6ee7b7;font-size:12px" type="button">📱 Tạo mã QR mở nhanh</button>
+<div id="qcTab3ExportActionGroup">
+  <button class="button button-primary button-wide" id="saveSettingsBtnExport" type="button">Tải file học sinh</button>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px">
+    <button class="button button-ghost" id="copyDirectPlayLinkBtn" style="min-height:42px;padding:0 10px;border-color:var(--primary);color:var(--primary);font-size:12px" type="button">🔗 Sao chép liên kết</button>
+    <button class="button button-ghost" id="createQuickQrBtn" style="min-height:42px;padding:0 10px;border-color:#34d399;color:#6ee7b7;font-size:12px" type="button">📱 Tạo mã QR mở nhanh</button>
+  </div>
+  <button class="button button-ghost button-wide" id="switchDriveAccountBtn" type="button" style="margin-top:9px;border-color:rgba(56,189,248,.45);color:#7dd3fc;font-size:12px">🔄 Đổi tài khoản Google Drive</button>
+  <button class="button button-ghost button-wide" id="exportProjectJsonBtn" type="button" style="margin-top:9px">Xuất JSON để chuyển dự án</button>
 </div>
-<button class="button button-ghost button-wide" id="switchDriveAccountBtn" type="button" style="margin-top:9px;border-color:rgba(56,189,248,.45);color:#7dd3fc;font-size:12px">🔄 Đổi tài khoản Google Drive</button>
-<p class="field-help" style="margin:6px 0 0;color:#94a3b8">⏳ <b>Lưu ý:</b> Link, mã QR, dữ liệu đề trên máy chủ và tài khoản khách sẽ tự động xóa nếu <b>30 ngày liên tục không có ai sử dụng</b> (kể cả giáo viên lẫn học sinh).</p>
-<button class="button button-ghost button-wide" id="exportProjectJsonBtn" style="margin-top:9px" type="button">Xuất JSON để chuyển dự án</button>
-<p class="field-help" style="margin-bottom:0">Khi bật chọn nhiều đề, nút này sẽ xuất tất cả đề đang chọn vào một JSON (mảng projects). Khi tắt, chỉ xuất dự án hiện tại.</p>
 <div class="export-step-footer">
   <button type="button" class="button button-ghost" data-export-tab="2">← Quay lại</button>
   <span></span>

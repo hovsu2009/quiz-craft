@@ -15,7 +15,8 @@ const ASSETS = [
   './autocomplete.js',
   './manifest.json',
   './icon.svg',
-  './icon.png'
+  './icon.png',
+  './qc-smart-import.js'
 ];
 
 self.addEventListener('install', (event) => {

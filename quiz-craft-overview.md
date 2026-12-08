@@ -429,3 +429,85 @@ Các trang bên thứ ba có thể thay đổi theo thời gian, khu vực và g
 > — Hồ sơ định vị Quiz Craft
 
 Để xây dựng niềm tin lâu dài, tài liệu công khai cần mô tả đúng những gì người dùng nhìn thấy, thừa nhận giới hạn kỹ thuật, công khai cách xử lý dữ liệu và chỉ đưa ra cam kết bảo mật sau khi backend đã được kiểm chứng. Sự minh bạch có giá trị hơn một lời khẳng định tuyệt đối.
+# QUIZ CRAFT — Hồ sơ sản phẩm & Tài liệu kỹ thuật
+**Nhà phát triển:** Hồ Viết Sử  
+**Nickname trực tuyến:** hovsu2009  
+**Website:** https://github.io  
+**Ngày rà soát:** 08/12/2026  
+> “Không biến khả năng chi trả thành rào cản tiếp cận công cụ học tập. Sự ủng hộ là tự nguyện, không phải vé vào cửa.”
+
+
+---
+
+# Lời mở đầu và quy tắc đọc tài liệu
+Tài liệu này mô tả Quiz Craft dựa trên gói mã nguồn mới nhất người phát triển cung cấp, trong đó `index.html` (cùng các module `style.css`, `script.js` và bộ tiện ích `qc-*.js`) là ứng dụng soạn đề chính, kết hợp với `play.html` (phòng thi trực tuyến qua Link/QR) và `stats.html` (sổ điểm ma trận Excel & thống kê chi tiết). Những trang giới thiệu, hướng dẫn, bảo mật, điều khoản, ủng hộ và phản hồi được tóm lược ngắn hơn; phần phân tích chi tiết tập trung vào chức năng, giao diện và luồng dữ liệu của ứng dụng.
+**Về tên gọi:** Hồ Viết Sử là tên nhà phát triển. HOVSU2009 là nickname/biệt danh trực tuyến, không phải tên gọi khác hay tên thật thứ hai.
+**Về quá trình tạo ra dự án:** Quiz Craft được khởi xướng, định hướng và điều phối bởi Hồ Viết Sử, với sự hỗ trợ của các công cụ AI trong nghiên cứu, lập trình, phân tích lỗi và cải thiện sản phẩm. Không mô tả dự án như thành quả được làm hoàn toàn thủ công bởi một người duy nhất.
+## Phân biệt ba mức độ bằng chứng
+- **Đã thấy trong mã nguồn:** có thể chỉ ra thành phần, cấu trúc hoặc hành vi tương ứng trong các file được cung cấp.
+- **Được trang/tài liệu dự án công bố:** là tuyên bố hoặc chính sách thể hiện trong `llms.txt`, trang giới thiệu, điều khoản, hướng dẫn hoặc trang hỗ trợ; chưa chắc đã được kiểm chứng ở backend.
+- **Chưa thể xác minh:** cần thêm mã nguồn máy chủ, cấu hình triển khai, cơ sở dữ liệu hoặc kiểm thử trực tiếp. Tài liệu không biến điều chưa xác minh thành lời cam kết.
+> **Giới hạn quan trọng:** Kho mã nguồn hiện tại cung cấp đầy đủ giao diện và logic phía trình duyệt (`index.html`, `style.css`, `script.js`, `play.html`, `stats.html`, `sw.js`...), nhưng không kèm mã nguồn Apps Script `.gs` hoặc schema/RLS nội bộ của Supabase. Vì vậy, tài liệu phân tách rõ giữa cơ chế phía client đã kiểm tra trực tiếp và các quy tắc bảo mật phía máy chủ.
+
+# 1. Tổng quan về Quiz Craft
+Quiz Craft là nền tảng web hỗ trợ giáo viên/người biên soạn tạo ngân hàng câu hỏi, thử bài, cấu hình bài tập, xuất đề thành tệp HTML và theo dõi kết quả trực tuyến; học sinh có thể mở bài tập, làm bài, nộp bài và xem kết quả theo thiết lập của người tạo đề.
+Sản phẩm hướng đến quy trình khép kín: **tạo nội dung → rà soát → thử làm → thiết lập → xuất/chia sẻ tệp → học sinh làm bài → chấm điểm → xem thống kê**. Không bắt buộc đăng nhập cho thao tác soạn câu hỏi và làm thử cơ bản; tài khoản giáo viên được yêu cầu ở các luồng xuất bài tập và thống kê có đồng bộ.
+
+| Thông tin | Mô tả |
+| --- | --- |
+| Tên sản phẩm | Quiz Craft |
+| Thông điệp | HỌC TẬP · SÁNG TẠO · CHINH PHỤC |
+| Website | https://github.io |
+| Nhà phát triển | Hồ Viết Sử |
+| Nickname | HOVSU2009 |
+| Đối tượng chính | Giáo viên, người biên soạn đề, học sinh và người tự học |
+| Mô hình tiếp cận | Miễn phí theo định hướng công bố; ủng hộ tài chính tự nguyện |
+| Quảng cáo | Không thấy tích hợp quảng cáo trong gói mã nguồn được rà soát; dự án công bố định hướng không quảng cáo |
+| Ngôn ngữ giao diện chính | Việt, Anh, Trung, Nhật, Hàn |
+| Bốn dạng câu hỏi | Trắc nghiệm, Đúng/Sai, Trả lời ngắn, Tự luận |
+
+> Công nghệ là công cụ, giáo dục là mục tiêu.
+> — Triết lý định hướng của Quiz Craft
+
+# 2. `index.html` & các module — ứng dụng lõi và thành phần chi tiết
+`index.html` cùng các module tách rời (`style.css`, `script.js`, `qc-smart-import.js`, `qc-i18n.js`, `qc-pwa.js`, `qc-human-activity.js`, `qc-teacher-navigation-guard.js`, `qc-keyword-loader.js`, `qc-keywords-finish.js`, `autocomplete.js`) là trung tâm vận hành của Quiz Craft. **Riêng tệp HTML xuất cho học sinh vẫn được đóng gói nguyên khối thành 1 tệp độc lập duy nhất** để hoạt động ổn định cả khi mở ngoại tuyến.
+## 2.1. Thanh công cụ trên cùng và điều khiển toàn cục
+- **Thanh công cụ soạn đề:** luôn ghim cố định trên đầu trang (`sticky`); khi bấm **Ẩn**, thanh điều hướng trên cùng và 4 nút phụ (*Đồ họa, Ngôn ngữ, Giao diện, Âm thanh*) mờ dần biến mất trước rồi ô chọn đề từ từ giãn dài mượt mà (`1.5s linear`) lấp kín hàng; khi bấm **Hiện**, ô đề thu ngắn lại (`0.6s linear`) trước khi 4 nút phụ hiện lại.
+- **Chất lượng đồ họa:** có ba mức Cao, Trung bình và Thấp để điều chỉnh hiệu ứng/khối lượng hiển thị trên thiết bị.
+- **Cài đặt ứng dụng:** có nút cài đặt ứng dụng web; `manifest.json` khai báo tên ứng dụng, biểu tượng, màu giao diện, hướng hiển thị và chế độ standalone.
+- **Chọn ngôn ngữ:** menu chính tải một trong năm bộ từ điển ngôn ngữ ở thư mục `lang/` và ghi nhớ ngôn ngữ đã chọn trong trình duyệt.
+- **Chọn giao diện:** có 10 giao diện màu định sẵn, thêm chế độ Tự động và Tùy chọn nền riêng.
+- **Âm thanh:** bật/tắt âm thanh giao diện và hiệu ứng âm thanh trong quá trình thao tác/làm bài.
+- **Quản lý dự án:** tạo dự án mới, chuyển dự án, xóa dự án (phân tách rõ 2 nhóm *Dự án hiện tại* và *Dự án trên Google Drive*) và xuất bài tập.
+- **Tài khoản:** mở đăng nhập/đăng ký, xem trạng thái phiên và mở cài đặt tài khoản.
+- **Trình phát nhạc/piano:** mở thư viện nhạc, phát/tạm dừng, chuyển bài, lặp, chỉnh tốc độ/âm lượng và nạp tệp âm thanh hoặc MIDI.
+## 2.2. Dự án và cơ chế lưu trên thiết bị
+Ứng dụng có khái niệm dự án để tách bộ câu hỏi theo môn học, chủ đề, lớp hoặc mục đích. Mỗi dự án có tên, danh sách câu hỏi, một số thông tin mô tả và thiết lập riêng. Người dùng có thể đổi qua lại giữa các dự án thay vì trộn mọi câu hỏi vào một danh sách duy nhất.
+Trong mã nguồn, lớp lưu trữ ưu tiên **IndexedDB**, đồng thời thử `localStorage` làm phương án dự phòng; còn có nhánh tích hợp `miniappsAI.storage` nếu môi trường cung cấp. Ứng dụng lưu dữ liệu dự án, bản nháp, thiết lập, lựa chọn dự án và tiến độ làm bài ở bộ nhớ trình duyệt.
+- Tự động lưu bản nháp và thay đổi của bộ câu hỏi; trạng thái lưu được phản ánh trên giao diện.
+- Có cơ chế khôi phục bản nháp/bài làm chưa nộp sau khi tải lại trang hoặc mở lại trong cùng môi trường lưu trữ.
+- Có thể xuất JSON hoặc kết nối **Google Drive cá nhân** (`☁️ Đồng bộ từ đám mây`) để lưu trực tiếp đề thi vào thư mục `Quiz Craft` riêng của giáo viên (chỉ dùng quyền `drive.file` đối với tệp do ứng dụng tạo ra). Hỗ trợ lưu **2 bản độc lập**: *Lưu bản đang làm* và *Lưu bản Backup* cố định, cho phép đổi tài khoản Google Drive nhanh chóng và **xóa dự án phân tách 2 nhóm** (*Dự án hiện tại* và *Dự án trên Google Drive*, hỗ trợ chọn nhanh các đề trùng tên và xóa song song theo lô).
+> **Điểm cần hiểu đúng:** khi chưa kết nối Google Drive, dữ liệu trong IndexedDB/localStorage chỉ nằm trên trình duyệt hiện tại. Giáo viên nên kết nối Google Drive hoặc xuất JSON để đồng bộ giữa nhiều thiết bị.
+
+## 2.3. Hai cách tạo câu hỏi: Viết thủ công và Nhập đề tự động (AI & JSON)
+### A. Viết thủ công
+Người biên soạn điền nội dung câu hỏi, chọn dạng câu, nhập đáp án/lựa chọn, gắn mức độ, thêm giải thích và đính kèm media. Có điều hướng câu trước/sau và nhảy nhanh đến câu đang chỉnh sửa.
+### B. Nhập đề tự động (`qc-smart-import.js`)
+Khu vực **✨ Nhập đề tự động** gồm 2 thẻ chuyển đổi nhanh:
+1. **🤖 Nhập bằng AI (BYOK — dùng API Key cá nhân lưu cục bộ trên trình duyệt):**
+   - Nhận diện tự động 3 nhà cung cấp qua tiền tố khóa: **Google Gemini** (`AIza...` / `AQ....`), **OpenRouter AI** (`sk-or-...`) và **Groq AI** (`gsk_...`).
+   - Hỗ trợ chọn hoặc kéo thả trực tiếp tệp **PDF, Ảnh, Word (`.docx`)**, `.txt` hoặc dán ảnh chụp đề bằng `Ctrl + V`. Với `.docx`, hệ thống giải nén qua `JSZip` để trích xuất ảnh nhúng; với PDF/ảnh, hệ thống dùng tọa độ cắt ảnh (`cropBox`, `optionCropBoxes`) để **tách riêng ảnh câu hỏi với ảnh từng đáp án A/B/C/D** và tự động nhận diện tiêu đề đề thi (`examTitle`).
+   - Trước khi thêm vào bộ đề, hệ thống mở **hộp thoại Xem trước đề** hiển thị đầy đủ câu hỏi, công thức, ảnh câu hỏi, ảnh đáp án và tên đề để giáo viên kiểm duyệt.
+2. **📄 Nhập bằng JSON:**
+   - Cho phép dán nội dung JSON, chọn tệp `.json` hoặc **kéo thả trực tiếp tệp `.json`** vào khung nhập.
+   - Chuẩn hóa tên trường/kiểu câu phổ biến, sửa một số lỗi cú pháp JSON thường gặp, khôi phục các đối tượng câu hỏi hợp lệ nếu tệp lỗi một phần, tự tách nhiều mã đề thành các dự án riêng và cho phép chọn **Thêm vào cuối đề** hoặc **Thay thế toàn bộ**.
+> **Cảnh báo AI:** AI có thể nhận diện nhầm ký hiệu toán học, cắt lệch vùng ảnh hoặc giải sai đáp án. Người ra đề cần rà soát kỹ trên hộp thoại Xem trước trước khi xác nhận thêm vào bộ đề. Khi chạy tính năng AI, dữ liệu tài liệu được trình duyệt gửi trực tiếp tới nhà cung cấp API tương ứng với khóa cá nhân của người dùng.
+
+## 2.4. Bốn dạng câu hỏi
+### 1) Trắc nghiệm
+Câu trắc nghiệm có các lựa chọn A–D; hệ thống cần ít nhất hai lựa chọn hợp lệ. Lựa chọn có thể gồm chữ, ảnh hoặc cả hai. Người tạo đề chọn đáp án đúng; có thể viết giải thích chung hoặc giải thích riêng cho từng phương án. Tính năng xem nhanh đáp án giúp đối chiếu toàn bộ câu trong bộ đề.
+### 2) Đúng / Sai
+Một câu Đúng/Sai được tổ chức thành bốn phát biểu a–d; học sinh chọn Đúng hoặc Sai ở từng phát biểu. Giáo viên có thể thiết lập điểm theo số phát biểu đúng ở từng mức hoặc chọn chia đều. Hệ thống có thể hiển thị tổng hợp số phát biểu đúng và giải thích.
+### 3) Trả lời ngắn
+Người tạo đề nhập đáp án mong đợi để hệ thống đối chiếu với câu trả lời. Hàm chuẩn hóa trong mã xử lý Unicode, chữ hoa/thường, khoảng trắng và một số biến thể ký hiệu số. Phân số, số nguyên, số âm và số thập phân dùng dấu chấm hoặc dấu phẩy được quy đổi để so sánh giá trị tương đương khi bộ phân tích nhận diện được dạng số hợp lệ. Chuỗi văn bản không phải số vẫn được so sánh sau chuẩn hóa cơ bản.
+### 4) Tự luận
