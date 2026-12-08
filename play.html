@@ -102,6 +102,30 @@
 const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() : '');
     if (!hash) throw new Error('Liên kết bài thi bị trống hoặc thiếu dữ liệu.');
 
+    const SHELL_CACHE_KEY = 'qc_exam_shell_v14';
+    const SHELL_URL = 'https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=14';
+    const shellPromise = (async () => {
+      const cached = await idbGet(SHELL_CACHE_KEY);
+      if (navigator.onLine) {
+        const netFetch = (async () => {
+          try {
+            const ctrlS = new AbortController();
+            const tmS = setTimeout(() => ctrlS.abort(), 12000);
+            const rShell = await fetch(SHELL_URL + '&t=' + Date.now(), { cache: 'no-store', signal: ctrlS.signal });
+            clearTimeout(tmS);
+            if (rShell.ok) {
+              const html = await rShell.text();
+              if (html) { idbSet(SHELL_CACHE_KEY, html); return html; }
+            }
+          } catch (e) {}
+          return null;
+        })();
+        if (cached) return cached;
+        return await netFetch;
+      }
+      return cached;
+    })();
+
     let text = '';
     let isJsonPkg = false;
 
@@ -146,7 +170,7 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
               payload = await fetchDriveFast(payload.gd, gasUrl);
             }
             if (payload && (Array.isArray(payload.q) || Array.isArray(payload.exams))) {
-              await idbSet('exam_' + shortId, payload);
+              idbSet('exam_' + shortId, payload);
             }
             text = JSON.stringify(payload);
             isJsonPkg = true;
@@ -159,15 +183,15 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
         }
       }
 
-           if (!loadedFromNet) {
-            if (cachedExam) {
-              st.textContent = '⚡ Đang mở đề thi từ bộ nhớ máy...';
-              text = JSON.stringify(cachedExam);
-              isJsonPkg = true;
-            } else {
-              throw new Error('Không tải được dữ liệu đề từ máy chủ (mã #' + shortId + '). Hãy kiểm tra mạng hoặc tạo lại liên kết mới.');
-            }
-          }
+      if (!loadedFromNet) {
+        if (cachedExam) {
+          st.textContent = '⚡ Đang mở đề thi từ bộ nhớ máy...';
+          text = JSON.stringify(cachedExam);
+          isJsonPkg = true;
+        } else {
+          throw new Error('Không tải được dữ liệu đề từ máy chủ (mã #' + shortId + '). Hãy kiểm tra mạng hoặc tạo lại liên kết mới.');
+        }
+      }
 
     } else {
       isJsonPkg = hash.startsWith('q.');
@@ -184,24 +208,7 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
     let finalHtml = text;
     if (isJsonPkg) {
       st.textContent = '⏳ Đang nạp giao diện phòng thi...';
-      // Xóa cache Service Worker cũ trên điện thoại nếu có để luôn nhận bản play.html mới nhất
-      if ('caches' in window) {
-        caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
-      }
-      let shellHtml = null;
-      if (navigator.onLine) {
-        try {
-          const ctrlS = new AbortController();
-          const tmS = setTimeout(() => ctrlS.abort(), 25000);
-          const rShell = await fetch('https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=11&t=' + Date.now(), { cache: 'no-store', signal: ctrlS.signal });
-          clearTimeout(tmS);
-          if (rShell.ok) {
-            shellHtml = await rShell.text();
-            if (shellHtml) await idbSet('qc_exam_shell_v11', shellHtml);
-          }
-        } catch (e) {}
-      }
-      if (!shellHtml) shellHtml = await idbGet('qc_exam_shell_v11');
+      const shellHtml = await shellPromise;
       if (!shellHtml) throw new Error('Không tải được khung đề thi. Hãy kiểm tra mạng và tải lại trang.');
       const rawPkg = JSON.parse(text);
       let pkg = rawPkg;
