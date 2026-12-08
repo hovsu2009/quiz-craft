@@ -1,22 +1,33 @@
-const CACHE_NAME = 'quiz-craft-pwa-v6';
+const CACHE_NAME = 'quiz-craft-pwa-v7';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
-  './ai-prompt.js',
-  './script.js',
   './config.js',
-  './qc-i18n.js',
-  './qc-pwa.js',
-  './qc-human-activity.js',
-  './qc-teacher-navigation-guard.js',
-  './qc-keyword-loader.js',
-  './qc-keywords-finish.js',
-  './autocomplete.js',
   './manifest.json',
   './icon.svg',
   './icon.png',
-  './qc-smart-import.js'
+  './qc-human-activity.js',
+  './scripts/01-core.js',
+  './scripts/02-projects-and-teachers.js',
+  './scripts/03-theme-and-ambience.js',
+  './scripts/04-question-editor.js',
+  './scripts/05-quiz-engine.js',
+  './scripts/06-submit-and-export.js',
+  './scripts/07-auth.js',
+  './scripts/08-json-import.js',
+  './scripts/09-events.js',
+  './scripts/10-boot-and-utilities.js',
+  './scripts/11-ui-enhancements.js',
+  './scripts/12-startup.js',
+  './scripts/addon/ai-prompt.js',
+  './scripts/addon/qc-local-python.js',
+  './scripts/addon/qc-teacher-navigation-guard.js',
+  './scripts/addon/qc-pwa.js',
+  './scripts/addon/qc-i18n.js',
+  './scripts/addon/qc-keyword-loader.js',
+  './scripts/addon/qc-keywords-finish.js',
+  './scripts/addon/autocomplete.js'
 ];
 
 self.addEventListener('install', (event) => {

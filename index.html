@@ -307,11 +307,11 @@
           };
           if (params.studentName) guestPayload.ten_hoc_sinh = String(params.studentName);
           if (params.classCode) guestPayload.ma_lop = String(params.classCode);
-          await sbFetch('qc_guest_accounts?on_conflict=guest_id', {
+          sbFetch('qc_guest_accounts?on_conflict=guest_id', {
             method: 'POST',
             prefer: 'resolution=merge-duplicates,return=minimal',
             body: JSON.stringify(guestPayload)
-          });
+          }).catch(function(){});
         } catch (guestTouchError) { console.warn('Quiz Craft: không cập nhật được hoạt động khách:', guestTouchError); }
       }
       return result || { ok: false, error: 'Máy chủ không trả về trạng thái vào đề.' };
@@ -765,28 +765,6 @@
 <button class="button button-ghost" id="importFromProjectBtn" type="button">📂 Nhập từ dự án khác</button>
 </div>
 <section class="auto-json-panel" hidden="" id="autoJsonPanel">
-<div id="qcSmartDropZone" style="transition:border-color .2s,box-shadow .2s,background .2s">
-  <label class="file-button" style="width:100%;justify-content:center;gap:8px;min-height:48px;border:1.5px dashed var(--primary);background:var(--surface);color:var(--primary);font-size:13px;font-weight:850;margin-bottom:8px;cursor:pointer;text-align:center;padding:8px 12px">
-    📂 Chọn hoặc kéo thả PDF, Ảnh, Word (.docx)
-    <input accept=".docx,.pdf,.txt,image/*" id="qcSmartDocInput" multiple type="file"/>
-  </label>
-  <div id="qcSmartMediaStrip" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"></div>
-  <textarea class="json-import-text" id="qcSmartRawText" placeholder="Dán ảnh đề thi (Ctrl+V) hoặc nội dung đề vào đây..." style="min-height:88px"></textarea>
-  <button class="button button-primary button-wide qc-ai-run-btn" id="qcSmartAiParseBtn" type="button" style="min-height:44px;margin-top:8px;font-size:13.5px">✨ Tự động tách câu &amp; giải đáp án</button>
-  <details class="qc-api-details" style="margin-top:10px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface)">
-    <summary style="cursor:pointer;font-size:12px;font-weight:750;color:var(--muted)">🔑 Cài đặt API Key miễn phí (Lưu trên máy)</summary>
-    <div style="margin-top:8px;display:grid;gap:7px">
-      <div style="display:flex;gap:6px">
-        <input id="qcUserGeminiKeyInput" type="password" placeholder="Dán mã API Key vào đây..." style="flex:1;height:38px;margin:0;padding:0 10px;font-size:12px"/>
-        <button class="button button-primary" id="qcSaveGeminiKeyBtn" type="button" style="min-height:38px;padding:0 12px;font-size:12px">Lưu Key</button>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)">
-        <span id="qcGeminiKeyStatus">Chưa lưu API Key.</span>
-        <a href="#" onclick="window.open(['https:/','aistudio.google'+'.com','apikey'].join('/'),'_blank','noopener');return false;" style="color:var(--primary);font-weight:800">Lấy mã miễn phí ↗</a>
-      </div>
-    </div>
-  </details>
-</div>
 <label for="jsonImportText">Dán nội dung JSON</label>
 <textarea class="json-import-text" id="jsonImportText" placeholder="Dán JSON tại đây..."></textarea>
 <label class="file-button json-file-label" style="width:100%;justify-content:center;gap:8px;min-height:44px;border:1.5px dashed var(--primary);background:color-mix(in srgb,var(--primary) 16%,var(--surface));color:var(--primary);font-size:13px;font-weight:850">📂 Chọn tệp JSON từ thiết bị<input accept=".json,application/json" id="jsonImportFile" type="file"/></label>
@@ -918,7 +896,7 @@
 <div class="panel-heading bank-heading">
 <div class="bank-heading-main"><h2>Bộ câu hỏi của bạn</h2>
 <div class="bank-filters" id="bankFilters">
-<select id="bankGroupMode" aria-label="Phân loại câu hỏi"><option value="none">Không phân loại</option><option value="level">Theo mức độ</option><option value="type">Theo kiểu</option><option value="media">Nội dung có ảnh đi kèm</option><option value="needImage">Câu hỏi cần ảnh</option><option value="dupQuestion">Các câu giống nhau</option><option value="dupAnswer">Các câu có đáp án giống nhau</option></select>
+<select id="bankGroupMode" aria-label="Phân loại câu hỏi"><option value="none">Không phân loại</option><option value="level">Theo mức độ</option><option value="needImage">Câu hỏi cần ảnh</option><option value="dupQuestion">Các câu giống nhau</option><option value="dupAnswer">Các câu có đáp án giống nhau</option></select>
 <select id="bankLevelFilter" aria-label="Lọc mức độ" hidden><option value="all">Tất cả mức độ</option></select>
 <select id="bankTypeFilter" aria-label="Lọc kiểu câu hỏi" hidden><option value="all">Tất cả kiểu</option><option value="multiple">Trắc nghiệm</option><option value="truefalse">Đúng / Sai</option><option value="short">Trả lời ngắn</option><option value="essay">Tự luận</option></select>
 <select id="bankDupAnswerFilter" aria-label="Lọc nhóm đáp án giống nhau" hidden><option value="all">Tất cả đáp án trùng</option></select>
@@ -1268,8 +1246,8 @@
   <p class="field-help" id="perQTimerSummaryText" style="margin:8px 0 0;color:var(--primary);font-weight:700"></p>
 </div>
 
-<label class="export-check-row"><input id="trackQuestionSpeedInput" style="cursor:pointer" type="checkbox"/> Đo tốc độ làm bài &amp; Phát hiện khoanh bừa</label>
-<p class="field-help" id="trackQuestionSpeedHelp" hidden>Âm thầm ghi lại số giây học sinh dừng lại ở từng câu. Khi nộp bài sẽ hiển thị thêm thống kê số câu khoanh siêu nhanh (&lt; 2 giây) và câu suy nghĩ lâu nhất.</p>
+<label class="export-check-row"><input id="trackQuestionSpeedInput" style="cursor:pointer" type="checkbox"/> Chống khoanh bừa siêu tốc (Khựng 5s nếu chọn dưới 1,5s)</label>
+<p class="field-help" id="trackQuestionSpeedHelp" hidden>Nếu học sinh đã chọn đáp án khi ở câu hỏi chưa tới 1,5 giây, khi bấm Sau / Trước / chuyển câu sẽ bị giữ phạt 5 giây (đếm ngược 5 → 1) mới được lướt tiếp; chưa chọn đáp án thì lướt tự do.</p>
 <label class="export-check-row"><input id="shuffleExamInput" style="cursor:pointer" type="checkbox"/> Đảo đề (đảo thứ tự câu hỏi và đáp án)</label>
 <p class="field-help" id="shuffleExamHelp" hidden>Tự động xáo trộn thứ tự các câu hỏi và đảo vị trí các đáp án A, B, C, D của từng học sinh khi mở đề.</p>
 <label class="export-check-row" style="cursor:pointer"><input id="antiCheatInput" style="cursor:pointer" type="checkbox"/> Bật chống gian lận khi rời bài hoặc chuyển sang ứng dụng khác</label>
@@ -1286,16 +1264,16 @@
     <small id="antiCheatInlineCaption">Lần 1: Cảnh báo và tạm khóa làm bài trong 10 giây. (Bấm vào ảnh để xem chi tiết)</small>
   </div>
   <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
-    <label class="export-check-row" style="margin-top:0;background:var(--surface)"><input id="afkWarnEnableInput" style="cursor:pointer" type="checkbox"/> Cảnh báo khi dừng lại quá lâu ở một câu (Chống tra AI)</label>
-    <div id="afkWarnBox" hidden style="margin-top:8px">
-      <label for="afkWarnSecondsInput" style="margin:0;font-size:12px">Thời gian đứng yên tối đa trên 1 câu (giây)
-        <input id="afkWarnSecondsInput" min="10" max="600" step="5" type="number" value="45" style="height:38px;margin-top:5px;padding:0 10px"/>
-      </label>
-      <p class="field-help" style="margin:6px 0 0">Nếu học sinh không thao tác trên câu hỏi quá số giây này, hệ thống sẽ hiện thông báo nhắc nhở tập trung (chỉ nhắc nhở nhẹ nhàng, không khóa bài).</p>
-    </div>
-    <label class="export-check-row" for="strictBan4Input" style="position:relative;z-index:5;pointer-events:auto;cursor:pointer;margin-top:8px;background:var(--surface);border-color:rgba(239,68,68,.4)"><input id="strictBan4Input" style="pointer-events:auto;cursor:pointer" type="checkbox"/> <span style="color:#fca5a5;font-weight:800">🚫 Cấm thi ở lần vi phạm thứ 4 (Chờ giáo viên mở khóa)</span></label>
+    <label class="export-check-row" for="strictBan4Input" style="position:relative;z-index:5;pointer-events:auto;cursor:pointer;margin-top:0;background:var(--surface);border-color:rgba(239,68,68,.4)"><input id="strictBan4Input" style="pointer-events:auto;cursor:pointer" type="checkbox"/> <span style="color:#fca5a5;font-weight:800">🚫 Cấm thi ở lần vi phạm thứ 4 (Chờ giáo viên mở khóa)</span></label>
     <p class="field-help" id="strictBan4Help" hidden style="margin:6px 0 0;color:#fca5a5">Thay vì xóa bài cho thi lại, lần vi phạm thứ 4 sẽ khóa cứng bài thi. Giáo viên cần vào trang <b>Sổ điểm Excel (stats.html)</b> để cấp quyền thi tiếp.</p>
   </div>
+</div>
+<label class="export-check-row" style="cursor:pointer"><input id="afkWarnEnableInput" style="cursor:pointer" type="checkbox"/> Cảnh báo khi dừng lại quá lâu ở một câu (Chống tra AI)</label>
+<div id="afkWarnBox" hidden style="margin:6px 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)">
+  <label for="afkWarnSecondsInput" style="margin:0;font-size:12px">Thời gian đứng yên tối đa trên 1 câu (giây)
+    <input id="afkWarnSecondsInput" min="10" max="600" step="5" type="number" value="45" style="height:38px;margin-top:5px;padding:0 10px"/>
+  </label>
+  <p class="field-help" style="margin:6px 0 0">Nếu học sinh không thao tác trên câu hỏi quá số giây này, hệ thống sẽ che màn hình cảnh báo mất tập trung cho tới khi có tương tác trở lại.</p>
 </div>
 <label class="export-check-row" style="cursor:pointer"><input id="antiCopyInput" style="cursor:pointer" type="checkbox"/> Hạn chế sao chép nội dung câu hỏi</label>
 <p class="field-help" id="antiCopyHelp" hidden>Khóa thao tác bôi đen văn bản, chuột phải và phím tắt sao chép (Ctrl+C) trên toàn bộ nội dung đề thi.</p>
@@ -1519,30 +1497,41 @@
   ['https:/', 'cdn.jsdelivr' + '.net', 'npm', 'pdfjs-dist@3.11.174', 'build', 'pdf.min.js'].join('/')
 ].forEach(function(u) { document.write('<scr' + 'ipt src="' + u + '"></scr' + 'ipt>'); });
 </script>
-<script src="./ai-prompt.js?v=1"></script>
-<script src="./script.js?v=20261208"></script>
-<script src="./qc-smart-import.js?v=1"></script>
+<script defer src="./scripts/addon/ai-prompt.js?v=1"></script>
+<script defer src="./scripts/01-core.js"></script>
+<script defer src="./scripts/02-projects-and-teachers.js"></script>
+<script defer src="./scripts/03-theme-and-ambience.js"></script>
+<script defer src="./scripts/04-question-editor.js"></script>
+<script defer src="./scripts/05-quiz-engine.js"></script>
+<script defer src="./scripts/06-submit-and-export.js"></script>
+<script defer src="./scripts/07-auth.js"></script>
+<script defer src="./scripts/08-json-import.js"></script>
+<script defer src="./scripts/addon/qc-local-python.js"></script>
+<script defer src="./scripts/09-events.js"></script>
+<script defer src="./scripts/10-boot-and-utilities.js"></script>
+<script defer src="./scripts/11-ui-enhancements.js"></script>
+<script defer src="./scripts/12-startup.js"></script>
 <footer class="qc-footer">
 <div class="qc-footer-brand"><strong>QUIZ CRAFT</strong><span>Nền tảng tạo và làm bài tập trực tuyến</span></div>
 <nav aria-label="Liên kết cuối trang">
-<a href="https://hovsu2009.github.io/quiz-craft/">Trang chủ </a>
+<a href="https://github.io">Trang chủ </a>
 <a href="terms.html" target="_blank" rel="noopener noreferrer">Điều khoản sử dụng</a>
 <a href="guide.html" target="_blank" rel="noopener noreferrer">Hướng dẫn sử dụng</a>
 <a href="about.html" target="_blank" rel="noopener noreferrer">Giới thiệu</a>
 <a href="support.html" target="_blank" rel="noopener noreferrer">Ủng hộ nhà phát triển</a>
-<a href="https://github.com/hovsu2009/" target="_blank" rel="noopener noreferrer">Github</a>
-<a href="https://www.facebook.com/hovsu2009" rel="noopener noreferrer" target="_blank">Facebook</a>
-<a href="https://x.com/hovsu2009" rel="noopener noreferrer" target="_blank">Twitter</a>
-<a href="https://www.tiktok.com/@hovsu2009" rel="noopener noreferrer" target="_blank">TikTok</a>
-<a href="https://www.youtube.com/@hovsu2009" rel="noopener noreferrer" target="_blank">Youtube</a>
+<a href="https://github.com" target="_blank" rel="noopener noreferrer">Github</a>
+<a href="https://facebook.com" rel="noopener noreferrer" target="_blank">Facebook</a>
+<a href="https://x.com" rel="noopener noreferrer" target="_blank">Twitter</a>
+<a href="https://tiktok.com" rel="noopener noreferrer" target="_blank">TikTok</a>
+<a href="https://youtube.com" rel="noopener noreferrer" target="_blank">Youtube</a>
 </nav>
-<small style="display:block;width:100%;line-height:1.65">© 2026 Quiz Craft · Bản quyền thuộc về Hồ Viết Sử (hovsu2009) · Xuất bản: 29/11/2026<br>Nghiêm cấm sao chép, đánh cắp mã nguồn hoặc mạo danh dưới mọi hình thức; nếu phát hiện vi phạm vui lòng báo về <a href="mailto:hosu2k9@gmail.com" style="color:red">hosu2k9@gmail.com</a>. Chân thành cảm ơn quý thầy cô và các bạn đã tin dùng Quiz Craft, chúc mọi người soạn đề và giảng dạy thật hiệu quả! 🌟</small><p style="width:100%;margin:4px 0 0;font-size:12px">Thông tin chi tiết: <a style="color:var(--primary,#60a5fa)" href="https://github.com/hovsu2009/quiz-craft" target="_blank" rel="noopener noreferrer">https://github.com/hovsu2009/quiz-craft</a></p>
+<small style="display:block;width:100%;line-height:1.65">© 2026 Quiz Craft · Bản quyền thuộc về Hồ Viết Sử (hovsu2009) · Xuất bản: 29/11/2026<br>Nghiêm cấm sao chép, đánh cắp mã nguồn hoặc mạo danh dưới mọi hình thức; nếu phát hiện vi phạm vui lòng báo về <a href="mailto:hosu2k9@gmail.com" style="color:red">hosu2k9@gmail.com</a>. Chân thành cảm ơn quý thầy cô và các bạn đã tin dùng Quiz Craft, chúc mọi người soạn đề và giảng dạy thật hiệu quả! 🌟</small><p style="width:100%;margin:4px 0 0;font-size:12px">Thông tin chi tiết: <a style="color:var(--primary,#60a5fa)" href="https://github.com" target="_blank" rel="noopener noreferrer">https://github.com</a></p>
 </footer>
 
-<script id="qc-teacher-navigation-guard" src="./qc-teacher-navigation-guard.js"></script>
-<script src="./qc-human-activity.js"></script>
-<script src="./qc-pwa.js"></script>
-<script id="qcI18nEngine" src="./qc-i18n.js"></script>
+<script defer id="qc-teacher-navigation-guard" src="./scripts/addon/qc-teacher-navigation-guard.js"></script>
+<script defer src="./qc-human-activity.js"></script>
+<script defer src="./scripts/addon/qc-pwa.js"></script>
+<script defer id="qcI18nEngine" src="./scripts/addon/qc-i18n.js"></script>
 <script>
 (function(){
   const btn=document.getElementById('autoModeBtn');
@@ -1552,24 +1541,24 @@
   new MutationObserver(keep).observe(btn,{childList:true,characterData:true,subtree:true});
 })();
 </script>
-<script src="./qc-keyword-loader.js"></script>
-<script src="./faster_text/keywords_all.txt" onload="qcPushKw()"></script>
-<script src="./faster_text/keywords_math.txt" onload="qcPushKw()"></script>
-<script src="./faster_text/keywords_phys.txt" onload="qcPushKw()"></script>
-<script src="./faster_text/keywords_chem.txt" onload="qcPushKw()"></script>
-<script src="./faster_text/keywords_bio.txt" onload="qcPushKw()"></script>
-<script src="./faster_text/keywords_hist.txt" onload="qcPushKw()"></script>
-<script src="./faster_text/keywords_geo.txt" onload="qcPushKw()"></script>
-<script src="./faster_text/keywords_eng.txt" onload="qcPushKw()"></script>
-<script src="./faster_text/keywords_lit.txt" onload="qcPushKw()"></script>
-<script src="./faster_text/keywords_tin.txt" onload="qcPushKw()"></script>
-<script src="./faster_text/keywords_tech.txt" onload="qcPushKw()"></script>
-<script src="./faster_text/keywords_civic.txt" onload="qcPushKw()"></script>
-<script src="./faster_text/keywords_pe.txt" onload="qcPushKw()"></script>
-<script src="./faster_text/keywords_art.txt" onload="qcPushKw()"></script>
-<script src="./faster_text/keywords_music.txt" onload="qcPushKw()"></script>
-<script src="./faster_text/keywords_defense.txt" onload="qcPushKw()"></script>
-<script src="./qc-keywords-finish.js"></script>
-<script src="./autocomplete.js?v=20261208"></script>
+<script defer src="./scripts/addon/qc-keyword-loader.js"></script>
+<script defer src="./faster_text/keywords_all.txt" onload="qcPushKw()"></script>
+<script defer src="./faster_text/keywords_math.txt" onload="qcPushKw()"></script>
+<script defer src="./faster_text/keywords_phys.txt" onload="qcPushKw()"></script>
+<script defer src="./faster_text/keywords_chem.txt" onload="qcPushKw()"></script>
+<script defer src="./faster_text/keywords_bio.txt" onload="qcPushKw()"></script>
+<script defer src="./faster_text/keywords_hist.txt" onload="qcPushKw()"></script>
+<script defer src="./faster_text/keywords_geo.txt" onload="qcPushKw()"></script>
+<script defer src="./faster_text/keywords_eng.txt" onload="qcPushKw()"></script>
+<script defer src="./faster_text/keywords_lit.txt" onload="qcPushKw()"></script>
+<script defer src="./faster_text/keywords_tin.txt" onload="qcPushKw()"></script>
+<script defer src="./faster_text/keywords_tech.txt" onload="qcPushKw()"></script>
+<script defer src="./faster_text/keywords_civic.txt" onload="qcPushKw()"></script>
+<script defer src="./faster_text/keywords_pe.txt" onload="qcPushKw()"></script>
+<script defer src="./faster_text/keywords_art.txt" onload="qcPushKw()"></script>
+<script defer src="./faster_text/keywords_music.txt" onload="qcPushKw()"></script>
+<script defer src="./faster_text/keywords_defense.txt" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/qc-keywords-finish.js"></script>
+<script defer src="./scripts/addon/autocomplete.js?v=20261208"></script>
 </body>
 </html>

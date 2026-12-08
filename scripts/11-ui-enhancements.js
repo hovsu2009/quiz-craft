@@ -1,0 +1,779 @@
+/* ============================================================
+   Quiz Craft — Hoàn tác/làm lại, menu câu hỏi và tiện ích giao diện bổ sung
+   Phần 11 / 12. Nạp theo đúng thứ tự trong README.md.
+   ============================================================ */
+
+/* ==================== Undo (Ctrl+Z) & Redo (Ctrl+Y / Ctrl+Shift+Z) — Siêu nhẹ ==================== */
+(function setupHistoryUndoRedo(){
+  const undoMap=new Map(),redoMap=new Map(),lastStateByProj=new Map();
+  const mediaPool=new Map(),urlToRef=new Map();
+  let mediaSeq=0,isRestoringHistory=false;
+
+  const packUrl=u=>{
+    if(!u||typeof u!=='string'||!u.startsWith('data:'))return u;
+    let ref=urlToRef.get(u);
+    if(!ref){ref='@m'+(++mediaSeq);urlToRef.set(u,ref);mediaPool.set(ref,u);}
+    return ref;
+  };
+  const unpackUrl=r=>(typeof r==='string'&&r.startsWith('@m'))?(mediaPool.get(r)||''):r;
+  const packMedia=m=>m&&m.url?{type:m.type,url:packUrl(m.url)}:m;
+  const unpackMedia=m=>m&&m.url?{type:m.type,url:unpackUrl(m.url)}:m;
+
+  // Lưu snapshot nhẹ: tách ảnh base64 thành tham chiếu @m1, @m2 -> tốn < 50KB cho 30 bước
+  const cloneLight=list=>(Array.isArray(list)?list:[]).map(q=>({
+    ...q,
+    media:packMedia(q.media),
+    mediaItems:(q.mediaItems||[]).map(packMedia),
+    optionMedia:(q.optionMedia||[]).map(packMedia),
+    explanationMedia:(q.explanationMedia||[]).map(packMedia),
+    options:q.options?[...q.options]:[],
+    explanations:q.explanations?[...q.explanations]:[],
+    statements:(q.statements||[]).map(s=>({...s,media:(s.media||[]).map(packMedia)}))
+  }));
+  const restoreLight=list=>(Array.isArray(list)?list:[]).map(q=>({
+    ...q,
+    media:unpackMedia(q.media),
+    mediaItems:(q.mediaItems||[]).map(unpackMedia),
+    optionMedia:(q.optionMedia||[]).map(unpackMedia),
+    explanationMedia:(q.explanationMedia||[]).map(unpackMedia),
+    options:q.options?[...q.options]:[],
+    explanations:q.explanations?[...q.explanations]:[],
+    statements:(q.statements||[]).map(s=>({...s,media:(s.media||[]).map(unpackMedia)}))
+  }));
+  const quickSig=list=>JSON.stringify(cloneLight(list));
+  const getStacks=()=>({
+    u:undoMap.get(activeProjectId)||undoMap.set(activeProjectId,[]).get(activeProjectId),
+    r:redoMap.get(activeProjectId)||redoMap.set(activeProjectId,[]).get(activeProjectId)
+  });
+  const syncUndoRedoButtons=()=>{
+    const uBtn=document.getElementById('bankUndoBtn'),rBtn=document.getElementById('bankRedoBtn');
+    if(!uBtn||!rBtn||!activeProjectId)return;
+    const {u,r}=getStacks();
+    uBtn.disabled=u.length===0;uBtn.style.opacity=u.length?'1':'0.45';
+    rBtn.disabled=r.length===0;rBtn.style.opacity=r.length?'1':'0.45';
+  };
+  const recordCurrent=()=>{
+    if(!activeProjectId||isRestoringHistory)return;
+    const sig=quickSig(questions),snap=cloneLight(questions);
+    const prev=lastStateByProj.get(activeProjectId);
+    if(!prev){lastStateByProj.set(activeProjectId,{sig,snap});syncUndoRedoButtons();return;}
+    if(prev.sig!==sig){
+      const {u,r}=getStacks();
+      u.push(prev.snap);if(u.length>30)u.shift();
+      r.length=0;
+      lastStateByProj.set(activeProjectId,{sig,snap});
+    }
+    syncUndoRedoButtons();
+  };
+  const origHydrate=hydrateProject;
+  hydrateProject=function(...args){
+    const res=origHydrate.apply(this,args);
+    if(activeProjectId&&!lastStateByProj.has(activeProjectId)){
+      lastStateByProj.set(activeProjectId,{sig:quickSig(questions),snap:cloneLight(questions)});
+    }
+    syncUndoRedoButtons();
+    return res;
+  };
+  const origSave=save;
+  save=async function(...args){
+    recordCurrent();
+    return origSave.apply(this,args);
+  };
+  const applyHistoryState=async(snapList,label)=>{
+    isRestoringHistory=true;
+    clearTimeout(draftTimer);draftTimer=0;editorDirty=false;
+    try{
+      const prevIds=new Set(questions.map(q=>q.id));
+      questions=cloneLight(snapList);
+      const restored=questions.filter(q=>!prevIds.has(q.id));
+      if(restored.length)recentQuestionIds=restored.slice(-2).reverse().map(q=>q.id);
+      lastStateByProj.set(activeProjectId,{sig:quickSig(questions),snap:cloneLight(questions)});
+      const bankEl=document.querySelector('.bank-panel'),colBtn=document.getElementById('bankCollapseBtn');
+      if(bankEl?.classList.contains('is-collapsed')){bankEl.classList.remove('is-collapsed');if(colBtn){colBtn.textContent='Thu gọn';colBtn.setAttribute('aria-expanded','true');}}
+      if(editingId){
+        const cur=questions.find(x=>x.id===editingId);
+        if(cur)fill(cur);else resetForm();
+      }
+      await origSave();
+      renderBank();syncNavigator();syncUndoRedoButtons();
+      toast(label);
+    }finally{isRestoringHistory=false;}
+  };
+  const doUndo=async()=>{
+    if(!activeProjectId)return;
+    const {u,r}=getStacks();
+    if(!u.length)return toast('Không còn thao tác nào để hoàn tác.');
+    r.push(cloneLight(questions));
+    await applyHistoryState(u.pop(),'↩️ Đã hoàn tác ('+u.length+' bước còn lại)');
+  };
+  const doRedo=async()=>{
+    if(!activeProjectId)return;
+    const {u,r}=getStacks();
+    if(!r.length)return toast('Không còn thao tác nào để làm lại.');
+    u.push(cloneLight(questions));
+    await applyHistoryState(r.pop(),'↪️ Đã làm lại thao tác ('+r.length+' bước còn lại)');
+  };
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#bankUndoBtn'))doUndo();
+    else if(e.target.closest('#bankRedoBtn'))doRedo();
+  });
+  document.addEventListener('keydown',async e=>{
+    if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+    const active=document.activeElement;
+    if(active&&(active.matches('input,textarea,select')||active.isContentEditable))return;
+    if(!el.editorView||el.editorView.hidden)return;
+    const key=e.key.toLowerCase();
+    if(key==='z'&&!e.shiftKey){e.preventDefault();await doUndo();}
+    else if(key==='y'||(key==='z'&&e.shiftKey)){e.preventDefault();await doRedo();}
+  });
+  window.__qcSyncHistoryBtns=syncUndoRedoButtons;
+})();
+
+/* ==================== Global Floating Question Menu + RichText Cache ==================== */
+(function(){
+  // 1. Cache tự chứa bên trong renderRichText (để .toString() xuất ra file học sinh vẫn chạy độc lập 100%)
+  const origRich=renderRichText;
+  renderRichText=window.renderRichText=function(input){
+    const cache=renderRichText.__c||(renderRichText.__c=new Map());
+    const key=String(input??'');
+    if(key.length>400)return origRich(key);
+    let hit=cache.get(key);
+    if(hit===undefined){
+      hit=origRich(key);
+      if(cache.size>600)cache.clear();
+      cache.set(key,hit);
+    }
+    return hit;
+  };
+  renderRichText.toString=()=>origRich.toString();
+
+  // 2. Menu nổi duy nhất gắn vào body -> 100% không bao giờ bị thẻ khác đè hay lệch tọa độ
+  let gMenu=null,activeMenuQid='';
+  const hideGlobalQMenu=()=>{if(gMenu)gMenu.hidden=true;activeMenuQid='';};
+  const showGlobalQMenu=(qId,anchorX,anchorY,alignRight=false)=>{
+    const idx=questions.findIndex(x=>x.id===qId);
+    if(idx<0)return;
+    const q=questions[idx];
+    if(!gMenu){
+      gMenu=document.createElement('div');
+      gMenu.id='qcGlobalQuestionMenu';
+      gMenu.className='qc-global-qmenu';
+      document.body.append(gMenu);
+    }
+    if(!gMenu.hidden&&activeMenuQid===qId){hideGlobalQMenu();return;}
+    activeMenuQid=qId;
+    gMenu.replaceChildren();
+    const addBtn=(label,fn)=>{
+      const b=document.createElement('button');b.type='button';b.textContent=label;
+      b.addEventListener('click',ev=>{ev.stopPropagation();hideGlobalQMenu();fn();});
+      gMenu.append(b);
+    };
+    addBtn('📋 Nhân bản câu hỏi',async()=>{
+      const copy=JSON.parse(JSON.stringify(q));
+      copy.id='q-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
+      questions.splice(idx+1,0,copy);
+      await save();renderBank();syncNavigator();toast('Đã nhân bản câu hỏi.');
+    });
+    if(q.type==='multiple'||q.type==='truefalse'){
+      addBtn('🔀 Đảo đáp án ngẫu nhiên',async()=>{
+        const copy=JSON.parse(JSON.stringify(q));
+        qcShuffleSingleQuestion(copy);
+        questions[idx]=copy;
+        await save();renderBank();if(editingId===copy.id)fill(copy);
+        toast('Đã đảo ngẫu nhiên đáp án (giữ nguyên đáp án đúng).');
+      });
+    }
+    addBtn('☑️ Chọn nhiều câu (Shift)',()=>{
+      if(!window.__qcBankAdvState)window.__qcBankAdvState={selectMode:false,selectedIds:new Set(),lastClickedIdx:-1};
+      window.__qcBankAdvState.selectMode=true;
+      window.__qcBankAdvState.selectedIds.add(q.id);
+      window.__qcBankAdvState.lastClickedIdx=idx;
+      renderBank();
+    });
+    addBtn('📤 Tách sang dự án mới',()=>qcSplitQuestionsToNewProject([q]));
+
+    gMenu.hidden=false;
+    const mw=gMenu.offsetWidth||210,mh=gMenu.offsetHeight||165;
+    const x=Math.max(10,Math.min(window.innerWidth-mw-10,alignRight?(anchorX-mw):anchorX));
+    const y=(anchorY+mh+12<=window.innerHeight)?anchorY:Math.max(10,anchorY-mh-8);
+    gMenu.style.left=x+'px';
+    gMenu.style.top=y+'px';
+  };
+
+  document.addEventListener('click',e=>{
+    const dotsBtn=e.target.closest('[data-dots-qid]');
+    if(dotsBtn){
+      e.preventDefault();e.stopPropagation();
+      const r=dotsBtn.getBoundingClientRect();
+      showGlobalQMenu(dotsBtn.dataset.dotsQid,r.right,r.bottom+6,true);
+      return;
+    }
+    if(!e.target.closest('#qcGlobalQuestionMenu'))hideGlobalQMenu();
+  },true);
+
+  document.addEventListener('contextmenu',e=>{
+    const item=e.target.closest('#questionList .question-item');
+    if(!item)return;
+    e.preventDefault();
+    showGlobalQMenu(item.dataset.questionId,e.clientX,e.clientY,false);
+  });
+
+  window.addEventListener('scroll',hideGlobalQMenu,{passive:true,capture:true});
+})();
+
+(function setupAntiCheatVisualTips() {
+  const box = document.getElementById('antiCheatTipsBox');
+  const inlineImg = document.getElementById('antiCheatInlineImg');
+  const inlineCap = document.getElementById('antiCheatInlineCaption');
+  const modal = document.getElementById('antiCheatGuideModal');
+  const acInput = document.getElementById('antiCheatInput');
+  const emailInput = document.getElementById('requireStudentEmailInput');
+  const modalImg = document.getElementById('antiCheatTipImg');
+  const heading = document.getElementById('antiCheatTipHeading');
+  const caption = document.getElementById('antiCheatTipCaption');
+  const prevBtn = document.getElementById('acPrevStepBtn');
+  const nextBtn = document.getElementById('acNextStepBtn');
+  const indicator = document.getElementById('acStepIndicator');
+  if (!box || !inlineImg || !modal || !acInput || !modalImg) return;
+
+  let currentStep = 1;
+
+  const tr = (key, fb, vars) => {
+    const val = typeof t === 'function' ? t(key, vars) : key;
+    return val === key ? fb : val;
+  };
+
+  const getStepData = () => {
+    const reqEmail = !!(emailInput && emailInput.checked);
+    const steps = {
+      1: {
+        src: 'tips/P1.png',
+        short: tr('antiCheatGuide.short1', 'Lần 1: Cảnh báo và tạm khóa làm bài trong 10 giây. (Bấm vào ảnh để xem chi tiết)'),
+        title: tr('antiCheatGuide.title1', 'Lần vi phạm 1 — Cảnh báo & Khóa 10 giây'),
+        desc: tr('antiCheatGuide.desc1', 'Ngay khi học sinh rời tab hoặc chuyển sang ứng dụng khác quá 1 giây, hệ thống ghi nhận vi phạm lần 1, che toàn bộ nội dung đề và buộc chờ hết 10 giây mới được làm tiếp.')
+      },
+      2: {
+        src: 'tips/P2.png',
+        short: tr('antiCheatGuide.short2', 'Lần 2: Tạm khóa làm bài trong 30 giây. (Bấm vào ảnh để xem chi tiết)'),
+        title: tr('antiCheatGuide.title2', 'Lần vi phạm 2 — Tăng thời gian phạt lên 30 giây'),
+        desc: tr('antiCheatGuide.desc2', 'Nếu tiếp tục tái phạm lần thứ 2, thời gian khóa màn hình sẽ tăng gấp 3 lần (30 giây). Nếu học sinh cố tình tải lại trang (F5), bộ đếm phạt vẫn được giữ nguyên không thể lách.')
+      },
+      3: {
+        src: 'tips/P3.png',
+        short: tr('antiCheatGuide.short3', 'Lần 3: Tạm khóa làm bài trong 60 giây. (Bấm vào ảnh để xem chi tiết)'),
+        title: tr('antiCheatGuide.title3', 'Lần vi phạm 3 — Cảnh cáo cuối cùng & Khóa 60 giây'),
+        desc: tr('antiCheatGuide.desc3', 'Đây là mức cảnh báo nghiêm trọng nhất trước khi bị hủy bài. Học sinh bị khóa thao tác trong trọn vẹn 1 phút (60 giây) và được nhắc nhở rằng lần tiếp theo sẽ bị đăng xuất khỏi bài thi.')
+      },
+      4: reqEmail
+        ? {
+            src: 'tips/P5.png',
+            short: tr('antiCheatGuide.short4Email', 'Lần 4 (Có bắt buộc Email): Buộc đăng xuất và đăng nhập lại. (Bấm vào ảnh để xem chi tiết)'),
+            title: tr('antiCheatGuide.title4Email', 'Lần vi phạm 4 (Chế độ bắt buộc Email) — Đăng xuất & Thi lại từ đầu'),
+            desc: tr('antiCheatGuide.desc4Email', 'Vì bạn đang BẬT "Bắt buộc học sinh đăng nhập bằng Email", hệ thống sẽ lập tức đăng xuất tài khoản học sinh, xóa sạch toàn bộ đáp án đã chọn và buộc đăng nhập lại bằng Email + mật khẩu để làm lại từ đầu.')
+          }
+        : {
+            src: 'tips/P4.png',
+            short: tr('antiCheatGuide.short4Free', 'Lần 4 (Không bắt buộc Email): Buộc nhập lại Họ tên & Lớp. (Bấm vào ảnh để xem chi tiết)'),
+            title: tr('antiCheatGuide.title4Free', 'Lần vi phạm 4 (Chế độ tự do) — Hủy bài & Nhập lại thông tin'),
+            desc: tr('antiCheatGuide.desc4Free', 'Vì bạn đang TẮT "Bắt buộc đăng nhập bằng Email", hệ thống sẽ xóa toàn bộ bài làm hiện tại, đưa học sinh về màn hình cổng vào và yêu cầu nhập lại Họ tên + Lớp để thi lại từ đầu.')
+          }
+    };
+    return steps[currentStep] || steps;
+  };
+
+  const origParent = box.parentElement;
+  if (origParent && !origParent.id) origParent.id = 'qcAntiCheatBoxOrigParent';
+
+  const FEATURE_PREVIEWS = {
+    afkWarnEnableInput: {
+      img: 'tips/P6.png',
+      title: 'Cảnh báo dừng quá lâu ở một câu (Chống tra AI)',
+      desc: 'Khi học sinh đứng yên ở một câu hỏi vượt quá số giây quy định (mặc định 45s), hệ thống sẽ bật cảnh báo nhắc tập trung và ghi nhận thời gian dừng để hạn chế việc chép đề sang AI.'
+    },
+    strictBan4Input: {
+      img: 'tips/P7.png',
+      title: 'Cấm thi ngay lần 4 & Chờ giáo viên mở khóa',
+      desc: 'Thay vì tự làm lại từ đầu, ở lần vi phạm thứ 4 màn hình học sinh sẽ bị khóa cứng với thông báo CẤM THI và gửi tín hiệu về máy giáo viên cho tới khi được duyệt mở khóa.'
+    },
+    antiCopyInput: {
+      img: 'tips/P8.png',
+      title: 'Hạn chế sao chép nội dung câu hỏi',
+      desc: 'Khóa thao tác bôi đen văn bản, chuột phải và các phím tắt sao chép (Ctrl+C, Ctrl+A, Ctrl+U) giúp ngăn học sinh copy nhanh nội dung đề sang công cụ khác.'
+    },
+    antiScreenshotInput: {
+      img: '',
+      title: 'Bảo vệ màn hình & Chống chụp ảnh (Đang phát triển)',
+      desc: '⚠️ Lưu ý: Do hạn chế bảo mật của trình duyệt web, việc chặn chụp màn hình hoàn toàn bằng phím cứng hoặc thiết bị ngoài là rất khó và không thể đảm bảo 100%. Tính năng này hiện đang được phát triển thêm, tạm thời hỗ trợ che màn hình khi mất tiêu điểm, nhấn PrintScreen hoặc in trang, có thể dùng 2 biện pháp bổ sung là chèn watermark chìm và spotlight soi từng vùng để thay thế.'
+    },
+    antiScreenshotWatermarkInput: {
+      img: 'tips/P10.png',
+      title: 'Phủ mờ tên/lớp định danh & lớp răn đe AI (Thử nghiệm)',
+      desc: 'Chèn lưới chữ chìm chứa Họ tên, Lớp, giờ làm bài cùng dòng cảnh báo bản quyền đè chéo lên đề thi để hỗ trợ truy vết nếu học sinh chụp lại màn hình.'
+    },
+    antiScreenshotSpotlightInput: {
+      img: 'tips/P11.png',
+      title: 'Chế độ đèn pin soi từng vùng (Thử nghiệm)',
+      desc: 'Che tối toàn bộ thẻ câu hỏi, chỉ mở sáng một vùng tròn nhỏ quanh con trỏ chuột hoặc ngón tay chạm giữ — hạn chế việc chụp trọn cả câu hỏi cùng lúc.'
+    },
+
+    disallowRetakeInput: {
+      img: 'tips/P12.png',
+      title: 'Chỉ cho phép học sinh làm bài 1 lần duy nhất',
+      desc: 'Sau khi học sinh bấm Nộp bài, nút "Làm lại bài" sẽ bị ẩn hoàn toàn và hệ thống chốt kết quả ngay lập tức.'
+    },
+    perQuestionTimerEnableInput: {
+      img: 'tips/P13.png',
+      title: 'Giới hạn thời gian riêng cho từng câu hỏi',
+      desc: 'Mặc định 0s (không giới hạn riêng từng câu). Khi đặt số giây > 0, bài thi tự khóa ở chế độ xem Từng câu; hết giờ của câu nào hệ thống tự chốt và chuyển sang câu tiếp theo, không cho quay lại.'
+    },
+    trackQuestionSpeedInput: {
+      img: 'tips/P14.png',
+      title: 'Chống khoanh bừa siêu tốc (Khựng 5s nếu chọn dưới 1,5s)',
+      desc: 'Nếu học sinh đã chọn đáp án khi ở câu hỏi chưa tới 1,5 giây, khi bấm Sau / Trước / chuyển câu sẽ bị giữ phạt 5 giây (đếm ngược 5 → 1) mới được lướt tiếp; chưa chọn đáp án thì lướt tự do.'
+    },
+    shuffleExamInput: {
+      img: 'tips/P15.png',
+      title: 'Đảo đề & Đảo thứ tự đáp án A, B, C, D',
+      desc: 'Tự động xáo trộn thứ tự các câu hỏi và đảo vị trí các đáp án A, B, C, D của từng học sinh khi mở đề.'
+    },
+    useExcelRosterInput: {
+      img: 'tips/P16.png',
+      title: 'Dùng danh sách lớp từ file Excel (Chống giả mạo)',
+      desc: 'Học sinh chỉ được vào thi khi nhập đúng Họ tên có trong danh sách lớp Excel đã tải lên tại Sổ điểm. Nếu lớp có học sinh trùng tên, hệ thống tự hiện bảng chọn đúng STT & Ngày sinh.'
+    }
+  };
+
+  const syncAll = () => {
+    const info = getStepData();
+    inlineImg.src = info.src;
+    if (inlineCap) inlineCap.textContent = info.short;
+    modalImg.src = info.src;
+    heading.textContent = info.title;
+    caption.textContent = info.desc;
+    indicator.textContent = tr('antiCheatGuide.stepIndicator', `Bước ${currentStep} / 4`, { current: currentStep });
+    prevBtn.disabled = currentStep <= 1;
+    prevBtn.textContent = tr('actions.prevArrow', '← Trước');
+    nextBtn.textContent = currentStep >= 4 ? tr('antiCheatGuide.doneBtn', 'Hoàn tất ✓') : tr('actions.nextArrow', 'Sau →');
+
+    document.querySelectorAll('#antiCheatTipsBox .ac-tip-tab, #antiCheatGuideModal .ac-tip-tab').forEach(btn => {
+      btn.classList.toggle('is-active', Number(btn.dataset.step) === currentStep);
+    });
+  };
+  window.__qcSyncAntiCheatGuide = syncAll;
+
+  const renderAntiCheatSummarySidePanel = () => {
+    const rules = [
+      { id: 'disallowRetakeInput', icon: '🔒', label: 'Chỉ làm 1 lần duy nhất' },
+      { id: 'perQuestionTimerEnableInput', icon: '⏳', label: 'Giới hạn thời gian từng câu' },
+      { id: 'trackQuestionSpeedInput', icon: '⚡', label: 'Chống khoanh bừa siêu tốc (khựng 5s)' },
+      { id: 'shuffleExamInput', icon: '🔀', label: 'Đảo đề & đảo đáp án A/B/C/D' },
+      { id: 'antiCheatInput', icon: '🛡️', label: 'Chống gian lận rời tab / ứng dụng' },
+      { id: 'afkWarnEnableInput', icon: '👀', label: 'Cảnh báo dừng quá lâu (chống AI)' },
+      { id: 'strictBan4Input', icon: '🚫', label: 'Cấm thi lần 4 & chờ GV mở khóa' },
+      { id: 'antiCopyInput', icon: '📋', label: 'Khóa sao chép & chuột phải' },
+      { id: 'antiScreenshotInput', icon: '🖥️', label: 'Che màn hình khi chụp / rời cửa sổ' },
+      { id: 'antiScreenshotWatermarkInput', icon: '💧', label: 'Phủ chữ chìm định danh học sinh' },
+      { id: 'antiScreenshotSpotlightInput', icon: '🔦', label: 'Đèn pin soi từng vùng đề' }
+    ];
+    const itemsState = rules.map(r => ({ ...r, active: !!document.getElementById(r.id)?.checked }));
+    const activeCount = itemsState.filter(x => x.active).length;
+
+    const paintSummaryContent = (drawerEl) => {
+      const freshState = rules.map(r => ({ ...r, active: !!document.getElementById(r.id)?.checked }));
+      const count = freshState.filter(x => x.active).length;
+      const allActive = count === freshState.length;
+      const introEl = drawerEl.querySelector('.auth-intro');
+      if (introEl) introEl.textContent = `Đang kích hoạt ${count} / ${freshState.length} lớp bảo vệ. Bấm vào từng dòng để bật / tắt nhanh.`;
+      const body = drawerEl.querySelector('.qc-drawer-body');
+      if (!body) return;
+      body.innerHTML = `
+        <div style="display:grid;gap:7px">
+          <div style="padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--primary) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--primary) 35%,var(--line));display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0">
+              <span style="font-size:12.5px;font-weight:750;color:var(--ink)">Đã bật:</span>
+              <strong style="font-size:15px;color:${count > 0 ? '#34d399' : 'var(--muted)'}">${count} / ${freshState.length}</strong>
+            </div>
+            <button type="button" id="qcToggleAllAcRulesBtn" class="button ${allActive ? 'button-ghost' : 'button-primary'}" style="min-height:30px;padding:0 11px;font-size:11.5px;font-weight:800;white-space:nowrap">${allActive ? '✕ Tắt tất cả' : '⚡ Mở tất cả'}</button>
+          </div>
+          ${freshState.map(it => `
+            <button type="button" data-quick-toggle-rule="${it.id}" style="width:100%;text-align:left;cursor:pointer;padding:8px 11px;border-radius:10px;background:var(--surface);border:1px solid ${it.active ? 'color-mix(in srgb,#34d399 45%,var(--line))' : 'var(--line)'};display:flex;justify-content:space-between;align-items:center;gap:8px;opacity:${it.active ? '1' : '0.72'};transition:transform .14s ease,border-color .18s ease">
+              <span style="font-size:12px;font-weight:650;color:var(--ink)">${it.icon} ${escapeHtml(it.label)}</span>
+              <span style="padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:800;white-space:nowrap;border:1px solid ${it.active ? 'rgba(52,211,153,.4)' : 'var(--line)'};background:${it.active ? 'var(--success-soft)' : 'var(--soft)'};color:${it.active ? '#34d399' : 'var(--muted)'}">${it.active ? 'Đang bật' : 'Tắt'}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      body.querySelector('#qcToggleAllAcRulesBtn')?.addEventListener('click', () => {
+        const nextVal = !allActive;
+        rules.forEach(r => {
+          const inp = document.getElementById(r.id);
+          if (inp) inp.checked = nextVal;
+        });
+        el.exportModal?.dispatchEvent(new Event('change', { bubbles: true }));
+        persistExportModalDraft();
+        paintSummaryContent(drawerEl);
+      });
+      body.querySelectorAll('[data-quick-toggle-rule]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetInp = document.getElementById(btn.dataset.quickToggleRule);
+          if (!targetInp) return;
+          const willEnable = !targetInp.checked;
+          if (willEnable) {
+            if (targetInp.id === 'strictBan4Input') {
+              const parentAc = document.getElementById('antiCheatInput');
+              if (parentAc && !parentAc.checked) parentAc.checked = true;
+            }
+            if (targetInp.id === 'antiScreenshotWatermarkInput' || targetInp.id === 'antiScreenshotSpotlightInput') {
+              const parentSs = document.getElementById('antiScreenshotInput');
+              if (parentSs && !parentSs.checked) parentSs.checked = true;
+            }
+          }
+          targetInp.checked = willEnable;
+          el.exportModal?.dispatchEvent(new Event('change', { bubbles: true }));
+          persistExportModalDraft();
+          paintSummaryContent(drawerEl);
+        });
+      });
+    };
+
+    const existingHost = document.getElementById('qcExportSideDrawerHost');
+    if (existingHost?.dataset.sourceId === 'antiCheatStatusSummary') {
+      paintSummaryContent(existingHost);
+      return;
+    }
+
+    window.__qcOpenExportSideDrawer?.(
+      'antiCheatStatusSummary',
+      '🛡️ Trạng thái Thi & Chống gian lận',
+      `Đang kích hoạt ${activeCount} / ${itemsState.length} lớp bảo vệ. Bấm vào từng dòng để bật / tắt nhanh.`,
+      (body, drawer) => paintSummaryContent(drawer)
+    );
+  };
+  window.__qcRenderAntiCheatSummarySidePanel = renderAntiCheatSummarySidePanel;
+
+  const openFeaturePreview = (key) => {
+    const item = FEATURE_PREVIEWS[key];
+    if (!item) return;
+    const host = document.getElementById('qcExportSideDrawerHost');
+    if (host?.dataset.sourceId === 'featurePreview:' + key) return;
+    const imgBlock = item.img ? `
+      <div style="border-radius:14px;border:1px solid var(--line);background:#0b0f19;padding:8px;text-align:center">
+        <img src="${item.img}" alt="${escapeHtml(item.title)}" style="display:block;width:100%;max-height:255px;object-fit:contain;border-radius:10px" onerror="this.style.display='none';this.nextElementSibling.hidden=false">
+        <div hidden style="padding:36px 14px;color:var(--muted);font-size:12.5px">🖼️ Chưa có ảnh <b>${item.img}</b> trong thư mục <code>tips/</code></div>
+      </div>` : '';
+    window.__qcOpenExportSideDrawer?.(
+      'featurePreview:' + key,
+      item.title,
+      item.img ? 'Minh họa trực quan hiển thị trên giao diện học sinh.' : 'Thông tin chi tiết về chế độ bảo vệ.',
+      (body) => {
+        body.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:12px">
+            ${imgBlock}
+            <p style="margin:0;padding:11px 13px;border-radius:11px;background:color-mix(in srgb,var(--primary) 10%,var(--paper));border:1px solid color-mix(in srgb,var(--primary) 28%,var(--line));color:var(--ink);font-size:12.5px;line-height:1.55">${escapeHtml(item.desc)}</p>
+          </div>
+        `;
+      }
+    );
+  };
+  window.__qcOpenFeaturePreview = openFeaturePreview;
+
+  const buildSmoothGuideHtml = (info) => {
+    const imgPart = info.img ? `
+      <div style="border-radius:10px;border:1px solid var(--line);background:#0b0f19;padding:6px;text-align:center">
+        <img src="${info.img}" alt="${escapeHtml(info.title)}" style="display:block;width:100%;max-height:190px;object-fit:contain;border-radius:8px" onerror="this.style.display='none';this.nextElementSibling.hidden=false">
+        <div hidden style="padding:22px 10px;color:var(--muted);font-size:11.5px">🖼️ Chưa có ảnh <b>${info.img}</b></div>
+      </div>` : '';
+    return `
+      <div class="qc-smooth-drawer-card-inner">
+        <div style="padding:9px;border-radius:12px;border:1px solid color-mix(in srgb,var(--primary) 38%,var(--line));background:var(--paper);display:flex;flex-direction:column;gap:7px">
+          ${imgPart}
+          <p style="margin:0;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--primary) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--primary) 26%,var(--line));color:var(--ink);font-size:11.5px;line-height:1.45">${escapeHtml(info.desc)}</p>
+        </div>
+      </div>
+    `;
+  };
+  const animateRemoveCard = (card) => {
+    if (!card || card.dataset.closing) return;
+    card.dataset.closing = '1';
+    card.style.margin = '0';
+    card.classList.remove('is-open');
+    setTimeout(() => card.remove(), 310);
+  };
+
+  const ensureLeftAcSubPanel = () => {
+    let leftSub = document.getElementById('qcLeftAntiCheatSubPanel');
+    if (!leftSub) {
+      const acRow = acInput.closest('.export-check-row') || acInput.parentElement;
+      if (!acRow) return null;
+      let anchor = acRow;
+      while (anchor?.nextElementSibling && anchor.nextElementSibling.tagName === 'P') {
+        anchor = anchor.nextElementSibling;
+      }
+      leftSub = document.createElement('div');
+      leftSub.id = 'qcLeftAntiCheatSubPanel';
+      leftSub.hidden = !acInput.checked;
+      leftSub.style.cssText = 'margin:4px 0 10px 14px;padding:10px 12px;border-left:2.5px solid var(--primary,#38bdf8);border-radius:12px;background:color-mix(in srgb,var(--primary,#38bdf8) 7%,var(--paper,#0f172a));display:grid;gap:6px';
+      const nodesToMove = [];
+      ['strictBan4Input'].forEach(subId => {
+        const subInp = document.getElementById(subId);
+        const row = subInp?.closest('.export-check-row') || subInp?.parentElement;
+        if (!row || !box.contains(row)) return;
+        nodesToMove.push(row);
+        let cur = row.nextElementSibling;
+        while (cur && box.contains(cur) && cur.tagName === 'P') {
+          nodesToMove.push(cur);
+          cur = cur.nextElementSibling;
+        }
+      });
+      if (nodesToMove.length) {
+        nodesToMove.forEach(n => leftSub.append(n));
+        anchor.insertAdjacentElement('afterend', leftSub);
+      }
+    }
+    leftSub.hidden = !acInput.checked;
+    return leftSub;
+  };
+  ensureLeftAcSubPanel();
+
+  // Đưa phần chọn lớp Excel + ảnh P13.png sang bảng phụ bên phải khi tick chọn Excel
+  const openExcelSideDrawer = () => {
+    const host = document.getElementById('qcExportSideDrawerHost');
+    if (host?.dataset.sourceId === 'excelRosterDrawer') return;
+    const exBox = document.getElementById('excelRosterExpandBox');
+    const item = FEATURE_PREVIEWS.useExcelRosterInput;
+    if (!exBox) { openFeaturePreview('useExcelRosterInput'); return; }
+    const exOrigParent = exBox.parentElement;
+    if (exOrigParent && !exOrigParent.id) exOrigParent.id = 'qcExcelBoxOrigParent';
+    window.__qcOpenExportSideDrawer?.(
+      'excelRosterDrawer',
+      item.title,
+      'Chọn danh sách lớp áp dụng & xem trước kiểm tra tên học sinh.',
+      (body, drawer) => {
+        drawer.dataset.returnParentId = exOrigParent.id;
+        exBox.hidden = false;
+        exBox.style.marginTop = '0';
+        let guideWrap = exBox.querySelector('#qcExcelP13Guide');
+        if (!guideWrap) {
+          guideWrap = document.createElement('div');
+          guideWrap.id = 'qcExcelP13Guide';
+          guideWrap.style.cssText = 'margin-top:12px;display:flex;flex-direction:column;gap:8px';
+          guideWrap.innerHTML = `
+            <div style="border-radius:12px;border:1px solid var(--line);background:#0b0f19;padding:6px;text-align:center">
+              <img src="${item.img}" alt="${escapeHtml(item.title)}" style="display:block;width:100%;max-height:200px;object-fit:contain;border-radius:8px" onerror="this.style.display='none';this.nextElementSibling.hidden=false">
+              <div hidden style="padding:24px 10px;color:var(--muted);font-size:11.5px">🖼️ Chưa có ảnh <b>${item.img}</b></div>
+            </div>
+            <p style="margin:0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--primary) 10%,var(--paper));border:1px solid color-mix(in srgb,var(--primary) 28%,var(--line));color:var(--ink);font-size:12px;line-height:1.5">${escapeHtml(item.desc)}</p>
+          `;
+          exBox.append(guideWrap);
+        }
+        body.append(exBox);
+      }
+    );
+  };
+
+  const openAcSideDrawer = (keepIfOpen = false) => {
+    const currentDrawer = document.getElementById('qcExportSideDrawerHost');
+    if (keepIfOpen && currentDrawer?.dataset.sourceId === 'antiCheatGuide') return;
+    syncAll();
+    window.__qcOpenExportSideDrawer?.(
+      'antiCheatGuide',
+      'Minh họa chống gian lận',
+      'Màn hình cảnh báo hiển thị phía học sinh qua từng lần vi phạm.',
+      (body, drawer) => {
+        if (origParent) drawer.dataset.returnParentId = origParent.id;
+        box.hidden = false;
+        box.style.marginTop = '0';
+        body.append(box);
+      }
+    );
+  };
+  window.__qcOpenAcSideDrawer = openAcSideDrawer;
+
+  // Hàm dùng chung: đưa hộp mở rộng con + ảnh minh họa sang bảng phụ bên phải
+  const openExpandableWithPreview = (sourceId, checkboxEl, featureKey, explicitBoxId = '') => {
+    const host = document.getElementById('qcExportSideDrawerHost');
+    if (host?.dataset.sourceId === sourceId) return;
+    let targetBox = explicitBoxId ? document.getElementById(explicitBoxId) : null;
+    if (!targetBox && explicitBoxId === 'afkWarnBox') {
+      targetBox = document.createElement('div');
+      targetBox.id = 'afkWarnBox';
+      targetBox.style.cssText = 'margin:6px 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)';
+      targetBox.innerHTML = '<label for="afkWarnSecondsInput" style="margin:0;font-size:12px">Thời gian đứng yên tối đa trên 1 câu (giây)<input id="afkWarnSecondsInput" min="10" max="600" step="5" type="number" value="' + (settings?.afkWarnSeconds || 45) + '" style="height:38px;margin-top:5px;padding:0 10px"/></label>';
+      checkboxEl?.closest('.export-check-row')?.insertAdjacentElement('afterend', targetBox);
+    }
+    if (!targetBox && explicitBoxId === 'antiScreenshotExpandBox') {
+      const wmInp = document.getElementById('antiScreenshotWatermarkInput');
+      const spInp = document.getElementById('antiScreenshotSpotlightInput');
+      if (wmInp || spInp) {
+        targetBox = document.createElement('div');
+        targetBox.id = 'antiScreenshotExpandBox';
+        targetBox.style.cssText = 'margin:6px 0 12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--paper);display:grid;gap:6px';
+        const anchorRow = checkboxEl?.closest('.export-check-row') || checkboxEl?.parentElement;
+        anchorRow?.insertAdjacentElement('afterend', targetBox);
+        [
+          wmInp?.closest('.export-check-row') || wmInp?.parentElement,
+          document.getElementById('antiScreenshotWatermarkHelp'),
+          spInp?.closest('.export-check-row') || spInp?.parentElement,
+          document.getElementById('antiScreenshotSpotlightHelp')
+        ].filter(Boolean).forEach(node => targetBox.append(node));
+      }
+    }
+    if (!targetBox) {
+      const rowEl = checkboxEl?.closest('.export-check-row') || checkboxEl?.parentElement;
+      let cursor = rowEl?.nextElementSibling;
+      while (cursor && cursor.tagName === 'P') cursor = cursor.nextElementSibling;
+      if (cursor && cursor.tagName === 'DIV' && !cursor.classList.contains('export-step-footer')) targetBox = cursor;
+    }
+    const item = FEATURE_PREVIEWS[featureKey];
+    if (!targetBox || !item) { openFeaturePreview(featureKey); return; }
+    const origBoxParent = targetBox.parentElement;
+    if (origBoxParent && !origBoxParent.id) origBoxParent.id = 'qcOrigParent_' + sourceId;
+    window.__qcOpenExportSideDrawer?.(
+      sourceId,
+      item.title,
+      'Thiết lập tùy chọn chi tiết & xem trước hiển thị.',
+      (body, drawer) => {
+        drawer.dataset.returnParentId = origBoxParent.id;
+        targetBox.hidden = false;
+        targetBox.classList.add('qc-moved-subbox');
+        let guideWrap = targetBox.querySelector('.qc-drawer-inline-guide');
+        if (!guideWrap) {
+          guideWrap = document.createElement('div');
+          guideWrap.className = 'qc-drawer-inline-guide';
+          guideWrap.style.cssText = 'margin-top:8px;display:flex;flex-direction:column;gap:8px';
+          targetBox.append(guideWrap);
+        }
+        const renderSubImg = () => {
+          const subChks = [...targetBox.querySelectorAll('input[type="checkbox"]')].filter(c => FEATURE_PREVIEWS[c.id]);
+          const checkedSubs = subChks.filter(c => c.checked);
+
+          let mainCard = guideWrap.querySelector('.qc-main-guide-card');
+          if (!checkedSubs.length) {
+            if (!mainCard || mainCard.dataset.closing) {
+              mainCard?.remove();
+              mainCard = document.createElement('div');
+              mainCard.className = 'qc-main-guide-card qc-smooth-drawer-card';
+              mainCard.innerHTML = buildSmoothGuideHtml(item);
+              guideWrap.append(mainCard);
+              requestAnimationFrame(() => requestAnimationFrame(() => mainCard.classList.add('is-open')));
+            }
+          } else if (mainCard) {
+            animateRemoveCard(mainCard);
+          }
+
+          subChks.forEach(chk => {
+            const subInfo = FEATURE_PREVIEWS[chk.id];
+            const existing = targetBox.querySelector(`.qc-inline-sub-card[data-for="${chk.id}"]`);
+            if (chk.checked) {
+              if (!existing || existing.dataset.closing) {
+                existing?.remove();
+                const row = chk.closest('.export-check-row') || chk.parentElement;
+                let anchor = row;
+                while (anchor?.nextElementSibling && anchor.nextElementSibling.tagName === 'P') {
+                  anchor = anchor.nextElementSibling;
+                }
+                const card = document.createElement('div');
+                card.className = 'qc-inline-sub-card qc-smooth-drawer-card';
+                card.dataset.for = chk.id;
+                card.style.margin = '4px 0 10px';
+                card.innerHTML = buildSmoothGuideHtml(subInfo);
+                anchor?.insertAdjacentElement('afterend', card);
+                requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('is-open')));
+              }
+            } else if (existing) {
+              animateRemoveCard(existing);
+            }
+          });
+        };
+        renderSubImg();
+        body.append(targetBox);
+
+        targetBox.querySelectorAll('input[type="checkbox"]').forEach(subEl => {
+          if (!subEl.dataset.subDrawerBound) {
+            subEl.dataset.subDrawerBound = '1';
+            subEl.addEventListener('change', renderSubImg);
+          }
+        });
+      }
+    );
+  };
+
+  // Bắt sự kiện trên mọi checkbox trong #exportModal
+  const exportModalEl = document.getElementById('exportModal');
+  if (exportModalEl && !exportModalEl.dataset.previewClickBound) {
+    exportModalEl.dataset.previewClickBound = '1';
+    exportModalEl.addEventListener('change', (e) => {
+      if (e.target.closest('#qcExportSideDrawerHost,[data-export-pane="3"]')) {
+        return;
+      }
+      const inp = e.target;
+      if (!inp?.matches?.('input[type="checkbox"]')) return;
+      if (inp.id === 'useExcelRosterInput') {
+        if (inp.checked) openExcelSideDrawer();
+        else window.__qcRenderDefaultExportSidePanel?.();
+        return;
+      }
+      if (!inp.checked && (inp.id === 'antiCheatInput' || inp.id === 'perQuestionTimerEnableInput' || inp.id === 'afkWarnEnableInput' || inp.id === 'antiScreenshotInput' || FEATURE_PREVIEWS[inp.id])) {
+        renderAntiCheatSummarySidePanel();
+        return;
+      }
+      if (inp.id === 'antiCheatInput') openAcSideDrawer(false);
+      else if (inp.id === 'perQuestionTimerEnableInput') openExpandableWithPreview('perQTimerDrawer', inp, 'perQuestionTimerEnableInput', 'perQuestionTimerBox');
+      else if (inp.id === 'afkWarnEnableInput') openExpandableWithPreview('afkWarnDrawer', inp, 'afkWarnEnableInput', 'afkWarnBox');
+      else if (inp.id === 'antiScreenshotInput') openExpandableWithPreview('antiSsDrawer', inp, 'antiScreenshotInput', 'antiScreenshotExpandBox');
+      else if (FEATURE_PREVIEWS[inp.id]) openFeaturePreview(inp.id);
+    });
+  }
+
+  document.querySelectorAll('#antiCheatTipsBox .ac-tip-tab, #antiCheatGuideModal .ac-tip-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentStep = Number(btn.dataset.step) || 1;
+      syncAll();
+    });
+  });
+
+  inlineImg.addEventListener('click', () => {
+    syncAll();
+    modal.hidden = false;
+  });
+
+  document.getElementById('closeAcGuideBtn')?.addEventListener('click', () => { modal.hidden = true; });
+  document.getElementById('closeAcGuideBackdrop')?.addEventListener('click', () => { modal.hidden = true; });
+  prevBtn.addEventListener('click', () => { if (currentStep > 1) { currentStep--; syncAll(); } });
+  nextBtn.addEventListener('click', () => { if (currentStep < 4) { currentStep++; syncAll(); } else { modal.hidden = true; } });
+
+  document.addEventListener('keydown', e => {
+    if (modal.hidden) return;
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); modal.hidden = true; }
+    else if (e.key === 'ArrowLeft' && currentStep > 1) { currentStep--; syncAll(); }
+    else if (e.key === 'ArrowRight' && currentStep < 4) { currentStep++; syncAll(); }
+  }, true);
+
+  acInput.addEventListener('change', () => {
+    ensureLeftAcSubPanel();
+    syncAll();
+  });
+  emailInput?.addEventListener('change', syncAll);
+  document.getElementById('exportBtn')?.addEventListener('click', () => {
+    box.hidden = true;
+    setTimeout(() => { ensureLeftAcSubPanel(); syncAll(); }, 50);
+  });
+})();
+(function bindTeacherImageZoom(){
+  const st=document.createElement('style');
+  st.textContent='.media-preview,.option-upload-preview,.media-editor-preview,.quiz-media,.option-media,#qcExportSideDrawerHost img{cursor:zoom-in}#qcTeacherImgZoom{position:fixed;inset:0;z-index:9999999;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.88);backdrop-filter:blur(8px);cursor:zoom-out}#qcTeacherImgZoom img{max-width:95vw;max-height:92vh;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.75);object-fit:contain;cursor:default}#qcTeacherImgZoom button{position:fixed;top:16px;right:20px;width:42px;height:42px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(15,23,42,.85);color:#fff;font-size:24px;cursor:pointer;display:grid;place-items:center}';
+  document.head.append(st);
+  document.addEventListener('click',e=>{
+    const img=e.target.closest('.media-preview,.option-upload-preview,.media-editor-preview,.quiz-media,.option-media,#qcExportSideDrawerHost img');
+    if(!img||!img.src)return;
+    e.preventDefault();e.stopPropagation();
+    document.getElementById('qcTeacherImgZoom')?.remove();
+    const ov=document.createElement('div');ov.id='qcTeacherImgZoom';
+    const big=document.createElement('img');big.src=img.src;
+    const close=document.createElement('button');close.type='button';close.textContent='×';
+    const rm=()=>ov.remove();
+    ov.onclick=ev=>{if(ev.target===ov||ev.target===close)rm();};
+    document.addEventListener('keydown',function onK(ev){if(ev.key==='Escape'){rm();document.removeEventListener('keydown',onK);}});
+    ov.append(big,close);document.body.append(ov);
+  },true);
+})();

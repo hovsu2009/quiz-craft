@@ -2,14 +2,14 @@
 **Nhà phát triển:** Hồ Viết Sử  
 **Nickname trực tuyến:** hovsu2009  
 **Website:** https://hovsu2009.github.io/quiz-craft/  
-**Ngày rà soát:** 06/12/2026  
+**Ngày rà soát:** 08/12/2026  
 > “Không biến khả năng chi trả thành rào cản tiếp cận công cụ học tập. Sự ủng hộ là tự nguyện, không phải vé vào cửa.”
 
 
 ---
 
 # Lời mở đầu và quy tắc đọc tài liệu
-Tài liệu này mô tả Quiz Craft dựa trên gói mã nguồn mới nhất người phát triển cung cấp, trong đó `index.html` (cùng các module `style.css`, `script.js` và bộ tiện ích `qc-*.js`) là ứng dụng soạn đề chính, kết hợp với `play.html` (phòng thi trực tuyến qua Link/QR) và `stats.html` (sổ điểm ma trận Excel & thống kê chi tiết). Những trang giới thiệu, hướng dẫn, bảo mật, điều khoản, ủng hộ và phản hồi được tóm lược ngắn hơn; phần phân tích chi tiết tập trung vào chức năng, giao diện và luồng dữ liệu của ứng dụng.
+Tài liệu này mô tả Quiz Craft dựa trên gói mã nguồn mới nhất người phát triển cung cấp, trong đó `index.html` (cùng `style.css`, bộ 12 module `scripts/01-*.js` đến `scripts/12-*.js` và bộ tiện ích `qc-*.js`) là ứng dụng soạn đề chính, kết hợp với `play.html` + `exam-shell.html` (phòng thi trực tuyến qua Link/QR) và `stats.html` (sổ điểm ma trận Excel & thống kê chi tiết).. Những trang giới thiệu, hướng dẫn, bảo mật, điều khoản, ủng hộ và phản hồi được tóm lược ngắn hơn; phần phân tích chi tiết tập trung vào chức năng, giao diện và luồng dữ liệu của ứng dụng.
 **Về tên gọi:** Hồ Viết Sử là tên nhà phát triển. HOVSU2009 là nickname/biệt danh trực tuyến, không phải tên gọi khác hay tên thật thứ hai.
 **Về quá trình tạo ra dự án:** Quiz Craft được khởi xướng, định hướng và điều phối bởi Hồ Viết Sử, với sự hỗ trợ của các công cụ AI trong nghiên cứu, lập trình, phân tích lỗi và cải thiện sản phẩm. Không mô tả dự án như thành quả được làm hoàn toàn thủ công bởi một người duy nhất.
 ## Phân biệt ba mức độ bằng chứng
@@ -127,8 +127,9 @@ Các tùy chọn có trong hộp thoại xuất gồm:
 - **Thời điểm hiện đáp án:** sau khi hoàn thành, hiện theo từng câu hoặc không hiện.
 - **Quyền làm lại:** cho phép hoặc không cho phép học sinh làm lại theo thiết lập.
 - **Đảo đề:** đảo thứ tự câu hỏi và đáp án.
-- **Hạn chế hành vi:** chống gian lận khi rời trang, hạn chế sao chép và tùy chọn ẩn nội dung khi chuyển ứng dụng.
-- **Chống ảnh chụp màn hình:** có tùy chọn nhưng chính giao diện ghi rõ tính năng có thể không hoạt động trong giai đoạn phát triển; không được quảng bá như bảo vệ chắc chắn.
+- **Kiểm soát nhịp làm bài:** giới hạn thời gian riêng cho từng câu hỏi, chống khoanh bừa siêu tốc (nếu chọn đáp án dưới 1,5 giây và bấm chuyển câu/nộp bài thì bị giữ phạt 5 giây đếm ngược), và cảnh báo mất tập trung che toàn màn hình khi đứng yên quá lâu trên một câu (chống tra AI).
+- **Hạn chế hành vi & Bảo vệ hiển thị:** chống gian lận 4 mức khi rời trang/chia đôi màn hình (tùy chọn cấm thi ở lần 4 chờ giáo viên mở khóa), hạn chế sao chép/chuột phải, phủ chữ chìm định danh (watermark) và chế độ đèn pin (spotlight) soi từng vùng đề.
+- **Chống ảnh chụp màn hình:** đang ở giai đoạn phát triển/thử nghiệm (tạm thời che màn hình khi mất tiêu điểm, nhấn PrintScreen hoặc in trang); giao diện ghi rõ không thể chặn tuyệt đối phím cứng hệ điều hành hay thiết bị chụp ngoài và khuyến nghị kết hợp watermark + đèn pin.
 - **Email học sinh:** có thể yêu cầu đăng nhập email; khi tắt, luồng bài thi cho phép nhập họ tên/lớp mà không bắt buộc email.
 - **Xuất nhiều đề:** chọn nhiều dự án, chọn tất cả hoặc chỉ xuất dự án hiện tại; JSON nhiều dự án giữ câu hỏi, đáp án và media.
 ## 2.11. Tệp HTML cho học sinh và luồng làm bài
@@ -148,9 +149,10 @@ Khi giáo viên bật tùy chọn này, trình làm bài theo dõi các dấu hi
 | 1 | Cảnh báo và tạm khóa thao tác 10 giây. |
 | 2 | Tạm khóa 30 giây. |
 | 3 | Tạm khóa 60 giây và cảnh báo mức nghiêm trọng. |
-| 4 | Buộc xác thực/đăng nhập lại theo cấu hình bài thi; có thể phải thi lại từ đầu. |
+| 4 | Buộc xác thực/đăng nhập lại và làm lại từ đầu, hoặc khóa cứng Cấm thi chờ giáo viên mở khóa trên `stats.html` (nếu bật). |
 
-Đây là giám sát trạng thái trang/trình duyệt. Nó không thể biết mọi thứ xảy ra ngoài màn hình, không ngăn được việc dùng thiết bị khác và có thể bị ảnh hưởng bởi thông báo hệ điều hành, trình duyệt hoặc môi trường thiết bị. Vì vậy, cơ chế này chỉ là lớp hỗ trợ, không phải chứng nhận bài thi không gian lận.
+Ngoài 4 mức rời tab/thu nhỏ màn hình, giáo viên có thể bật độc lập **cảnh báo mất tập trung** (phủ màn đen toàn màn hình khi học sinh đứng yên ở một câu quá ngưỡng giây quy định, tự mở lại khi có tương tác), **chống khoanh bừa siêu tốc** (giữ 5 giây nếu chọn đáp án dưới 1,5 giây rồi lướt tiếp), **watermark định danh** và **đèn pin soi từng vùng đề**. Đây là giám sát trạng thái trang/trình duyệt, không thể ngăn được việc dùng thiết bị khác bên ngoài màn hình nên chỉ đóng vai trò lớp hỗ trợ.
+ Nó không thể biết mọi thứ xảy ra ngoài màn hình, không ngăn được việc dùng thiết bị khác và có thể bị ảnh hưởng bởi thông báo hệ điều hành, trình duyệt hoặc môi trường thiết bị. Vì vậy, cơ chế này chỉ là lớp hỗ trợ, không phải chứng nhận bài thi không gian lận.
 ## 2.13. Tài khoản và quản lý tài khoản
 - Đăng ký/đăng nhập bằng email và mật khẩu; luồng đăng ký có bước yêu cầu mã OTP 6 chữ số gửi qua email.
 - Có luồng quên mật khẩu/đặt lại mật khẩu và đổi tên hiển thị.
