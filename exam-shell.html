@@ -2504,7 +2504,7 @@ function qcStudentShowNotice(reason){
     var origBtnLabel=activeBtn?activeBtn.textContent:'';
     var updatePenaltyUi=function(){
       var remSec=Math.max(1,Math.ceil((qcRushPenaltyUntil-Date.now())/1000));
-      if(toastEl)toastEl.innerHTML='⏳ Khoanh quá nhanh — vui lòng đợi <b>'+remSec+'s</b> để chuyển tiếp...';
+      if(toastEl)toastEl.textContent='⏳ Khoanh quá nhanh — vui lòng làm bài nghiêm túc';
       if(activeBtn)activeBtn.textContent='Đợi '+remSec+'s...';
     };
     updatePenaltyUi();
