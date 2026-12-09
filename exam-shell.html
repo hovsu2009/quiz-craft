@@ -2678,13 +2678,14 @@ function qcStudentShowNotice(reason){
       card.append(hint,mask,torch);
       function moveSpot(cx,cy,isTouch){
         if(typeof submitted!=="undefined"&&submitted)return;
-        var r=card.getBoundingClientRect(),isMob=isTouch||window.innerWidth<=760,rad=isMob?92:125;
-        var fingerX=Math.round(cx-r.left),fingerY=Math.round(cy-r.top),beamY=fingerY-(isTouch?130:88);
+        var r=card.getBoundingClientRect(),isMob=isTouch||window.innerWidth<=760,rad=isMob?92:125,off=isTouch?130:88;
+        var fingerX=Math.round(cx-r.left),fingerY=Math.round(cy-r.top),beamY=fingerY-off;
         mask.style.background="radial-gradient(circle "+rad+"px at "+fingerX+"px "+beamY+"px, transparent 0%, transparent 62%, rgba(3,5,10,0.45) 82%, rgba(3,5,10,0.98) 97%, #03050a 100%)";
         torch.style.left=fingerX+"px";torch.style.top=(fingerY+(isTouch?18:28))+"px";torch.style.opacity="1";hint.style.opacity="0";
         var wmEl=document.getElementById("qcStudentWatermark");
         if(wmEl){
-          var wr=wmEl.getBoundingClientRect(),wx=Math.round(cx-wr.left),wy=Math.round((cy-(isTouch?130:88))-wr.top);
+          var vw=window.innerWidth,vh=window.innerHeight,dx=cx-vw*0.5,dy=(cy-off)-vh*0.5,ang=18*Math.PI/180,c=Math.cos(ang),s=Math.sin(ang);
+          var wx=Math.round(vw*0.7+dx*c-dy*s),wy=Math.round(vh*0.7+dx*s+dy*c);
           var wmHole="radial-gradient(circle "+(rad+14)+"px at "+wx+"px "+wy+"px, transparent 0%, transparent 68%, rgba(0,0,0,0.5) 88%, #000 100%)";
           wmEl.style.webkitMaskImage=wmHole;wmEl.style.maskImage=wmHole;
         }
