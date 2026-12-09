@@ -117,12 +117,11 @@ function events(){
   });
   el.exportModal.addEventListener('input',persistExportModalDraft);
   el.exportModal.addEventListener('change',(e)=>{
-    if(e.target?.id==='antiScreenshotSpotlightInput'||e.target?.id==='antiScreenshotWatermarkInput'){
-      const ssInp=document.getElementById('antiScreenshotInput');
-      if(e.target.checked&&ssInp&&!ssInp.checked)ssInp.checked=true;
-      settings.antiScreenshot=!!ssInp?.checked;
-      settings.antiScreenshotWatermark=!!(settings.antiScreenshot&&document.getElementById('antiScreenshotWatermarkInput')?.checked);
-      settings.antiScreenshotSpotlight=!!(settings.antiScreenshot&&document.getElementById('antiScreenshotSpotlightInput')?.checked);
+    if(e.target?.id==='antiScreenshotInput'||e.target?.id==='antiScreenshotSpotlightInput'||e.target?.id==='antiScreenshotWatermarkInput'){
+      settings.antiScreenshot=!!document.getElementById('antiScreenshotInput')?.checked;
+      settings.antiScreenshotWatermark=!!document.getElementById('antiScreenshotWatermarkInput')?.checked;
+      settings.antiScreenshotSpotlight=!!document.getElementById('antiScreenshotSpotlightInput')?.checked;
+      save();
     }
     persistExportModalDraft();
   });

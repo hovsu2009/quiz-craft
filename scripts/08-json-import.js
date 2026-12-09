@@ -18,17 +18,50 @@ function setCreationMode(mode){
   el.manualModeBtn.setAttribute('aria-pressed',String(!automatic));el.autoModeBtn.setAttribute('aria-pressed',String(automatic));
   if(automatic&&el.autoJsonPanel&&!el.autoJsonPanel.dataset.qcRemade){
     el.autoJsonPanel.dataset.qcRemade='1';
-    const restNodes=[...el.autoJsonPanel.children];
+    let aiBox=el.autoJsonPanel.querySelector('.ai-prompt-box,#aiPromptBox,[data-ai-prompt]');
+    if(!aiBox&&window.QC_AI_JSON_PROMPT){
+      aiBox=document.createElement('div');
+      aiBox.id='aiPromptBox';
+      aiBox.className='ai-prompt-box';
+      aiBox.style.cssText='padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--primary) 42%,var(--line));background:color-mix(in srgb,var(--primary) 9%,var(--surface));display:flex;flex-direction:column;gap:8px';
+      aiBox.innerHTML=`
+        <strong style="font-size:13px;color:var(--primary)">🤖 Câu lệnh chuẩn tạo JSON cho AI</strong>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer" style="min-height:36px;padding:0 12px;font-size:12.5px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);white-space:nowrap">Mở ChatGPT ↗</a>
+          <a href="https://google.com" target="_blank" rel="noopener noreferrer" style="min-height:36px;padding:0 12px;font-size:12.5px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);white-space:nowrap">Mở Gemini ↗</a>
+          <button type="button" class="button button-primary" id="copyJsonPromptBtn" style="grid-column:1 / -1;width:100%;min-height:38px;padding:0 14px;font-size:13px;font-weight:800;white-space:nowrap">📋 Sao chép lệnh AI</button>
+        </div>
+        <p class="field-help" style="margin:0;font-size:12px;line-height:1.45">Sao chép câu lệnh, dán vào ChatGPT hoặc Gemini kèm file đề (PDF, Word, ảnh) rồi dán mã JSON trả về vào ô bên dưới.</p>
+        <pre id="jsonPromptText" hidden></pre>
+      `;
+      aiBox.querySelector('#jsonPromptText').textContent=window.QC_AI_JSON_PROMPT;
+      const cpBtn=aiBox.querySelector('#copyJsonPromptBtn');
+      let cpTimer=0;
+      cpBtn?.addEventListener('click',async()=>{
+        const txt=String(window.QC_AI_JSON_PROMPT||'').trim();
+        let ok=false;
+        try{await navigator.clipboard.writeText(txt);ok=true;}catch(e){
+          const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();ok=document.execCommand('copy');ta.remove();
+        }
+        if(ok){
+          clearTimeout(cpTimer);
+          cpBtn.textContent='✓ Đã sao chép lệnh AI';
+          toast('Đã sao chép câu lệnh AI!');
+          cpTimer=setTimeout(()=>{cpBtn.textContent='📋 Sao chép lệnh AI';},2500);
+        }
+      });
+    }
+    const restNodes=[...el.autoJsonPanel.children].filter(n=>n!==aiBox);
     if(restNodes.length){
       const bar=document.createElement('div');
       bar.className='qc-auto-mode-switch';
       bar.innerHTML=`<button type="button" class="qc-auto-mode-tab" data-sub="file">📄 Nhập bằng JSON</button>`;
       const filePane=document.createElement('div');
       filePane.style.cssText='display:flex;flex-direction:column;gap:10px';
-      filePane.hidden=true;
       restNodes.forEach(n=>filePane.append(n));
       el.autoJsonPanel.prepend(bar);
       el.autoJsonPanel.append(filePane);
+      if(aiBox)filePane.prepend(aiBox);
     }
   }
 }

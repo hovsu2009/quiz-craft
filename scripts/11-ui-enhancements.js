@@ -287,8 +287,8 @@
   const FEATURE_PREVIEWS = {
     afkWarnEnableInput: {
       img: 'tips/P6.png',
-      title: 'Cảnh báo dừng quá lâu ở một câu (Chống tra AI)',
-      desc: 'Khi học sinh đứng yên ở một câu hỏi vượt quá số giây quy định (mặc định 45s), hệ thống sẽ bật cảnh báo nhắc tập trung và ghi nhận thời gian dừng để hạn chế việc chép đề sang AI.'
+      title: 'Cảnh báo dừng quá lâu ở một câu',
+      desc: 'Khi học sinh đứng yên ở một câu hỏi vượt quá số giây quy định (mặc định 45s), hệ thống sẽ bật cảnh báo nhắc tập trung cho tới khi có tương tác trở lại.'
     },
     strictBan4Input: {
       img: 'tips/P7.png',
@@ -302,13 +302,13 @@
     },
     antiScreenshotInput: {
       img: '',
-      title: 'Bảo vệ màn hình & Chống chụp ảnh (Đang phát triển)',
+      title: 'Hạn chế chụp màn hình (Đang phát triển)',
       desc: '⚠️ Lưu ý: Do hạn chế bảo mật của trình duyệt web, việc chặn chụp màn hình hoàn toàn bằng phím cứng hoặc thiết bị ngoài là rất khó và không thể đảm bảo 100%. Tính năng này hiện đang được phát triển thêm, tạm thời hỗ trợ che màn hình khi mất tiêu điểm, nhấn PrintScreen hoặc in trang, có thể dùng 2 biện pháp bổ sung là chèn watermark chìm và spotlight soi từng vùng để thay thế.'
     },
     antiScreenshotWatermarkInput: {
       img: 'tips/P10.png',
-      title: 'Phủ mờ tên/lớp định danh & lớp răn đe AI (Thử nghiệm)',
-      desc: 'Chèn lưới chữ chìm chứa Họ tên, Lớp, giờ làm bài cùng dòng cảnh báo bản quyền đè chéo lên đề thi để hỗ trợ truy vết nếu học sinh chụp lại màn hình.'
+      title: 'Phủ mờ tên/lớp định danh học sinh (Thử nghiệm)',
+      desc: 'Chèn lưới chữ chìm chứa Họ tên, Lớp và giờ làm bài đè chéo lên đề thi để hỗ trợ truy vết nếu học sinh chụp lại màn hình.'
     },
     antiScreenshotSpotlightInput: {
       img: 'tips/P11.png',
@@ -368,7 +368,7 @@
       { id: 'trackQuestionSpeedInput', icon: '⚡', label: 'Chống khoanh bừa siêu tốc (khựng 5s)' },
       { id: 'shuffleExamInput', icon: '🔀', label: 'Đảo đề & đảo đáp án A/B/C/D' },
       { id: 'antiCheatInput', icon: '🛡️', label: 'Chống gian lận rời tab / ứng dụng' },
-      { id: 'afkWarnEnableInput', icon: '👀', label: 'Cảnh báo dừng quá lâu (chống AI)' },
+      { id: 'afkWarnEnableInput', icon: '👀', label: 'Cảnh báo dừng quá lâu ở một câu' },
       { id: 'strictBan4Input', icon: '🚫', label: 'Cấm thi lần 4 & chờ GV mở khóa' },
       { id: 'antiCopyInput', icon: '📋', label: 'Khóa sao chép & chuột phải' },
       { id: 'antiScreenshotInput', icon: '🖥️', label: 'Che màn hình khi chụp / rời cửa sổ' },
@@ -685,17 +685,53 @@
             }
           });
         };
+        if (sourceId === 'antiSsDrawer' && typeof settings === 'object' && settings) {
+          const wmEl = targetBox.querySelector('#antiScreenshotWatermarkInput');
+          const spEl = targetBox.querySelector('#antiScreenshotSpotlightInput');
+          if (wmEl) wmEl.checked = !!settings.antiScreenshotWatermark;
+          if (spEl) spEl.checked = !!settings.antiScreenshotSpotlight;
+        }
         renderSubImg();
         body.append(targetBox);
 
         targetBox.querySelectorAll('input[type="checkbox"]').forEach(subEl => {
           if (!subEl.dataset.subDrawerBound) {
             subEl.dataset.subDrawerBound = '1';
-            subEl.addEventListener('change', renderSubImg);
+            subEl.addEventListener('change', () => {
+              if (typeof settings === 'object' && settings) {
+                if (subEl.id === 'antiScreenshotWatermarkInput') settings.antiScreenshotWatermark = !!subEl.checked;
+                if (subEl.id === 'antiScreenshotSpotlightInput') settings.antiScreenshotSpotlight = !!subEl.checked;
+              }
+              renderSubImg();
+              if (typeof persistExportModalDraft === 'function') persistExportModalDraft();
+              if (typeof save === 'function') save();
+            });
           }
         });
       }
     );
+  };
+
+  // Lưu thứ tự các ô đã tích để khi bỏ tích sẽ lùi về bảng phụ của ô đã tích trước đó
+  const checkedHistory = [];
+  const keepSsLabelText = () => {
+    const ssInpLabel = document.getElementById('antiScreenshotInput')?.closest('.export-check-row');
+    if (!ssInpLabel || ssInpLabel.textContent.trim() === 'Hạn chế chụp màn hình') return;
+    const ssInpEl = ssInpLabel.querySelector('input');
+    if (ssInpEl) ssInpLabel.replaceChildren(ssInpEl, document.createTextNode(' Hạn chế chụp màn hình'));
+  };
+  keepSsLabelText();
+  const ssRowObserve = document.getElementById('antiScreenshotInput')?.closest('.export-check-row');
+  if (ssRowObserve) new MutationObserver(keepSsLabelText).observe(ssRowObserve, { childList: true, characterData: true, subtree: true });
+
+  const openDrawerForCheckboxId = (id) => {
+    const inp = document.getElementById(id);
+    if (!inp) return false;
+    if (id === 'antiCheatInput') { openAcSideDrawer(false); return true; }
+    if (id === 'perQuestionTimerEnableInput') { openExpandableWithPreview('perQTimerDrawer', inp, 'perQuestionTimerEnableInput', 'perQuestionTimerBox'); return true; }
+    if (id === 'afkWarnEnableInput') { openExpandableWithPreview('afkWarnDrawer', inp, 'afkWarnEnableInput', 'afkWarnBox'); return true; }
+    if (FEATURE_PREVIEWS[id]) { openFeaturePreview(id); return true; }
+    return false;
   };
 
   // Bắt sự kiện trên mọi checkbox trong #exportModal
@@ -713,15 +749,22 @@
         else window.__qcRenderDefaultExportSidePanel?.();
         return;
       }
-      if (!inp.checked && (inp.id === 'antiCheatInput' || inp.id === 'perQuestionTimerEnableInput' || inp.id === 'afkWarnEnableInput' || inp.id === 'antiScreenshotInput' || FEATURE_PREVIEWS[inp.id])) {
+      const trackable = (inp.id === 'antiCheatInput' || inp.id === 'perQuestionTimerEnableInput' || inp.id === 'afkWarnEnableInput' || inp.id === 'antiScreenshotInput' || !!FEATURE_PREVIEWS[inp.id]);
+      if (trackable) {
+        const idx = checkedHistory.indexOf(inp.id);
+        if (idx >= 0) checkedHistory.splice(idx, 1);
+        if (inp.checked) checkedHistory.push(inp.id);
+      }
+      if (!inp.checked && trackable) {
+        for (let i = checkedHistory.length - 1; i >= 0; i--) {
+          const prevId = checkedHistory[i];
+          const prevEl = document.getElementById(prevId);
+          if (prevEl?.checked && openDrawerForCheckboxId(prevId)) return;
+        }
         renderAntiCheatSummarySidePanel();
         return;
       }
-      if (inp.id === 'antiCheatInput') openAcSideDrawer(false);
-      else if (inp.id === 'perQuestionTimerEnableInput') openExpandableWithPreview('perQTimerDrawer', inp, 'perQuestionTimerEnableInput', 'perQuestionTimerBox');
-      else if (inp.id === 'afkWarnEnableInput') openExpandableWithPreview('afkWarnDrawer', inp, 'afkWarnEnableInput', 'afkWarnBox');
-      else if (inp.id === 'antiScreenshotInput') openExpandableWithPreview('antiSsDrawer', inp, 'antiScreenshotInput', 'antiScreenshotExpandBox');
-      else if (FEATURE_PREVIEWS[inp.id]) openFeaturePreview(inp.id);
+      openDrawerForCheckboxId(inp.id);
     });
   }
 

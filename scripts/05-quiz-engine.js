@@ -1592,7 +1592,7 @@ function persistExportModalDraft(){
     antiCheat:!!el.antiCheatInput?.checked,
     antiCopy:!!el.antiCopyInput?.checked,
     antiScreenshot:!!el.antiScreenshotInput?.checked,
-    antiScreenshotWatermark:!!(el.antiScreenshotInput?.checked&&document.getElementById('antiScreenshotWatermarkInput')?.checked),antiScreenshotSpotlight:!!(el.antiScreenshotInput?.checked&&document.getElementById('antiScreenshotSpotlightInput')?.checked),
+    antiScreenshotWatermark:!!document.getElementById('antiScreenshotWatermarkInput')?.checked,antiScreenshotSpotlight:!!document.getElementById('antiScreenshotSpotlightInput')?.checked,
     tfBreakdown:{
       1:Math.max(0,Number(document.getElementById('tfPoint1')?.value)||0),
       2:Math.max(0,Number(document.getElementById('tfPoint2')?.value)||0),
@@ -2779,10 +2779,10 @@ async function openExportModal(){
   el.antiCheatInput.checked=!!settings.antiCheat;
   el.antiCopyInput.checked=!!settings.antiCopy;
   el.antiScreenshotInput.checked=!!settings.antiScreenshot;
-  if($('antiScreenshotWatermarkInput'))$('antiScreenshotWatermarkInput').checked=!!(settings.antiScreenshot&&settings.antiScreenshotWatermark);
-  if($('antiScreenshotSpotlightInput'))$('antiScreenshotSpotlightInput').checked=!!(settings.antiScreenshot&&settings.antiScreenshotSpotlight);
+  if($('antiScreenshotWatermarkInput'))$('antiScreenshotWatermarkInput').checked=!!settings.antiScreenshotWatermark;
+  if($('antiScreenshotSpotlightInput'))$('antiScreenshotSpotlightInput').checked=!!settings.antiScreenshotSpotlight;
   el.durationInput.value=settings.duration;el.maxScoreInput.value=settings.maxScore;
-  el.answerRevealMode.value=['per-question','none'].includes(settings.answerReveal)?settings.answerReveal:'submit';
+  el.answerRevealMode.value=['per-question','none'].includes(el.answerRevealMode.value)?el.answerRevealMode.value:'submit';
   if(settings.allowRetake===undefined||settings.allowRetake===null)settings.allowRetake=true;
   if($('disallowRetakeInput'))$('disallowRetakeInput').checked=(settings.allowRetake===false);
   if($('perQuestionTimerEnableInput'))$('perQuestionTimerEnableInput').checked=!!settings.perQuestionTimerEnabled;
@@ -2797,13 +2797,18 @@ async function openExportModal(){
   if($('strictBan4Input'))$('strictBan4Input').checked=!!(settings.antiCheat&&settings.strictBan4Enabled);
   $('shuffleExamInput').checked=!!settings.shuffle;
   qcSyncPerQInputsState();
-  const syncExportHelpVisibility=()=>{
+  const syncExportHelpVisibility=(ev)=>{
+    const changedId=ev?.target?.id||'';
     if(el.antiCheatInput&&!el.antiCheatInput.checked){
-      if($('strictBan4Input'))$('strictBan4Input').checked=false;
+      if(changedId==='strictBan4Input'&&$('strictBan4Input')?.checked)el.antiCheatInput.checked=true;
+      else if($('strictBan4Input'))$('strictBan4Input').checked=false;
     }
-    if(el.antiScreenshotInput&&!el.antiScreenshotInput.checked){
-      if($('antiScreenshotWatermarkInput'))$('antiScreenshotWatermarkInput').checked=false;
-      if($('antiScreenshotSpotlightInput'))$('antiScreenshotSpotlightInput').checked=false;
+    if($('antiScreenshotHelp'))$('antiScreenshotHelp').hidden=!el.antiScreenshotInput?.checked;
+    if($('antiScreenshotWatermarkHelp'))$('antiScreenshotWatermarkHelp').hidden=!$('antiScreenshotWatermarkInput')?.checked;
+    if($('antiScreenshotSpotlightHelp'))$('antiScreenshotSpotlightHelp').hidden=!$('antiScreenshotSpotlightInput')?.checked;
+    if(!qcHydratingExportModal){
+      persistExportModalDraft();
+      save();
     }
     [
       ['disallowRetakeInput','disallowRetakeExpandBox'],
@@ -2926,7 +2931,7 @@ function saveExportSettings(delivery){
     shuffle:$('shuffleExamInput').checked,
     classCode:exportClassCode,teacherDisplayName:String(el.teacherDisplayNameInput.value||'').normalize('NFC').trim(),accessMode:el.examAccessModeInput.value==='PRIVATE'?'PRIVATE':'PUBLIC',
     lockMode:lockMode,lockAt:lockedUntil,antiCheat:!!el.antiCheatInput.checked,
-    antiCopy:!!el.antiCopyInput.checked,antiScreenshot:!!el.antiScreenshotInput.checked,antiScreenshotWatermark:!!(el.antiScreenshotInput.checked&&document.getElementById('antiScreenshotWatermarkInput')?.checked),antiScreenshotSpotlight:!!(el.antiScreenshotInput.checked&&document.getElementById('antiScreenshotSpotlightInput')?.checked),
+    antiCopy:!!el.antiCopyInput.checked,antiScreenshot:!!el.antiScreenshotInput.checked,antiScreenshotWatermark:!!document.getElementById('antiScreenshotWatermarkInput')?.checked,antiScreenshotSpotlight:!!document.getElementById('antiScreenshotSpotlightInput')?.checked,
         tfBreakdown:{
       1:Math.max(0,Number(document.getElementById('tfPoint1')?.value)||0),
       2:Math.max(0,Number(document.getElementById('tfPoint2')?.value)||0),

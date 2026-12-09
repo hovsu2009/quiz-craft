@@ -1268,7 +1268,7 @@
     <p class="field-help" id="strictBan4Help" hidden style="margin:6px 0 0;color:#fca5a5">Thay vì xóa bài cho thi lại, lần vi phạm thứ 4 sẽ khóa cứng bài thi. Giáo viên cần vào trang <b>Sổ điểm Excel (stats.html)</b> để cấp quyền thi tiếp.</p>
   </div>
 </div>
-<label class="export-check-row" style="cursor:pointer"><input id="afkWarnEnableInput" style="cursor:pointer" type="checkbox"/> Cảnh báo khi dừng lại quá lâu ở một câu (Chống tra AI)</label>
+<label class="export-check-row" style="cursor:pointer"><input id="afkWarnEnableInput" style="cursor:pointer" type="checkbox"/> Cảnh báo khi dừng lại quá lâu ở một câu</label>
 <div id="afkWarnBox" hidden style="margin:6px 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)">
   <label for="afkWarnSecondsInput" style="margin:0;font-size:12px">Thời gian đứng yên tối đa trên 1 câu (giây)
     <input id="afkWarnSecondsInput" min="10" max="600" step="5" type="number" value="45" style="height:38px;margin-top:5px;padding:0 10px"/>
@@ -1277,14 +1277,12 @@
 </div>
 <label class="export-check-row" style="cursor:pointer"><input id="antiCopyInput" style="cursor:pointer" type="checkbox"/> Hạn chế sao chép nội dung câu hỏi</label>
 <p class="field-help" id="antiCopyHelp" hidden>Khóa thao tác bôi đen văn bản, chuột phải và phím tắt sao chép (Ctrl+C) trên toàn bộ nội dung đề thi.</p>
-<label class="export-check-row" style="cursor:pointer"><input id="antiScreenshotInput" style="cursor:pointer" type="checkbox"/> Hạn chế chụp màn hình</label>
-<div id="antiScreenshotExpandBox" hidden style="margin:6px 0 12px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper)">
-  <p class="field-help" id="antiScreenshotHelp" style="margin:0 0 8px">Tự động che đen màn hình khi rời cửa sổ hoặc bấm phím chụp và chặn in trang. Lưu ý: Không thể chặn tuyệt đối việc dùng thiết bị khác chụp lại.</p>
-  <label class="export-check-row" style="margin-top:0;background:var(--surface);cursor:pointer"><input id="antiScreenshotWatermarkInput" style="cursor:pointer" type="checkbox"/> Bật watermark (phủ mờ tên/lớp &amp; chống truy vết AI)</label>
-  <p class="field-help" id="antiScreenshotWatermarkHelp" hidden style="margin:6px 0 0">Phủ mờ họ tên, lớp, giờ làm bài và lớp răn đe ngăn trợ lý AI giải hộ lên toàn bộ đề thi (có thể làm giảm nhẹ độ tương phản khi đọc đề).</p>
-  <label class="export-check-row" style="margin-top:8px;background:var(--surface);cursor:pointer"><input id="antiScreenshotSpotlightInput" style="cursor:pointer" type="checkbox"/> Bật đèn pin soi đề &amp; đáp án (chống chụp bằng thiết bị khác)</label>
-  <p class="field-help" id="antiScreenshotSpotlightHelp" hidden style="margin:6px 0 0">Che tối toàn bộ câu hỏi và các đáp án chưa chọn; học sinh di chuột hoặc giữ ngón tay để soi sáng từng vùng. Đáp án đã chọn sẽ tự động sáng nổi lên.</p>
-</div>
+<label class="export-check-row" style="cursor:pointer"><input id="antiScreenshotInput" style="cursor:pointer" type="checkbox"/> Che màn hình khi rời cửa sổ / chụp ảnh / in trang</label>
+<p class="field-help" id="antiScreenshotHelp" hidden>Tự động che đen màn hình khi rời cửa sổ hoặc bấm phím chụp và chặn in trang.</p>
+<label class="export-check-row" style="cursor:pointer"><input id="antiScreenshotWatermarkInput" style="cursor:pointer" type="checkbox"/> Phủ mờ tên/lớp định danh học sinh (Watermark)</label>
+<p class="field-help" id="antiScreenshotWatermarkHelp" hidden>Phủ mờ họ tên, lớp và giờ làm bài lên toàn bộ đề thi để định danh bài làm.</p>
+<label class="export-check-row" style="cursor:pointer"><input id="antiScreenshotSpotlightInput" style="cursor:pointer" type="checkbox"/> Chế độ đèn pin soi từng vùng đề &amp; đáp án</label>
+<p class="field-help" id="antiScreenshotSpotlightHelp" hidden>Che tối toàn bộ câu hỏi và các đáp án chưa chọn; học sinh di chuột hoặc giữ ngón tay để soi sáng từng vùng.</p>
 <div class="export-step-footer">
   <button type="button" class="button button-ghost" data-export-tab="1">← Quay lại</button>
   <button type="button" class="button button-primary" data-export-tab="3">Tiếp theo →</button>
