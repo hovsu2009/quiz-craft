@@ -306,8 +306,18 @@ table.excel-table tbody tr:hover td{background:color-mix(in srgb,var(--primary) 
 </main>
 <div class="toast" hidden id="toast"></div>
 <script>
-const SB_URL = 'https://hxcyjzjzkjxkaodrxlvm.' + 'supabase.co';
-const SB_KEY = 'sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC';
+const QC_EXAM_NODES = [
+  { url: 'https://' + 'txqwxixrwjjygmqptwdx' + '.supabase.co', key: 'sb_publishable_DnFpnLBXuLgPomrtBlpSVw_s4b0EALw' },
+  { url: 'https://' + 'dcltyrzlvtmyvrqccnys' + '.supabase.co', key: 'sb_publishable_GO7Vr6Jf9RBi83796BgAQQ_H3GIPZvM' },
+  { url: 'https://' + 'wfduvtnvgmklnwoqofgn' + '.supabase.co', key: 'sb_publishable_YaGmnSytCJj_a7jkWrivmQ_EZ8FjC_x' },
+  { url: 'https://' + 'bxdeafjozovyzotckqnj' + '.supabase.co', key: 'sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu' },
+  { url: 'https://' + 'wtzwkrawvqtisegxypbs' + '.supabase.co', key: 'sb_publishable__I9TJl9tCy8hx4U_9hZbDA_8xkjQmwT' }
+];
+function getStatsNode(body) {
+  const k = String(body?.p_id_gv || body?.p_email || session?.teacherId || session?.email || 'default').toLowerCase().trim();
+  let h = 0; for (let i = 0; i < k.length; i++) { h = ((h << 5) - h) + k.charCodeAt(i); h |= 0; }
+  return QC_EXAM_NODES[Math.abs(h) % 5];
+}
 const SKEY = 'quiz-craft-session-v1';
 const ROSTER_KEY = 'qc-teacher-class-rosters-v1';
 
@@ -325,12 +335,13 @@ const normKey = s => normName(s).toLocaleLowerCase();
 const normClass = s => String(s || '').normalize('NFC').trim().toUpperCase();
 
 async function sbRpc(fnName, body = {}) {
-  const cleanUrl = SB_URL + '/rest/v1/rpc/' + fnName;
+  const node = getStatsNode(body);
+  const cleanUrl = node.url + '/rest/v1/rpc/' + fnName;
   try {
     const res = await fetch(cleanUrl, {
       method: 'POST',
       mode: 'cors',
-      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      headers: { 'apikey': node.key, 'Authorization': 'Bearer ' + node.key, 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     });
     const txt = await res.text();
@@ -1803,8 +1814,8 @@ $('excelRosterInput')?.addEventListener('change', e => { handleExcelUpload(e.tar
     if (file) { e.preventDefault(); handleExcelUpload(file); }
   });
 })();
-const SB2_BAN_URL = 'https://bxdeafjozovyzotckqnj.' + 'supabase.co';
-const SB2_BAN_KEY = 'sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu';
+const SB2_BAN_URL = 'https://' + 'hxcyjzjzkjxkaodrxlvm' + '.supabase.co';
+const SB2_BAN_KEY = 'sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC';
 let activeBannedList = [];
 
 async function fetchBannedStudents(silent = true) {

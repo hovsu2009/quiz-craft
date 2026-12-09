@@ -1,5 +1,6 @@
-const CACHE_NAME = 'quiz-craft-pwa-v7';
+const CACHE_NAME = 'quiz-craft-pwa-v8';
 const ASSETS = [
+  './scripts/addon/qc-exam-variants.js',
   './',
   './index.html',
   './style.css',

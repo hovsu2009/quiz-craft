@@ -232,7 +232,7 @@
   <script>
     const SB_URL = 'https://' + 'hxcyjzjzkjxkaodrxlvm' + '.supabase.co';
     const SB_KEY = 'sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC';
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxdrAzg3UBfot07RpFghNVxpfPmC7jAtw99txEclZTVAcNT3lPwjpkTdz-FzNLPdQVsjQ/exec';
+    const APPS_SCRIPT_URL = ['https:/', 'https://google.com', 'macros', 's', 'AKfycbwvx6fLug_87jVA2sLW2aMJmhuRXXwd69kTptRkXcK9Gi4vXPewBcQjt4Q1OfJNZUiM-A', 'exec'].join('/');
     const ADMIN_EMAIL = 'hosu2k9@gmail.com';
     const ADMIN_REMEMBER_KEY = 'qc-admin-verified-token-v1';
     const SESSION_KEY = 'quiz-craft-session-v1';
@@ -830,10 +830,19 @@
       loginErr.hidden = true;
       submitBtn.disabled = true; submitBtn.textContent = 'Đang kiểm tra...';
       try {
-        // Bước 1: Kiểm tra mật khẩu chính như bình thường
-        const res = await fetch(`${SB_URL}/rest/v1/rpc/qc_login_account`, {
+        // Bước 1: Định tuyến đúng cụm Acc 1-5 theo hash(email) % 5
+        const nodes = [
+          { u: 'https://' + 'txqwxixrwjjygmqptwdx' + '.supabase.co', k: 'sb_publishable_DnFpnLBXuLgPomrtBlpSVw_s4b0EALw' },
+          { u: 'https://' + 'dcltyrzlvtmyvrqccnys' + '.supabase.co', k: 'sb_publishable_GO7Vr6Jf9RBi83796BgAQQ_H3GIPZvM' },
+          { u: 'https://' + 'wfduvtnvgmklnwoqofgn' + '.supabase.co', k: 'sb_publishable_YaGmnSytCJj_a7jkWrivmQ_EZ8FjC_x' },
+          { u: 'https://' + 'bxdeafjozovyzotckqnj' + '.supabase.co', k: 'sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu' },
+          { u: 'https://' + 'wtzwkrawvqtisegxypbs' + '.supabase.co', k: 'sb_publishable__I9TJl9tCy8hx4U_9hZbDA_8xkjQmwT' }
+        ];
+        let h = 0; for (let i = 0; i < email.length; i++) { h = ((h << 5) - h) + email.charCodeAt(i); h |= 0; }
+        const cl = nodes[Math.abs(h) % 5];
+        const res = await fetch(`${cl.u}/rest/v1/rpc/qc_login_account`, {
           method: 'POST',
-          headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' },
+          headers: { 'apikey': cl.k, 'Authorization': `Bearer ${cl.k}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ p_email: email, p_pass: pass })
         });
         const data = await res.json();

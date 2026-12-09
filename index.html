@@ -131,13 +131,30 @@
 </script>
 <link rel="stylesheet" href="./style.css">
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script>
+<script src="config.js"></script>
 <script id="qcSupabaseBridge">
 (function() {
-  const SB_URL = ['https:/', 'hxcyjzjzkjxkaodrxlvm.' + 'supabase.co'].join('/');
-  const SB_KEY = 'sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC';
-  const SB2_URL = ['https:/', 'bxdeafjozovyzotckqnj.' + 'supabase.co'].join('/');
-  const SB2_KEY = 'sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu';
+  const CLUSTERS = (window.QUIZ_CRAFT_CONFIG && window.QUIZ_CRAFT_CONFIG.clusters) || {
+    acc1: { url: 'https://' + 'txqwxixrwjjygmqptwdx' + '.supabase.co', key: 'sb_publishable_DnFpnLBXuLgPomrtBlpSVw_s4b0EALw' },
+    acc2: { url: 'https://' + 'dcltyrzlvtmyvrqccnys' + '.supabase.co', key: 'sb_publishable_GO7Vr6Jf9RBi83796BgAQQ_H3GIPZvM' },
+    acc3: { url: 'https://' + 'wfduvtnvgmklnwoqofgn' + '.supabase.co', key: 'sb_publishable_YaGmnSytCJj_a7jkWrivmQ_EZ8FjC_x' },
+    acc4: { url: 'https://' + 'bxdeafjozovyzotckqnj' + '.supabase.co', key: 'sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu' },
+    acc5: { url: 'https://' + 'wtzwkrawvqtisegxypbs' + '.supabase.co', key: 'sb_publishable__I9TJl9tCy8hx4U_9hZbDA_8xkjQmwT' },
+    acc6: { url: 'https://' + 'hxcyjzjzkjxkaodrxlvm' + '.supabase.co', key: 'sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC' }
+  };
+  const MAIN_KEYS = ['acc1', 'acc2', 'acc3', 'acc4', 'acc5'];
+  function hashClusterKey(str) {
+    var s = String(str || 'default').toLowerCase().trim(), h = 0;
+    for (var i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; }
+    return Math.abs(h);
+  }
+  const SB2_URL = CLUSTERS.acc6.url;
+  const SB2_KEY = CLUSTERS.acc6.key;
   window.__QC_SB2 = { url: SB2_URL, key: SB2_KEY };
+  function getActiveCluster(params) {
+    const key = params?.teacherId || params?.email || (typeof teacherId !== 'undefined' ? teacherId : '') || window.quizCraftSession?.teacherId || window.quizCraftSession?.email || 'default';
+    return CLUSTERS[MAIN_KEYS[hashClusterKey(key) % 5]] || CLUSTERS.acc1;
+  }
   const QC_OTP_STORAGE_KEY = 'qc-otp-store-v1';
   const QC_GLOBAL_OTP_CD_KEY = 'qc-global-otp-cooldown-until';
   function readOtpStore() {
@@ -157,12 +174,13 @@
     return token.replace(/^SB-SESS-/, '') || String(window.quizCraftSession?.uuid || '');
   }
 
-  async function sbRpc(fnName, body = {}) {
-    const res = await fetch(SB_URL + '/rest/v1/rpc/' + fnName, {
+  async function sbRpc(fnName, body = {}, cluster = null) {
+    const cl = cluster || getActiveCluster();
+    const res = await fetch(cl.url + '/rest/v1/rpc/' + fnName, {
       method: 'POST',
       headers: {
-        'apikey': SB_KEY,
-        'Authorization': 'Bearer ' + SB_KEY,
+        'apikey': cl.key,
+        'Authorization': 'Bearer ' + cl.key,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(body)
@@ -175,13 +193,13 @@
     return text ? JSON.parse(text) : null;
   }
 
-  async function sbFetch(path, options = {}) {
-
-    const res = await fetch(SB_URL + '/rest/v1/' + path, {
+  async function sbFetch(path, options = {}, cluster = null) {
+    const cl = cluster || getActiveCluster();
+    const res = await fetch(cl.url + '/rest/v1/' + path, {
       ...options,
       headers: {
-        'apikey': SB_KEY,
-        'Authorization': 'Bearer ' + SB_KEY,
+        'apikey': cl.key,
+        'Authorization': 'Bearer ' + cl.key,
         'Content-Type': 'application/json',
         'Prefer': options.prefer || 'return=representation',
         ...(options.headers || {})
@@ -207,6 +225,9 @@
 
   window.__qcSupabaseBridge = async function(params) {
     const action = String(params.action || '');
+    const _cl = getActiveCluster(params);
+    const _sbRpc = (fn, body) => sbRpc(fn, body, _cl);
+    const _sbFetch = (path, opt) => sbFetch(path, opt, _cl);
 
     if (action === 'registerExam') {
       const lockMode = String(params.lockMode || 'UNLOCKED').toUpperCase();
@@ -513,25 +534,32 @@
       const timeStr = new Date(exp).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
       const cfToken = String(window.__qcHumanToken || '');
       if (!cfToken) throw new Error('Vui lòng tích chọn "Tôi không phải là người máy" trước khi gửi mã OTP.');
-      await new Promise((resolve, reject) => {
-        const cb = 'qcOtpSendCb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
-        const sc = document.createElement('script');
-        let done = false;
-        const clean = () => { if (done) return; done = true; clearTimeout(tm); delete window[cb]; sc.remove(); };
-        const tm = setTimeout(() => { clean(); reject(new Error('Máy chủ gửi OTP không phản hồi.')); }, 15000);
-        window[cb] = r => { clean(); if (r && r.ok) resolve(r); else reject(new Error(r?.error || 'Không gửi được mã OTP qua Email.')); };
-        const ep = new URL(appsScriptUrl);
-        ep.searchParams.set('action', 'sendSupabaseOtp');
-        ep.searchParams.set('email', email);
-        ep.searchParams.set('passcode', code);
-        ep.searchParams.set('time', timeStr);
-        ep.searchParams.set('purpose', purpose);
-        ep.searchParams.set('cfToken', cfToken);
-        ep.searchParams.set('callback', cb);
-        sc.onerror = () => { clean(); reject(new Error('Lỗi kết nối tới Google Apps Script.')); };
-        sc.src = ep.toString();
-        document.head.append(sc);
-      });
+      const gasCandidates = (window.QC_ROUTER?.getGasList?.() || [appsScriptUrl]).filter(u => u && !u.includes('YOUR_GAS'));
+      if (!gasCandidates.length) gasCandidates.push(appsScriptUrl);
+      let otpSent = false, lastOtpErr = null;
+      for (const gasUrl of gasCandidates) {
+        try {
+          const ep = new URL(gasUrl);
+          ep.searchParams.set('action', 'sendSupabaseOtp');
+          ep.searchParams.set('email', email);
+          ep.searchParams.set('passcode', code);
+          ep.searchParams.set('time', timeStr);
+          ep.searchParams.set('purpose', purpose);
+          ep.searchParams.set('cfToken', cfToken);
+          const ctrl = new AbortController();
+          const tm = setTimeout(() => ctrl.abort(), 14000);
+          const res = await fetch(ep.toString(), { method: 'GET', redirect: 'follow', signal: ctrl.signal });
+          clearTimeout(tm);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!data || !data.ok) throw new Error(data?.error || 'Lỗi trạm OTP.');
+          otpSent = true;
+          break;
+        } catch (err) {
+          lastOtpErr = err;
+        }
+      }
+      if (!otpSent) throw lastOtpErr || new Error('Tất cả trạm gửi OTP đều đang bận. Vui lòng thử lại sau.');
       window.__qcOtpStore[email] = { code, exp, otpId, purpose };
       if (window.__qcResetHumanCaptcha) window.__qcResetHumanCaptcha();
       try { localStorage.setItem(QC_GLOBAL_OTP_CD_KEY, String(Date.now() + 120000)); } catch (e) {}
@@ -745,7 +773,8 @@
 <button class="tab" data-view="quiz" type="button">Làm thử</button>
 <button class="tab" data-view="stats" type="button">📊 Bảng điểm & Thống kê</button>
 <div style="margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-  <button class="button button-ghost" id="syncCloudProjectsBtn" type="button" style="min-height:38px;padding:0 14px;border-radius:12px;border-color:var(--primary);color:var(--primary);font-size:13px;font-weight:800">☁️ Đồng bộ từ đám mây</button>
+  <button class="button button-ghost" id="qcOpenSampleHubBtn" type="button" style="min-height:38px;padding:0 14px;border-radius:12px;border-color:#38bdf8;color:#7dd3fc;font-size:13px;font-weight:800">📚 Xem đề mẫu</button>
+<button class="button button-ghost" id="syncCloudProjectsBtn" type="button" style="min-height:38px;padding:0 14px;border-radius:12px;border-color:var(--primary);color:var(--primary);font-size:13px;font-weight:800">☁️ Đồng bộ từ đám mây</button>
   <a class="button" id="classExcelTabBtn" href="stats.html" target="_blank" rel="noopener noreferrer" style="min-height:38px;padding:0 16px;display:inline-flex;align-items:center;gap:7px;text-decoration:none;border-radius:12px;background:linear-gradient(135deg,#10b981,#0d9488);border:1px solid #6ee7b7;color:#ecfdf5;font-size:13px;font-weight:850;box-shadow:0 6px 20px rgba(16,185,129,.32),inset 0 1px 0 rgba(255,255,255,.3)">📊 Excel lớp học ↗</a>
 </div>
 </div>
@@ -1203,6 +1232,12 @@
     <label>Đúng 4 ý<input id="tfPoint4" min="0" step="0.01" type="number" value="1"/></label>
   </div>
 </div>
+<div style="margin-top:14px">
+  <button type="button" class="button button-ghost" id="qcOpenVariantConfigBtn" style="width:100%;min-height:42px;padding:0 14px;font-size:12.5px;font-weight:750;border-color:#38bdf8;color:#7dd3fc;justify-content:space-between">
+    <span>🎲 Rút đề từ kho &amp; Bốc mã đề (4 phần)</span>
+    <span style="opacity:.8">→</span>
+  </button>
+</div>
 <div class="export-step-footer">
   <span></span>
   <button type="button" class="button button-primary" data-export-tab="2">Tiếp theo →</button>
@@ -1558,5 +1593,6 @@
 <script defer src="./faster_text/keywords_defense.txt" onload="qcPushKw()"></script>
 <script defer src="./scripts/addon/qc-keywords-finish.js"></script>
 <script defer src="./scripts/addon/autocomplete.js?v=20261208"></script>
+<script defer src="./scripts/addon/qc-exam-variants.js"></script>
 </body>
 </html>
