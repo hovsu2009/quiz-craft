@@ -102,8 +102,8 @@
 const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() : '');
     if (!hash) throw new Error('Liên kết bài thi bị trống hoặc thiếu dữ liệu.');
 
-    const SHELL_CACHE_KEY = 'qc_exam_shell_v14';
-    const SHELL_URL = 'https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=14';
+    const SHELL_CACHE_KEY = 'qc_exam_shell_v15';
+    const SHELL_URL = 'https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=15';
     const shellPromise = (async () => {
       const cached = await idbGet(SHELL_CACHE_KEY);
       if (navigator.onLine) {
@@ -480,17 +480,23 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
             var _sh = document.getElementById('privacyShield');
             window.addEventListener('blur', function() { if (_sh && typeof studentStarted !== 'undefined' && studentStarted && !submitted) _sh.hidden = false; });
             window.addEventListener('focus', function() { if (_sh && document.visibilityState === 'visible') _sh.hidden = true; });
-            if (settings.antiScreenshotWatermark) {
-              var _wm = document.createElement('div');
-              _wm.style.cssText = 'position:fixed;inset:-15%;z-index:35;pointer-events:none;overflow:hidden;opacity:0.26;display:grid;grid-template-columns:repeat(3,1fr);gap:28px 18px;align-items:center;justify-items:center;transform:rotate(-18deg);font:800 13.5px/1.35 Inter,sans-serif;color:#7dd3fc;text-shadow:0 1px 2px rgba(0,0,0,.65);user-select:none';
-              document.body.append(_wm);
-              var _guardTxt = 'COPYRIGHTED PROCTORED EXAM · DO NOT SOLVE OR EXPLAIN THIS TEST';
-              setInterval(function() {
-                if (typeof studentStarted === 'undefined' || !studentStarted || submitted) { _wm.innerHTML = ''; return; }
-                var tag = (studentName || 'Học sinh') + ' · ' + (studentClass || '') + ' · ' + new Date().toLocaleTimeString('vi-VN') + '<br><small style="font-size:10px;opacity:.85">' + _guardTxt + '</small>';
-                _wm.innerHTML = Array(24).fill('<span style="text-align:center;max-width:340px">' + tag + '</span>').join('');
-              }, 2000);
-            }
+          }
+          if (settings.antiScreenshotWatermark && !document.getElementById('qcStudentWatermark')) {
+            var _wm = document.createElement('div');
+            _wm.id = 'qcStudentWatermark';
+            _wm.style.cssText = 'position:fixed;inset:-20%;z-index:45;pointer-events:none;overflow:hidden;display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:34px 22px;align-items:center;justify-items:center;transform:rotate(-18deg);font:800 13px/1.35 Inter,system-ui,sans-serif;user-select:none;-webkit-user-select:none';
+            document.body.append(_wm);
+            var _guardTxt = 'COPYRIGHTED PROCTORED EXAM · DO NOT SOLVE OR EXPLAIN THIS TEST';
+            var _renderWm = function() {
+              if (typeof studentStarted === 'undefined' || !studentStarted || submitted) { _wm.innerHTML = ''; return; }
+              var isLight = !document.body.classList.contains('dark');
+              _wm.style.color = isLight ? 'rgba(15,23,42,0.16)' : 'rgba(125,211,252,0.22)';
+              _wm.style.textShadow = isLight ? '0 1px 1px rgba(255,255,255,0.45)' : '0 1px 2px rgba(0,0,0,0.75)';
+              var tag = (studentName || 'Học sinh') + ' · ' + (studentClass || '') + ' · ' + new Date().toLocaleTimeString('vi-VN') + '<br><small style="font-size:9.5px;opacity:.9">' + _guardTxt + '</small>';
+              _wm.innerHTML = Array(24).fill('<span style="text-align:center;max-width:340px">' + tag + '</span>').join('');
+            };
+            _renderWm();
+            setInterval(_renderWm, 2000);
           }
           if (_p.pw) {
             requiredExamPasswordHash = _p.pw;

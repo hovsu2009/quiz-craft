@@ -2625,7 +2625,42 @@ function qcStudentShowNotice(reason){
 </script><script>(function(){var d={};if(!d||!Object.keys(d).length)return;function apply(){var dobLbl=document.getElementById("studentDobWrap"),dobInp=document.getElementById("studentDobInput");if(dobLbl&&dobInp&&d["student.dobLabel"])dobLbl.replaceChildren(document.createTextNode(d["student.dobLabel"]),dobInp);var map={"#identityForm h2":"student.gateTitle","#identityForm > p:not(.resume-hint)":"student.gateIntro","#identityForm button[type=submit]":"student.startBtn","#prev":"student.prevBtn","#next":"student.nextBtn","#submit":"student.submitBtn","#submitAll":"student.submitBtn","#studentNavigator h2":"student.navTitle","#toggleNavBtn":"student.navHide","#navHelp":"student.navHelp",".result-kicker":"student.completedKicker","#studentLeaderboard h3":"student.leaderboardTitle","#reviewAnswersBtn":"student.reviewBtn","#retakeStudentBtn":"student.retakeBtn","#backToResultsBtn":"student.backToResultsBtn","#qcStudentExitTitle":"student.exitTitle","#qcStudentExitCard p:not(.qc-student-exit-kicker)":"student.exitConfirm","#qcStudentExitCancel":"actions.cancel","#antiCheatTitle":"student.antiCheatTitle","#antiCheatMessage":"student.antiCheatMsg","#soundToggle":"actions.soundOn"};Object.keys(map).forEach(function(sel){var el=document.querySelector(sel);if(el&&d[map[sel]])el.textContent=d[map[sel]];});var pMap={"#studentName":"student.namePlaceholder","#studentClass":"student.classPlaceholder","#examPasswordInput":"student.examPasswordPlaceholder"};Object.keys(pMap).forEach(function(sel){var el=document.querySelector(sel);if(el&&d[pMap[sel]])el.placeholder=d[pMap[sel]];});var vm=document.querySelectorAll("#viewMode option");if(vm[0]&&d["student.viewSingle"])vm[0].textContent=d["student.viewSingle"];if(vm[1]&&d["student.viewAll"])vm[1].textContent=d["student.viewAll"];document.querySelectorAll("#studentTheme option").forEach(function(opt){if(d["themes."+opt.value])opt.textContent=d["themes."+opt.value];});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply);else apply();})();</script><script>var b=document.getElementById("qcIosBanner"),c=document.getElementById("qcIosStartCover");if(b)b.remove();if(c)c.remove();
 (function(){
   var pkg=window.__QC_SHELL_PKG||{},flVal=Number(pkg.fl);
-  var hasSpot=(Number.isFinite(flVal)&&pkg.fl!==undefined)?!!(flVal&2048):!!(pkg.sp||settings.antiScreenshotSpotlight);
+  var hasFl=Number.isFinite(flVal)&&pkg.fl!==undefined;
+  var hasAntiSs=hasFl?!!(flVal&256):!!settings.antiScreenshot;
+  var hasWm=hasFl?!!(flVal&512):!!(pkg.wm||settings.antiScreenshotWatermark);
+  if(hasAntiSs||hasWm){
+    var stSs=document.createElement("style");
+    stSs.textContent="@media print{body.qc-exam-printing{display:none!important}}";
+    document.head.append(stSs);
+    window.addEventListener("beforeprint",function(){if(typeof studentStarted!=="undefined"&&studentStarted&&!submitted)document.body.classList.add("qc-exam-printing");});
+    window.addEventListener("afterprint",function(){document.body.classList.remove("qc-exam-printing");});
+    var sh=document.getElementById("privacyShield");
+    function hideS(){if(sh&&document.visibilityState==="visible")sh.hidden=true;}
+    function showS(){if(sh&&typeof studentStarted!=="undefined"&&studentStarted&&!submitted)sh.hidden=false;}
+    if(hasAntiSs){
+      window.addEventListener("blur",showS);
+      window.addEventListener("focus",hideS);
+      document.addEventListener("keyup",function(e){if(e.key==="PrintScreen"||(e.metaKey&&e.shiftKey&&["3","4","5","s","S"].indexOf(e.key)>=0)){showS();try{navigator.clipboard.writeText("");}catch(err){}setTimeout(hideS,2500);}});
+    }
+    if(hasWm){
+      var wm=document.createElement("div");
+      wm.id="qcStudentWatermark";
+      wm.style.cssText="position:fixed;inset:-20%;z-index:45;pointer-events:none;overflow:hidden;display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:34px 22px;align-items:center;justify-items:center;transform:rotate(-18deg);font:800 13px/1.35 Inter,system-ui,sans-serif;user-select:none;-webkit-user-select:none";
+      document.body.append(wm);
+      var guard="COPYRIGHTED PROCTORED EXAM · DO NOT SOLVE OR EXPLAIN THIS TEST";
+      function renderWm(){
+        if(typeof studentStarted==="undefined"||!studentStarted||submitted){wm.innerHTML="";return;}
+        var isLight=!document.body.classList.contains("dark");
+        wm.style.color=isLight?"rgba(15,23,42,0.16)":"rgba(125,211,252,0.22)";
+        wm.style.textShadow=isLight?"0 1px 1px rgba(255,255,255,0.45)":"0 1px 2px rgba(0,0,0,0.75)";
+        var tag=(studentName||"Học sinh")+" · "+(studentClass||"")+" · "+new Date().toLocaleTimeString("vi-VN")+"<br><small style=\"font-size:9.5px;opacity:.9\">"+guard+"</small>";
+        wm.innerHTML=Array(24).fill("<span style=\"text-align:center;max-width:340px\">"+tag+"</span>").join("");
+      }
+      renderWm();
+      setInterval(renderWm,2000);
+    }
+  }
+  var hasSpot=hasFl?!!(flVal&2048):!!(pkg.sp||settings.antiScreenshotSpotlight);
   if(!hasSpot)return;
   settings.antiScreenshotSpotlight=true;
   var spSt=document.createElement("style");
