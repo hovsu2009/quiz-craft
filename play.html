@@ -1167,11 +1167,19 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
           torch.style.top = (fingerY + (isTouch ? 18 : 28)) + 'px';
           torch.style.opacity = '1';
           hint.style.opacity = '0';
+          var wmEl = document.getElementById('qcStudentWatermark');
+          if (wmEl) {
+            var wr = wmEl.getBoundingClientRect(), wx = Math.round(cx - wr.left), wy = Math.round((cy - (isTouch ? 130 : 88)) - wr.top);
+            var wmHole = 'radial-gradient(circle ' + (rad + 14) + 'px at ' + wx + 'px ' + wy + 'px, transparent 0%, transparent 68%, rgba(0,0,0,0.5) 88%, #000 100%)';
+            wmEl.style.webkitMaskImage = wmHole; wmEl.style.maskImage = wmHole;
+          }
         }
         function hideSpot() {
           mask.style.background = '#03050a';
           torch.style.opacity = '0';
           hint.style.opacity = '1';
+          var wmEl = document.getElementById('qcStudentWatermark');
+          if (wmEl) { wmEl.style.webkitMaskImage = ''; wmEl.style.maskImage = ''; }
         }
         card.addEventListener('mousemove', function(e) { moveSpot(e.clientX, e.clientY, false); });
         card.addEventListener('mouseleave', function(e) {
