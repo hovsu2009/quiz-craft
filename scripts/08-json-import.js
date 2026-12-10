@@ -88,7 +88,7 @@ function normalizeImportedQuestion(raw,index){
   if(!mediaItems.length&&legacyMedia.url)mediaItems.push(legacyMedia);
   const questionMedia=legacyMedia.url?legacyMedia:(mediaItems[0]||{type:'none',url:''});
   if(!prompt&&!questionMedia.url)throw new Error('Thiếu nội dung câu hỏi.');
-  const q={id:'json-'+Date.now()+'-'+index+'-'+Math.random().toString(36).slice(2,7),type,prompt,level:String(raw.level??raw.difficulty??''),explanation,explanationMedia:(Array.isArray(raw.explanationMedia)?raw.explanationMedia:[]).map(validMedia).filter(x=>x.url),needImage:raw.needImage===true||raw.need_image===true,imageSuggestion:String(raw.imageSuggestion??raw.image_suggestion??''),media:questionMedia,mediaItems};
+  const q={id:'json-'+Date.now()+'-'+index+'-'+Math.random().toString(36).slice(2,7),type,prompt,level:String(raw.level??raw.difficulty??''),explanation,explanationMedia:(Array.isArray(raw.explanationMedia)?raw.explanationMedia:[]).map(validMedia).filter(x=>x.url),needImage:raw.needImage===true||raw.need_image===true,missingAnswer:raw.missingAnswer===true,imageSuggestion:String(raw.imageSuggestion??raw.image_suggestion??''),media:questionMedia,mediaItems};
   if(type==='multiple'){
     const sourceOptions=raw.options??raw.choices??raw.answers;
     if(!Array.isArray(sourceOptions)||sourceOptions.length<2||sourceOptions.length>4)throw new Error('Trắc nghiệm cần từ 2 đến 4 lựa chọn.');

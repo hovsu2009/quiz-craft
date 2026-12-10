@@ -34,6 +34,7 @@ async function submitQuestion(event){
       media:{type:el.questionMediaFile.dataset.mediaUrl?'image':'none',url:el.questionMediaFile.dataset.mediaUrl||''},mediaItems:questionMediaList(),
       explanation:el.explanation.value,explanationMedia:readMediaList(el.explanationMediaFiles)});
   }
+  q.missingAnswer=false;
   if(editingId){const idx=questions.findIndex(x=>x.id===editingId);if(idx>=0)questions[idx]=q;toast(t('messages.updated'));}
   else{questions.push(q);toast(t('messages.added'));}
   touchRecentQuestion(q.id);

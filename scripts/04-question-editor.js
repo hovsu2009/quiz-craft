@@ -395,15 +395,20 @@ document.addEventListener('click',e=>{
     const box=document.getElementById('quickAnswerTableContainer');
     box.replaceChildren();
     const COLS=10;
-    for(let i=0;i<questions.length;i+=COLS){
-      const chunk=questions.slice(i,i+COLS);
+    const autoQuestions=questions.filter(q=>q.type!=='essay');
+    for(let i=0;i<autoQuestions.length;i+=COLS){
+      const chunk=autoQuestions.slice(i,i+COLS);
       const table=document.createElement('table');table.className='qa-grid-table';
+      table.style.cssText='border-collapse:collapse;background:transparent';
       const trH=document.createElement('tr'),trB=document.createElement('tr');
       for(let c=0;c<COLS;c++){
         const th=document.createElement('th'),td=document.createElement('td'),q=chunk[c];
         if(q){
           th.textContent=String(i+c+1);
           td.textContent=q.type==='multiple'?(LETTERS[q.answer]||'—'):q.type==='truefalse'?((q.statements||[]).map(s=>s.text?(s.correct?'Đ':'S'):'').join('')||'—'):q.type==='short'?(q.answer||'—'):'Tự luận';
+        }else{
+          th.style.cssText='border:none!important;background:transparent!important;pointer-events:none';
+          td.style.cssText='border:none!important;background:transparent!important;pointer-events:none';
         }
         trH.append(th);trB.append(td);
       }

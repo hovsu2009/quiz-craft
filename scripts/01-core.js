@@ -367,8 +367,8 @@ function cleanQuestionPrompt(value){return String(value??'').replace(/^\s*Câu\s
 function cleanOptionLabel(value,index){const text=String(value??'').trim(),letter=LETTERS[index];if(!letter)return text;const prefix=new RegExp('^(?:'+letter+'\\s*[.:：-]\\s*|\\('+letter+'\\)\\s*|'+letter+'\\)\\s*)+','i');return text.replace(prefix,'').trim();}
 function hasChoice(text,media){return Boolean(String(text||'').trim()||validMedia(media).url);}
 function normalize(q){
-  const type=typeOf(q), media=validMedia(q.media), prompt=cleanQuestionPrompt(q.prompt), levelRaw=String(q.level||'').trim(), level=levelKey(levelRaw)||levelRaw, explanation=String(q.explanation||'').trim();
-  q={...q,explanationMedia:(Array.isArray(q.explanationMedia)?q.explanationMedia:[]).map(validMedia).filter(x=>x.url),mediaItems:(Array.isArray(q.mediaItems)?q.mediaItems:[]).map(validMedia).filter(x=>x.url)};
+  const type=typeOf(q), media=validMedia(q.media), prompt=cleanQuestionPrompt(q.prompt), levelRaw=String(q.level||'').trim(), level=levelKey(levelRaw)||levelRaw, explanation=String(q.explanation||'').trim(), missingAnswer=!!q.missingAnswer;
+  q={...q,missingAnswer,explanationMedia:(Array.isArray(q.explanationMedia)?q.explanationMedia:[]).map(validMedia).filter(x=>x.url),mediaItems:(Array.isArray(q.mediaItems)?q.mediaItems:[]).map(validMedia).filter(x=>x.url)};
   if(type==='multiple'){
     const opts=Array.isArray(q.options)?q.options.slice(0,4):[],
           medias=Array.isArray(q.optionMedia)?q.optionMedia:[], exps=Array.isArray(q.explanations)?q.explanations:[],
