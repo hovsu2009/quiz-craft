@@ -570,3 +570,23 @@ music.uploadedSuccess = {added} 曲を読み込みました！
 music.uploadedWithSkip = {added} 曲を読み込みました（25MB超過・無効な {skipped} 件をスキップ）！
 music.autoNextToast = 次の曲を自動再生：{name}
 music.endedToast = 再生終了：{name}
+# ==========================================
+# New Features (v8 - Sample Hub, Cloud Sync, Export Tabs, Ban4 & Spotlight)
+# ==========================================
+toolbar.sampleHubBtn = 📚 サンプル問題集
+toolbar.syncCloudBtn = ☁️ クラウド同期
+exportModal.pullRosterDriveBtn = ☁️ Driveからクラス読込
+exportModal.tab1 = I. 基本情報と配点
+exportModal.tab2 = II. 試験設定と不正防止
+exportModal.tab3 = III. まとめ・書き出し
+exportModal.variantConfigBtn = 🎲 問題抽出＆試験コード作成（4部構成）
+exportModal.disallowRetake = 再受験を許可しない（1回のみ受験可能）
+exportModal.disallowRetakeHelp = 受験は<b>1回のみ</b>可能です。提出後に「再受験」ボタンは非表示となり、スコアが即座に確定します。
+exportModal.strictBan4Check = 🚫 4回目の違反で受験停止（教師の解除待ち）
+exportModal.strictBan4Help = 解答をリセットする代わりに、4回目の違反で試験画面をロックします。続行するには教師が <b>Excel成績簿 (stats.html)</b> からロックを解除する必要があります。
+exportModal.antiScreenshotSpotlight = 懐中電灯スポットライトモード（カーソル/タッチで局所表示）
+exportModal.antiScreenshotSpotlightHelp = 問題カード全体を暗く覆い、マウス移動や指で押さえた部分だけを照らして表示します。
+exportModal.multiSearchPlaceholder = 🔍 問題タイトルをクイック検索...
+exportModal.copyPlayLinkBtn = 🔗 直接リンクをコピー
+exportModal.createQuickQrBtn = 📱 クイックQRコード作成
+exportModal.switchDriveAccountBtn = 🔄 Google Driveアカウント切替

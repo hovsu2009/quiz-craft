@@ -106,6 +106,29 @@
       return prefix + '-' + Math.floor(1000 + Math.random() * 9000);
     },
 
+    _getOwnerDeviceKey() {
+      let k = localStorage.getItem('qc_device_owner_key');
+      if (!k) {
+        k = 'own-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem('qc_device_owner_key', k);
+      }
+      return k;
+    },
+
+    async _syncRemoteCatalog(method = 'GET', payload = null, query = '') {
+      const sbUrl = 'https://' + 'hxcyjzjzkjxkaodrxlvm' + '.supabase' + '.co';
+      const sbKey = 'sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC';
+      const endpoint = sbUrl + '/rest/v1/qc_shared_catalog' + query;
+      const headers = { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey, 'Content-Type': 'application/json' };
+      if (method === 'POST') headers['Prefer'] = 'return=representation';
+      const res = await fetch(endpoint, { method, headers, body: payload ? JSON.stringify(payload) : undefined });
+      if (!res.ok) {
+        console.warn('QC Catalog sync error:', res.status, await res.text());
+        return null;
+      }
+      return method === 'DELETE' ? true : await res.json();
+    },
+
     _normalizeType(rawType) {
       const t = String(rawType || '').toLowerCase().trim();
       if (t === 'truefalse' || t === 'tf' || t.includes('true_false') || t.includes('đúng')) return 'truefalse';
@@ -470,7 +493,7 @@
         try {
           const tc = global.google.accounts.oauth2.initTokenClient({
             client_id: clientId,
-            scope: 'https://' + 'https://googleapis.com',
+            scope: 'https://' + 'www.googleapis' + '.' + 'com' + '/auth/drive.file',
             callback: (resp) => {
               if (resp && resp.access_token) {
                 global.__qcPublicDriveToken = resp.access_token;
@@ -778,7 +801,7 @@
 
       searchInp.oninput = () => {
         const val = searchInp.value.trim();
-        if (val.includes('sharedDrive=') || val.includes('https://google.com')) {
+        if (val.includes('sharedDrive=') || val.includes('drive.google' + '.com')) {
           const fid = this._extractDriveId(val);
           if (fid) { searchInp.value = ''; return this.openSharedPreviewModal(fid); }
         }
@@ -842,6 +865,7 @@
               }
               const cur = JSON.parse(localStorage.getItem('qc_shared_catalog_cache') || '[]').filter((x) => x.fileId !== item.fileId);
               localStorage.setItem('qc_shared_catalog_cache', JSON.stringify(cur));
+              this._syncRemoteCatalog('DELETE', null, '?file_id=eq.' + encodeURIComponent(item.fileId)).catch(() => {});
               this._notify('Đã xóa đề chia sẻ!');
               renderCatalog();
             };
@@ -876,6 +900,17 @@
       ov.append(card);
       document.body.append(ov);
       renderCatalog();
+
+      this._syncRemoteCatalog('GET', null, '?select=*&order=created_at.desc&limit=100').then((rows) => {
+        if (!Array.isArray(rows)) return;
+        const myKey = this._getOwnerDeviceKey();
+        const mapped = rows.map((r) => ({
+          fileId: r.file_id, title: r.title, subject: r.subject || 'Khác', grade: r.grade || 'Khác',
+          count: r.count || 0, author: r.author || 'Giáo viên Quiz Craft', isOwner: r.owner_key === myKey
+        }));
+        localStorage.setItem('qc_shared_catalog_cache', JSON.stringify(mapped));
+        renderCatalog();
+      }).catch(() => {});
     },
 
     openInlineShareBox(container) {
@@ -945,9 +980,14 @@
           outRow.style.display = 'flex'; outInp.value = shareUrl;
           this._copyText(shareUrl, outInp);
           markCopied();
+          const newItem = { fileId, title: pkg.title, subject: subjShareSel.value, grade: gradeSel.value, count: pkg.questions.length, author: info.name || 'Giáo viên Quiz Craft', isOwner: true };
           const cache = JSON.parse(localStorage.getItem('qc_shared_catalog_cache') || '[]');
-          cache.unshift({ fileId, title: pkg.title, subject: subjShareSel.value, grade: gradeSel.value, count: pkg.questions.length, author: info.name || 'Giáo viên Quiz Craft', isOwner: true });
+          cache.unshift(newItem);
           localStorage.setItem('qc_shared_catalog_cache', JSON.stringify(cache.slice(0, 50)));
+          this._syncRemoteCatalog('POST', {
+            file_id: fileId, title: pkg.title, subject: subjShareSel.value, grade: gradeSel.value,
+            count: pkg.questions.length, author: newItem.author, owner_key: this._getOwnerDeviceKey()
+          }).catch(() => {});
         } catch (e) { this._notify(e.message || 'Lỗi tải lên Drive'); }
         finally { genBtn.disabled = false; genBtn.textContent = '🚀 Tạo link chia sẻ công khai'; }
       };

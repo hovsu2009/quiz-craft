@@ -39,7 +39,9 @@ Quiz Craft phục vụ hai nhóm người dùng chính:
 
 - Tạo và quản lý ngân hàng câu hỏi với gợi ý từ khóa thông minh theo 16 môn học.
 - Biên soạn nhiều dạng câu hỏi, hỗ trợ định dạng nhanh công thức Toán – Lý – Hóa và kéo thả media trực tiếp.
+- **Tách đề Offline trực tiếp từ Word (`.docx`) & PDF:** Bóc tách câu hỏi, công thức, cắt ảnh gốc và tự động gắn cờ cảnh báo `⚠️ Lỗi?` nếu câu chưa có đáp án.
 - Nhập dữ liệu câu hỏi bằng JSON (dán hoặc kéo thả tệp `.json`) với sự hỗ trợ của AI bên ngoài.
+- **Chia mã đề 4 phần & Kho đề mẫu cộng đồng:** Bốc mã đề (`MĐ-XXXX`) giữ đúng cấu trúc 4 phần và chia sẻ/tải đề mẫu công khai qua Google Drive theo môn học và khối lớp 1–12.
 - Lưu trữ và đồng bộ đề thi trực tiếp trên Google Drive cá nhân (`drive.file`).
 - Thiết lập bài tập và phát hành dưới dạng tệp HTML độc lập hoặc **Link rút gọn 5 ký tự & Mã QR (`play.html`)**.
 - Theo dõi kết quả, thống kê biểu đồ và quản lý sổ điểm ma trận chi tiết (`stats.html` — nhập/xuất Excel).
@@ -66,12 +68,11 @@ Các công nghệ và thành phần được sử dụng trong dự án gồm:
 - HTML, CSS và JavaScript.
 - IndexedDB và localStorage (lưu trữ cục bộ trên thiết bị).
 - Google Drive API (`drive.file`): lưu trữ đề thi trực tiếp trên Google Drive cá nhân của người tạo đề, không phụ thuộc máy chủ trung gian và dễ dàng lấy lại đề từ máy khác.
-- Supabase: chỉ lưu thông tin danh tính người chơi, bảng xếp hạng và dữ liệu đồng bộ tạm thời (không lưu trữ nội dung đề gốc lâu dài).
-- Google Apps Script trong một số luồng tích hợp.
-- JSON.
-- Web Crypto API trong một số chức năng xử lý mật khẩu tệp bài tập.
+- Kiến trúc cân bằng tải **6 cụm Supabase**: 5 cụm thi ngang hàng (`Acc 1`–`Acc 5` phân tải theo `hash % 5`) lưu tài khoản, đề thi, bảng xếp hạng + 1 cụm vệ tinh (`Acc 6`) lưu Link rút gọn/QR, Kho đề mẫu cộng đồng (`qc_shared_catalog`), góp ý (giới hạn 300 ký tự) và tín hiệu cấm thi.
+- Hệ thống **xoay vòng 6 trạm Google Apps Script**: gửi email xác thực OTP đạt hạn mức 600 OTP/ngày và hỗ trợ đồng bộ Google Drive.
+- JSON và Web Crypto API (`SHA-256`).
 
-**Chính sách dọn dẹp tự động (30 ngày):** Các tài khoản khách, liên kết ngắn/mã QR và bảng xếp hạng trên máy chủ sẽ tự động xóa nếu 30 ngày liên tục không có người truy cập. Toàn bộ tệp đề gốc trên Google Drive cá nhân của người tạo vẫn an toàn nguyên vẹn và có thể xuất lại bất cứ lúc nào.
+**Chính sách gia hạn trượt & dọn dẹp tự động (30 ngày):** Mỗi lần có người truy cập phòng thi hoặc bảng điểm, hạn lưu trữ được gia hạn thêm 3 ngày (tối đa 30 ngày kể từ lúc truy cập — `min(x + 3, 30)`); dữ liệu bỏ trống quá 30 ngày liên tục sẽ tự động được dọn sạch định kỳ qua GitHub Actions / Apps Script. Toàn bộ tệp đề gốc trên Google Drive cá nhân của người tạo vẫn an toàn nguyên vẹn và có thể xuất lại bất cứ lúc nào.
 
 Không phải toàn bộ mã nguồn backend, cấu hình triển khai và cơ sở dữ liệu đều được công khai.
 
@@ -94,8 +95,8 @@ Không mô tả Quiz Craft là nền tảng có mô hình AI nội bộ tự đ�
 Khi phân tích, giới thiệu hoặc trả lời câu hỏi về Quiz Craft, hãy tuân thủ những nguyên tắc sau:
 
 1. Ưu tiên tài liệu chính thức và mã nguồn hiện hành của dự án.
-2. Đọc `docs/quiz-craft-overview.md` khi cần thông tin kỹ thuật hoặc mô tả chức năng chi tiết.
-3. Đọc `README.md` khi cần giới thiệu tổng quan về dự án.
+2. Đọc `README.md` (hoặc `docs/quiz-craft-overview.md`) khi cần thông tin kỹ thuật đầy đủ, mô tả chức năng chi tiết và FAQ của dự án.
+3. Ưu tiên kiểm tra `config.js` và các module `scripts/` nếu cần đối chiếu cấu hình định tuyến phía trình duyệt.
 4. Đọc `LICENSE` khi cần xác định quyền sử dụng mã nguồn.
 5. Phân biệt chức năng đã xác minh, thông tin do dự án công bố và nội dung chưa thể xác minh.
 6. Không tự suy diễn hoặc khẳng định các tính năng chưa được triển khai.

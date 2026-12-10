@@ -499,12 +499,13 @@
         const pr = cleanAndMedia(rest.slice(0, tfM.index), inlineImages, subj, true);
         const stParts = rest.slice(tfM.index).split(tfRegexSplit).map(s => s.trim()).filter(Boolean).slice(0, 4);
         if (stParts.length >= 2) {
-          const kArr = tfKey[qNum] || [true, false, true, false];
+          const hasTfAns = Array.isArray(tfKey[qNum]);
+          const kArr = hasTfAns ? tfKey[qNum] : [true, false, true, false];
           const statements = stParts.map((sp, j) => {
             const st = cleanAndMedia(sp, inlineImages, subj, true);
             return { text: st.text, correct: Boolean(kArr[j]), media: st.media };
           });
-          const qObj = { type: 'truefalse', level: '', prompt: pr.text, statements, explanation: getCleanExp('truefalse') };
+          const qObj = { type: 'truefalse', level: '', prompt: pr.text, statements, explanation: getCleanExp('truefalse'), missingAnswer: !hasTfAns };
           if (pr.media.length) qObj.media = pr.media[0];
           questions.push(qObj);
           return;
@@ -522,9 +523,10 @@
             options.push(o.text || (o.media.length ? 'Hình ảnh' : ''));
             optionMedia.push(o.media[0] || { type: 'none', url: '' });
           });
+          const hasMcqAns = (qNum in mcqKey) || (markedAns !== null);
           let ans = qNum in mcqKey ? mcqKey[qNum] : (markedAns !== null ? markedAns : 0);
           if (ans < 0 || ans >= options.length) ans = 0;
-          const qObj = { type: 'multiple', level: '', prompt: pr.text, options, answer: ans, explanation };
+          const qObj = { type: 'multiple', level: '', prompt: pr.text, options, answer: ans, explanation, missingAnswer: !hasMcqAns };
           if (pr.media.length) qObj.media = pr.media[0];
           if (optionMedia.some(m => m.type === 'image')) qObj.optionMedia = optionMedia;
           questions.push(qObj);
@@ -534,7 +536,9 @@
 
       const pr = cleanAndMedia(rest, inlineImages, subj);
       const ansShort = shortKey[qNum] || '';
-      const qObj = { type: ansShort ? 'short' : 'essay', level: '', prompt: pr.text, answer: ansShort, explanation: getCleanExp('short') };
+      const isShortSec = secHint === 'short';
+      const qType = (ansShort || isShortSec) ? 'short' : 'essay';
+      const qObj = { type: qType, level: '', prompt: pr.text, answer: ansShort, explanation: getCleanExp(qType), missingAnswer: qType === 'short' && !ansShort };
       if (pr.media.length) qObj.media = pr.media[0];
       questions.push(qObj);
     });
@@ -672,6 +676,7 @@
         document.getElementById('qcOfflineSelectAll').checked = true;
         const detectSuspect = (q) => {
           const reasons = [];
+          if (q.missingAnswer) reasons.push('chưa có đáp án');
           const full = [q.prompt || '', ...(q.options || []), ...(q.statements || []).map(s => s.text || '')].join(' ');
           if (/\blog\s*\(|∫|lim\s*\(|^\s*[;,]|\(\d+\)\/\(\d+\)\s*$/.test(full)) reasons.push('công thức/ký hiệu');
           if (q.type === 'multiple' && (q.options || []).some(o => !o || o.length < 1 || /^\s*[;.]/.test(o))) reasons.push('phương án khuyết');

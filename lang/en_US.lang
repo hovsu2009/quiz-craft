@@ -570,3 +570,24 @@ music.uploadedSuccess = Loaded {added} track(s)!
 music.uploadedWithSkip = Loaded {added} track(s) (skipped {skipped} >25MB/invalid)!
 music.autoNextToast = Auto-playing next: {name}
 music.endedToast = Finished playing: {name}
+
+# ==========================================
+# New Features (v8 - Sample Hub, Cloud Sync, Export Tabs, Ban4 & Spotlight)
+# ==========================================
+toolbar.sampleHubBtn = 📚 Sample Hub
+toolbar.syncCloudBtn = ☁️ Cloud Sync
+exportModal.pullRosterDriveBtn = ☁️ Load from Drive
+exportModal.tab1 = I. Info & Scoring
+exportModal.tab2 = II. Exam & Anti-Cheat
+exportModal.tab3 = III. Bundle & Export
+exportModal.variantConfigBtn = 🎲 Draw from Bank & Exam Variants (4 Parts)
+exportModal.disallowRetake = Do not allow students to retake (Single attempt only)
+exportModal.disallowRetakeHelp = Students can only take this exam once. After submitting, the Retake button is hidden and the score is finalized immediately.
+exportModal.strictBan4Check = 🚫 Ban exam on 4th violation (Wait for teacher unlock)
+exportModal.strictBan4Help = Instead of resetting the attempt, the 4th violation locks the exam screen. Teachers must open <b>Excel Gradebook (stats.html)</b> to grant unlock permission.
+exportModal.antiScreenshotSpotlight = Torch spotlight mode (reveal question & options on hover/touch)
+exportModal.antiScreenshotSpotlightHelp = Darkens the entire question card; students move their cursor or hold their finger to illuminate specific areas.
+exportModal.multiSearchPlaceholder = 🔍 Quick filter quiz title...
+exportModal.copyPlayLinkBtn = 🔗 Copy Direct Link
+exportModal.createQuickQrBtn = 📱 Create Quick QR
+exportModal.switchDriveBtn = 🔄 Switch Google Drive Account

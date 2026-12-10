@@ -123,7 +123,7 @@ function normalizeImportedQuestion(raw,index){
     });
   }else{
     q.answer=String(raw.answer??raw.sampleAnswer??raw.sample_answer??raw.modelAnswer??raw.model_answer??'').trim();
-    if(type==='short'&&!q.answer)throw new Error('Câu trả lời ngắn chưa có đáp án; câu này được bỏ qua.')
+    if(type==='short'&&!q.answer){q.answer='0';q.missingAnswer=true;}
   }
   const normalized=normalize(q);if(!valid(normalized))throw new Error('Dữ liệu câu hỏi chưa đủ để tạo câu hỏi.');return normalized;
 }

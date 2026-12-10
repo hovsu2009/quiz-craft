@@ -415,6 +415,28 @@ setText('#toggleTfDetailBtn', 'exportModal.tfDetailBtn');
     setText('#exportProjectJsonBtn + .field-help', 'exportModal.multiExportNote');
     setText('#excelRosterExpandBox a[href="stats.html"]', 'exportModal.excelGradebookLink');
 
+    // 11. Dịch các tính năng mới nhất (v8 - Đề mẫu, Đám mây, Tab Xuất đề, Cấm thi lần 4 & Đèn pin)
+    setText('#qcOpenSampleHubBtn', 'toolbar.sampleHubBtn');
+    setText('#syncCloudProjectsBtn', 'toolbar.syncCloudBtn');
+    setText('#pullRosterFromDriveBtn', 'exportModal.pullRosterDriveBtn');
+    const expTabs = document.querySelectorAll('#exportModal .export-nav-tab');
+    ['exportModal.tab1', 'exportModal.tab2', 'exportModal.tab3'].forEach((k, i) => {
+      if (expTabs[i] && activeDict[k]) expTabs[i].textContent = activeDict[k];
+    });
+    setText('#qcOpenVariantConfigBtn span:first-child', 'exportModal.variantConfigBtn');
+    setCheckText('disallowRetakeInput', 'exportModal.disallowRetake');
+    setText('#disallowRetakeExpandBox .field-help', 'exportModal.disallowRetakeHelp');
+    const ban4Span = document.querySelector('label[for="strictBan4Input"] span');
+    if (ban4Span && activeDict['exportModal.strictBan4Check']) ban4Span.textContent = activeDict['exportModal.strictBan4Check'];
+    const ban4Help = document.getElementById('strictBan4Help');
+    if (ban4Help && activeDict['exportModal.strictBan4Help']) ban4Help.innerHTML = activeDict['exportModal.strictBan4Help'];
+    setCheckText('antiScreenshotSpotlightInput', 'exportModal.antiScreenshotSpotlight');
+    setText('#antiScreenshotSpotlightHelp', 'exportModal.antiScreenshotSpotlightHelp');
+    setAttr('#multiExportSearchInput', 'placeholder', 'exportModal.multiSearchPlaceholder');
+    setText('#copyDirectPlayLinkBtn', 'exportModal.copyPlayLinkBtn');
+    setText('#createQuickQrBtn', 'exportModal.createQuickQrBtn');
+    setText('#switchDriveAccountBtn', 'exportModal.switchDriveBtn');
+
     // Tự động dịch tên các lựa chọn bên trong menu Ngôn ngữ theo ngôn ngữ đang chọn
     document.querySelectorAll('#langSelect option').forEach(opt => {
       const translatedName = activeDict['lang.' + opt.value];

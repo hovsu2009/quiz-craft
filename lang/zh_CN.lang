@@ -570,3 +570,23 @@ music.uploadedSuccess = 已成功导入 {added} 首曲目！
 music.uploadedWithSkip = 已导入 {added} 首曲目（已跳过 {skipped} 个超过 25MB 或无效的文件）！
 music.autoNextToast = 自动播放下一首：{name}
 music.endedToast = 播放完毕：{name}
+# ==========================================
+# New Features (v8 - Sample Hub, Cloud Sync, Export Tabs, Ban4 & Spotlight)
+# ==========================================
+toolbar.sampleHubBtn = 📚 题库示例
+toolbar.syncCloudBtn = ☁️ 云端同步
+exportModal.pullRosterDriveBtn = ☁️ 从云端加载班级
+exportModal.tab1 = I. 信息与分值
+exportModal.tab2 = II. 考试与防作弊
+exportModal.tab3 = III. 合并与导出
+exportModal.variantConfigBtn = 🎲 题库抽题与生成考卷代码（四部分）
+exportModal.disallowRetake = 不允许学生重考（仅限作答 1 次）
+exportModal.disallowRetakeHelp = 学生仅可作答 <b>1 次</b>。提交试卷后，“重新作答”按钮将被隐藏，系统立即锁定最终成绩。
+exportModal.strictBan4Check = 🚫 第 4 次违规直接禁考（需教师解锁）
+exportModal.strictBan4Help = 第 4 次违规时将直接锁定考试画面，而非重置作答。教师需前往 <b>Excel 成绩册 (stats.html)</b> 授予继续考试权限。
+exportModal.antiScreenshotSpotlight = 手电筒聚光灯模式（悬停/长按照亮题目与选项）
+exportModal.antiScreenshotSpotlightHelp = 遮暗整张题目卡片；学生移动鼠标或长按屏幕即可局部照亮查看内容。
+exportModal.multiSearchPlaceholder = 🔍 快速筛选试卷名称...
+exportModal.copyPlayLinkBtn = 🔗 复制直达链接
+exportModal.createQuickQrBtn = 📱 生成快捷二维码
+exportModal.switchDriveAccountBtn = 🔄 切换 Google Drive 账号

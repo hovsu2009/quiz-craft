@@ -570,3 +570,23 @@ music.uploadedSuccess = Đã nạp {added} bài nhạc!
 music.uploadedWithSkip = Đã nạp {added} bài nhạc (bỏ qua {skipped} tệp >25MB/lỗi)!
 music.autoNextToast = Tự chuyển bài: {name}
 music.endedToast = Đã phát hết: {name}
+# ==========================================
+# New Features (v8 - Sample Hub, Cloud Sync, Export Tabs, Ban4 & Spotlight)
+# ==========================================
+toolbar.sampleHubBtn = 📚 Xem đề mẫu
+toolbar.syncCloudBtn = ☁️ Đồng bộ từ đám mây
+exportModal.pullRosterDriveBtn = ☁️ Tải lớp từ Drive
+exportModal.tab1 = I. Thông tin & Điểm
+exportModal.tab2 = II. Thi & Chống gian lận
+exportModal.tab3 = III. Gộp đề & Xuất
+exportModal.variantConfigBtn = 🎲 Rút đề từ kho & Bốc mã đề (4 phần)
+exportModal.disallowRetake = Không cho phép học sinh làm lại bài (Chỉ làm 1 lần duy nhất)
+exportModal.disallowRetakeHelp = Học sinh chỉ được làm bài đúng <b>1 lần duy nhất</b>. Sau khi nộp bài, nút "Làm lại bài" sẽ bị ẩn và hệ thống chốt điểm ngay lập tức.
+exportModal.strictBan4Check = 🚫 Cấm thi ở lần vi phạm thứ 4 (Chờ giáo viên mở khóa)
+exportModal.strictBan4Help = Thay vì xóa bài cho thi lại, lần vi phạm thứ 4 sẽ khóa cứng bài thi. Giáo viên cần vào trang <b>Sổ điểm Excel (stats.html)</b> để cấp quyền thi tiếp.
+exportModal.antiScreenshotSpotlight = Chế độ đèn pin soi từng vùng đề & đáp án
+exportModal.antiScreenshotSpotlightHelp = Che tối toàn bộ câu hỏi và các đáp án chưa chọn; học sinh di chuột hoặc giữ ngón tay để soi sáng từng vùng.
+exportModal.multiSearchPlaceholder = 🔍 Lọc nhanh tên đề...
+exportModal.copyPlayLinkBtn = 🔗 Sao chép liên kết
+exportModal.createQuickQrBtn = 📱 Tạo mã QR mở nhanh
+exportModal.switchDriveAccountBtn = 🔄 Đổi tài khoản Google Drive
