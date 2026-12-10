@@ -397,7 +397,17 @@ async function buildCloudIosLinks(examList){
         });
         if(res.ok){
           const d=await res.json();
-          if(d&&d.ok&&d.short_id){shortUrl='https://hovsu2009.'+'github.io/quiz-craft/play.html?id='+d.short_id;break;}
+          if(d&&d.ok&&d.short_id){
+            if(finalPayload?.gd){
+              try{
+                const st=JSON.parse(localStorage.getItem('qc-gdrive-state-v1')||'{}')||{};
+                st.sharedPkMap={...(st.sharedPkMap||{}),[String(ex.pk||ex.id)]:d.short_id};
+                st.sharedFileMap={...(st.sharedFileMap||{}),[finalPayload.gd]:d.short_id};
+                localStorage.setItem('qc-gdrive-state-v1',JSON.stringify(st));
+              }catch(e){}
+            }
+            shortUrl='https://hovsu2009.'+'github.io/quiz-craft/play.html?id='+d.short_id;break;
+          }
           if(!d?.conflict)break;
         }
       }

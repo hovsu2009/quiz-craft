@@ -749,6 +749,13 @@ function events(){
       if(!res.ok)throw new Error('Lỗi lưu đề lên kho QR ('+res.status+').');
       const data=await res.json();
       if(data&&data.ok&&data.short_id){
+        if(gdFileId){
+          const st=qcGetDriveState();
+          qcSetDriveState({
+            sharedPkMap:{...(st.sharedPkMap||{}),[String(projectKey||examId)]:data.short_id},
+            sharedFileMap:{...(st.sharedFileMap||{}),[gdFileId]:data.short_id}
+          });
+        }
         return {sid:data.short_id,updated:!!data.updated,qrUrl:'https://hovsu2009.'+'github.io/quiz-craft/play.html?id='+data.short_id};
       }
       if(!data?.conflict)throw new Error(data?.error||'Không lưu được đề lên kho QR.');

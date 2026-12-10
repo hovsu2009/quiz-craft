@@ -211,14 +211,22 @@ async function deleteProjectsByIds(ids, allEntries){
   const driveEntries=entries.filter(e=>e.isDrive&&e.driveFileId);
   const otherEntries=entries.filter(e=>!(e.isDrive&&e.driveFileId));
 
-  // 1. Xóa song song toàn bộ tệp Google Drive theo lô 6 tệp cùng lúc (siêu nhanh)
+  // 1. Xóa song song toàn bộ tệp Google Drive & thu hồi luôn Link/QR trên Supabase
   if(driveEntries.length&&typeof window.__qcDeleteDriveFileById==='function'){
+    const sb2=window.__QC_SB2||{},tid=String(teacher?.teacherId||TEACHER_CODE);
     const BATCH=6;
     for(let i=0;i<driveEntries.length;i+=BATCH){
       const chunk=driveEntries.slice(i,i+BATCH);
       await Promise.all(chunk.map(async(entry)=>{
         try{
           await window.__qcDeleteDriveFileById(entry.driveFileId);
+          if(sb2.url&&entry.projectKey){
+            fetch(sb2.url+'/rest/v1/rpc/qc_delete_stored_exam',{
+              method:'POST',
+              headers:{'apikey':sb2.key,'Authorization':'Bearer '+sb2.key,'Content-Type':'application/json'},
+              body:JSON.stringify({p_teacher_id:tid,p_exam_id:String(entry.examId||''),p_project_key:String(entry.projectKey)})
+            }).catch(()=>{});
+          }
         }catch(error){
           failed.push({name:entry.name||'Tệp Drive',message:error.message||'Lỗi xóa trên Google Drive.'});
         }
@@ -323,7 +331,28 @@ async function deleteCurrentProject(){
       }
     }catch(e){}
   }
-  const driveEntries=[],seenDriveFileIds=new Set();
+  let driveMeta={};
+  try{driveMeta=JSON.parse(localStorage.getItem('qc-gdrive-state-v1')||'{}')||{};}catch(e){}
+  const sharedFileMap={...(driveMeta.sharedFileMap||{})};
+  const sharedPkMap={...(driveMeta.sharedPkMap||{})};
+  if(teacher&&window.__QC_SB2?.url){
+    try{
+      const sbRes=await fetch(window.__QC_SB2.url+'/rest/v1/rpc/qc_list_teacher_stored_exams',{
+        method:'POST',
+        headers:{'apikey':window.__QC_SB2.key,'Authorization':'Bearer '+window.__QC_SB2.key,'Content-Type':'application/json'},
+        body:JSON.stringify({p_teacher_id:String(teacher.teacherId)})
+      });
+      if(sbRes.ok){
+        const sbData=await sbRes.json();
+        (Array.isArray(sbData?.items)?sbData.items:[]).forEach(r=>{
+          const p=r.payload;
+          if(p?.gd)sharedFileMap[String(p.gd)]=r.short_id;
+          if(p?.pk)sharedPkMap[String(p.pk)]=r.short_id;
+        });
+      }
+    }catch(e){}
+  }
+  const driveEntries=[],sharedEntries=[],seenDriveFileIds=new Set();
   if(typeof window.__qcFetchExamsFromDrive==='function'){
     try{
       const gdList=await window.__qcFetchExamsFromDrive(false);
@@ -331,8 +360,12 @@ async function deleteCurrentProject(){
         const fId=String(item.driveFileId||'');
         if(!fId||seenDriveFileIds.has(fId))return;
         seenDriveFileIds.add(fId);
-        const entry={key:'drive:'+fId,driveFileId:fId,localId:'',projectKey:String(item.pk||''),examId:'',name:item.n||'Tệp trên Google Drive',questionCount:Array.isArray(item.q)?item.q.length:null,isCurrent:false,isSynced:false,isRemote:false,isDrive:true,isBackup:!!item.isBackup,classCode:item.c||''};
-        driveEntries.push(entry);
+        const pKey=String(item.pk||'');
+        const shareCode=sharedFileMap[fId]||sharedPkMap[pKey]||'';
+        const isShared=!item.isBackup&&!!shareCode;
+        const entry={key:'drive:'+fId,driveFileId:fId,localId:'',projectKey:pKey,examId:'',name:item.n||'Tệp trên Google Drive',questionCount:Array.isArray(item.q)?item.q.length:null,isCurrent:false,isSynced:false,isRemote:false,isDrive:true,isShared:isShared,shareCode:shareCode,isBackup:!!item.isBackup,classCode:item.c||''};
+        if(isShared)sharedEntries.push(entry);
+        else driveEntries.push(entry);
         allEntries.push(entry);
       });
     }catch(e){}
@@ -384,15 +417,22 @@ async function deleteCurrentProject(){
       };
       head.append(connBtn);
     }else if(entries.length){
-      const toggleBadge=document.createElement('span');
+      const toggleBadge=document.createElement('button');
+      toggleBadge.type='button';
       toggleBadge.className='qc-cloud-toggle';
-      toggleBadge.style.cssText='flex:none;margin-left:auto;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:11.5px;font-weight:750';
+      toggleBadge.style.cssText='flex:none;margin-left:auto;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:inherit;font-size:11.5px;font-weight:750;cursor:pointer';
       toggleBadge.innerHTML='<span class="qc-cloud-toggle-txt">Mở rộng</span><span class="qc-cloud-arrow">▾</span>';
-      head.append(toggleBadge);
-      head.addEventListener('click',()=>{
+      toggleBadge.addEventListener('click',e=>{
+        e.stopPropagation();
         const collapsed=sec.classList.toggle('is-collapsed');
         const txtEl=toggleBadge.querySelector('.qc-cloud-toggle-txt');
         if(txtEl)txtEl.textContent=collapsed?'Mở rộng':'Thu gọn';
+      });
+      head.append(toggleBadge);
+      head.addEventListener('click',()=>{
+        if(grpChk.disabled)return;
+        grpChk.checked=!grpChk.checked;
+        grpChk.dispatchEvent(new Event('change'));
       });
     }
     sec.append(head);
@@ -428,7 +468,8 @@ async function deleteCurrentProject(){
       if(entry.isCurrent)addTag('Đang mở','is-active');
       if(entry.questionCount!==null)addTag(entry.questionCount+' câu hỏi');
       if(entry.classCode)addTag('Lớp '+entry.classCode);
-      if(entry.isDrive)addTag(entry.isBackup?'Backup Drive':'Google Drive','is-cloud');
+      if(entry.isShared)addTag('Link/QR: '+entry.shareCode,'is-cloud');
+      else if(entry.isDrive)addTag(entry.isBackup?'Backup Drive':'Bản nháp Drive','is-cloud');
       else if(entry.isRemote)addTag('Trên đám mây','is-cloud');
       else if(entry.isSynced)addTag('Đã đồng bộ','is-cloud');
       copy.append(name,tags);label.append(checkbox,copy);grid.append(label);
@@ -451,11 +492,15 @@ async function deleteCurrentProject(){
   };
 
   renderDeleteGroup('💻 Dự án hiện tại','Xóa trên máy và dữ liệu đồng bộ máy chủ',localEntries,'#f87171',false);
-  renderDeleteGroup('📁 Dự án trên Google Drive','Chỉ xóa tệp trên Google Drive cá nhân (giữ nguyên trên máy)',driveEntries,'#38bdf8',true);
+  renderDeleteGroup('📁 Dự án trên Google Drive','Bản nháp & Backup trên Drive cá nhân (giữ nguyên trên máy)',driveEntries,'#38bdf8',true);
+  renderDeleteGroup('🌐 Dự án đã chia sẻ','⚠️ Xóa mục này sẽ làm Link và mã QR đã gửi cho học sinh ngừng hoạt động',sharedEntries,'#fbbf24',false);
+  const sharedKeys=new Set(sharedEntries.map(s=>s.key));
+  const selectableAllBoxes=checkboxes.filter(cb=>!sharedKeys.has(cb.value));
   const selectedIds=()=>new Set(checkboxes.filter(checkbox=>checkbox.checked).map(checkbox=>checkbox.value));
   const updateSelection=()=>{
     const selected=checkboxes.filter(checkbox=>checkbox.checked).length;
-    selectAll.checked=checkboxes.length>0&&selected===checkboxes.length;
+    const selectedNonShared=selectableAllBoxes.filter(cb=>cb.checked).length;
+    selectAll.checked=selectableAllBoxes.length>0&&selectedNonShared===selectableAllBoxes.length;
     selectAll.indeterminate=false;
     groupSyncFns.forEach(fn=>fn());
     count.textContent='Đã chọn '+selected+' / '+checkboxes.length+' mục';
@@ -467,7 +512,18 @@ async function deleteCurrentProject(){
     nextButton.style.boxShadow=selected?'0 8px 20px rgba(239,68,68,.35)':'';
   };
   checkboxes.forEach(checkbox=>checkbox.addEventListener('change',updateSelection));
-  selectAll.addEventListener('change',()=>{checkboxes.forEach(checkbox=>checkbox.checked=selectAll.checked);updateSelection();});
+  selectAll.addEventListener('change',()=>{
+    checkboxes.forEach(checkbox=>{
+      checkbox.checked=sharedKeys.has(checkbox.value)?false:selectAll.checked;
+    });
+    updateSelection();
+  });
+  selectAllLabel.style.cursor='pointer';
+  selectAllLabel.addEventListener('click',e=>{
+    if(e.target.closest('button,input,label'))return;
+    selectAll.checked=!selectAll.checked;
+    selectAll.dispatchEvent(new Event('change'));
+  });
   const normDupName=raw=>String(raw||'').replace(/\s*\[Backup[^\]]*\]\s*$/i,'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase();
   const findDupKeys=()=>{
     const seen=new Set(),dupKeys=new Set();

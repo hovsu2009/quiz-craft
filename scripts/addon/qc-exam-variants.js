@@ -129,6 +129,27 @@
       return method === 'DELETE' ? true : await res.json();
     },
 
+    async _purgeDeadSharedExam(fileId) {
+      const cleanId = String(fileId || '').trim();
+      if (!cleanId) return;
+      try {
+        const deadSet = new Set(JSON.parse(localStorage.getItem('qc_dead_shared_ids') || '[]'));
+        deadSet.add(cleanId);
+        localStorage.setItem('qc_dead_shared_ids', JSON.stringify([...deadSet]));
+        const cur = JSON.parse(localStorage.getItem('qc_shared_catalog_cache') || '[]').filter((x) => String(x.fileId) !== cleanId);
+        localStorage.setItem('qc_shared_catalog_cache', JSON.stringify(cur));
+      } catch (e) {}
+      try {
+        const u = new URL(location.href);
+        if (u.searchParams.get('sharedDrive') === cleanId) {
+          u.searchParams.delete('sharedDrive');
+          window.history.replaceState({}, '', u.toString());
+        }
+      } catch (e) {}
+      if (typeof this._refreshActiveCatalog === 'function') this._refreshActiveCatalog();
+      await this._syncRemoteCatalog('DELETE', null, '?file_id=eq.' + encodeURIComponent(cleanId)).catch(() => {});
+    },
+
     _normalizeType(rawType) {
       const t = String(rawType || '').toLowerCase().trim();
       if (t === 'truefalse' || t === 'tf' || t.includes('true_false') || t.includes('đúng')) return 'truefalse';
@@ -481,6 +502,10 @@
     },
 
     _getDriveToken() {
+      try {
+        const st = JSON.parse(localStorage.getItem('qc-gdrive-state-v1') || '{}') || {};
+        if (st.token && (!st.tokenExp || Date.now() < Number(st.tokenExp) - 15000)) return st.token;
+      } catch (e) {}
       return global.__qcPublicDriveToken || global.__qcGoogleDriveToken || global.gdriveAccessToken || sessionStorage.getItem('qc_public_drive_token') || localStorage.getItem('qc_gdrive_access_token') || '';
     },
 
@@ -510,36 +535,82 @@
     async publishExamToGoogleDrive(authorInfo = {}) {
       const qList = this._getQuestions();
       if (!qList.length) throw new Error('Đề thi chưa có câu hỏi nào để chia sẻ!');
+      const projKey = String((typeof activeProjectId !== 'undefined' ? activeProjectId : global.activeProjectId) || 'default-proj');
       const pkg = this.buildPublicSharePackage(authorInfo);
-      const fileName = 'QC_Public_' + Date.now() + '.json';
-      let fileId = '';
+      pkg.projectKey = projKey;
+      const safeKey = projKey.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const fileName = 'QC_Public_' + safeKey + '.json';
+
+      let pubMap = {};
+      try { pubMap = JSON.parse(localStorage.getItem('qc_public_share_map_v1') || '{}') || {}; } catch (e) {}
+      let fileId = String(pubMap[projKey] || '');
+      let isUpdated = false;
       const token = await this._ensurePublicDriveToken();
 
       if (token) {
-        const boundary = 'qc_share_boundary_' + Date.now();
-        const bodyStr = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name: fileName, mimeType: 'application/json' }) + '\r\n--' + boundary + '\r\nContent-Type: application/json\r\n\r\n' + JSON.stringify(pkg) + '\r\n--' + boundary + '--';
-        const upUrl = ['https://www.googleapis', '.com/upload/drive/v3/files?uploadType=multipart'].join('');
-        const upRes = await fetch(upUrl, { method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'multipart/related; boundary=' + boundary }, body: bodyStr });
-        if (!upRes.ok) throw new Error('Không thể tải đề lên Drive (Lỗi ' + upRes.status + ').');
-        fileId = (await upRes.json()).id;
+        const sendMultipart = async (targetId) => {
+          const meta = targetId ? { name: fileName } : { name: fileName, mimeType: 'application/json' };
+          const boundary = 'qc_share_boundary_' + Date.now();
+          const bodyStr = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + boundary + '\r\nContent-Type: application/json\r\n\r\n' + JSON.stringify(pkg) + '\r\n--' + boundary + '--';
+          const upUrl = targetId
+            ? ['https://www.googleapis', '.com/upload/drive/v3/files/', encodeURIComponent(targetId), '?uploadType=multipart'].join('')
+            : ['https://www.googleapis', '.com/upload/drive/v3/files?uploadType=multipart'].join('');
+          return fetch(upUrl, {
+            method: targetId ? 'PATCH' : 'POST',
+            headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'multipart/related; boundary=' + boundary },
+            body: bodyStr
+          });
+        };
 
-        const permUrl = ['https://www.googleapis', '.com/drive/v3/files/', encodeURIComponent(fileId), '/permissions'].join('');
-        const permRes = await fetch(permUrl, { method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'reader', type: 'anyone' }) });
-        if (!permRes.ok) throw new Error('Đã tải lên Drive nhưng chưa bật được quyền chia sẻ công khai!');
+        let upRes = fileId ? await sendMultipart(fileId) : null;
+        if (upRes && upRes.ok) {
+          isUpdated = true;
+        } else {
+          fileId = '';
+          upRes = await sendMultipart('');
+          if (!upRes.ok) throw new Error('Không thể tải đề lên Drive (Lỗi ' + upRes.status + ').');
+          fileId = (await upRes.json()).id;
+          const permUrl = ['https://www.googleapis', '.com/drive/v3/files/', encodeURIComponent(fileId), '/permissions'].join('');
+          const permRes = await fetch(permUrl, { method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'reader', type: 'anyone' }) });
+          if (!permRes.ok) throw new Error('Đã tải lên Drive nhưng chưa bật được quyền chia sẻ công khai!');
+        }
       } else if (typeof global.__qcUploadExamToDrive === 'function') {
-        const pk = 'public-share-' + Date.now();
-        fileId = await global.__qcUploadExamToDrive(pk, pkg);
+        isUpdated = !!fileId;
+        fileId = await global.__qcUploadExamToDrive('public-share-' + safeKey, pkg);
       } else {
         throw new Error('Vui lòng kết nối Google Drive trước khi xuất link chia sẻ công khai!');
       }
 
       if (!fileId) throw new Error('Chưa lấy được File ID từ Google Drive.');
-      return { fileId, shareUrl: window.location.origin + window.location.pathname + '?sharedDrive=' + encodeURIComponent(fileId), pkg };
+      pubMap[projKey] = fileId;
+      try { localStorage.setItem('qc_public_share_map_v1', JSON.stringify(pubMap)); } catch (e) {}
+      return { fileId, isUpdated, shareUrl: window.location.origin + window.location.pathname + '?sharedDrive=' + encodeURIComponent(fileId), pkg };
     },
+
+    _examPkgCache: new Map(),
 
     async fetchPublicExamFromDrive(fileId) {
       const cleanId = String(fileId || '').trim();
       if (!cleanId) throw new Error('Mã tệp Google Drive không hợp lệ.');
+
+      // 0. Trả ngay lập tức nếu đã có trong Cache (0ms)
+      if (this._examPkgCache.has(cleanId)) return this._examPkgCache.get(cleanId);
+      try {
+        const ssRaw = sessionStorage.getItem('qc_pub_pkg_' + cleanId);
+        if (ssRaw) {
+          const parsed = JSON.parse(ssRaw);
+          if (parsed && Array.isArray(parsed.questions)) {
+            this._examPkgCache.set(cleanId, parsed);
+            return parsed;
+          }
+        }
+      } catch (e) {}
+
+      const saveCache = (pkg) => {
+        this._examPkgCache.set(cleanId, pkg);
+        try { sessionStorage.setItem('qc_pub_pkg_' + cleanId, JSON.stringify(pkg)); } catch (e) {}
+        return pkg;
+      };
 
       // 1. Nếu chính tác giả hoặc người đang kết nối Drive mở, đọc trực tiếp qua Token
       const token = this._getDriveToken();
@@ -549,27 +620,38 @@
           const r1 = await fetch(authUrl, { headers: { 'Authorization': 'Bearer ' + token } });
           if (r1.ok) {
             const d1 = await r1.json();
-            if (d1 && Array.isArray(d1.questions)) return d1;
+            if (d1 && Array.isArray(d1.questions)) return saveCache(d1);
           }
         } catch (e) {}
       }
 
-      // 2. Đua tốc độ song song (ai phản hồi trước lấy ngay, timeout 5.5s)
+      // 2. Gọi trực tiếp Google Drive API (nếu có apiKey) hoặc các cổng tải tốc độ cao
       const apiKey = (global.QUIZ_CRAFT_CONFIG && (global.QUIZ_CRAFT_CONFIG.googleApiKey || global.QUIZ_CRAFT_CONFIG.apiKey)) || '';
-      const rawDriveUrl = ['https://drive.google', '.com/uc?export=download&id=', encodeURIComponent(cleanId)].join('');
+      const rawDriveUrl = ['https://usercontent.google', '.com/download?id=', encodeURIComponent(cleanId), '&export=download&confirm=t'].join('');
       const urls = [];
       if (apiKey) urls.push(['https://www.googleapis', '.com/drive/v3/files/', encodeURIComponent(cleanId), '?alt=media&key=', encodeURIComponent(apiKey)].join(''));
-      urls.push(['https://api.allorigins', '.win/raw?url='].join('') + encodeURIComponent(rawDriveUrl));
       urls.push(['https://corsproxy', '.io/?'].join('') + encodeURIComponent(rawDriveUrl));
+      urls.push(['https://api.codetabs', '.com/v1/proxy?quest='].join('') + encodeURIComponent(rawDriveUrl));
+      urls.push(['https://api.allorigins', '.win/raw?url='].join('') + encodeURIComponent(rawDriveUrl));
 
+      let isDefinitelyDead = false;
       const fetchWithTimeout = async (u) => {
         const ctrl = new AbortController();
-        const tm = setTimeout(() => ctrl.abort(), 5500);
+        const tm = setTimeout(() => ctrl.abort(), 10000);
         try {
           const res = await fetch(u, { signal: ctrl.signal });
           clearTimeout(tm);
+          if (res.status === 404 || res.status === 403) {
+            if (u.includes('googleapis')) isDefinitelyDead = true;
+            throw new Error('HTTP ' + res.status);
+          }
           if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = JSON.parse(await res.text());
+          const txt = await res.text();
+          if (/<html/i.test(txt.slice(0, 200))) {
+            isDefinitelyDead = true;
+            throw new Error('File không công khai hoặc đã xóa');
+          }
+          const data = JSON.parse(txt);
           if (data && Array.isArray(data.questions)) return data;
           throw new Error('Invalid JSON');
         } catch (e) {
@@ -579,9 +661,11 @@
       };
 
       try {
-        return await Promise.any(urls.map((u) => fetchWithTimeout(u)));
+        return saveCache(await Promise.any(urls.map((u) => fetchWithTimeout(u))));
       } catch (e) {
-        throw new Error('Không thể tải đề từ Google Drive. Hãy đảm bảo tệp đã bật quyền "Bất kỳ ai có liên kết đều có thể xem".');
+        const err = new Error('Đề thi đã bị tác giả xóa khỏi Google Drive hoặc ngừng chia sẻ công khai.');
+        err.isDead = isDefinitelyDead;
+        throw err;
       }
     },
 
@@ -676,11 +760,9 @@
         });
         box.append(list);
 
-        const foot = document.createElement('div'); foot.style.cssText = 'display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap';
-        const repBtn = document.createElement('button'); repBtn.type = 'button'; repBtn.className = 'button button-ghost'; repBtn.textContent = '🚩 Báo lỗi câu hỏi'; repBtn.style.cssText = 'min-height:40px;padding:0 14px;border-color:#f59e0b;color:#fcd34d;font-size:12.5px';
-        const impBtn = document.createElement('button'); impBtn.type = 'button'; impBtn.className = 'button button-primary'; impBtn.textContent = '⬇️ Tải bản sao về dự án'; impBtn.style.cssText = 'min-height:40px;padding:0 18px;font-weight:850';
+        const foot = document.createElement('div'); foot.style.cssText = 'display:flex;justify-content:flex-end';
+        const impBtn = document.createElement('button'); impBtn.type = 'button'; impBtn.className = 'button button-primary'; impBtn.textContent = '⬇️ Tải bản sao về dự án'; impBtn.style.cssText = 'width:100%;min-height:42px;padding:0 18px;font-weight:850';
 
-        repBtn.onclick = () => this.openReportQuestionModal(pkg, fileId);
         impBtn.onclick = async () => {
           try {
             await this.importSharedExamToProject(pkg);
@@ -689,30 +771,32 @@
             this._notify('Đã nhập bản sao đề thi vào dự án của bạn!');
           } catch (e) { this._notify(e.message || 'Lỗi nhập đề.'); }
         };
-        foot.append(repBtn, impBtn); box.append(foot);
+        foot.append(impBtn); box.append(foot);
       } catch (err) {
-        box.innerHTML = '<h3 style="margin:0 0 8px;color:#fca5a5">Không mở được đề<\/h3><p style="margin:0 0 14px;color:#cbd5e1;font-size:13px">' + this._esc(err.message) + '<\/p><button type="button" class="button button-primary" style="justify-self:end;min-height:38px;padding:0 18px" onclick="document.getElementById(\'qc-shared-preview-overlay\').remove()">Đóng<\/button>';
+        if (navigator.onLine) {
+          await this._purgeDeadSharedExam(fileId);
+        }
+        box.style.cssText = 'width:min(100%,440px);padding:26px 22px;background:#151a27;color:#f8fafc;border:1.5px solid #f43f5e;border-radius:20px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.78),0 0 28px rgba(244,63,94,.22)';
+        box.innerHTML = `
+          <div style="width:52px;height:52px;margin:0 auto 12px;border-radius:16px;background:rgba(244,63,94,.14);border:1px solid rgba(244,63,94,.35);display:grid;place-items:center;font-size:26px">📭</div>
+          <h3 style="margin:0 0 8px;font-size:18.5px;font-weight:850;color:#fda4af">Đề thi không còn khả dụng</h3>
+          <p style="margin:0 0 18px;color:#cbd5e1;font-size:13.5px;line-height:1.55">
+            Đề này đã bị tác giả xóa khỏi Google Drive hoặc ngừng chia sẻ công khai.<br>
+            <span style="color:#94a3b8;font-size:12.5px">Hệ thống đã tự động dọn dẹp mục này khỏi danh sách. Bạn vui lòng chọn một đề khác nhé!</span>
+          </p>
+          <button type="button" id="qcDeadExamCloseBtn" class="button button-primary" style="width:100%;min-height:42px;font-weight:850">📚 Chọn đề khác</button>
+        `;
+        const closeDeadModal = () => {
+          ov.remove();
+          if (!document.getElementById('qc-sample-hub-overlay')) {
+            this.openSampleLibraryModal();
+          }
+        };
+        box.querySelector('#qcDeadExamCloseBtn')?.addEventListener('click', closeDeadModal);
+        ov.addEventListener('click', (e) => { if (e.target === ov) closeDeadModal(); });
       }
     },
 
-    openReportQuestionModal(pkg, fileId) {
-      document.getElementById('qc-report-q-overlay')?.remove();
-      const ov = document.createElement('div'); ov.id = 'qc-report-q-overlay';
-      ov.style.cssText = 'position:fixed;inset:0;z-index:1000000;display:grid;place-items:center;padding:16px;background:rgba(3,7,18,.86);backdrop-filter:blur(7px);font:14px/1.5 Inter,system-ui,sans-serif';
-      const box = document.createElement('section'); box.style.cssText = 'width:min(100%,430px);padding:20px;border:1px solid #f59e0b;border-radius:18px;background:#151a27;color:#f8fafc;display:grid;gap:10px';
-      const sel = document.createElement('select'); sel.style.cssText = 'height:38px;padding:0 10px;border-radius:9px;border:1px solid #475569;background:#0b0d14;color:#fff';
-      (pkg.questions || []).forEach((q, i) => { const o = document.createElement('option'); o.value = String(i + 1); o.textContent = 'Câu ' + (i + 1) + ': ' + String(q.prompt || q.question || 'Câu hỏi').slice(0, 50); sel.append(o); });
-      const txt = document.createElement('textarea'); txt.rows = 3; txt.placeholder = 'Mô tả lỗi sai của câu hỏi...'; txt.style.cssText = 'padding:9px;border-radius:9px;border:1px solid #475569;background:#0b0d14;color:#fff;font:inherit';
-      const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
-      const can = document.createElement('button'); can.type = 'button'; can.className = 'button button-ghost'; can.textContent = 'Hủy'; can.onclick = () => ov.remove();
-      const snd = document.createElement('button'); snd.type = 'button'; snd.className = 'button button-primary'; snd.textContent = 'Gửi báo lỗi'; snd.style.cssText = 'background:#f59e0b;color:#0f172a;font-weight:800';
-      snd.onclick = async () => {
-        if (!txt.value.trim()) return this._notify('Vui lòng nhập mô tả lỗi!');
-        try { if (typeof global.submitFeedbackToDatabase === 'function') await global.submitFeedbackToDatabase({ type: 'question_error_report', driveFileId: fileId, examTitle: pkg.title || '', questionNumber: Number(sel.value), message: txt.value.trim() }); } catch (e) {}
-        ov.remove(); this._notify('Đã gửi báo lỗi câu ' + sel.value + ' tới tác giả!');
-      };
-      row.append(can, snd); box.append('🚩 Báo lỗi câu hỏi cho tác giả', sel, txt, row); ov.append(box); document.body.append(ov);
-    },
 
     _extractDriveId(raw) {
       const s = String(raw || '').trim();
@@ -814,7 +898,10 @@
 
       const renderCatalog = () => {
         bodyArea.replaceChildren();
-        const savedList = JSON.parse(localStorage.getItem('qc_shared_catalog_cache') || '[]');
+        let deadSet = new Set();
+        try { deadSet = new Set(JSON.parse(localStorage.getItem('qc_dead_shared_ids') || '[]')); } catch (e) {}
+        const savedList = JSON.parse(localStorage.getItem('qc_shared_catalog_cache') || '[]')
+          .filter((item) => !deadSet.has(String(item.fileId || '')));
         const filtered = savedList.filter((item) => {
           const okSubj = activeSubject === 'Tất cả môn' || (item.subject || 'Khác') === activeSubject;
           const okGrade = !activeGrade || (item.grade || 'Khác') === activeGrade;
@@ -845,6 +932,7 @@
           viewBtn.type = 'button'; viewBtn.className = 'button button-ghost';
           viewBtn.style.cssText = 'flex:1;min-height:34px;padding:0 8px;font-size:12px;border-color:#38bdf8;color:#7dd3fc';
           viewBtn.textContent = '👁️ Xem & Tải';
+          viewBtn.onmouseenter = () => { if (!this._examPkgCache.has(item.fileId)) this.fetchPublicExamFromDrive(item.fileId).catch(() => {}); };
           viewBtn.onclick = () => this.openSharedPreviewModal(item.fileId);
           actRow.append(viewBtn);
 
@@ -896,6 +984,9 @@
         gradeBar.append(pill);
       });
 
+      this._refreshActiveCatalog = () => {
+        if (document.getElementById('qc-sample-hub-overlay')) renderCatalog();
+      };
       card.append(head, gradeBar, searchRow, bodyArea);
       ov.append(card);
       document.body.append(ov);
@@ -904,12 +995,18 @@
       this._syncRemoteCatalog('GET', null, '?select=*&order=created_at.desc&limit=100').then((rows) => {
         if (!Array.isArray(rows)) return;
         const myKey = this._getOwnerDeviceKey();
-        const mapped = rows.map((r) => ({
-          fileId: r.file_id, title: r.title, subject: r.subject || 'Khác', grade: r.grade || 'Khác',
-          count: r.count || 0, author: r.author || 'Giáo viên Quiz Craft', isOwner: r.owner_key === myKey
-        }));
+        let deadSet = new Set();
+        try { deadSet = new Set(JSON.parse(localStorage.getItem('qc_dead_shared_ids') || '[]')); } catch (e) {}
+        const mapped = rows
+          .filter((r) => !deadSet.has(String(r.file_id || '')))
+          .map((r) => ({
+            fileId: r.file_id, title: r.title, subject: r.subject || 'Khác', grade: r.grade || 'Khác',
+            count: r.count || 0, author: r.author || 'Giáo viên Quiz Craft', isOwner: r.owner_key === myKey
+          }));
         localStorage.setItem('qc_shared_catalog_cache', JSON.stringify(mapped));
         renderCatalog();
+
+        this.runScheduledCatalogCleanup(mapped);
       }).catch(() => {});
     },
 
@@ -950,8 +1047,8 @@
       const chk = document.createElement('input'); chk.type = 'checkbox'; chk.checked = !!authorSaved.enabled; chk.style.cssText = 'width:16px;height:16px;margin:0;accent-color:#38bdf8';
       lbl.append(chk, 'Hiển thị thông tin liên hệ tác giả đề');
 
-      const nameInp = document.createElement('input'); nameInp.type = 'text'; nameInp.value = authorSaved.name || ''; nameInp.placeholder = 'Tên tác giả (VD: Thầy Hồ Viết Sử)'; nameInp.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid #475569;background:#0b0d14;color:#fff';
-      const contactInp = document.createElement('input'); contactInp.type = 'text'; contactInp.value = authorSaved.contact || ''; contactInp.placeholder = 'Zalo / SĐT / Email / Facebook...'; contactInp.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid #475569;background:#0b0d14;color:#fff';
+      const nameInp = document.createElement('input'); nameInp.type = 'text'; nameInp.value = authorSaved.name || ''; nameInp.placeholder = 'Tên tác giả (VD: Thầy Nguyễn Văn A)'; nameInp.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid #475569;background:#0b0d14;color:#fff';
+      const contactInp = document.createElement('input'); contactInp.type = 'text'; contactInp.value = authorSaved.contact || ''; contactInp.placeholder = 'SĐT / Zalo / Email / Link mạng xã hội...'; contactInp.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid #475569;background:#0b0d14;color:#fff';
       const aBox = document.createElement('div'); aBox.style.cssText = 'display:' + (authorSaved.enabled ? 'grid' : 'none') + ';gap:7px';
       aBox.append(nameInp, contactInp);
       chk.onchange = () => { aBox.style.display = chk.checked ? 'grid' : 'none'; };
@@ -976,18 +1073,27 @@
         this._persist();
         genBtn.disabled = true; genBtn.textContent = '⏳ Đang tải lên Google Drive...';
         try {
-          const { fileId, shareUrl, pkg } = await this.publishExamToGoogleDrive(info);
+          const { fileId, isUpdated, shareUrl, pkg } = await this.publishExamToGoogleDrive(info);
           outRow.style.display = 'flex'; outInp.value = shareUrl;
           this._copyText(shareUrl, outInp);
           markCopied();
           const newItem = { fileId, title: pkg.title, subject: subjShareSel.value, grade: gradeSel.value, count: pkg.questions.length, author: info.name || 'Giáo viên Quiz Craft', isOwner: true };
-          const cache = JSON.parse(localStorage.getItem('qc_shared_catalog_cache') || '[]');
+          const cache = JSON.parse(localStorage.getItem('qc_shared_catalog_cache') || '[]').filter((x) => x.fileId !== fileId);
           cache.unshift(newItem);
           localStorage.setItem('qc_shared_catalog_cache', JSON.stringify(cache.slice(0, 50)));
-          this._syncRemoteCatalog('POST', {
+          const rowData = {
             file_id: fileId, title: pkg.title, subject: subjShareSel.value, grade: gradeSel.value,
             count: pkg.questions.length, author: newItem.author, owner_key: this._getOwnerDeviceKey()
-          }).catch(() => {});
+          };
+          if (isUpdated) {
+            this._syncRemoteCatalog('PATCH', rowData, '?file_id=eq.' + encodeURIComponent(fileId)).then((res) => {
+              if (!Array.isArray(res) || !res.length) return this._syncRemoteCatalog('POST', rowData);
+            }).catch(() => {});
+            this._notify('🔄 Đã cập nhật nội dung mới lên link chia sẻ cũ!');
+          } else {
+            this._syncRemoteCatalog('POST', rowData).catch(() => {});
+            this._notify('✅ Đã tạo link chia sẻ công khai mới!');
+          }
         } catch (e) { this._notify(e.message || 'Lỗi tải lên Drive'); }
         finally { genBtn.disabled = false; genBtn.textContent = '🚀 Tạo link chia sẻ công khai'; }
       };
@@ -1004,6 +1110,55 @@
       bind('qcOpenSampleHubBtn', () => this.openSampleLibraryModal());
       const sharedId = new URLSearchParams(location.search).get('sharedDrive');
       if (sharedId && !this._sharedOpened) { this._sharedOpened = true; setTimeout(() => this.openSharedPreviewModal(sharedId), 400); }
+
+      // Tự động chạy dọn dẹp ngầm định kỳ mỗi 6 giờ 1 lần
+      setTimeout(() => this.runScheduledCatalogCleanup(), 8000);
+      setInterval(() => this.runScheduledCatalogCleanup(), 6 * 60 * 60 * 1000);
+    },
+
+    async runScheduledCatalogCleanup(prefetchedList = null) {
+      if (!navigator.onLine || this._isSweepingCatalog) return;
+      const SWEEP_INTERVAL = 6 * 60 * 60 * 1000; // 6 giờ / lần
+      const lastRun = Number(localStorage.getItem('qc_catalog_last_sweep_at') || 0);
+      if (Date.now() - lastRun < SWEEP_INTERVAL) return;
+
+      this._isSweepingCatalog = true;
+      try {
+        localStorage.setItem('qc_catalog_last_sweep_at', String(Date.now()));
+        let list = Array.isArray(prefetchedList) ? prefetchedList : null;
+        if (!list) {
+          const rows = await this._syncRemoteCatalog('GET', null, '?select=file_id,title,subject,grade,count,author,owner_key&order=created_at.desc&limit=100');
+          if (Array.isArray(rows)) {
+            const myKey = this._getOwnerDeviceKey();
+            let deadSet = new Set();
+            try { deadSet = new Set(JSON.parse(localStorage.getItem('qc_dead_shared_ids') || '[]')); } catch (e) {}
+            list = rows
+              .filter((r) => !deadSet.has(String(r.file_id || '')))
+              .map((r) => ({
+                fileId: r.file_id, title: r.title, subject: r.subject || 'Khác', grade: r.grade || 'Khác',
+                count: r.count || 0, author: r.author || 'Giáo viên Quiz Craft', isOwner: r.owner_key === myKey
+              }));
+            localStorage.setItem('qc_shared_catalog_cache', JSON.stringify(list));
+          } else {
+            list = JSON.parse(localStorage.getItem('qc_shared_catalog_cache') || '[]');
+          }
+        }
+
+        for (let i = 0; i < list.length; i += 4) {
+          const batch = list.slice(i, i + 4);
+          await Promise.all(batch.map(async (item) => {
+            if (!item || !item.fileId) return;
+            try {
+              await this.fetchPublicExamFromDrive(item.fileId);
+            } catch (err) {
+              if (navigator.onLine) await this._purgeDeadSharedExam(item.fileId);
+            }
+          }));
+        }
+      } catch (e) {
+      } finally {
+        this._isSweepingCatalog = false;
+      }
     }
   };
 

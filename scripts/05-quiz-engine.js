@@ -638,10 +638,10 @@ function tone(good){
   });
   let PIANO_SONGS=[
     {
-      id:'builtin-stay-alive',
-      name:'Stay Alive — Re:Zero',
+      id:'builtin-wish-of-the-stars',
+      name:'Wish of the Stars — Re:Zero',
       kind:'audio',
-      audioUrl:'./stayalive.mp3',
+      audioUrl:'./Wish_of_the_Stars.mp3',
       seq:[],
       builtIn:true,
       fav:false
@@ -1411,7 +1411,6 @@ function tone(good){
     if(song.kind==='audio'){
       if(!bgAudioEl){
         bgAudioEl=new Audio();
-        bgAudioEl.crossOrigin='anonymous';
         bgAudioEl.addEventListener('ended',()=>{
           if(!isPianoLoopEnabled){
             if(PIANO_SONGS.length>1){

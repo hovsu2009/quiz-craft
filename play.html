@@ -90,9 +90,9 @@
       if (resJson && resJson.ok && typeof resJson.data === 'string') {
         return JSON.parse(resJson.data);
       }
-      throw new Error((resJson && resJson.error) || fetchErr.message || 'Không tải được tệp đề từ Google Drive.');
+      throw new Error('Đề thi đã bị xóa hoặc không còn tồn tại trên Google Drive.');
     }
-    throw new Error('Không tải được tệp đề từ Google Drive (giáo viên có thể đã xóa hoặc tắt chia sẻ tệp).');
+    throw new Error('Đề thi đã bị xóa hoặc không còn tồn tại trên Google Drive.');
   }
 
   try {
@@ -1095,7 +1095,7 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
           }
         }, 1000);
       };
-      var sb2Url = 'https://bxdeafjozovyzotckqnj.' + 'supabase.co', sb2Key = 'sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu';
+      var sb2Url = 'https://hxcyjzjzkjxkaodrxlvm.' + 'supabase.co', sb2Key = 'sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC';
       var banPayload = { id: 'BAN|' + assignmentId + '|' + studentClass + '|' + studentName, tid: teacherId, pk: 'BAN:' + assignmentId, n: document.title || 'Đề thi', c: studentClass, stu: studentName, banned: true, at: Date.now(), q: [] };
       var banSid = 'BAN' + qcPasswordFallbackHash(banPayload.id).slice(0, 8);
       fetch(sb2Url + '/rest/v1/rpc/qc_upsert_stored_exam', { method: 'POST', headers: { 'apikey': sb2Key, 'Authorization': 'Bearer ' + sb2Key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_short_id: banSid, p_exam_id: banPayload.id, p_teacher_id: teacherId, p_project_key: 'BAN:' + assignmentId, p_payload: banPayload }) })
@@ -1236,7 +1236,37 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
     document.write(finalHtml);
     document.close();
   } catch (e) {
-    st.innerHTML = '<b style="color:#f87171;font-size:17px">❌ Không thể mở bài thi từ liên kết này</b><br><small style="color:#94a3b8">' + (e.message || 'Liên kết bị cắt ngắn.') + '</small>';
+    const rawMsg = String(e && e.message || '');
+    const isDeleted = /xóa|không tồn tại|Google Drive|tệp đề|404|403/i.test(rawMsg);
+    const shortIdMatch = (new URLSearchParams(location.search).get('id') || location.hash.replace(/^#id\./, '')).trim();
+    if (isDeleted && shortIdMatch) {
+      idbSet('exam_' + shortIdMatch, null).catch(() => {});
+    }
+    const homeUrl = new URL('index.html', location.href).toString();
+    let secLeft = 4;
+    st.innerHTML = `
+      <div style="width:min(100%,440px);padding:28px 24px;border:1.5px solid #f43f5e;border-radius:22px;background:#111827;box-shadow:0 24px 70px rgba(0,0,0,.75),0 0 28px rgba(244,63,94,.22);text-align:center">
+        <div style="width:54px;height:54px;margin:0 auto 12px;border-radius:16px;background:rgba(244,63,94,.14);border:1px solid rgba(244,63,94,.38);display:grid;place-items:center;font-size:28px">📭</div>
+        <h2 style="margin:0 0 8px;color:#fda4af;font:800 20px system-ui,sans-serif">${isDeleted ? 'Đề thi đã bị xóa hoặc không tồn tại' : 'Không thể mở phòng thi'}</h2>
+        <p style="margin:0 0 18px;color:#cbd5e1;font-size:13.5px;line-height:1.55">
+          ${isDeleted
+            ? 'Liên kết này không còn khả dụng do giáo viên đã xóa tệp đề thi hoặc ngừng chia sẻ.<br><span style="color:#94a3b8;font-size:12.5px">Hệ thống sẽ tự động đưa bạn về trang chủ sau <b id="qcKickSec" style="color:#fde047">4</b> giây...</span>'
+            : (rawMsg || 'Liên kết bị lỗi hoặc không hợp lệ.')}
+        </p>
+        <a href="${homeUrl}" style="display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:12px;background:linear-gradient(135deg,#38bdf8,#2563eb);color:#fff;font:800 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 20px rgba(37,99,235,.32)">🏠 Về trang chủ Quiz Craft ngay</a>
+      </div>
+    `;
+    if (isDeleted) {
+      const iv = setInterval(() => {
+        secLeft--;
+        const secEl = document.getElementById('qcKickSec');
+        if (secEl) secEl.textContent = String(Math.max(0, secLeft));
+        if (secLeft <= 0) {
+          clearInterval(iv);
+          location.replace(homeUrl);
+        }
+      }, 1000);
+    }
   }
 })();
 </script>

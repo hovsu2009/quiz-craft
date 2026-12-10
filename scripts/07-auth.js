@@ -10,10 +10,13 @@ function authModeSet(mode){
   el.authTitle.textContent=reg?'Tạo tài khoản giáo viên':forgot?'Khôi phục mật khẩu':'Đăng nhập bằng Email';
   el.authIntro.textContent=reg?'Tạo tài khoản giáo viên bằng tên, email và mật khẩu. Email cần xác minh OTP một lần.':forgot?'Nhập email để nhận OTP, sau đó đặt mật khẩu mới.':'Đăng nhập bằng email và mật khẩu. Tài khoản sẽ được ghi nhớ trên thiết bị này.';
   el.authSubmit.textContent=reg?'Xác minh và tạo tài khoản':forgot?'Xác minh OTP và đổi mật khẩu':'Đăng nhập';
-  el.authSwitch.hidden=forgot;el.authSwitch.textContent=reg?'Đã có tài khoản? Đăng nhập':'Chưa có tài khoản? Đăng ký';
+  el.authSwitch.hidden=false;
+  el.authSwitch.textContent=forgot?'Tôi đã nhớ mật khẩu':reg?'Đã có tài khoản? Đăng nhập':'Chưa có tài khoản? Đăng ký';
   el.nameField.hidden=!reg;el.authName.required=reg;
   el.otpField.hidden=!reg&&!forgot;el.sendOtpBtn.hidden=!reg&&!forgot;
-  el.forgotPasswordBtn.hidden=reg||forgot;
+  el.forgotPasswordBtn.hidden=reg;
+  el.forgotPasswordBtn.textContent=forgot?'Đăng ký':'Quên mật khẩu?';
+  el.forgotPasswordBtn.onclick=forgot?(e)=>{e.preventDefault();e.stopImmediatePropagation();authModeSet('register');}:(e)=>{e.preventDefault();e.stopImmediatePropagation();authModeSet('forgot');};
   const remWrap=document.getElementById('rememberMeWrap');if(remWrap)remWrap.hidden=reg||forgot;
   el.authPassword.required=true;
   el.authPasswordLabel.textContent=forgot?'Mật khẩu mới':'Mật khẩu';
@@ -193,8 +196,35 @@ function onGoogleTeacherCredential(response){
     finishAuthSuccess(session,'Đăng nhập Google thành công (đã liên kết với tài khoản Email này).');
   }).catch(error=>{if(el.authError){el.authError.textContent=error.message||'Không thể đăng nhập Google.';el.authError.hidden=false;}});
 }
+function setupGoogleWaveButton(mountEl){
+  if(!mountEl||mountEl.parentElement?.classList.contains('qc-g-btn-shell'))return;
+  const shell=document.createElement('div');shell.className='qc-g-btn-shell';
+  const visual=document.createElement('div');visual.className='qc-g-visual';visual.setAttribute('aria-hidden','true');
+  const charsHtml=Array.from('Tiếp tục sử dụng dịch vụ bằng Google').map(ch=>`<span class="qc-g-char">${ch===' '?'&nbsp;':ch}</span>`).join('');
+  visual.innerHTML=`<span class="qc-g-logo"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span class="qc-g-text">${charsHtml}</span>`;
+  mountEl.parentNode.insertBefore(shell,mountEl);shell.append(visual,mountEl);
+  const logoEl=visual.querySelector('.qc-g-logo'),textEl=visual.querySelector('.qc-g-text'),charEls=Array.from(visual.querySelectorAll('.qc-g-char')),total=charEls.length;
+  let progress=0,target=0,lastTs=0,rafId=0;
+  const renderFrame=(ts)=>{
+    if(!lastTs)lastTs=ts;const dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;const step=dt/1.75;
+    if(target>progress)progress=Math.min(1,progress+step);else if(target<progress)progress=Math.max(0,progress-step);
+    const maxTravel=Math.max(220,(shell.offsetWidth||360)-48);
+    if(logoEl)logoEl.style.transform=`translateX(${(progress*maxTravel).toFixed(2)}px) rotate(${(progress*360).toFixed(1)}deg)`;
+    if(textEl)textEl.style.transform=`translateX(${(-progress*18).toFixed(2)}px)`;
+    const dir=target===1?1:-1;
+    for(let i=0;i<total;i++){
+      const dist=Math.abs(progress-(0.08+((i+0.5)/total)*0.84)),radius=0.085;
+      if(progress>0.001&&progress<0.999&&dist<radius){const lift=Math.cos((dist/radius)*(Math.PI/2));charEls[i].style.transform=`translateY(${(-lift*5.5).toFixed(2)}px)`;charEls[i].style.color=dir===1?'#38bdf8':'#10b981';}
+      else{charEls[i].style.transform='';charEls[i].style.color='';}
+    }
+    if(Math.abs(target-progress)>0.0005)rafId=requestAnimationFrame(renderFrame);else{rafId=0;lastTs=0;}
+  };
+  const startSync=(nt)=>{target=nt;if(!rafId){lastTs=0;rafId=requestAnimationFrame(renderFrame);}};
+  shell.addEventListener('mouseenter',()=>startSync(1));shell.addEventListener('mouseleave',()=>startSync(0));
+}
 function initGoogleTeacherAuth(){
   if(!el.googleAuthMount||!el.googleAuthNote)return;
+  setupGoogleWaveButton(el.googleAuthMount);
   if(!GOOGLE_CLIENT_ID||GOOGLE_CLIENT_ID.indexOf('.apps.googleusercontent.com')<0){el.googleAuthNote.textContent='Login';return;}
   const render=()=>{
     if(!window.google||!google.accounts||!google.accounts.id)return false;
