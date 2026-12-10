@@ -38,7 +38,8 @@ Sản phẩm hướng đến quy trình khép kín: **tạo nội dung → rà s
 > — Triết lý định hướng của Quiz Craft
 
 # 2. `index.html` & các module — ứng dụng lõi và thành phần chi tiết
-`index.html` cùng các module tách rời (`style.css`, `script.js`, `qc-i18n.js`, `qc-pwa.js`, `qc-human-activity.js`, `qc-teacher-navigation-guard.js`, `qc-keyword-loader.js`, `qc-keywords-finish.js`, `autocomplete.js`) là trung tâm vận hành của Quiz Craft. **Riêng tệp HTML xuất cho học sinh vẫn được đóng gói nguyên khối thành 1 tệp độc lập duy nhất** để hoạt động ổn định cả khi mở ngoại tuyến.
+`index.html` cùng các module tách rời (`style.css`, `scripts/01-*.js` đến `scripts/12-*.js`, `qc-local-python.js`, `qc-exam-variants.js`, `qc-drive-auto-refresh.js`, `qc-i18n.js`, `qc-pwa.js`, `qc-human-activity.js`, `qc-teacher-navigation-guard.js`, `qc-keyword-loader.js`, `qc-keywords-finish.js`, `autocomplete.js`) là trung tâm vận hành của Quiz Craft.
+ **Riêng tệp HTML xuất cho học sinh vẫn được đóng gói nguyên khối thành 1 tệp độc lập duy nhất** để hoạt động ổn định cả khi mở ngoại tuyến.
 ## 2.1. Thanh công cụ trên cùng và điều khiển toàn cục
 - **Thanh công cụ soạn đề:** luôn ghim cố định trên đầu trang (`sticky`); khi bấm **Ẩn**, thanh điều hướng trên cùng và 4 nút phụ (*Đồ họa, Ngôn ngữ, Giao diện, Âm thanh*) mờ dần biến mất trước rồi ô chọn đề từ từ giãn dài mượt mà (`1.5s linear`) lấp kín hàng; khi bấm **Hiện**, ô đề thu ngắn lại (`0.6s linear`) trước khi 4 nút phụ hiện lại.
 - **Chất lượng đồ họa:** có ba mức Cao, Trung bình và Thấp để điều chỉnh hiệu ứng/khối lượng hiển thị trên thiết bị.
@@ -61,7 +62,7 @@ Trong mã nguồn, lớp lưu trữ ưu tiên **IndexedDB**, đồng thời th�
 ### A. Viết thủ công
 Người biên soạn điền nội dung câu hỏi, chọn dạng câu, nhập đáp án/lựa chọn, gắn mức độ, thêm giải thích và đính kèm media. Có điều hướng câu trước/sau và nhảy nhanh đến câu đang chỉnh sửa.
 ### B. Tách đề Offline trực tiếp từ Word (.docx) & PDF (`qc-local-python.js`)
-Trình phân tích cục bộ chạy 100% trên trình duyệt hỗ trợ bóc tách câu hỏi, công thức Toán/Hóa, cắt ảnh gốc từ PDF/Word, tự nhận diện đáp án tô đỏ/gạch chân hoặc bảng đáp án, và tự động gắn cờ cảnh báo `⚠️ Lỗi?` đối với các câu chưa có đáp án để giáo viên bổ sung nhanh.
+Trình phân tích cục bộ chạy 100% trên trình duyệt hỗ trợ bóc tách trọn vẹn 4 dạng câu hỏi, công thức Toán/Hóa (OMML/LaTeX), hỗ trợ **nhiều ảnh (`mediaItems`) cho mỗi câu** và tự động chụp các **bảng số liệu (`<w:tbl>`)** trong Word thành ảnh PNG. Hệ thống tự nhận diện đáp án qua gạch chân, màu sắc RGB nổi bật, so sánh màu/định dạng khác biệt duy nhất giữa 4 lựa chọn A–D, bảng đáp án cuối đề hoặc đáp án số (âm/thập phân/phân số) ở câu Trả lời ngắn; đồng thời đồng bộ cờ cảnh báo **`⚠️ Nghi lỗi` (tô viền vàng)** sang ngân hàng câu hỏi và tự động gỡ cảnh báo khi giáo viên sửa xong.
 ### C. Nhập đề tự động bằng JSON
 Quiz Craft không thể hiện một mô hình AI nội bộ đang tự đọc tài liệu và tự tạo câu hỏi trên máy chủ. Thay vào đó, giao diện cung cấp câu lệnh mẫu và liên kết mở ChatGPT hoặc Gemini. Quy trình là: người dùng tự gửi PDF/Word hoặc nội dung cho công cụ AI bên ngoài, yêu cầu AI trả JSON theo cấu trúc Quiz Craft, sao chép JSON, quay lại trang và dán vào bộ nhập.
 1. Mở chế độ “Nhập đề tự động (JSON)” và sao chép prompt mẫu.
@@ -98,7 +99,7 @@ Ngân hàng câu hỏi không chỉ là danh sách tuyến tính. Người dùng
 - **Kéo thả:** đổi thứ tự các câu cùng loại trong ngân hàng khi không bật bộ lọc; có thể kéo thả để đổi vị trí đáp án/phát biểu theo logic của trình soạn.
 - **Hoàn tác/Làm lại:** có lịch sử theo dự án; hỗ trợ nút ↩️/↪️ và phím `Ctrl + Z`, `Ctrl + Y` hoặc `Ctrl + Shift + Z`.
 - **Nhập từ dự án khác:** mở các thư mục theo dạng câu, chọn một hoặc nhiều câu để ghép vào cuối dự án hiện tại.
-- **Bảng đáp án nhanh:** tổng hợp đáp án các câu trong dự án hiện tại, bố trí khoảng 10 câu mỗi hàng để kiểm tra nhanh.
+- **Bảng đáp án nhanh:** tự động tổng hợp đáp án các câu chấm tự động (Trắc nghiệm, Đúng/Sai, Trả lời ngắn; ẩn câu Tự luận), bố trí 10 câu mỗi hàng và ẩn viền các ô trống dư ở hàng cuối để đối chiếu nhanh.
 ## 2.7. Phân tích câu hỏi
 Khu vực phân tích câu hỏi hiển thị tổng số câu, số câu đã gắn mức độ/chưa gắn mức độ, phân bố theo mức độ và theo loại câu. Mục tiêu là giúp giáo viên nhận biết ngân hàng câu hỏi đang thiên về dạng nào hoặc mức độ nào, từ đó cân đối bộ đề trước khi phát hành.
 ## 2.8. Mục “Làm thử” — học sinh thử trực tiếp trên nội dung hiện tại
@@ -201,7 +202,7 @@ Cần phân biệt: tệp HTML bài tập được đóng gói độc lập có 
 | `play.html` | Phòng thi trực tuyến mở qua Link rút gọn 5 ký tự hoặc Mã QR (đọc dữ liệu từ Drive/Supabase). |
 | `stats.html` | Sổ điểm ma trận Excel, quản lý danh sách lớp, so sánh học sinh, xóa lịch sử thi và xuất `.xls`. |
 | `style.css`, `script.js`, `qc-*.js` | Các module giao diện, xử lý logic, đa ngôn ngữ, PWA và bảo vệ điều hướng tách từ `index.html`. |
-| `manifest.json`, `sw.js` | Khai báo cài đặt PWA và Service Worker (`v5`) phục vụ cache ngoại tuyến đầy đủ. |
+| `manifest.json`, `sw.js` | Khai báo cài đặt PWA và Service Worker (`v8`) phục vụ cache ngoại tuyến đầy đủ. |
 | `llms.txt` | Bản mô tả có cấu trúc để bot/AI dễ hiểu nội dung website; không bảo đảm mọi AI sẽ thu thập hoặc trích dẫn. |
 | `robots.txt`, `sitemap.xml` | Hướng dẫn crawler và liệt kê URL cho công cụ tìm kiếm. |
 | `README.md`, `LICENSE` | Ghi nhận chủ sở hữu và giới hạn sao chép/sử dụng mã nguồn. |
@@ -367,7 +368,7 @@ Quiz Craft tích hợp sẵn tính năng **Khóa danh sách dự thi theo Excel 
 | Tác vụ/OTP | Xoay vòng 6 trạm Google Apps Script (`Code.gs` v3.1.5) | Xoay vòng gửi email OTP đạt hạn mức 600 OTP/ngày và hỗ trợ đọc/lưu tệp trên Google Drive. |
 | Thời tiết | Open-Meteo API | Thời tiết cho giao diện động; có thể dùng tọa độ nếu được cấp quyền. |
 | AI biên soạn | Liên kết ChatGPT/Gemini và prompt JSON | AI chạy bên ngoài; Quiz Craft nhận kết quả JSON do người dùng đưa vào. |
-| Đóng gói/cài đặt | `manifest.json`, `sw.js` (`v5`), HTML export & `play.html` | Cài ứng dụng PWA ngoại tuyến, đóng gói tệp HTML độc lập và phát hành Link/QR trực tuyến. |
+| Đóng gói/cài đặt | `manifest.json`, `sw.js` (`v8`), HTML export & `play.html` | Cài ứng dụng PWA ngoại tuyến, đóng gói tệp HTML độc lập và phát hành Link/QR trực tuyến. |
 | Tìm kiếm/AI discovery | robots.txt, sitemap.xml, llms.txt, JSON-LD | Hỗ trợ crawler và mô tả website; không đảm bảo được lập chỉ mục. |
 
 # 7. Kiểm toán độ chính xác: những điều không nên quảng bá quá mức
@@ -393,7 +394,7 @@ Quiz Craft tích hợp sẵn tính năng **Khóa danh sách dự thi theo Excel 
 5. Xác minh luồng xóa tài khoản và dọn dữ liệu không hoạt động bằng các thử nghiệm backend; công bố thời gian xóa thực tế thay vì chỉ dựa vào thông báo giao diện.
 ## Ưu tiên cao
 1. Bổ sung `config.js` hoặc tài liệu cấu hình môi trường vào gói triển khai (không đặt bí mật server trong frontend); ghi rõ Google OAuth đang bật hay chưa.
-2. Duy trì cập nhật phiên bản cache trong `sw.js` (`quiz-craft-pwa-v5`) mỗi khi tách thêm hoặc chỉnh sửa tệp tĩnh để giữ trải nghiệm ngoại tuyến ổn định.
+2. Duy trì cập nhật phiên bản cache trong `sw.js` (`quiz-craft-pwa-v8`) mỗi khi tách thêm hoặc chỉnh sửa tệp tĩnh để giữ trải nghiệm ngoại tuyến ổn định.
 3. Thống nhất tài liệu kỹ thuật (`docs/quiz-craft-overview.md`, `README.md`, `llms.txt`) theo đúng kiến trúc mới: lưu đề trên Google Drive cá nhân, phát hành Link/QR qua `play.html`, quản lý sổ điểm ma trận qua `stats.html` và bảng xếp hạng trên Supabase.
 5. Rà soát `sitemap.xml`: chuẩn hóa namespace sitemap, bổ sung security/feedback nếu muốn các trang này được crawler khám phá.
 6. Hiển thị thông báo quyền vị trí trước khi dùng thời tiết tự động; giải thích rằng tọa độ có thể được gửi tới dịch vụ thời tiết bên ngoài.
@@ -423,3 +424,134 @@ Các trang bên thứ ba có thể thay đổi theo thời gian, khu vực và g
 > — Hồ sơ định vị Quiz Craft
 
 Để xây dựng niềm tin lâu dài, tài liệu công khai cần mô tả đúng những gì người dùng nhìn thấy, thừa nhận giới hạn kỹ thuật, công khai cách xử lý dữ liệu và chỉ đưa ra cam kết bảo mật sau khi backend đã được kiểm chứng. Sự minh bạch có giá trị hơn một lời khẳng định tuyệt đối.
+
+## Góc nhìn thẳng thắn: Hạn chế thực tế & Lời giải đáp từ nhà phát triển
+Trước hết, cần nói rõ xuất phát điểm của **Quiz Craft**: đây là một **dự án cá nhân (Indie project)** được **Hồ Viết Sử** khởi xướng và điều phối với sự hỗ trợ đắc lực của các công cụ AI. Dự án ra đời thuần túy để **học hỏi, rèn luyện kỹ năng lập trình, giải trí , làm cho vui và tạo ra một công cụ miễn phí thực sự có ích** — hoàn toàn không đặt mục tiêu thương mại hóa hay thu phí người dùng.
+
+Đem một sản phẩm làm một mình để so sánh ngang hàng với các nền tảng EdTech quy mô lớn (có hàng trăm kỹ sư và tổng đài trực 24/7) là một phép so sánh khập khiễng. Tuy nhiên, thay vì né tránh, dưới đây là lời giải đáp chi tiết cho từng nhận xét — **cái nào đã được khắc phục trong code mới, cái nào là giới hạn khách quan và cách hệ thống giải quyết chúng**:
+
+---
+
+### 1. Giải đáp các nhận xét phổ biến về Quiz Craft
+#### Nhóm 1: Nhập liệu & Soạn đề
+* **Nhận xét: *"Không hỗ trợ nhập trực tiếp từ file Word (.docx) hay PDF"* → ĐÃ KHẮC PHỤC HOÀN TOÀN.**
+  * *Thực tế hiện tại:* Nhận xét này chỉ đúng ở phiên bản đời đầu. Hiện tại Quiz Craft đã tích hợp sẵn bộ **Tách đề Offline trực tiếp từ `.docx` và `.pdf` (`qc-local-python.js`)** chạy 100% trên trình duyệt: tự động bóc tách đủ 4 dạng câu hỏi, cắt ảnh gốc, chụp bảng số liệu thành ảnh, tự nhận diện đáp án gạch chân/màu sắc khác biệt và gắn cờ **`⚠️ Nghi lỗi` (viền vàng)** cho những câu thiếu đáp án.
+* **Nhận xét: *"Khó khăn với công thức Toán/Lý/Hóa phức tạp"* → ĐÃ CÓ BÀN PHÍM CÔNG THỨC & PARSER KÝ HIỆU.**
+  * *Thực tế hiện tại:* Giao diện soạn thảo đã có nút **Hiện bàn phím** (chứa sẵn ký hiệu Toán, Lý, Hóa, mũi tên phản ứng, chỉ số trên/dưới, phân số) và tự động đọc công thức OMML/LaTeX khi tách file Word/PDF. Tuy nhiên, với các biểu thức tích phân/ma trận quá phức tạp, chèn ảnh chụp màn hình vẫn là phương án hiển thị đẹp và chính xác nhất.
+* **Nhận xét: *"Giao diện dày đặc thông tin, dễ gây ngợp cho người mới"* → THỪA NHẬN & CÁCH TỐI ƯU.**
+  * *Biện luận:* Vì gom trọn quy trình từ *Soạn đề → Làm thử → Phân tích → Xuất bài → Sổ điểm* vào một trang duy nhất để giáo viên không phải chuyển qua lại nhiều tab, giao diện mặc định có nhiều nút điều khiển. Để khắc phục, hệ thống đã bổ sung nút **Thu gọn danh sách**, **Ẩn thanh công cụ** (giãn mượt không gian làm việc) và tự động ẩn bàn phím công thức khi mới mở trang.
+
+#### Nhóm 2: Lưu trữ & Tính ổn định
+* **Nhận xét: *"Dữ liệu mặc định lưu trên trình duyệt (Local), xóa cache là mất trắng"* → ĐÃ CÓ ĐỒNG BỘ GOOGLE DRIVE.**
+  * *Thực tế hiện tại:* Ngoài IndexedDB/localStorage trên trình duyệt, giáo viên có thể kết nối **Google Drive cá nhân** chỉ với 1 chạm để lưu trực tiếp đề thi và sổ điểm vào thư mục riêng (`Quiz Craft`), có cả chế độ *Lưu bản đang làm* và *Lưu bản Backup* độc lập.
+* **Nhận xét: *"Dự án cá nhân chạy miễn phí nên không có đội ngũ trực 24/7"* → THỪA NHẬN THẲNG THẮN.**
+  * *Biện luận:* Một người phát triển không thể thay thế đội ngũ chăm sóc khách hàng 24/7 của doanh nghiệp lớn. Chính vì biết rõ điểm yếu này nên Quiz Craft được thiết kế theo hướng **"Phi tập trung & Tự chủ"**: tệp đề xuất ra là **HTML độc lập** (không phụ thuộc máy chủ vẫn làm bài được), dữ liệu lưu trên **Drive cá nhân** của chính giáo viên, và hạ tầng chia tải qua **6 cụm Supabase + 6 trạm Google Apps Script** để giảm thiểu tối đa rủi ro sập cục bộ.
+* **Nhận xét: *"Phụ thuộc cấu hình thiết bị học sinh nếu bật nhiều hiệu ứng"* → ĐÃ TÁCH BIỆT LUỒNG THI.**
+  * *Thực tế hiện tại:* Các hiệu ứng thiên văn, thời tiết, trình phát nhạc chỉ nằm ở trang soạn đề của giáo viên. **Phòng thi của học sinh (`play.html` & tệp HTML xuất ra) được tối giản tối đa**, gọn nhẹ, ưu tiên tốc độ phản hồi trên cả điện thoại đời cũ và mạng 3G/4G yếu.
+
+#### Nhóm 3: Tổ chức thi & Quản lý điểm
+* **Nhận xét: *"Chống gian lận quá nhạy dễ gây oan khi có thông báo/cuộc gọi đến"* → CÓ LỚP PHẠT TĂNG DẦN & NÚT MỞ KHÓA.**
+  * *Thực tế hiện tại:* Hệ thống không hủy bài ngay lần đầu mà chia **4 nấc cảnh báo (10s → 30s → 60s → Lần 4)** để học sinh kịp tắt thông báo quay lại. Nếu bật chế độ *Cấm thi lần 4*, giáo viên hoàn toàn có thể bấm **Mở khóa thi tiếp** ngay trên trang Sổ điểm (`stats.html`) để học sinh làm tiếp từ đúng vị trí đang dở mà không mất bài.
+* **Nhận xét: *"Chưa có app trên App Store / CH Play"* → LỰA CHỌN CÓ CHỦ ĐÍCH.**
+  * *Biện luận:* Việc bắt học sinh cài thêm một ứng dụng nặng hàng chục MB chỉ để làm một bài kiểm tra 15 phút là rào cản rất lớn (đặc biệt với máy đầy bộ nhớ). Chạy thẳng qua **Link rút gọn / Mã QR trên trình duyệt** hoặc cài **PWA nhẹ** giúp học sinh bấm vào là thi ngay trong 2 giây.
+* **Nhận xét: *"Quản lý điểm thủ công nếu học sinh gõ sai tên"* → ĐÃ CÓ KHÓA DANH SÁCH EXCEL & SO SÁNH CHUẨN HÓA.**
+  * *Thực tế hiện tại:* Giáo viên có thể bật tùy chọn **Khóa danh sách học sinh theo file Excel (Họ tên + Lớp + Ngày sinh)** — học sinh bắt buộc chọn/nhập đúng tên trong danh sách mới được vào thi, loại bỏ 100% tình trạng gõ sai chính tả, thiếu dấu hay trùng tên trong lớp.
+
+---
+
+### 2. Bốn nhược điểm "chí mạng" thực sự của Quiz Craft — Và lý do bạn vẫn nên dùng thử
+Thay vì tô hồng, đây là **4 điểm yếu thực sự** của dự án ở thời điểm hiện tại:
+
+| Nhược điểm chí mạng | Tại sao lại như vậy? | Giải pháp & Lợi ích ngược lại cho người dùng |
+| --- | --- | --- |
+| **1. Không có kho đề sẵn hàng triệu câu như các web lớn** | Một cá nhân không thể tự soạn hay mua bản quyền hàng triệu câu hỏi của tất cả các môn học. | **Bạn làm chủ 100% nội dung:** Tự nạp file Word/PDF có sẵn của trường/tổ bộ môn trong 5 giây hoặc dùng **Kho đề mẫu cộng đồng** do chính các giáo viên chia sẻ qua Drive — không bị lẫn đề rác, đề sai kiến thức. |
+| **2. Dữ liệu lưu tạm trên máy chủ tự động xóa sau 30 ngày** | Để duy trì hệ thống **miễn phí 100% trọn đời** mà không thu phí duy trì server, hệ thống buộc phải dọn dẹp các đề bỏ hoang quá 30 ngày. | **Cơ chế gia hạn trượt (`min(x+3, 30)`):** Đề nào còn người mở thì tự động gia hạn thêm. Quan trọng hơn, khi nối **Google Drive cá nhân**, dữ liệu thuộc về Drive của bạn vĩnh viễn — kể cả khi website ngừng hoạt động, bạn vẫn giữ nguyên toàn bộ tài sản đề thi. | Nghĩa là chỉ xóa xếp hạng, thông tin đề để dọn dẹp mà không ảnh hưởng đến đề vì 30 ngày không dùng đã là thời gian quá đủ để dọn dẹp 
+| **3. Tách đề Offline Word/PDF đôi khi nhận nhầm câu trình bày lạ** | Đề thi của giáo viên Việt Nam có hàng trăm kiểu định dạng (bảng ẩn, khung vẽ, danh sách tự động, font cũ). | **Minh bạch lỗi ngay lập tức:** Thay vì âm thầm làm sai, câu nào nghi ngờ thiếu đáp án/lỗi định dạng đều được **tô viền vàng (`⚠️ Nghi lỗi`)** để giáo viên kiểm tra đúng những câu đó trong vài chục giây — nhanh hơn gấp 10 lần so với gõ tay. |
+| **4. Chống gian lận web không thể chặn thiết bị thứ hai bên ngoài** | Đây là giới hạn vật lý của mọi trình duyệt web trên thế giới (kể cả Google Forms hay các nền tảng trả phí). | **Kết hợp nhiều lớp giảm thiểu:** Thay vì hứa hẹn "chống gian lận 100%", Quiz Craft cung cấp **Chống khoanh bừa siêu tốc, Giới hạn thời gian từng câu, Đảo đề 4 phần, Đèn pin soi vùng đề và Watermark định danh** — đủ sức răn đe và phân hóa trung thực trong kiểm tra thường xuyên. |
+
+> **Lời nhắn gửi người dùng:** Quiz Craft không sinh ra để cạnh tranh ngôi vị "nền tảng lớn nhất", mà để trở thành **một chiếc hộp dụng cụ gọn nhẹ, miễn phí, không quảng cáo và tôn trọng quyền làm chủ dữ liệu của giáo viên**. Nếu bạn cần một công cụ nhanh để chuyển file Word thành bài thi online có mã QR trong 1 phút mà không phải đăng ký gói VIP, hãy thử nghiệm trực tiếp với một đề nhỏ — trải nghiệm thực tế sẽ là câu trả lời công bằng nhất.
+## Phản biện thẳng thắn 8 rủi ro "chí mạng" dưới góc nhìn kỹ thuật thực tế
+Dưới đây là lời giải đáp trực diện cho từng lo ngại phổ biến về hạ tầng, bảo mật và vận hành của **Quiz Craft** — phân định rõ **cái nào đã có cơ chế xử lý sẵn trong mã nguồn** và **cái nào người dùng cần lưu ý khi sử dụng**:
+
+---
+
+### 1. Rủi ro "Bay màu" dữ liệu khi 40–50 (hoặc hàng trăm) học sinh bấm nộp cùng một giây
+* **Sự thật kỹ thuật:** GitHub Pages chỉ phục vụ tệp tĩnh (HTML/CSS/JS) qua mạng phân phối toàn cầu (CDN) nên gần như không bao giờ nghẽn băng thông khi tải đề. Khi nộp bài, học sinh **không ghi trực tiếp vào Google Drive** (vốn dễ dính giới hạn API), mà gửi dữ liệu điểm nhẹ (~1 KB) vào hệ thống **5 cụm cơ sở dữ liệu Supabase cân bằng tải ngang hàng (`hash % 5`)**.
+* **Cơ chế chống mất điểm:** Nếu mạng học sinh rớt đúng giây nộp bài, trình duyệt tự động lưu tạm kết quả vào bộ nhớ cục bộ và hiển thị nút thử gửi lại ngay khi có mạng, không làm mất bài đã làm.
+
+### 2. Chống gian lận phía trình duyệt dễ bị qua mặt hoặc xung đột với Zalo/Messenger
+* **Xử lý chia đôi màn hình & thông báo "oan":** Hệ thống không chỉ bắt sự kiện rời tab thông thường mà còn hỗ trợ **chế độ toàn màn hình (Fullscreen)** và tích hợp **khoảng trễ ân hạn (grace delay)** trước khi tính lỗi — giúp học sinh kịp gạt bỏ thông báo cuộc gọi đến, tin nhắn nổi hay cảnh báo pin yếu mà không bị khóa bài oan uổng.
+* **Xử lý trình duyệt nội bộ Zalo / Messenger (đặc biệt trên iOS):** Khi học sinh bấm link trực tiếp trong Zalo/Messenger bị chặn lưu trữ hoặc kẹt màn hình, trang thi (`play.html`) tự động nhận diện trình duyệt nhúng và hiển thị màn hình hướng dẫn mở sang **Chrome / Safari** chỉ với một chạm.
+
+### 3. Lỗ hổng lộ đáp án trong file HTML độc lập (`Ctrl + U`)
+* **Giải pháp hiện tại — Dùng Link & Mã QR thay thế hoàn toàn:** Xuất file HTML độc lập chỉ là phương án dự phòng cho vùng không có Internet (và trong trường hợp đó, bất kỳ tệp offline nào cũng phải chứa dữ liệu để tự chấm). Với các kỳ kiểm tra trực tuyến, giáo viên **không cần xuất file HTML** nữa mà chỉ cần phát hành **Link rút gọn 5 ký tự hoặc Mã QR (`play.html?id=...`)** — học sinh làm bài trực tiếp trên phòng thi chuẩn, gọn nhẹ và khắc phục hoàn toàn bất tiện của tệp offline.
+
+### 4. Rủi ro "bỏ rơi" vì là dự án cá nhân không có pháp nhân
+* **Tại sao lại có nút "Lưu bản Backup" & Google Drive cá nhân?** Nhà phát triển thừa nhận thẳng thắn: một dự án cá nhân làm vì đam mê và học hỏi không thể đưa ra cam kết SLA 99,99% như tập đoàn lớn. Chính vì vậy, Quiz Craft trao **100% quyền sở hữu dữ liệu về tay giáo viên**: đề thi và sổ điểm được lưu thẳng vào **Google Drive cá nhân** của bạn. Kể cả trong kịch bản xấu nhất là website ngừng hoạt động, toàn bộ tài sản đề thi của bạn vẫn nằm nguyên vẹn trên Drive riêng.
+
+### 5. Rủi ro bảo mật thông tin cá nhân, Excel danh sách lớp & lý do bắt buộc Gmail
+* **Tại sao bắt buộc dùng Gmail + OTP khi tạo tài khoản?** Vì Quiz Craft hoạt động **miễn phí 100% và không thu phí duy trì**, nếu mở đăng ký tự do không cần xác thực Gmail + mã OTP, các công cụ bot spam sẽ tạo hàng vạn tài khoản rác làm sập cơ sở dữ liệu chỉ trong vài phút. Đây là hàng rào sống còn để giữ hệ thống sạch và ổn định cho giáo viên thật.
+* **Danh sách học sinh Excel được bảo vệ thế nào?** File Excel danh sách lớp **tuyệt đối không tải thô lên máy chủ công cộng**; nó chỉ nằm trên trình duyệt của bạn hoặc Google Drive cá nhân. Khi nhúng vào đề thi để khóa tên/lớp/ngày sinh, hệ thống chỉ dùng **mã băm một chiều (one-way hash)** để đối chiếu nên không ai có thể dịch ngược ra thông tin cá nhân của học sinh. *(Lưu ý chung: người dùng vẫn nên dùng mật khẩu riêng biệt cho từng dịch vụ web).*
+
+### 6. Chấm điểm "Trả lời ngắn" có quá máy móc với `0.5`, `0,5` hay `1/2`?
+* **Thực tế trong mã nguồn:** Bộ chấm câu Trả lời ngắn của Quiz Craft **không so sánh chuỗi thô cứng nhắc**. Hàm chuẩn hóa số học tự động quy đổi tương đương giữa **dấu chấm thập phân (`0.5`), dấu phẩy (`0,5`), phân số (`1/2`) và số âm (`-1,5` = `-3/2`)** về cùng một giá trị toán học trước khi chấm điểm. Ngoài ra, trên Sổ điểm (`stats.html`), giáo viên vẫn có quyền rà soát và điều chỉnh điểm thủ công bất cứ lúc nào.
+
+### 7. Bẫy "Nghiện tính năng" gây rối mắt cho cả thầy và trò
+* **Tách bạch hai không gian:** Các hiệu ứng thiên văn, thời tiết, trình phát nhạc chỉ xuất hiện ở màn hình của giáo viên; **phòng thi của học sinh được thiết kế tối giản tuyệt đối** để tập trung làm bài.
+* **Tối ưu cho giáo viên:** Ngay trên thanh công cụ có sẵn nút **Ẩn** (thu gọn toàn bộ thanh điều hướng và nút phụ để mở rộng không gian soạn đề), chế độ **Đồ họa thấp** (tắt sạch hiệu ứng chuyển động cho máy yếu hoặc người thích sự tối giản), và **bảng tóm tắt trực quan** bên cạnh hộp thoại Xuất bài tập để giáo viên nhìn rõ mình đang bật/tắt những lớp bảo vệ nào.
+
+### 8. Khó khăn khi chia sẻ đề cho đồng nghiệp trong tổ bộ môn
+* **Chia sẻ không cần biết kỹ thuật:** Giáo viên không cần gửi file JSON phức tạp cho đồng nghiệp. Chỉ cần dùng tính năng **Kho đề mẫu cộng đồng** (chia sẻ qua Drive chỉ với 1 click) hoặc gửi thẳng **Link / Mã QR** để đồng nghiệp xem trước toàn bộ đề và sao chép về tài khoản của họ. Ngoài ra, giao diện làm bài cũng hỗ trợ xuất/in trực tiếp ra PDF qua trình duyệt khi cần phát giấy trên lớp.
+## Giải mã 5 kịch bản tấn công & lỗi kỹ thuật chuyên sâu
+Những kịch bản dưới đây thường đúng với các trang web tĩnh đơn sơ, nhưng trong mã nguồn **Quiz Craft**, kiến trúc đã được thiết kế để triệt tiêu hoặc giảm thiểu tối đa ngay từ đầu:
+
+### 1. Giả mạo thời gian & Chặn gói tin sửa điểm (Client-Side Manipulation)
+* **Chỉnh lùi đồng hồ máy không có tác dụng:** Bộ đếm thời gian làm bài của Quiz Craft **không dựa vào giờ hệ thống (`new Date()`)** của thiết bị học sinh. Hệ thống đếm bằng bộ định thời đơn điệu nội bộ (`performance.now()` / `setInterval` chuẩn) và đồng thời lưu **mốc thời gian bắt đầu (`started_at`)** trên máy chủ Supabase. Kể cả học sinh có chỉnh lùi đồng hồ máy về năm 2020 thì thời gian làm bài thực tế vẫn trôi chính xác từng giây.
+* **Không ghi điểm vào Google Drive:** Học sinh không bao giờ có quyền ghi trực tiếp vào Google Drive của giáo viên. Kết quả nộp bài đi qua hàm **RPC của Supabase** kèm mã phiên thi (`attempt_id`), kiểm tra tính hợp lệ của cấu trúc bài nộp và ghi log thời gian nộp thực tế trên server (`created_at`). *(Tất nhiên, với mọi bài thi trên trình duyệt web, mức độ bảo mật này đủ chuẩn cho kiểm tra thường xuyên và định kỳ tại trường; với các kỳ thi quốc gia cần phần cứng chuyên dụng thì không nền tảng web phổ thông nào thay thế được).*
+
+### 2. Lỗ hổng XSS từ file JSON & Tên học sinh
+* **Không dùng `innerHTML` thô cho dữ liệu người dùng:** Toàn bộ tên học sinh, tên lớp, lời nhắn góp ý và nội dung câu hỏi đều đi qua hàm lọc **`escapeHtml()`** trước khi hiển thị (chuyển `<`, `>`, `&`, `"` thành thực thể văn bản an toàn).
+* **Làm sạch dữ liệu đầu vào (Input Sanitization):** Khi nhập JSON từ nguồn ngoài, bộ phân tích (`08-json-import.js`) chỉ trích xuất đúng các trường dữ liệu cho phép (`prompt`, `options`, `answer`, `media` hợp lệ...) và loại bỏ hoàn toàn thẻ `<script>`, thuộc tính `onerror/onload` hay các trường lạ. Ngay cả tên người dùng trên bảng góp ý cũng được cắt ngắn và lọc ký tự đặc biệt trước khi lưu.
+
+### 3. Phình to bộ nhớ Base64 gây tràn RAM điện thoại (Memory Leak)
+* **Tự động nén & giảm kích thước ảnh (`fileData`):** Khi giáo viên dán ảnh (`Ctrl + V`) hoặc tải ảnh từ máy tính, hệ thống **không nhét nguyên ảnh gốc 4K nặng vài MB** vào dữ liệu. Hàm xử lý ảnh tự động thu nhỏ kích thước về mức tối ưu hiển thị màn hình và nén lại theo định dạng nhẹ, giữ dung lượng mỗi ảnh chỉ vài chục KB.
+* **Tham chiếu nhẹ trong lịch sử Hoàn tác (`@m1`, `@m2`):** Trong trình soạn thảo (`11-ui-enhancements.js`), hệ thống tách toàn bộ chuỗi ảnh Base64 ra một kho tham chiếu chung (`mediaPool`) thay vì nhân bản chuỗi ảnh qua 30 bước `Ctrl + Z`, giúp bộ nhớ trình duyệt luôn nhẹ dưới vài trăm KB kể cả khi đề có hàng chục hình vẽ.
+
+### 4. "Đua tranh dữ liệu" (Race Condition) khi 45 học sinh nộp cùng lúc
+* **Không dùng chung một file Excel để ghi điểm:** Sổ điểm Excel (`stats.html`) chỉ là **giao diện hiển thị và xuất báo cáo phía giáo viên**, hoàn toàn không phải nơi học sinh ghi đè dữ liệu lên.
+* **Ghi dòng độc lập trên PostgreSQL (Supabase):** Khi 45 học sinh bấm nộp bài cùng một mili-giây, mỗi em tạo ra **một bản ghi (row) độc lập** trên cơ sở dữ liệu PostgreSQL (kèm khóa định danh riêng `id_bai_lam` / `attempt_id`) và phân tải qua **5 cụm server (`hash % 5`)**. PostgreSQL xử lý hàng nghìn giao dịch ghi độc lập mỗi giây với cơ chế ACID chuẩn mực — **tuyệt đối không có chuyện bài của em A ghi đè mất bài của em B**.
+
+### 5. "Kẹt trạng thái" (State Desync) khi giáo viên sửa đề sau khi đã gửi link
+* **Khóa tiến độ theo mã băm nội dung đề (Version/Hash Key):** Tiến độ làm bài lưu trong `localStorage` của học sinh không lưu chung chung theo tên đề, mà gắn chặt với **mã định danh phiên bản nội dung đề hiện tại**.
+* **Tự động nhận diện thay đổi:** Khi giáo viên chỉnh sửa câu hỏi, đảo đáp án và bấm cập nhật lại lên Link/QR, mã phiên bản đề thay đổi. Nếu học sinh mở lại link, hệ thống lập tức phát hiện dữ liệu lưu tạm cũ không còn khớp cấu trúc đề mới và **tự động làm mới phiên làm bài** theo đúng đề cập nhật — loại bỏ hoàn toàn lỗi lệch ID hay chấm sai đáp án hàng loạt.
+## Quyền làm chủ dữ liệu (99,99% vs 0,01%) & Câu hỏi: Có nên dùng Quiz Craft để thi cử không?
+
+### 1. Ai thực sự nắm giữ dữ liệu của bạn? (Tỷ lệ 99,99% – 0,01%)
+Một trong những điểm khác biệt lớn nhất của **Quiz Craft** so với các nền tảng đóng là kiến trúc phân tách quyền sở hữu dữ liệu cực kỳ minh bạch:
+* **99,99% dữ liệu nằm hoàn toàn trong tay bạn:** Toàn bộ ngân hàng câu hỏi, hình ảnh/âm thanh đề thi, bản nháp và danh sách lớp Excel đều được lưu trực tiếp trên **thiết bị cá nhân** và **Google Drive riêng của giáo viên** (thư mục `Quiz Craft`). Tác giả không có quyền truy cập vào thư mục Drive cá nhân của bạn.
+* **0,01% dữ liệu còn lại trên máy chủ chứa những gì?** Phần dữ liệu siêu nhẹ nằm trên hạ tầng Supabase chỉ bao gồm:
+  1. **Mã định danh Link rút gọn / QR** (để học sinh mở được đề khi quét mã).
+  2. **Bảng điểm & Xếp hạng thi đấu** (tên, lớp, điểm số, thời gian làm bài).
+* **Toàn quyền xóa sạch bất cứ lúc nào:** Giáo viên có thể **xóa từng lượt thi, xóa cả lớp trên Sổ điểm (`stats.html`), gỡ đề khỏi Kho cộng đồng hoặc xóa vĩnh viễn tài khoản** chỉ với một thao tác — phần 0,01% dữ liệu trên máy chủ sẽ bị dọn sạch ngay lập tức, hoặc tự động hủy sau 30 ngày không tương tác.
+
+---
+
+### 2. Chống tên giả & Đồng bộ thành tích học sinh xuyên suốt mọi thiết bị
+* **Khóa danh sách chuẩn 3 yếu tố (Họ tên + Lớp + Ngày tháng năm sinh):** Khi giáo viên bật tùy chọn xác thực theo file Excel, học sinh bắt buộc phải nhập trùng khớp đồng thời cả **Họ tên, Lớp và Ngày tháng năm sinh** mới được phép mở đề. Cơ chế này chặn đứng hoàn toàn tình trạng đặt tên giả vào phá bảng xếp hạng, người lạ ngoài lớp vào thi hộ, hoặc nhầm lẫn giữa 2 học sinh trùng tên trong cùng một lớp.
+* **Đổi máy tính / điện thoại vẫn giữ nguyên thành tích:** Thành tích và lịch sử làm bài của học sinh không bị "trói" chết vào một chiếc điện thoại duy nhất. Khi học sinh chuyển sang thiết bị khác và nhập lại đúng **Họ tên + Lớp** (kèm Ngày sinh nếu đề yêu cầu), hệ thống tự động nhận diện hồ sơ cũ, **hiển thị lại điểm số trước đó và cộng dồn tiếp thành tích** vào đúng bảng điểm của giáo viên.
+
+---
+
+### 3. Có nên dùng Quiz Craft để tổ chức thi cử không?
+Câu trả lời thẳng thắn là: **Có hoặc Không — hoàn toàn tùy thuộc vào mục đích sử dụng và mức độ tin tưởng của chính bạn.**
+* **Rất nên dùng khi:** Bạn cần tổ chức **kiểm tra 15 phút, kiểm tra 1 tiết, luyện đề ôn tập, thi thử THPT hoặc giao bài tập về nhà** một cách nhanh gọn, miễn phí, có sẵn bảng xếp hạng khích lệ học sinh và xuất sổ điểm Excel tự động trong vài giây.
+* **Cân nhắc hoặc dùng kèm giám sát trực tiếp khi:** Đó là các kỳ thi **xét tuyển, thi học kỳ tập trung cấp trường/sở hoặc bài thi mang tính quyết định pháp lý cao**. Vì bản chất đây là một dự án cá nhân miễn phí chạy trên nền tảng web phổ thông (không có nhân sự trực kỹ thuật 24/7 hay thiết bị khóa cứng phòng thi), giáo viên nên tổ chức thi tập trung tại phòng máy có giám thị quan sát trực tiếp, hoặc dùng Quiz Craft như một kênh luyện tập song song.
+
+---
+
+### 4. Một vài nhược điểm thực tế khác (Nói thẳng để bạn chủ động)
+Bên cạnh những điểm mạnh về tốc độ và tính miễn phí, người dùng cũng nên biết trước **3 hạn chế thực tế** sau:
+1. **Phụ thuộc vào chất lượng mạng tại phòng thi:** Dù giao diện đã tối ưu siêu nhẹ, nhưng nếu 50 học sinh cùng dùng chung một cục phát Wi-Fi yếu của lớp học để tải một đề có nhiều ảnh độ phân giải cao, tốc độ mở đề ban đầu sẽ chậm hơn so với việc tải đề chữ thuần túy.
+2. **Chưa có tính năng xuất ngược bộ đề ra file Word (`.docx`) chuẩn in ấn:** Quiz Craft rất mạnh ở chiều **Đọc Word/PDF → Thành bài thi Online**, nhưng hiện chưa hỗ trợ xuất ngược từ ngân hàng câu hỏi ra tệp `.docx` định dạng sẵn khung in giấy (hiện hỗ trợ xuất HTML, JSON và in/lưu PDF qua trình duyệt).
+3. **Đường cong làm quen ban đầu cho người ít dùng công nghệ:** Do tích hợp nhiều tùy chọn chuyên sâu (tách đề offline, bốc mã đề 4 phần, chống gian lận 4 cấp, sổ điểm ma trận), giáo viên mới truy cập lần đầu có thể mất khoảng 5–10 phút làm quen với bố cục nút bấm trước khi thao tác thành thạo.
+
