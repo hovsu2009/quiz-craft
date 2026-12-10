@@ -470,7 +470,7 @@
         try {
           const tc = global.google.accounts.oauth2.initTokenClient({
             client_id: clientId,
-            scope: 'https://googleapis.com',
+            scope: 'https://' + 'https://googleapis.com',
             callback: (resp) => {
               if (resp && resp.access_token) {
                 global.__qcPublicDriveToken = resp.access_token;
