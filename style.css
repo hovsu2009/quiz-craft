@@ -3502,3 +3502,132 @@ textarea, select, input[type="text"], input[type="email"], input[type="password"
   border-color: var(--primary, #38bdf8) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary, #38bdf8) 22%, transparent) !important;
 }
+/* ==================== TỐI ƯU GIAO DIỆN ĐIỆN THOẠI (MOBILE POLISH) ==================== */
+@media (max-width: 768px) {
+  /* 1. Thanh menu trên cùng gọn gàng, lướt ngang mượt */
+  .topbar {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+  .site-nav {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 6px !important;
+    padding-bottom: 2px !important;
+    scrollbar-width: none;
+  }
+  .site-nav::-webkit-scrollbar { display: none; }
+  .site-nav-link {
+    flex: 0 0 auto !important;
+    padding: 6px 11px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+
+  /* 2. Thanh công cụ soạn đề dạng lưới 2 cột cân đối, chiều cao chuẩn 38px */
+  .workspace-toolbar {
+    padding: 10px !important;
+    border-radius: 14px !important;
+  }
+  .workspace-toolbar .topbar-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+  .workspace-toolbar .save-status {
+    margin-bottom: 8px !important;
+    font-size: 11.5px !important;
+  }
+  .workspace-toolbar .header-button,
+  .workspace-toolbar select.header-button {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    border-radius: 10px !important;
+    margin: 0 !important;
+  }
+
+  /* Dropdown chọn dự án chiếm trọn 1 hàng ngang cho dễ đọc tên đề */
+  #projectSelect {
+    grid-column: 1 / -1 !important;
+  }
+
+  /* Sửa nút Piano bị kéo bầu dục & xếp cạnh nút Tài khoản cho cân */
+  #qcPianoDock {
+    grid-column: 1 / 2 !important;
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+  }
+  #qcPianoPlayBtn {
+    width: 100% !important;
+    height: 38px !important;
+    border-radius: 10px !important;
+  }
+  #authBtn {
+    grid-column: 2 / 3 !important;
+    width: 100% !important;
+    height: 38px !important;
+    border-radius: 10px !important;
+  }
+  /* Ẩn nút "Ẩn" thừa của PC trên mobile vì đã có nút "Ẩn công cụ" */
+  #qcTopbarCollapseBtn {
+    display: none !important;
+  }
+
+  /* 3. Phần tiêu đề Hero & thẻ số câu hỏi gọn hơn trên điện thoại */
+  .hero-row {
+    gap: 10px !important;
+    padding: 12px 0 8px !important;
+  }
+  .hero-row h1 {
+    font-size: 21px !important;
+    line-height: 1.25 !important;
+  }
+  .hero-copy {
+    font-size: 12.5px !important;
+  }
+  .stat-card {
+    padding: 10px 14px !important;
+    border-radius: 14px !important;
+    min-width: 74px !important;
+  }
+  .stat-card span {
+    font-size: 22px !important;
+  }
+
+  /* 4. Cụm nút Xem đề mẫu / Đồng bộ / Excel xếp lưới đẹp, chừa khoảng trống cho đồng hồ nổi */
+  .tabs {
+    gap: 6px !important;
+  }
+  .tabs > div[style*="margin-left:auto"] {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-top: 6px !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+  #classExcelTabBtn {
+    grid-column: 1 / -1 !important;
+    justify-content: center !important;
+  }
+
+  /* 5. Đồng hồ nổi thu gọn & chừa đệm đáy trang để không che nút bấm */
+  .main-content {
+    padding-bottom: 76px !important;
+  }
+  .qc-floating-sky-clock {
+    padding: 6px 10px !important;
+    font-size: 11px !important;
+    bottom: 10px !important;
+    right: 10px !important;
+    opacity: 0.92;
+  }
+}
