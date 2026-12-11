@@ -29,7 +29,8 @@ const ASSETS = [
   './scripts/addon/qc-keyword-loader.js',
   './scripts/addon/qc-keywords-finish.js',
   './scripts/addon/autocomplete.js',
-  './scripts/addon/qc-drive-auto-refresh.js'
+  './scripts/addon/qc-drive-auto-refresh.js',
+  './scripts/addon/qc-vn-ime.js'
 ];
 
 self.addEventListener('install', (event) => {

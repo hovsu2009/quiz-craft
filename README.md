@@ -685,6 +685,4 @@ Bên cạnh những điểm mạnh về tốc độ và tính miễn phí, ngư�
 1. **Phụ thuộc vào chất lượng mạng tại phòng thi:** Dù giao diện đã tối ưu siêu nhẹ, nhưng nếu 50 học sinh cùng dùng chung một cục phát Wi-Fi yếu của lớp học để tải một đề có nhiều ảnh độ phân giải cao, tốc độ mở đề ban đầu sẽ chậm hơn so với việc tải đề chữ thuần túy.
 2. **Chưa có tính năng xuất ngược bộ đề ra file Word (`.docx`) chuẩn in ấn:** Quiz Craft rất mạnh ở chiều **Đọc Word/PDF → Thành bài thi Online**, nhưng hiện chưa hỗ trợ xuất ngược từ ngân hàng câu hỏi ra tệp `.docx` định dạng sẵn khung in giấy (hiện hỗ trợ xuất HTML, JSON và in/lưu PDF qua trình duyệt).
 3. **Đường cong làm quen ban đầu cho người ít dùng công nghệ:** Do tích hợp nhiều tùy chọn chuyên sâu (tách đề offline, bốc mã đề 4 phần, chống gian lận 4 cấp, sổ điểm ma trận), giáo viên mới truy cập lần đầu có thể mất khoảng 5–10 phút làm quen với bố cục nút bấm trước khi thao tác thành thạo.
-4. "là một nền tảng web thuần túy chạy trực tiếp trên trình duyệt" — tuyệt đối không yêu cầu tải tệp cài đặt .exe/.apk, không chứa virus hay mã độc theo dõi, và 99,99% dữ liệu luôn nằm trong tầm kiểm soát của chính bạn.
-5.Chỉ nhận tiền từ sự ủng hộ tự nguyện và không ép buộc đồng thời là động lực và sự cảm ơn với những thứ giá trị của trang web
-
+4. "là một nền tảng web thuần túy chạy trực tiếp trên trình duyệt" — tuyệt đối không yêu cầu tải tệp cài đặt .exe/.apk, không chứa virus hay mã độc theo dõi, và 99,99% dữ liệu luôn nằm trong tầm kiểm soát của chính bạn.”

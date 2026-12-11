@@ -171,4 +171,85 @@ window.QC_KEYWORDS = `
 [bio] tính hiệu suất sinh thái và năng lượng : Tính năng lượng tích lũy ở từng bậc dinh dưỡng và hiệu suất sinh thái giữa các bậc dinh dưỡng trong chuỗi thức ăn.
 [bio] vẽ lưới thức ăn và xác định bậc dinh dưỡng : Xây dựng sơ đồ lưới thức ăn từ các loài cho trước và xác định bậc dinh dưỡng của từng loài.
 
+[bio] Quan sát tế bào : Quan sát tế bào — Quan sát hình ảnh tế bào và xác định các thành phần được chú thích.
+[bio] Cấu trúc tế bào : Cấu trúc tế bào — Phân tích mối liên hệ giữa cấu trúc và chức năng của các thành phần trong tế bào.
+[bio] Bào quan nào : Bào quan nào đảm nhiệm chức năng được mô tả trong câu hỏi?
+[bio] Enzyme xúc tác : Enzyme xúc tác — Phân tích vai trò của enzyme trong việc làm giảm năng lượng hoạt hóa của phản ứng.
+[bio] Yếu tố ảnh hưởng : Yếu tố ảnh hưởng — Phân tích ảnh hưởng của nhiệt độ, pH và nồng độ cơ chất đến hoạt tính enzyme.
+[bio] Quang hợp ở : Quang hợp ở — Mô tả nguyên liệu, sản phẩm và vai trò của quá trình quang hợp.
+[bio] Trao đổi chất : Trao đổi chất — Phân tích mối quan hệ giữa trao đổi chất và chuyển hóa năng lượng ở sinh vật.
+[bio] Nguyên phân tạo : Nguyên phân tạo — Giải thích ý nghĩa của nguyên phân đối với sinh trưởng, phát triển và sinh sản.
+[bio] Giảm phân tạo : Giảm phân tạo — Trình bày diễn biến cơ bản và ý nghĩa di truyền của giảm phân.
+[bio] So sánh nguyên : So sánh nguyên phân và giảm phân về số lần phân bào, kết quả và ý nghĩa.
+[bio] DNA có cấu : DNA có cấu — Mô tả cấu trúc phân tử DNA và nguyên tắc bổ sung giữa các nucleotide.
+[bio] Phiên mã tạo : Phiên mã tạo — Mô tả quá trình phiên mã và vai trò của RNA trong biểu hiện thông tin di truyền.
+[bio] Dịch mã tổng : Dịch mã tổng — Trình bày khái quát quá trình dịch mã tổng hợp chuỗi polypeptide.
+[bio] Đột biến nhiễm : Đột biến nhiễm — Phân biệt các dạng đột biến cấu trúc và số lượng nhiễm sắc thể.
+[bio] Quy luật phân : Quy luật phân — Vận dụng quy luật phân li để xác định tỉ lệ kiểu gene và kiểu hình ở đời con.
+[bio] Lai một cặp : Lai một cặp — Giải bài tập lai một cặp tính trạng theo quy luật di truyền đã học.
+[bio] Lai hai cặp : Lai hai cặp — Vận dụng quy luật phân li độc lập để xác định kết quả phép lai hai cặp tính trạng.
+[bio] Sơ đồ lai : Sơ đồ lai — Hoàn thành sơ đồ lai từ kiểu gene của thế hệ bố mẹ đến kết quả ở đời con.
+[bio] Kiểu gene : Kiểu gene — Xác định kiểu gene có thể có từ kiểu hình và các dữ kiện di truyền.
+[bio] Kiểu hình : Kiểu hình — Xác định tỉ lệ kiểu hình ở đời con dựa trên sơ đồ lai.
+[bio] Di truyền liên : Di truyền liên — Phân tích hiện tượng di truyền liên kết và ý nghĩa của nó.
+[bio] Di truyền giới : Di truyền giới — Phân tích cơ chế xác định giới tính và di truyền liên kết với giới tính.
+[bio] Đặc điểm quần : Đặc điểm quần — Xác định các đặc trưng cơ bản của quần thể sinh vật.
+[bio] Kích thước quần : Kích thước quần — Phân tích các yếu tố ảnh hưởng đến kích thước và mật độ quần thể.
+[bio] Quan hệ sinh : Quan hệ sinh — Phân biệt các mối quan hệ hỗ trợ và đối kháng giữa các loài.
+[bio] Diễn thế sinh : Diễn thế sinh — Phân biệt diễn thế nguyên sinh và diễn thế thứ sinh qua ví dụ.
+[bio] Đa dạng sinh : Đa dạng sinh — Phân tích vai trò của đa dạng sinh học và các biện pháp bảo tồn.
+[bio] Tiến hóa nhỏ : Tiến hóa nhỏ — Trình bày khái quát các nhân tố tiến hóa tác động lên vốn gene của quần thể.
+[bio] Chọn lọc tự : Chọn lọc tự — Giải thích vai trò của chọn lọc tự nhiên trong quá trình tiến hóa.
+[bio] Bằng chứng tiến : Bằng chứng tiến — Phân tích các loại bằng chứng tiến hóa và ý nghĩa của chúng.
+[bio] Cơ thể thực : Cơ thể thực — Mô tả sự phối hợp giữa các cơ quan trong hoạt động sống của cơ thể thực vật.
+[bio] Điều hòa hoạt : Điều hòa hoạt — Phân tích cơ chế điều hòa hoạt động sinh lí ở sinh vật.
+[bio] Miễn dịch là : Miễn dịch là — Phân biệt miễn dịch không đặc hiệu và miễn dịch đặc hiệu.
+[bio] Cân bằng sinh : Cân bằng sinh — Giải thích vai trò của các mối quan hệ sinh thái trong duy trì cân bằng tự nhiên.
+[bio] Gọi P là : Gọi P là thế hệ bố mẹ, F1 là thế hệ con thứ nhất và F2 là thế hệ con thứ hai.
+[bio] Quy ước gene : Quy ước gene — Quy ước allele trội là … và allele lặn là …; xác định kiểu gene của các cá thể.
+[bio] Lập sơ đồ lai : Lập sơ đồ lai từ P, xác định giao tử, tổ hợp giao tử và kết quả ở F1.
+[bio] Từ kết quả lai : Từ kết quả lai — Từ kết quả phép lai, suy luận kiểu gene của cá thể cần xác định.
+[bio] Kết luận di truyền : Kết luận di truyền — Kết luận quy luật di truyền phù hợp với kết quả phép lai đã cho.
+[bio] Sơ đồ tế bào : Sơ đồ tế bào — Phân tích sơ đồ tế bào để xác định các bào quan và chức năng của từng thành phần.
+[bio] So sánh tế bào nhân : So sánh tế bào nhân sơ và tế bào nhân thực dựa trên cấu trúc, vật chất di truyền và hệ thống bào quan.
+[bio] Chức năng bào quan : Chức năng bào quan — Xác định chức năng của bào quan dựa trên cấu trúc và vai trò trong hoạt động sống của tế bào.
+[bio] Phân tích màng sinh chất : Phân tích màng sinh chất — Phân tích cấu trúc màng sinh chất và liên hệ với tính thấm chọn lọc của màng.
+[bio] Phân biệt vận chuyển : Phân biệt vận chuyển thụ động và vận chuyển chủ động dựa trên chiều gradien nồng độ và nhu cầu năng lượng.
+[bio] Giải thích thẩm thấu : Giải thích thẩm thấu — Giải thích hiện tượng thẩm thấu dựa trên sự di chuyển của nước qua màng bán thấm.
+[bio] Phân tích enzyme : Phân tích enzyme — Phân tích hoạt động của enzyme dựa trên trung tâm hoạt động, cơ chất và các yếu tố ảnh hưởng.
+[bio] Xét ảnh hưởng nhiệt độ : Xét ảnh hưởng nhiệt độ — Xét ảnh hưởng của nhiệt độ đến hoạt tính enzyme thông qua cấu trúc không gian và tốc độ phản ứng.
+[bio] Mô tả nguyên phân : Mô tả nguyên phân — Mô tả các kì của nguyên phân và sự biến đổi của nhiễm sắc thể trong mỗi kì.
+[bio] Mô tả giảm phân : Mô tả giảm phân — Mô tả các giai đoạn của giảm phân và giải thích sự hình thành tế bào đơn bội.
+[bio] So sánh hai hình thức : So sánh hai hình thức — So sánh nguyên phân và giảm phân về số lần phân bào, số tế bào con và bộ nhiễm sắc thể.
+[bio] Xác định kiểu gene : Xác định kiểu gene từ kiểu hình và quy luật di truyền được nêu trong đề bài.
+[bio] Tính xác suất kiểu hình : Tính xác suất kiểu hình — Tính xác suất xuất hiện kiểu hình dựa trên sơ đồ lai và quy luật phân li hoặc phân li độc lập.
+[bio] Phân tích phả hệ : Phân tích phả hệ — Phân tích sơ đồ phả hệ để nhận diện quy luật di truyền có khả năng chi phối tính trạng.
+[bio] Liên kết giới tính : Liên kết giới tính — Xác định khả năng di truyền tính trạng liên kết giới tính từ kiểu gene và giới tính của bố mẹ.
+[bio] Giải thích đột biến gene : Giải thích đột biến gene — Giải thích hậu quả của đột biến gene dựa trên sự thay đổi trình tự nucleotide và sản phẩm protein.
+[bio] Phân biệt đột biến : Phân biệt đột biến gene và đột biến nhiễm sắc thể dựa trên cấp độ biến đổi vật chất di truyền.
+[bio] Phân tích điều hòa gene : Phân tích điều hòa gene — Phân tích điều hòa biểu hiện gene dựa trên vai trò của các vùng điều hòa và yếu tố phiên mã.
+[bio] Mô tả phiên mã : Mô tả phiên mã — Mô tả quá trình phiên mã và sự hình thành phân tử RNA dựa trên mạch khuôn DNA.
+[bio] Mô tả dịch mã : Mô tả dịch mã — Mô tả quá trình dịch mã và vai trò của mRNA, tRNA, ribosome trong tổng hợp chuỗi polypeptide.
+[bio] Xác định mã di truyền : Xác định mã di truyền — Xác định amino acid được mã hóa từ bộ ba codon theo bảng mã di truyền được cung cấp.
+[bio] Phân tích công nghệ gene : Phân tích công nghệ gene — Phân tích nguyên lí cơ bản của công nghệ gene và mục đích của từng bước trong quy trình.
+[bio] Phân biệt tiến hóa nhỏ : Phân biệt tiến hóa nhỏ và tiến hóa lớn theo phạm vi, thời gian và mức độ biến đổi.
+[bio] Tính tần số allele : Tính tần số allele và tần số kiểu gene của quần thể từ dữ liệu được cung cấp.
+[bio] Xét cân bằng Hardy : Xét cân bằng Hardy–Weinberg bằng cách kiểm tra các điều kiện và mối quan hệ giữa tần số allele với kiểu gene.
+[bio] Phân tích chuỗi thức ăn : Phân tích chuỗi thức ăn để xác định sinh vật sản xuất, sinh vật tiêu thụ và sinh vật phân giải.
+[bio] Xác định bậc dinh dưỡng : Xác định bậc dinh dưỡng của loài trong chuỗi hoặc lưới thức ăn đã cho.
+[bio] Phân tích tháp sinh thái : Phân tích tháp sinh thái — Phân tích tháp số lượng, tháp sinh khối hoặc tháp năng lượng để rút ra đặc điểm cấu trúc hệ sinh thái.
+[bio] Giải thích diễn thế : Giải thích diễn thế sinh thái thông qua sự thay đổi thành phần loài và điều kiện môi trường theo thời gian.
+[bio] Đa dạng sinh học : Đa dạng sinh học — Đánh giá vai trò của đa dạng sinh học và những yếu tố có thể làm suy giảm đa dạng sinh học.
+[bio] Chu trình vật chất : Chu trình vật chất — Phân tích chu trình vật chất trong hệ sinh thái và vai trò của sinh vật trong từng giai đoạn.
+[bio] Xác định mối quan hệ : Xác định mối quan hệ giữa các loài dựa trên lợi ích hoặc tác động của chúng đối với nhau.
+[bio] Phân tích miễn dịch : Phân tích miễn dịch — Phân tích vai trò của hàng rào bảo vệ, miễn dịch không đặc hiệu và miễn dịch đặc hiệu.
+[bio] Xét từng thế hệ : Xét từng thế hệ trong sơ đồ lai để xác định sự phân li và tổ hợp các allele.
+[bio] Từ kiểu gene : Từ kiểu gene của bố mẹ, xác định các loại giao tử có thể hình thành.
+[bio] Lập bảng tổ hợp : Lập bảng tổ hợp giao tử để xác định kiểu gene và kiểu hình ở đời con.
+[bio] Đối chiếu quy luật : Đối chiếu quy luật di truyền phù hợp để giải thích tỉ lệ kiểu gene hoặc kiểu hình.
+[bio] Từ dữ liệu quan sát : Từ dữ liệu quan sát, rút ra nhận xét về biến đổi sinh học trong điều kiện được khảo sát.
+[bio] Xét bốn phát biểu : Xét bốn phát biểu về cấu trúc, chức năng hoặc quy luật sinh học và xác định từng phát biểu đúng hay sai.
+[bio] Điền kết quả ngắn : Điền kết quả ngắn — Điền kết quả về số lượng, tỉ lệ hoặc đại lượng sinh học theo đúng yêu cầu.
+[bio] Chọn một đáp án : Chọn một đáp án đúng nhất dựa trên dữ liệu và kiến thức sinh học đã học.
+
 `;

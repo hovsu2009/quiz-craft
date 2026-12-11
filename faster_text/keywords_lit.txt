@@ -145,4 +145,94 @@ window.QC_KEYWORDS = `
 [lit] nhận xét phong cách nghệ thuật tác giả : Qua đoạn trích trên, hãy nhận xét nét đặc sắc trong phong cách nghệ thuật của nhà văn hoặc nhà thơ.
 [lit] bàn luận về một nhận định lí luận văn học : Giải thích và làm sáng tỏ nhận định lí luận văn học bằng trải nghiệm đọc hiểu tác phẩm của anh chị.
 
+[lit] Đọc đoạn trích : Đọc đoạn trích sau và thực hiện các yêu cầu bên dưới.
+[lit] Xác định thể : Xác định thể thơ hoặc thể loại của văn bản dựa trên đặc điểm hình thức.
+[lit] Xác định ngôi : Xác định ngôi kể và nêu căn cứ nhận biết từ lời kể trong văn bản.
+[lit] Xác định điểm : Xác định điểm nhìn trần thuật và phân tích tác dụng của điểm nhìn đó.
+[lit] Nêu nội dung : Nêu nội dung chính của đoạn trích bằng một hoặc hai câu văn.
+[lit] Tóm tắt văn : Tóm tắt văn — Tóm tắt những sự việc hoặc luận điểm chính của văn bản.
+[lit] Phân tích chi : Phân tích chi tiết tiêu biểu và làm rõ ý nghĩa của chi tiết trong văn bản.
+[lit] Phân tích hình : Phân tích hình tượng … qua các chi tiết, từ ngữ và biện pháp nghệ thuật.
+[lit] Phân tích nhân : Phân tích nhân vật qua hoàn cảnh, hành động, lời nói, tâm trạng và mối quan hệ.
+[lit] Diễn biến tâm : Diễn biến tâm — Phân tích diễn biến tâm trạng nhân vật qua các chặng và chi tiết tiêu biểu.
+[lit] Cảm nhận đoạn : Cảm nhận đoạn thơ hoặc đoạn văn, làm rõ nội dung và đặc sắc nghệ thuật.
+[lit] Phân tích khổ : Phân tích khổ thơ để làm rõ cảm xúc, hình ảnh, ngôn từ và nhịp điệu.
+[lit] Phân tích câu : Phân tích câu — Phân tích ý nghĩa của câu văn hoặc câu thơ trong mạch nội dung của tác phẩm.
+[lit] Tác dụng biện : Tác dụng biện — Nêu tác dụng của biện pháp tu từ về phương diện biểu đạt và nội dung.
+[lit] Chỉ ra từ : Chỉ ra từ ngữ hoặc hình ảnh có giá trị biểu đạt nổi bật trong đoạn trích.
+[lit] Giải thích nhan : Giải thích nhan — Giải thích ý nghĩa nhan đề và mối liên hệ với chủ đề của tác phẩm.
+[lit] Làm rõ chủ : Làm rõ chủ đề của văn bản qua các chi tiết và hình tượng tiêu biểu.
+[lit] Thông điệp của : Thông điệp của — Nêu thông điệp mà văn bản gửi gắm và lí giải bằng căn cứ phù hợp.
+[lit] Tình cảm tác : Tình cảm tác — Nhận xét tình cảm, thái độ của tác giả được thể hiện trong văn bản.
+[lit] Giọng điệu của : Giọng điệu của — Phân tích giọng điệu và tác dụng của giọng điệu trong việc thể hiện tư tưởng.
+[lit] Giá trị hiện : Giá trị hiện — Phân tích giá trị hiện thực của tác phẩm qua bức tranh đời sống được phản ánh.
+[lit] Giá trị nhân : Giá trị nhân — Phân tích giá trị nhân đạo qua sự cảm thông, trân trọng và khẳng định con người.
+[lit] Đặc sắc nghệ : Đặc sắc nghệ — Làm rõ những đặc sắc nghệ thuật góp phần thể hiện chủ đề tác phẩm.
+[lit] So sánh hai : So sánh hai đoạn trích hoặc hai hình tượng theo nội dung và nghệ thuật.
+[lit] Nhận xét điểm : Nhận xét điểm gặp gỡ và nét riêng trong cách thể hiện của hai tác giả.
+[lit] Liên hệ tác : Liên hệ tác — Liên hệ với tác phẩm khác có cùng chủ đề để làm nổi bật nét riêng của văn bản.
+[lit] Bình luận ý : Bình luận ý kiến bằng lập luận chặt chẽ và dẫn chứng phù hợp.
+[lit] Nghị luận xã : Nghị luận xã — Viết bài văn nghị luận về vấn đề xã hội được gợi ra từ văn bản.
+[lit] Giải thích vấn : Giải thích vấn — Giải thích khái niệm hoặc vấn đề cần bàn luận bằng cách diễn đạt rõ ràng.
+[lit] Phân tích vấn : Phân tích vấn — Phân tích biểu hiện, nguyên nhân và tác động của vấn đề trong đời sống.
+[lit] Bàn luận mở : Bàn luận mở — Bàn luận vấn đề từ nhiều góc nhìn và xem xét các khía cạnh liên quan.
+[lit] Đưa ra dẫn : Đưa ra dẫn chứng tiêu biểu, xác thực và có liên quan trực tiếp đến luận điểm.
+[lit] Phân tích dẫn : Phân tích dẫn chứng để làm rõ luận điểm, tránh chỉ kể lại sự việc.
+[lit] Nêu ý kiến : Nêu ý kiến cá nhân rõ ràng và sử dụng lí lẽ để bảo vệ quan điểm.
+[lit] Mở rộng vấn : Mở rộng vấn đề bằng cách xem xét ý kiến khác hoặc tình huống có liên quan.
+[lit] Bác bỏ quan : Bác bỏ quan điểm chưa phù hợp bằng lí lẽ và dẫn chứng thuyết phục.
+[lit] Rút ra bài : Rút ra bài học nhận thức và hành động có ý nghĩa đối với bản thân.
+[lit] Viết đoạn văn : Viết đoạn văn nghị luận khoảng … chữ, bảo đảm có luận điểm, lí lẽ và dẫn chứng.
+[lit] Viết bài văn : Viết bài văn theo yêu cầu, bảo đảm bố cục, lập luận và diễn đạt mạch lạc.
+[lit] Mở bài trực : Mở bài trực tiếp bằng cách giới thiệu vấn đề hoặc tác phẩm cần nghị luận.
+[lit] Mở bài gián : Mở bài gián tiếp bằng một nhận định, hình ảnh hoặc vấn đề có liên quan.
+[lit] Chuyển đoạn bằng : Chuyển đoạn bằng câu văn liên kết tự nhiên giữa các luận điểm.
+[lit] Kết bài khẳng : Kết bài khẳng định giá trị của vấn đề và nêu suy nghĩ có ý nghĩa.
+[lit] Sử dụng dẫn : Sử dụng dẫn chứng chính xác, tiêu biểu và phân tích gắn với luận điểm.
+[lit] Tránh lỗi diễn : Tránh lỗi diễn — Rà soát lỗi dùng từ, đặt câu, liên kết và chính tả trong bài viết.
+[lit] Đặc điểm thể : Đặc điểm thể — Phân tích đặc điểm thể loại và tác dụng của các yếu tố hình thức.
+[lit] Ngôn ngữ nhân : Ngôn ngữ nhân — Phân tích ngôn ngữ nhân vật để làm rõ tính cách và hoàn cảnh.
+[lit] Lời người kể : Lời người kể — Phân tích vai trò của lời người kể chuyện trong việc dẫn dắt và thể hiện quan điểm.
+[lit] Hình ảnh thiên : Hình ảnh thiên — Phân tích hình ảnh thiên nhiên và ý nghĩa biểu tượng trong văn bản.
+[lit] Hình tượng người : Hình tượng người — Phân tích vẻ đẹp hình tượng người … qua phẩm chất và hành động tiêu biểu.
+[lit] Từ đó thấy : Từ đó thấy — Từ những phân tích trên, có thể thấy ….
+[lit] Có thể khẳng : Có thể khẳng định … là yếu tố góp phần làm nên giá trị của tác phẩm.
+[lit] Đọc hiểu đoạn trích : Đọc hiểu đoạn trích và trả lời câu hỏi bằng cách kết hợp thông tin trực tiếp với suy luận hợp lí.
+[lit] Thể loại văn bản : Thể loại văn bản — Xác định thể loại văn bản dựa trên đặc điểm kết cấu, ngôn ngữ và cách tổ chức nội dung.
+[lit] Tìm chi tiết tiêu biểu : Tìm chi tiết tiêu biểu góp phần thể hiện chủ đề hoặc làm nổi bật tính cách nhân vật.
+[lit] Phân tích nhan đề : Phân tích nhan đề để làm rõ mối liên hệ giữa tên gọi và nội dung tư tưởng của văn bản.
+[lit] Xác định người kể chuyện : Xác định người kể chuyện và phân tích tác dụng của lựa chọn điểm nhìn trần thuật.
+[lit] Phân tích điểm nhìn : Phân tích điểm nhìn trần thuật để nhận xét cách thông tin và cảm xúc được thể hiện.
+[lit] Nhận xét giọng điệu : Nhận xét giọng điệu của văn bản và chỉ ra những dấu hiệu ngôn ngữ tạo nên giọng điệu đó.
+[lit] Phân tích hình ảnh thơ : Phân tích hình ảnh thơ qua ý nghĩa tả thực, ý nghĩa biểu tượng và cảm xúc được gợi ra.
+[lit] Phân tích từ ngữ : Phân tích từ ngữ — Phân tích giá trị biểu đạt của từ ngữ và cách lựa chọn ngôn ngữ trong ngữ cảnh.
+[lit] Nêu tác dụng tu từ : Nêu tác dụng tu từ — Nêu tác dụng của biện pháp tu từ đối với hình ảnh, nhịp điệu và nội dung biểu đạt.
+[lit] Phân tích kết cấu : Phân tích kết cấu văn bản và cách các phần liên kết để triển khai chủ đề.
+[lit] Đánh giá nhân vật chính : Đánh giá nhân vật chính qua hành động, lời nói, suy nghĩ và sự thay đổi trong tác phẩm.
+[lit] Quan hệ nhân vật : Quan hệ nhân vật — Phân tích mối quan hệ giữa các nhân vật và tác động của mối quan hệ đó đến diễn biến tác phẩm.
+[lit] Diễn biến tâm lí : Diễn biến tâm lí — Nhận xét diễn biến tâm lí nhân vật theo các chi tiết và bước chuyển biến trong đoạn trích.
+[lit] Làm rõ chủ đề : Làm rõ chủ đề của văn bản bằng cách liên kết chi tiết, hình tượng và thông điệp được thể hiện.
+[lit] Cái tôi trữ tình : Cái tôi trữ tình — Phân tích cái tôi trữ tình qua cảm xúc, suy tư và cách nhìn nhận thế giới trong văn bản.
+[lit] Nhận xét mạch cảm xúc : Nhận xét mạch cảm xúc trong bài thơ và sự chuyển biến giữa các khổ hoặc đoạn.
+[lit] Phân tích nhịp điệu : Phân tích nhịp điệu và âm hưởng để làm rõ hiệu quả biểu đạt của văn bản thơ.
+[lit] So sánh hai đoạn trích : So sánh hai đoạn trích theo chủ đề, hình tượng, cách biểu đạt và dấu ấn phong cách.
+[lit] Liên hệ tác phẩm khác : Liên hệ tác phẩm khác — Liên hệ với tác phẩm khác có điểm tương đồng để làm rõ nét riêng của văn bản đang phân tích.
+[lit] Ý kiến văn học : Ý kiến văn học — Bàn về ý kiến văn học bằng cách giải thích nhận định, phân tích dẫn chứng và đánh giá phạm vi đúng đắn.
+[lit] Viết đoạn nghị luận : Viết đoạn nghị luận — Viết đoạn văn nghị luận có luận điểm rõ ràng, lí lẽ hợp lí và dẫn chứng phù hợp.
+[lit] Xây dựng luận điểm : Xây dựng luận điểm bám sát vấn đề nghị luận và bảo đảm tính logic giữa các ý.
+[lit] Phân tích dẫn chứng : Phân tích dẫn chứng cụ thể để làm rõ luận điểm thay vì chỉ kể lại nội dung.
+[lit] Mở rộng vấn đề : Mở rộng vấn đề bằng cách xem xét khía cạnh liên quan hoặc đặt vấn đề trong bối cảnh rộng hơn.
+[lit] Bàn luận phản đề : Bàn luận phản đề để nhận diện cách hiểu phiến diện và củng cố quan điểm có căn cứ.
+[lit] Rút ra bài học : Rút ra bài học nhận thức và hành động phù hợp với vấn đề được đặt ra trong văn bản.
+[lit] Viết kết đoạn : Viết kết đoạn khái quát lại luận điểm và nhấn mạnh giá trị của nội dung vừa phân tích.
+[lit] Chỉnh sửa diễn đạt : Chỉnh sửa diễn đạt để bảo đảm câu văn rõ nghĩa, liên kết chặt chẽ và phù hợp phong cách nghị luận.
+[lit] Trước hết cần làm rõ : Trước hết cần làm rõ nội dung nhận định và phạm vi vấn đề được đặt ra.
+[lit] Từ chi tiết này : Từ chi tiết này, có thể nhận ra nét tính cách hoặc trạng thái cảm xúc của nhân vật.
+[lit] Tiếp đến có thể thấy : Tiếp đến có thể thấy tác giả sử dụng ngôn ngữ và hình ảnh để nhấn mạnh chủ đề.
+[lit] Điều đó góp phần : Điều đó góp phần thể hiện tư tưởng và thái độ của tác giả đối với vấn đề được phản ánh.
+[lit] Từ đó làm nổi bật : Từ đó làm nổi bật giá trị nội dung và nét đặc sắc nghệ thuật của văn bản.
+[lit] Xác định thông tin : Xác định thông tin được nêu trực tiếp trong văn bản và trích dẫn chi tiết làm căn cứ.
+[lit] Giải thích ngắn gọn : Giải thích ngắn gọn ý nghĩa của hình ảnh, từ ngữ hoặc chi tiết trong ngữ cảnh.
+[lit] Viết câu trả lời : Viết câu trả lời thành đoạn văn ngắn, bảo đảm đúng trọng tâm và có căn cứ.
+
 `;

@@ -165,4 +165,105 @@ window.QC_KEYWORDS = `
 [math] tính số trung bình và độ lệch chuẩn : Tính số trung bình cộng, phương sai và độ lệch chuẩn của mẫu số liệu ghép nhóm.
 [math] tìm tứ phân vị : Tìm các tứ phân vị Q1, Q2, Q3 và khoảng tứ phân vị của mẫu số liệu.
 
+[math] Cho hàm số : Cho hàm số y = f(x) có tập xác định … và đồ thị được biểu diễn như sau.
+[math] Xét hàm số : Xét hàm số y = f(x) = … trên tập xác định đã cho.
+[math] Tìm giá trị lớn : Tìm giá trị lớn nhất và giá trị nhỏ nhất của hàm số trên đoạn đã cho.
+[math] Khảo sát hàm số : Khảo sát hàm số — Khảo sát sự biến thiên và vẽ đồ thị của hàm số y = f(x) = ….
+[math] Vẽ đồ thị hàm : Vẽ đồ thị hàm số trên hệ trục tọa độ Oxy.
+[math] Tìm tiệm cận : Tìm tiệm cận — Tìm các đường tiệm cận đứng, tiệm cận ngang và tiệm cận xiên của đồ thị nếu có.
+[math] Viết tiếp tuyến : Viết tiếp tuyến — Viết phương trình tiếp tuyến của đồ thị hàm số tại điểm có hoành độ ….
+[math] Tính đạo hàm : Tính đạo hàm của hàm số đã cho và rút gọn kết quả.
+[math] Tính đạo hàm cấp : Tính đạo hàm cấp … của hàm số y = f(x).
+[math] Đổi biến tích phân : Đổi biến tích phân — Sử dụng phương pháp đổi biến số phù hợp để tính tích phân.
+[math] Giải phương trình : Giải phương trình đã cho và kiểm tra điều kiện của các nghiệm.
+[math] Giải bất phương trình : Giải bất phương trình và biểu diễn tập nghiệm trên trục số.
+[math] Giải hệ phương trình : Giải hệ phương trình bằng phương pháp phù hợp.
+[math] Tìm tham số m : Tìm tham số m — Tìm tất cả các giá trị của tham số m để phương trình hoặc điều kiện đã cho được thỏa mãn.
+[math] Xét dấu tam thức : Xét dấu tam thức bậc hai trên các khoảng được xác định bởi các nghiệm.
+[math] Phân tích đa thức : Phân tích đa thức thành nhân tử bằng phương pháp phù hợp.
+[math] Tính giới hạn : Tính giới hạn của dãy số hoặc hàm số theo yêu cầu.
+[math] Xét tính liên tục : Xét tính liên tục của hàm số tại điểm hoặc trên khoảng đã cho.
+[math] Giải phương trình logarit : Giải phương trình logarit và đặt điều kiện xác định trước khi biến đổi.
+[math] Tính giá trị logarit : Tính giá trị logarit — Tính giá trị biểu thức logarit bằng các tính chất đã học.
+[math] Rút gọn biểu thức : Rút gọn biểu thức chứa lũy thừa và logarit, đồng thời nêu điều kiện xác định.
+[math] Tìm số hạng : Tìm số hạng tổng quát hoặc số hạng thứ n của cấp số đã cho.
+[math] Tính tổng cấp số : Tính tổng cấp số — Tính tổng n số hạng đầu của cấp số cộng hoặc cấp số nhân.
+[math] Xác định công sai : Xác định công sai của cấp số cộng từ các dữ kiện đã cho.
+[math] Xác định công bội : Xác định công bội của cấp số nhân từ các dữ kiện đã cho.
+[math] Tính tích vô hướng : Tính tích vô hướng của hai vectơ dựa trên tọa độ hoặc độ dài và góc giữa chúng.
+[math] Tìm tọa độ vectơ : Tìm tọa độ vectơ — Tìm tọa độ của vectơ từ tọa độ các điểm đã cho.
+[math] Tìm tọa độ điểm : Tìm tọa độ điểm thỏa mãn điều kiện hình học hoặc đại số đã cho.
+[math] Viết phương trình đường : Viết phương trình đường thẳng đi qua điểm … và có vectơ chỉ phương ….
+[math] Viết phương trình mặt : Viết phương trình mặt phẳng đi qua điểm … và có vectơ pháp tuyến ….
+[math] Viết phương trình cầu : Viết phương trình cầu — Viết phương trình mặt cầu có tâm … và bán kính ….
+[math] Tính khoảng cách : Tính khoảng cách theo công thức phù hợp và ghi rõ đơn vị nếu có.
+[math] Tính góc giữa : Tính góc giữa hai đường thẳng hoặc giữa đường thẳng và mặt phẳng theo dữ kiện đã cho.
+[math] Xác định giao điểm : Xác định giao điểm — Xác định tọa độ giao điểm bằng cách giải hệ phương trình tương ứng.
+[math] Tính thể tích : Tính thể tích khối hình học theo công thức phù hợp.
+[math] Tính diện tích : Tính diện tích hình phẳng hoặc mặt của khối hình học theo yêu cầu.
+[math] Tính xác suất : Tính xác suất của biến cố bằng cách xác định số kết quả thuận lợi và số kết quả có thể.
+[math] Mô tả không gian mẫu : Mô tả không gian mẫu và xác định các kết quả thuận lợi cho biến cố.
+[math] Tìm biến cố đối : Tìm biến cố đối — Xác định biến cố đối của biến cố đã cho và sử dụng tính chất xác suất tương ứng.
+[math] Lập bảng biến thiên : Lập bảng biến thiên của hàm số dựa trên dấu của đạo hàm.
+[math] Đọc bảng biến thiên : Đọc bảng biến thiên — Dựa vào bảng biến thiên, xác định khoảng đơn điệu và các điểm cực trị của hàm số.
+[math] Đọc đồ thị hàm : Đọc đồ thị hàm — Dựa vào đồ thị, xác định số giao điểm, cực trị hoặc nghiệm của phương trình.
+[math] Tính trung bình : Tính trung bình — Tính số trung bình của mẫu số liệu theo công thức phù hợp.
+[math] Tính phương sai : Tính phương sai và độ lệch chuẩn của mẫu số liệu đã cho.
+[math] Tìm trung vị : Tìm trung vị của mẫu số liệu sau khi sắp xếp theo thứ tự không giảm.
+[math] Đọc biểu đồ : Đọc biểu đồ — Đọc và phân tích thông tin từ biểu đồ thống kê đã cho.
+[math] Gọi A là : Gọi A là …, B là …; biểu diễn các đại lượng cần tìm theo các ẩn đã đặt.
+[math] Đặt điều kiện : Đặt điều kiện xác định cho các biểu thức xuất hiện trong phương trình.
+[math] Chuyển vế thu gọn : Chuyển vế thu gọn — Chuyển vế và thu gọn các hạng tử đồng dạng, ta được ….
+[math] Phân tích trường hợp : Phân tích trường hợp — Phân tích các trường hợp có thể xảy ra để không bỏ sót nghiệm.
+[math] Thử lại nghiệm : Thử lại nghiệm — Thay từng nghiệm tìm được vào phương trình ban đầu để kiểm tra.
+[math] Đối chiếu điều kiện : Đối chiếu điều kiện — Đối chiếu các nghiệm với điều kiện xác định, loại những giá trị không thỏa mãn.
+[math] Kết luận nghiệm : Kết luận nghiệm — Vậy tập nghiệm của phương trình là ….
+[math] Theo định lí : Theo định lí …, ta có ….
+[math] Áp dụng công thức : Áp dụng công thức … với các giá trị đã biết, ta được ….
+[math] Suy ra tọa độ : Suy ra tọa độ cần tìm là ….
+[math] Vậy diện tích : Vậy diện tích hình cần tìm bằng … đơn vị diện tích.
+[math] Vậy thể tích : Vậy thể tích khối cần tìm bằng … đơn vị thể tích.
+[math] Vậy xác suất : Vậy xác suất của biến cố cần tìm là ….
+[math] Đặt ẩn số : Đặt ẩn số cần tìm là x và nêu rõ điều kiện của x theo nội dung bài toán.
+[math] Từ giả thiết : Từ giả thiết, ta thiết lập được phương trình hoặc hệ phương trình mô tả mối quan hệ giữa các đại lượng.
+[math] Theo định nghĩa : Theo định nghĩa, ta viết được biểu thức hoặc điều kiện tương ứng với đối tượng đang xét.
+[math] Thay số vào : Thay số vào biểu thức vừa thiết lập và thực hiện phép tính theo đúng thứ tự.
+[math] Suy ra rằng : Suy ra rằng kết quả cần tìm thỏa mãn mối quan hệ đã thiết lập từ giả thiết.
+[math] Kết luận cuối cùng : Kết luận cuối cùng là giá trị hoặc tập nghiệm thỏa mãn đầy đủ các điều kiện của bài toán.
+[math] Xét dấu biểu thức : Xét dấu biểu thức bằng cách tìm nghiệm, xác định các khoảng và kiểm tra dấu trên từng khoảng.
+[math] Tìm cực trị hàm : Tìm cực trị hàm số bằng cách xác định điểm tới hạn và xét sự thay đổi dấu của đạo hàm.
+[math] Tìm tiệm cận đứng : Tìm tiệm cận đứng bằng cách xét giới hạn một phía của hàm số tại điểm làm mẫu số bằng không.
+[math] Tìm tiệm cận ngang : Tìm tiệm cận ngang bằng cách xét giới hạn của hàm số khi biến số tiến tới vô cực.
+[math] Tính thể tích khối : Tính thể tích khối tròn xoay bằng công thức tích phân phù hợp với trục quay và miền giới hạn.
+[math] Tính nguyên hàm : Tính nguyên hàm bằng cách vận dụng các công thức cơ bản và phương pháp đổi biến hoặc từng phần khi cần thiết.
+[math] Tính tích phân xác định : Tính tích phân xác định bằng nguyên hàm và định lí Newton–Leibniz.
+[math] Xác định vectơ chỉ phương : Xác định vectơ chỉ phương từ tọa độ hai điểm hoặc từ phương trình đường thẳng đã cho.
+[math] Tìm vectơ pháp tuyến : Tìm vectơ pháp tuyến bằng cách sử dụng điều kiện vuông góc với các vectơ chỉ phương nằm trong mặt phẳng.
+[math] Tính khoảng cách điểm : Tính khoảng cách điểm — Tính khoảng cách từ điểm đến mặt phẳng bằng công thức khoảng cách trong hệ tọa độ.
+[math] Xét vuông góc hai đường : Xét vuông góc hai đường thẳng bằng tích vô hướng của các vectơ chỉ phương.
+[math] Xét song song hai đường : Xét song song hai đường thẳng thông qua mối quan hệ giữa các vectơ chỉ phương.
+[math] Tính góc giữa hai vectơ : Tính góc giữa hai vectơ bằng công thức tích vô hướng và độ dài của từng vectơ.
+[math] Tính xác suất biến cố : Tính xác suất biến cố — Tính xác suất của biến cố bằng cách xác định không gian mẫu và số kết quả thuận lợi.
+[math] Xét hai biến cố : Xét hai biến cố độc lập bằng cách kiểm tra mối quan hệ giữa xác suất giao và tích các xác suất.
+[math] Lập bảng phân phối : Lập bảng phân phối xác suất bằng cách liệt kê các giá trị có thể nhận và xác suất tương ứng.
+[math] Tính kì vọng toán : Tính kì vọng toán của biến ngẫu nhiên rời rạc bằng tổng các tích giữa giá trị và xác suất tương ứng.
+[math] Tính phương sai mẫu : Tính phương sai mẫu số liệu bằng cách sử dụng độ lệch của từng giá trị so với số trung bình.
+[math] Tìm khoảng tứ phân vị : Tìm khoảng tứ phân vị bằng hiệu giữa tứ phân vị thứ ba và tứ phân vị thứ nhất.
+[math] Dựa vào bảng biến thiên : Dựa vào bảng biến thiên, hãy xác định số nghiệm hoặc đặc điểm của hàm số theo yêu cầu.
+[math] Tìm nghiệm bất phương trình : Tìm nghiệm bất phương trình bằng cách biến đổi tương đương và xét dấu biểu thức.
+[math] Kiểm tra nghiệm ngoại lai : Kiểm tra nghiệm ngoại lai bằng cách thay lại vào phương trình ban đầu và đối chiếu điều kiện xác định.
+[math] Chứng minh bất đẳng thức : Chứng minh bất đẳng thức bằng cách biến đổi về dạng tương đương hoặc áp dụng bất đẳng thức phù hợp.
+[math] Tìm giá trị lớn nhất : Tìm giá trị lớn nhất bằng cách khảo sát hàm số trên miền xác định hoặc miền ràng buộc.
+[math] Tìm giá trị nhỏ nhất : Tìm giá trị nhỏ nhất bằng cách khảo sát hàm số trên miền xác định hoặc miền ràng buộc.
+[math] Mô hình hóa bài toán : Mô hình hóa bài toán thực tiễn bằng cách xác định biến, điều kiện và mối quan hệ giữa các đại lượng.
+[math] Kiểm tra kết quả tính : Kiểm tra kết quả tính bằng phép thế ngược, ước lượng hoặc sử dụng tính chất của đối tượng toán học.
+[math] Gọi điểm M là : Gọi điểm M là điểm cần xác định và biểu diễn các yếu tố hình học liên quan theo giả thiết.
+[math] Đặt x là : Đặt x là đại lượng chưa biết và chuyển các điều kiện của bài toán thành biểu thức theo x.
+[math] Từ phương trình : Từ phương trình vừa thiết lập, giải để tìm các giá trị có thể của ẩn số.
+[math] Thay nghiệm vào : Thay nghiệm vào biểu thức ban đầu để kiểm tra điều kiện xác định và tính hợp lệ.
+[math] Vì vậy ta được : Vì vậy ta được kết quả cần tìm sau khi đã loại các giá trị không thỏa mãn.
+[math] Xét bốn phát biểu : Xét bốn phát biểu về biểu thức, đồ thị hoặc kết quả tính toán và xác định từng phát biểu đúng hay sai.
+[math] Điền kết quả ngắn : Điền kết quả ngắn — Điền kết quả tính toán vào ô trả lời và làm tròn theo yêu cầu của đề bài.
+[math] Chọn một đáp án : Chọn một đáp án đúng nhất trong bốn phương án sau khi kiểm tra điều kiện và kết quả.
+
 `;

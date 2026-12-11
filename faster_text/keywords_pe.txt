@@ -89,4 +89,46 @@ window.QC_KEYWORDS = `
 [pe] Bơi trườn sấp : Bơi trườn sấp (bơi sải) là kiểu bơi có tốc độ nhanh nhất, thực hiện quạt tay luân phiên liên tục kết hợp đập chân vẫy đuôi cá và nghiêng đầu thở sang bên.
 [pe] Phòng chống đuối nước : Phòng chống đuối nước đòi hỏi biết bơi an toàn, không bơi ở ao hồ sông suối sâu nguy hiểm khi không có người lớn giám sát và biết cách cứu đuối gián tiếp bằng sào, phao.
 
+[pe] Mục đích khởi : Mục đích khởi — Nêu mục đích của khởi động trước khi tham gia hoạt động thể lực.
+[pe] Các bước khởi : Các bước khởi — Trình bày trình tự khởi động chung và khởi động chuyên môn phù hợp với nội dung tập luyện.
+[pe] Kĩ thuật thực : Kĩ thuật thực — Mô tả các giai đoạn chính của kĩ thuật thực hiện động tác.
+[pe] Tư thế chuẩn : Tư thế chuẩn — Nêu tư thế chuẩn bị và cách giữ thăng bằng khi thực hiện động tác.
+[pe] Lỗi thường gặp : Lỗi thường gặp — Chỉ ra lỗi thường gặp khi thực hiện kĩ thuật và cách điều chỉnh an toàn.
+[pe] Cách khắc phục : Cách khắc phục — Đề xuất cách khắc phục lỗi kĩ thuật bằng bài tập phù hợp.
+[pe] Luật thi đấu : Luật thi đấu — Nêu quy định cơ bản của luật thi đấu đối với nội dung được đề cập.
+[pe] Tình huống thi : Tình huống thi — Phân tích tình huống thi đấu và lựa chọn cách xử lí phù hợp với luật.
+[pe] Phối hợp đồng : Phối hợp đồng — Phân tích vai trò của sự phối hợp giữa các động tác trong hoạt động thể thao.
+[pe] Chiến thuật thi : Chiến thuật thi — Mô tả chiến thuật cơ bản phù hợp với tình huống thi đấu được nêu.
+[pe] Nguyên tắc tập : Nguyên tắc tập — Trình bày nguyên tắc tập luyện vừa sức, tăng tiến và có hệ thống.
+[pe] Theo dõi sức : Theo dõi sức — Nêu cách theo dõi phản ứng của cơ thể và điều chỉnh hoạt động phù hợp.
+[pe] An toàn vận : An toàn vận — Nêu các nguyên tắc an toàn khi tập luyện và sử dụng dụng cụ thể thao.
+[pe] Phòng tránh chấn : Phòng tránh chấn — Đề xuất biện pháp phòng tránh chấn thương trong hoạt động thể dục thể thao.
+[pe] Sơ cứu ban : Sơ cứu ban — Nêu nguyên tắc sơ cứu ban đầu và yêu cầu tìm kiếm sự hỗ trợ của người có chuyên môn.
+[pe] Vai trò dinh : Vai trò dinh — Phân tích vai trò của dinh dưỡng, nước và nghỉ ngơi đối với hoạt động thể lực.
+[pe] Kĩ thuật chạy : Kĩ thuật chạy — Mô tả các giai đoạn cơ bản của kĩ thuật chạy theo nội dung học tập.
+[pe] Kĩ thuật nhảy : Kĩ thuật nhảy — Trình bày các giai đoạn của kĩ thuật nhảy và yêu cầu an toàn khi thực hiện.
+[pe] Kĩ thuật ném : Kĩ thuật ném — Mô tả tư thế chuẩn bị, thực hiện và kết thúc của kĩ thuật ném.
+[pe] Kĩ thuật chuyền : Kĩ thuật chuyền — Phân tích tư thế và thao tác cơ bản khi thực hiện kĩ thuật chuyền bóng.
+[pe] Kĩ thuật phát : Kĩ thuật phát — Mô tả các bước thực hiện kĩ thuật phát bóng hoặc phát cầu.
+[pe] Kĩ thuật đệm : Kĩ thuật đệm — Nêu tư thế và điểm tiếp xúc khi thực hiện kĩ thuật đệm bóng.
+[pe] Kĩ thuật dẫn : Kĩ thuật dẫn — Mô tả cách kiểm soát bóng khi di chuyển và dẫn bóng.
+[pe] Kĩ thuật sút : Kĩ thuật sút — Nêu các yêu cầu cơ bản về tư thế và điểm tiếp xúc khi sút bóng.
+[pe] Kĩ thuật bơi : Kĩ thuật bơi — Nêu phối hợp động tác tay, chân và hô hấp trong kiểu bơi được học.
+[pe] Phòng chống đuối : Phòng chống đuối — Nêu nguyên tắc phòng chống đuối nước và cách tìm trợ giúp an toàn.
+[pe] Đánh giá vận : Đánh giá vận — Đánh giá mức độ hoàn thành kĩ thuật dựa trên tiêu chí thực hiện động tác.
+[pe] Từ tình huống : Từ tình huống hoạt động thể thao, lựa chọn cách xử lí phù hợp với luật và an toàn.
+[pe] Kết luận kĩ : Kết luận kĩ — Kết luận yêu cầu quan trọng nhất để thực hiện kĩ thuật đúng và an toàn.
+[pe] Mục tiêu vận động : Mục tiêu vận động — Xác định mục tiêu vận động phù hợp với nội dung bài học và yêu cầu rèn luyện thể chất.
+[pe] Kĩ thuật động tác : Kĩ thuật động tác — Phân tích kĩ thuật động tác theo tư thế chuẩn bị, các giai đoạn thực hiện và kết thúc.
+[pe] Tư thế vận động : Tư thế vận động — Nhận xét tư thế vận động dựa trên sự phối hợp các bộ phận cơ thể và yêu cầu kĩ thuật.
+[pe] Kết quả tập luyện : Kết quả tập luyện — Đánh giá kết quả tập luyện theo tiêu chí của bài học và sự tiến bộ qua các lần thực hiện.
+[pe] Giải thích nguyên tắc : Giải thích nguyên tắc khởi động, luyện tập và thả lỏng nhằm chuẩn bị và phục hồi cơ thể.
+[pe] Lựa chọn bài tập : Lựa chọn bài tập phù hợp với mục tiêu, điều kiện thực hiện và mức độ vận động an toàn.
+[pe] Phân tích phối hợp : Phân tích phối hợp — Phân tích sự phối hợp giữa tay, chân, thân người và nhịp thở trong động tác.
+[pe] Nhận diện lỗi kĩ thuật : Nhận diện lỗi kĩ thuật thường gặp và nêu cách điều chỉnh theo hướng dẫn của giáo viên.
+[pe] Tinh thần đồng đội : Tinh thần đồng đội — Đánh giá tinh thần đồng đội qua sự phối hợp, hỗ trợ và tuân thủ quy định trong hoạt động.
+[pe] Nêu quy tắc thi đấu : Nêu quy tắc thi đấu cơ bản và trách nhiệm của người tham gia trong môn thể thao.
+[pe] Xét bốn phát biểu : Xét bốn phát biểu về nguyên tắc tập luyện, kĩ thuật hoặc luật chơi và xác định từng phát biểu đúng hay sai.
+[pe] Chọn một đáp án : Chọn một đáp án đúng nhất về kiến thức vận động và an toàn trong hoạt động thể chất.
+
 `;

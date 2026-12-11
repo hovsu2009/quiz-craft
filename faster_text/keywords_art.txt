@@ -75,4 +75,45 @@ window.QC_KEYWORDS = `
 [art] Trường phái Siêu thực : Trường phái Siêu thực khai thác thế giới tiềm thức, giấc mơ và sự kết hợp phi lí giữa các hình ảnh để tạo hiệu ứng thị giác bất ngờ.
 [art] Nghệ thuật Pop Art : Nghệ thuật Pop Art lấy cảm hứng từ văn hóa đại chúng, quảng cáo và truyện tranh với màu sắc rực rỡ, tương phản mạnh.
 
+[art] Quan sát tác : Quan sát tác phẩm và xác định các yếu tố tạo hình được sử dụng.
+[art] Phân tích bố : Phân tích bố — Phân tích cách sắp xếp hình ảnh, mảng chính và mảng phụ trong bố cục.
+[art] Đường nét thể : Đường nét thể — Phân tích vai trò của đường nét trong việc tạo hình và biểu đạt cảm xúc.
+[art] Màu sắc chủ : Màu sắc chủ — Nhận xét cách sử dụng màu sắc chủ đạo và hiệu quả biểu cảm.
+[art] Tương phản màu : Tương phản màu — Phân tích hiệu quả của tương phản màu sắc trong tác phẩm.
+[art] Hình khối trong : Hình khối trong — Nhận xét cách thể hiện hình khối, ánh sáng và không gian.
+[art] Chất liệu sử : Chất liệu sử — Xác định chất liệu và đặc điểm thể hiện của tác phẩm.
+[art] Không gian tạo : Không gian tạo — Phân tích cách tạo chiều sâu và không gian trong sản phẩm mĩ thuật.
+[art] Nguyên lí cân : Nguyên lí cân — Phân tích sự cân bằng trong bố cục và cách phân bố các yếu tố tạo hình.
+[art] Nhịp điệu thị : Nhịp điệu thị — Nhận xét nhịp điệu thị giác được tạo nên từ đường nét, hình và màu.
+[art] Điểm nhấn thị : Điểm nhấn thị — Xác định điểm nhấn thị giác và vai trò của điểm nhấn trong bố cục.
+[art] Ý tưởng sáng : Ý tưởng sáng — Trình bày ý tưởng sáng tạo và thông điệp muốn truyền tải qua sản phẩm.
+[art] Phác thảo ý : Phác thảo ý — Thực hiện phác thảo để lựa chọn bố cục và phương án thể hiện.
+[art] Lựa chọn chất : Lựa chọn chất liệu, dụng cụ và cách thể hiện phù hợp với ý tưởng.
+[art] Quy trình sáng : Quy trình sáng — Trình bày các bước từ hình thành ý tưởng đến hoàn thiện sản phẩm mĩ thuật.
+[art] Đánh giá sản : Đánh giá sản phẩm theo tiêu chí về ý tưởng, bố cục, màu sắc và kĩ thuật.
+[art] Nhận xét tác : Nhận xét tác — Nhận xét giá trị nội dung và hình thức của tác phẩm dựa trên quan sát.
+[art] Bối cảnh sáng : Bối cảnh sáng — Tìm hiểu bối cảnh văn hóa, xã hội có ảnh hưởng đến sự ra đời của tác phẩm.
+[art] Phong cách nghệ : Phong cách nghệ — Nhận diện đặc điểm phong cách nghệ thuật qua cách sử dụng hình, màu và chất liệu.
+[art] Nghệ thuật truyền : Nghệ thuật truyền — Phân tích đặc trưng của một loại hình nghệ thuật truyền thống Việt Nam.
+[art] Di sản mĩ : Di sản mĩ — Nêu giá trị của di sản mĩ thuật và ý nghĩa của việc bảo tồn, phát huy.
+[art] Thiết kế áp : Thiết kế áp — Vận dụng yếu tố tạo hình để thiết kế sản phẩm phục vụ đời sống.
+[art] Thiết kế poster : Thiết kế poster với thông điệp rõ ràng, bố cục hợp lí và hình ảnh phù hợp.
+[art] Thiết kế biểu : Thiết kế biểu — Đề xuất phương án thiết kế biểu tượng hoặc logo thể hiện đặc trưng của chủ đề.
+[art] Mĩ thuật số : Mĩ thuật số — Phân tích khả năng ứng dụng công cụ số trong sáng tạo và giới thiệu sản phẩm mĩ thuật.
+[art] Bảo vệ bản : Bảo vệ bản — Nêu cách tôn trọng quyền tác giả khi sử dụng hình ảnh và sản phẩm nghệ thuật.
+[art] Liên hệ thực : Liên hệ thực — Liên hệ yếu tố tạo hình trong tác phẩm với hình ảnh và không gian đời sống.
+[art] Kết luận thẩm : Kết luận thẩm — Kết luận về hiệu quả thẩm mĩ và thông điệp của sản phẩm.
+[art] Phân tích bố cục : Phân tích bố cục tác phẩm dựa trên vị trí hình ảnh, trọng tâm và mối quan hệ giữa các mảng.
+[art] Nhận xét đường nét : Nhận xét đường nét theo hướng, nhịp điệu, tính biểu cảm và vai trò tạo hình.
+[art] Phân tích màu sắc : Phân tích màu sắc qua sắc độ, hòa sắc, tương phản và hiệu quả biểu đạt.
+[art] Xác định điểm nhấn : Xác định điểm nhấn thị giác và giải thích cách điểm nhấn dẫn dắt sự chú ý của người xem.
+[art] Đánh giá chất liệu : Đánh giá chất liệu được sử dụng và ảnh hưởng của chất liệu đến hình thức tác phẩm.
+[art] Nhận xét không gian : Nhận xét không gian — Nhận xét cách thể hiện không gian, chiều sâu và quan hệ trước – sau trong tác phẩm.
+[art] Phân tích hình tượng : Phân tích hình tượng tạo hình qua hình dáng, biểu cảm và ý nghĩa được gợi ra.
+[art] So sánh phong cách : So sánh phong cách của hai tác phẩm theo bố cục, màu sắc, đường nét và cách thể hiện.
+[art] Liên hệ văn hóa : Liên hệ văn hóa — Liên hệ tác phẩm với bối cảnh văn hóa, đời sống hoặc đặc trưng nghệ thuật của cộng đồng.
+[art] Đánh giá sản phẩm : Đánh giá sản phẩm mĩ thuật theo ý tưởng, bố cục, kĩ thuật thể hiện và mức độ hoàn thiện.
+[art] Xét bốn phát biểu : Xét bốn phát biểu về bố cục, màu sắc, chất liệu hoặc phong cách và xác định từng phát biểu đúng hay sai.
+[art] Chọn một đáp án : Chọn một đáp án đúng nhất dựa trên đặc điểm tạo hình của tác phẩm.
+
 `;

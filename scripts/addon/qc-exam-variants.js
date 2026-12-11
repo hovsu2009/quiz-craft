@@ -52,6 +52,51 @@
       return this._esc(v);
     },
 
+    _withCharCounter(inp, maxLen = 25) {
+      inp.maxLength = maxLen;
+      inp.value = String(inp.value || '').slice(0, maxLen);
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:relative;display:grid';
+      inp.style.paddingRight = '48px';
+      const cnt = document.createElement('span');
+      cnt.style.cssText = 'position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:10.5px;font-weight:750;pointer-events:none;font-variant-numeric:tabular-nums';
+      const ALLOWED_KEYS = new Set(['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Tab']);
+      let lastValid = inp.value;
+      const sync = () => {
+        const len = inp.value.length;
+        cnt.textContent = len + '/' + maxLen;
+        cnt.style.color = len >= maxLen ? '#f87171' : (len >= maxLen * 0.8 ? '#fbbf24' : '#94a3b8');
+      };
+      inp.addEventListener('keydown', (e) => {
+        const selLen = (inp.selectionEnd || 0) - (inp.selectionStart || 0);
+        if (inp.value.length - selLen < maxLen) return;
+        if (ALLOWED_KEYS.has(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+        e.preventDefault();
+        if (e.isComposing || e.key === 'Process') {
+          inp.value = lastValid;
+          inp.blur();
+          requestAnimationFrame(() => { inp.focus(); inp.setSelectionRange(lastValid.length, lastValid.length); });
+        }
+      });
+      inp.addEventListener('input', () => {
+        if (inp.value.length > maxLen) {
+          inp.value = lastValid;
+          inp.blur();
+          requestAnimationFrame(() => { inp.focus(); inp.setSelectionRange(lastValid.length, lastValid.length); });
+        } else {
+          lastValid = inp.value;
+        }
+        sync();
+      });
+      inp.addEventListener('paste', (e) => {
+        const selLen = (inp.selectionEnd || 0) - (inp.selectionStart || 0);
+        if (inp.value.length - selLen >= maxLen) e.preventDefault();
+      });
+      sync();
+      wrap.append(inp, cnt);
+      return wrap;
+    },
+
     _copyText(text, inputEl = null) {
       let ok = false;
       try {
@@ -488,14 +533,14 @@
       const qList = this._getQuestions();
       const stg = this._getSettings();
       const mt = this._getMeta();
-      const title = String(authorInfo.customTitle || mt.title || (typeof projectName !== 'undefined' ? projectName : '') || 'Đề thi Quiz Craft').trim();
+      const title = String(authorInfo.customTitle || mt.title || (typeof projectName !== 'undefined' ? projectName : '') || 'Đề thi Quiz Craft').trim().slice(0, 80);
       return {
         format: 'quiz-craft-public-share',
         version: 1,
         sharedAt: new Date().toISOString(),
         title: title,
-        description: String(mt.description || ''),
-        author: { showContact: !!authorInfo.showContact, name: String(authorInfo.name || '').trim(), contact: String(authorInfo.contact || '').trim() },
+        description: String(mt.description || '').slice(0, 200),
+        author: { showContact: !!authorInfo.showContact, name: String(authorInfo.name || '').trim().slice(0, 25), contact: String(authorInfo.contact || '').trim().slice(0, 25) },
         settings: { duration: Number(stg.duration) || 0, maxScore: Number(stg.maxScore) || 10, points: { ...(stg.points || {}) }, tfBreakdown: { ...(stg.tfBreakdown || {}) }, variantConfig: stg.variantConfig || null },
         questions: JSON.parse(JSON.stringify(qList))
       };
@@ -697,9 +742,9 @@
         lbl.append(chk, lblSpan);
 
         const aBox = document.createElement('div'); aBox.style.cssText = 'display:' + (authorSaved.enabled ? 'grid' : 'none') + ';gap:7px;padding:10px;border-radius:11px;background:var(--surface);border:1px solid var(--line)';
-        const nameInp = document.createElement('input'); nameInp.type = 'text'; nameInp.value = authorSaved.name || ''; nameInp.placeholder = 'Tên tác giả (VD: Thầy Hồ Viết Sử)'; nameInp.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)';
-        const contactInp = document.createElement('input'); contactInp.type = 'text'; contactInp.value = authorSaved.contact || ''; contactInp.placeholder = 'Zalo / SĐT / Email / Facebook...'; contactInp.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)';
-        aBox.append(nameInp, contactInp);
+        const nameInp = document.createElement('input'); nameInp.type = 'text'; nameInp.value = authorSaved.name || ''; nameInp.placeholder = 'Tên tác giả (tối đa 25 ký tự)'; nameInp.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)';
+        const contactInp = document.createElement('input'); contactInp.type = 'text'; contactInp.value = authorSaved.contact || ''; contactInp.placeholder = 'Zalo / SĐT (tối đa 25 ký tự)'; contactInp.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)';
+        aBox.append(this._withCharCounter(nameInp, 25), this._withCharCounter(contactInp, 25));
         chk.onchange = () => { aBox.style.display = chk.checked ? 'grid' : 'none'; };
 
         const genBtn = document.createElement('button'); genBtn.type = 'button'; genBtn.className = 'button button-primary'; genBtn.style.cssText = 'width:100%;min-height:42px;font-weight:850'; genBtn.textContent = '☁️ Xuất link chia sẻ công khai';
@@ -1025,8 +1070,9 @@
       wrap.innerHTML = '<h4 style="margin:0;color:#7dd3fc;font-size:15px">☁️ Xuất bản đề hiện tại lên Google Drive công khai<\/h4>';
 
       const titleInp = document.createElement('input');
-      titleInp.type = 'text'; titleInp.value = defaultTitle; titleInp.placeholder = 'Đặt tên đề chia sẻ...';
+      titleInp.type = 'text'; titleInp.value = defaultTitle; titleInp.placeholder = 'Đặt tên đề chia sẻ (tối đa 50 ký tự)...';
       titleInp.style.cssText = 'height:38px;margin:0;padding:0 11px;border-radius:9px;border:1px solid #38bdf8;background:#0b0d14;color:#fff;font-size:13px;font-weight:750';
+      const titleWrap = this._withCharCounter(titleInp, 50);
 
       const taxRow = document.createElement('div');
       taxRow.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px';
@@ -1047,10 +1093,10 @@
       const chk = document.createElement('input'); chk.type = 'checkbox'; chk.checked = !!authorSaved.enabled; chk.style.cssText = 'width:16px;height:16px;margin:0;accent-color:#38bdf8';
       lbl.append(chk, 'Hiển thị thông tin liên hệ tác giả đề');
 
-      const nameInp = document.createElement('input'); nameInp.type = 'text'; nameInp.value = authorSaved.name || ''; nameInp.placeholder = 'Tên tác giả (VD: Thầy Nguyễn Văn A)'; nameInp.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid #475569;background:#0b0d14;color:#fff';
-      const contactInp = document.createElement('input'); contactInp.type = 'text'; contactInp.value = authorSaved.contact || ''; contactInp.placeholder = 'SĐT / Zalo / Email / Link mạng xã hội...'; contactInp.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid #475569;background:#0b0d14;color:#fff';
+      const nameInp = document.createElement('input'); nameInp.type = 'text'; nameInp.value = authorSaved.name || ''; nameInp.placeholder = 'Tên tác giả (tối đa 25 ký tự)'; nameInp.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid #475569;background:#0b0d14;color:#fff';
+      const contactInp = document.createElement('input'); contactInp.type = 'text'; contactInp.value = authorSaved.contact || ''; contactInp.placeholder = 'SĐT / Zalo (tối đa 25 ký tự)'; contactInp.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid #475569;background:#0b0d14;color:#fff';
       const aBox = document.createElement('div'); aBox.style.cssText = 'display:' + (authorSaved.enabled ? 'grid' : 'none') + ';gap:7px';
-      aBox.append(nameInp, contactInp);
+      aBox.append(this._withCharCounter(nameInp, 25), this._withCharCounter(contactInp, 25));
       chk.onchange = () => { aBox.style.display = chk.checked ? 'grid' : 'none'; };
 
       const genBtn = document.createElement('button'); genBtn.type = 'button'; genBtn.className = 'button button-primary'; genBtn.textContent = '🚀 Tạo link chia sẻ công khai';
@@ -1098,7 +1144,7 @@
         finally { genBtn.disabled = false; genBtn.textContent = '🚀 Tạo link chia sẻ công khai'; }
       };
 
-      wrap.append(titleInp, taxRow, lbl, aBox, genBtn, outRow);
+      wrap.append(titleWrap, taxRow, lbl, aBox, genBtn, outRow);
       container.append(wrap);
     },
 

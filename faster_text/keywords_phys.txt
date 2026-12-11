@@ -190,4 +190,101 @@ window.QC_KEYWORDS = `
 [phys] tính độ hụt khối và năng lượng liên kết : Tính độ hụt khối, năng lượng liên kết và năng lượng liên kết riêng của hạt nhân nguyên tử.
 [phys] tính số hạt nhân còn lại sau phóng xạ : Tính khối lượng, số hạt nhân còn lại và số hạt nhân đã bị phân rã sau khoảng thời gian t.
 
+[phys] Một vật chuyển động : Một vật chuyển động theo phương … với các dữ kiện về vị trí, vận tốc và thời gian như sau.
+[phys] Tại thời điểm : Tại thời điểm …, vật có vị trí … và vận tốc ….
+[phys] Trong khoảng thời gian : Trong khoảng thời gian …, vật thực hiện chuyển động như mô tả dưới đây.
+[phys] Tính tốc độ : Tính tốc độ của vật từ quãng đường đi được và thời gian chuyển động.
+[phys] Tính vận tốc : Tính vận tốc của vật, chú ý phân biệt độ lớn vận tốc với tốc độ.
+[phys] Tính gia tốc : Tính gia tốc của vật từ độ biến thiên vận tốc trong khoảng thời gian đã cho.
+[phys] Viết phương trình : Viết phương trình chuyển động phù hợp với điều kiện ban đầu của vật.
+[phys] Đọc đồ thị : Đọc đồ thị — Dựa vào đồ thị tọa độ–thời gian hoặc vận tốc–thời gian, xác định đại lượng được hỏi.
+[phys] Diện tích đồ thị : Diện tích đồ thị — Sử dụng diện tích phần phù hợp dưới đồ thị vận tốc–thời gian để xác định độ dịch chuyển.
+[phys] Độ dốc đồ thị : Độ dốc đồ thị — Dựa vào độ dốc của đồ thị, xác định tốc độ biến thiên của đại lượng được biểu diễn.
+[phys] Một lực tác dụng : Một lực tác dụng — Một lực có độ lớn … tác dụng lên vật có khối lượng … theo phương ….
+[phys] Phân tích lực : Phân tích lực tác dụng lên vật theo các phương đã chọn.
+[phys] Áp dụng định luật : Áp dụng định luật Newton phù hợp để xác định mối liên hệ giữa lực, khối lượng và gia tốc.
+[phys] Điều kiện cân bằng : Điều kiện cân bằng — Xác định điều kiện cân bằng của vật dựa trên tổng hợp lực tác dụng.
+[phys] Tính trọng lực : Tính trọng lực tác dụng lên vật khi biết khối lượng và gia tốc trọng trường.
+[phys] Lực ma sát : Lực ma sát — Xác định lực ma sát trong tình huống đã cho và nêu chiều của lực.
+[phys] Chuyển động tròn : Chuyển động tròn — Một vật chuyển động tròn đều với bán kính quỹ đạo … và chu kì ….
+[phys] Tính tốc độ góc : Tính tốc độ góc từ chu kì hoặc tần số của chuyển động tròn đều.
+[phys] Tính lực hướng tâm : Tính lực hướng tâm — Tính độ lớn lực hướng tâm cần thiết để duy trì chuyển động tròn đều.
+[phys] Vật rơi tự do : Vật rơi tự do — Một vật được thả rơi tự do từ độ cao …; bỏ qua sức cản của không khí.
+[phys] Vật ném ngang : Vật ném ngang — Một vật được ném theo phương ngang với vận tốc ban đầu … từ độ cao ….
+[phys] Định luật bảo toàn : Định luật bảo toàn — Vận dụng định luật bảo toàn phù hợp để xác định đại lượng cần tìm.
+[phys] Cơ năng của vật : Cơ năng của vật — Xác định động năng, thế năng và cơ năng của vật tại vị trí đã cho.
+[phys] Tính công của lực : Tính công của lực khi biết độ lớn lực, độ dịch chuyển và góc giữa chúng.
+[phys] Tính công suất : Tính công suất trung bình từ công thực hiện trong khoảng thời gian đã cho.
+[phys] Hiệu suất máy : Hiệu suất máy — Tính hiệu suất của thiết bị từ năng lượng hoặc công có ích và năng lượng hoặc công toàn phần.
+[phys] Động lượng của vật : Động lượng của vật — Xác định động lượng của vật từ khối lượng và vận tốc.
+[phys] Va chạm giữa : Va chạm giữa — Xét va chạm giữa các vật và vận dụng định luật bảo toàn động lượng khi hệ được coi là kín.
+[phys] Nhiệt độ của : Nhiệt độ của vật thay đổi từ … đến … trong quá trình trao đổi nhiệt.
+[phys] Nhiệt lượng thu : Nhiệt lượng thu — Tính nhiệt lượng vật thu vào hoặc tỏa ra theo công thức phù hợp.
+[phys] Quá trình truyền nhiệt : Quá trình truyền nhiệt — Mô tả chiều truyền nhiệt giữa các vật có nhiệt độ khác nhau.
+[phys] Nội năng của : Nội năng của — Nêu sự thay đổi nội năng của vật trong quá trình được mô tả.
+[phys] Mạch điện gồm : Mạch điện gồm các điện trở được mắc theo sơ đồ sau đây.
+[phys] Mắc nối tiếp : Mắc nối tiếp — Các điện trở được mắc nối tiếp; xác định điện trở tương đương và các đại lượng liên quan.
+[phys] Mắc song song : Mắc song song — Các điện trở được mắc song song; xác định điện trở tương đương và các đại lượng liên quan.
+[phys] Từ trường quanh : Từ trường quanh — Mô tả đặc điểm từ trường quanh dòng điện hoặc nam châm trong tình huống đã cho.
+[phys] Lực từ tác dụng : Lực từ tác dụng — Xác định chiều hoặc độ lớn lực từ tác dụng lên dây dẫn mang dòng điện trong từ trường.
+[phys] Cảm ứng điện từ : Cảm ứng điện từ — Giải thích hiện tượng cảm ứng điện từ dựa trên sự biến thiên từ thông.
+[phys] Sóng cơ truyền : Sóng cơ truyền — Một sóng cơ truyền trong môi trường với tần số … và bước sóng ….
+[phys] Tính bước sóng : Tính bước sóng từ tốc độ truyền sóng và tần số.
+[phys] Sóng âm truyền : Sóng âm truyền trong môi trường … với các đặc trưng được cho trong đề bài.
+[phys] Tính chu kì : Tính chu kì dao động từ tần số hoặc các dữ kiện đã cho.
+[phys] Đọc đồ thị dao động : Đọc đồ thị dao động — Dựa vào đồ thị li độ theo thời gian, xác định biên độ, chu kì và pha ban đầu nếu đủ dữ kiện.
+[phys] Đổi đơn vị : Đổi đơn vị — Đổi tất cả các đại lượng về đơn vị SI trước khi thay số vào công thức.
+[phys] Thay số vào : Thay số vào — Thay các giá trị đã cho vào công thức, sau đó tính và ghi đơn vị của kết quả.
+[phys] Kiểm tra thứ nguyên : Kiểm tra thứ nguyên và đơn vị để đánh giá tính hợp lí của kết quả.
+[phys] Gọi m là : Gọi m là khối lượng của vật, v là vận tốc và các đại lượng khác được xác định theo đề bài.
+[phys] Theo định luật : Theo định luật …, ta có mối liên hệ ….
+[phys] Suy ra độ lớn : Suy ra độ lớn của đại lượng cần tìm là ….
+[phys] Kết luận chuyển động : Kết luận chuyển động — Kết luận về trạng thái chuyển động của vật dựa trên dấu và độ lớn của các đại lượng.
+[phys] Phân tích đồ thị : Phân tích đồ thị — Phân tích đồ thị tọa độ theo thời gian để xác định vị trí, chiều chuyển động và vận tốc của vật.
+[phys] Đọc đồ thị v t : Đọc đồ thị v t — Đọc đồ thị vận tốc theo thời gian để xác định gia tốc và độ dịch chuyển trong từng khoảng.
+[phys] Xác định hệ quy chiếu : Xác định hệ quy chiếu gồm vật mốc, hệ tọa độ và mốc thời gian trước khi mô tả chuyển động.
+[phys] Chọn chiều dương : Chọn chiều dương và quy ước dấu thống nhất để biểu diễn các đại lượng vectơ trong bài toán.
+[phys] Phân tích lực tác dụng : Phân tích lực tác dụng lên vật bằng cách xác định đầy đủ các lực và phương, chiều của từng lực.
+[phys] Vẽ sơ đồ lực : Vẽ sơ đồ lực tác dụng lên vật và biểu diễn các vectơ lực theo đúng phương, chiều.
+[phys] Áp dụng định luật Newton : Áp dụng định luật Newton để liên hệ hợp lực tác dụng với khối lượng và gia tốc của vật.
+[phys] Xét cân bằng lực : Xét cân bằng lực bằng cách xác định hợp lực tác dụng lên vật có bằng không hay không.
+[phys] Tính công suất cơ học : Tính công suất cơ học bằng công thực hiện trong một đơn vị thời gian.
+[phys] Xác định động lượng : Xác định động lượng của vật bằng tích khối lượng và vận tốc có hướng.
+[phys] Bảo toàn động lượng : Bảo toàn động lượng — Áp dụng bảo toàn động lượng cho hệ cô lập hoặc hệ có tổng ngoại lực không đáng kể trong thời gian xét.
+[phys] Xác định chu kì : Xác định chu kì — Xác định chu kì dao động từ thời gian thực hiện một số dao động toàn phần.
+[phys] Tính tần số góc : Tính tần số góc từ chu kì hoặc tần số của dao động điều hòa.
+[phys] Xác định pha dao động : Xác định pha dao động tại thời điểm đã cho từ phương trình hoặc đồ thị li độ.
+[phys] Phân tích sóng cơ : Phân tích sóng cơ dựa trên phương truyền sóng, tần số, bước sóng và tốc độ truyền sóng.
+[phys] Xác định giao thoa sóng : Xác định giao thoa sóng — Xác định điều kiện cực đại và cực tiểu giao thoa dựa trên hiệu đường đi và bước sóng.
+[phys] Phân biệt sóng dọc : Phân biệt sóng dọc và sóng ngang dựa trên phương dao động của phần tử môi trường so với phương truyền sóng.
+[phys] Tính cường độ dòng điện : Tính cường độ dòng điện bằng điện lượng dịch chuyển qua tiết diện thẳng trong một đơn vị thời gian.
+[phys] Áp dụng định luật Ohm : Áp dụng định luật Ohm cho đoạn mạch để liên hệ hiệu điện thế, cường độ dòng điện và điện trở.
+[phys] Phân tích mạch điện : Phân tích mạch điện bằng cách xác định cách mắc nối tiếp, song song hoặc hỗn hợp.
+[phys] Tính điện năng tiêu thụ : Tính điện năng tiêu thụ từ công suất và thời gian sử dụng thiết bị.
+[phys] Xác định công suất điện : Xác định công suất điện bằng tích hiệu điện thế và cường độ dòng điện.
+[phys] Xét hiện tượng cảm ứng : Xét hiện tượng cảm ứng điện từ thông qua sự biến thiên từ thông qua mạch kín.
+[phys] Dòng điện cảm ứng : Dòng điện cảm ứng — Xác định chiều dòng điện cảm ứng bằng định luật Lenz và quy ước chiều đã chọn.
+[phys] Phân tích máy biến áp : Phân tích máy biến áp lí tưởng bằng mối quan hệ giữa điện áp và số vòng dây ở hai cuộn.
+[phys] Tính nhiệt lượng trao đổi : Tính nhiệt lượng trao đổi dựa trên khối lượng, nhiệt dung riêng và độ biến thiên nhiệt độ.
+[phys] Áp dụng nguyên lí một : Áp dụng nguyên lí một — Áp dụng nguyên lí thứ nhất của nhiệt động lực học theo quy ước dấu đã nêu trong đề bài.
+[phys] Tính hiệu suất nhiệt : Tính hiệu suất nhiệt — Tính hiệu suất của động cơ nhiệt bằng tỉ số giữa công có ích và nhiệt lượng nhận vào.
+[phys] Đọc thang nhiệt độ : Đọc thang nhiệt độ và chuyển đổi giữa các thang theo mối quan hệ được cung cấp.
+[phys] Xác định số mol khí : Xác định số mol khí từ phương trình trạng thái hoặc các dữ kiện về áp suất, thể tích và nhiệt độ.
+[phys] Áp dụng phương trình khí : Áp dụng phương trình khí — Áp dụng phương trình trạng thái khí lí tưởng cho lượng khí xác định trong điều kiện phù hợp.
+[phys] Tính độ phóng xạ : Tính độ phóng xạ tại thời điểm đã cho bằng quy luật biến đổi theo thời gian.
+[phys] Chu kì bán rã : Chu kì bán rã — Xác định chu kì bán rã từ mối liên hệ giữa số hạt nhân còn lại và thời gian phân rã.
+[phys] Phân tích phổ điện từ : Phân tích phổ điện từ theo bước sóng hoặc tần số và xác định vùng bức xạ tương ứng.
+[phys] Đánh giá sai số : Đánh giá sai số — Đánh giá sai số phép đo bằng cách xem xét sai số dụng cụ, sai số ngẫu nhiên và cách xử lí số liệu.
+[phys] Tính sai số tương đối : Tính sai số tương đối bằng tỉ số giữa sai số tuyệt đối và giá trị trung bình của đại lượng đo.
+[phys] Xử lí số liệu : Xử lí số liệu — Xử lí số liệu thực nghiệm bằng cách lập bảng, tính giá trị trung bình và biểu diễn mối quan hệ giữa các đại lượng.
+[phys] Đối chiếu mô hình : Đối chiếu mô hình — Đối chiếu mô hình vật lí với dữ liệu thực nghiệm để đánh giá mức độ phù hợp của mô hình.
+[phys] Chọn mốc thời gian : Chọn mốc thời gian và chiều dương phù hợp để biểu diễn các đại lượng trong bài toán.
+[phys] Chiếu lên trục : Chiếu lên trục — Chiếu các vectơ lên trục đã chọn và viết phương trình theo quy ước dấu.
+[phys] Từ định luật này : Từ định luật này, ta thiết lập mối liên hệ giữa các đại lượng vật lí cần xác định.
+[phys] Bỏ qua hao phí : Bỏ qua hao phí theo giả thiết, tổng năng lượng của hệ được xem là bảo toàn trong quá trình xét.
+[phys] Đổi về đơn vị : Đổi về đơn vị chuẩn trước khi thay số vào công thức để bảo đảm tính chính xác.
+[phys] Xét bốn phát biểu : Xét bốn phát biểu về hiện tượng, định luật hoặc kết quả thực nghiệm và xác định từng phát biểu đúng hay sai.
+[phys] Điền kết quả ngắn : Điền kết quả ngắn — Điền giá trị đại lượng vật lí vào ô trả lời, kèm đơn vị khi đề bài yêu cầu.
+[phys] Chọn một đáp án : Chọn một đáp án đúng nhất dựa trên định luật và dữ kiện của bài toán.
+
 `;

@@ -70,4 +70,65 @@ window.QC_KEYWORDS = `
 [tech] Sở hữu trí tuệ trong thiết kế kĩ thuật : Đăng kí bảo hộ sáng chế và kiểu dáng công nghiệp giúp bảo vệ quyền lợi hợp pháp của nhà sáng tạo và khuyến khích đổi mới công nghệ.
 [tech] Đánh giá sản phẩm công nghệ : Sản phẩm công nghệ được đánh giá dựa trên các tiêu chí về tính năng kĩ thuật, độ an toàn, tính thẩm mĩ, chi phí sản xuất và tác động môi trường.
 
+[tech] Nêu yêu cầu : Nêu yêu cầu cần đạt của sản phẩm và các tiêu chí dùng để đánh giá.
+[tech] Xác định vấn : Xác định vấn đề thực tiễn cần giải quyết bằng giải pháp công nghệ.
+[tech] Đề xuất giải : Đề xuất giải — Đề xuất một số giải pháp và lựa chọn phương án phù hợp với điều kiện thực tế.
+[tech] Bản vẽ kĩ : Bản vẽ kĩ — Đọc bản vẽ kĩ thuật để xác định hình dạng, kích thước và cấu tạo của vật thể.
+[tech] Đọc hình chiếu : Đọc hình chiếu — Dựa vào các hình chiếu để hình dung hình dạng không gian của vật thể.
+[tech] Hình chiếu đứng : Hình chiếu đứng — Xác định hình chiếu đứng và các kích thước thể hiện trên hình chiếu.
+[tech] Hình chiếu bằng : Hình chiếu bằng — Xác định hình chiếu bằng và mối liên hệ với các hình chiếu còn lại.
+[tech] Hình chiếu cạnh : Hình chiếu cạnh — Xác định hình chiếu cạnh và đọc thông tin hình dạng tương ứng.
+[tech] Kí hiệu bản : Kí hiệu bản — Giải thích kí hiệu và quy ước được sử dụng trong bản vẽ.
+[tech] Kích thước chi : Kích thước chi — Đọc và xác định kích thước chi tiết theo quy ước ghi kích thước.
+[tech] Vật liệu cơ : Vật liệu cơ — So sánh đặc điểm và khả năng sử dụng của các vật liệu cơ khí thông dụng.
+[tech] Lựa chọn vật : Lựa chọn vật liệu phù hợp với yêu cầu chịu lực, độ bền và điều kiện sử dụng.
+[tech] Quy trình công : Quy trình công — Sắp xếp các công đoạn trong quy trình công nghệ theo thứ tự hợp lí.
+[tech] Dụng cụ gia : Dụng cụ gia — Nêu công dụng và cách sử dụng an toàn của dụng cụ gia công được đề cập.
+[tech] Mối ghép cố : Mối ghép cố — Phân biệt đặc điểm của các mối ghép cố định và khả năng tháo lắp.
+[tech] Cơ cấu truyền : Cơ cấu truyền — Mô tả nguyên lí làm việc của cơ cấu truyền và biến đổi chuyển động.
+[tech] Hệ thống điện : Hệ thống điện — Đọc sơ đồ và xác định chức năng của các phần tử trong hệ thống điện.
+[tech] Mạch điện gồm : Mạch điện gồm — Phân tích sơ đồ mạch điện và xác định vai trò của từng phần tử.
+[tech] Thiết bị đóng : Thiết bị đóng — Nêu chức năng của thiết bị đóng cắt và bảo vệ trong mạng điện.
+[tech] Sử dụng điện : Sử dụng điện — Đề xuất biện pháp sử dụng điện an toàn, tiết kiệm và hiệu quả.
+[tech] Công nghệ số : Công nghệ số — Phân tích vai trò của công nghệ số trong sản xuất và đời sống.
+[tech] Hệ thống điều : Hệ thống điều — Mô tả các thành phần cơ bản của hệ thống điều khiển và mối liên hệ giữa chúng.
+[tech] Cảm biến có : Cảm biến có — Nêu chức năng của cảm biến trong việc thu nhận thông tin từ môi trường.
+[tech] Thiết kế kĩ : Thiết kế kĩ — Trình bày các bước cơ bản của quy trình thiết kế kĩ thuật.
+[tech] Thử nghiệm sản : Thử nghiệm sản — Đề xuất cách thử nghiệm và đánh giá sản phẩm theo các tiêu chí đã xác định.
+[tech] Đánh giá phương : Đánh giá phương — Đánh giá ưu điểm, hạn chế và tính khả thi của phương án thiết kế.
+[tech] Tác động môi : Tác động môi — Phân tích tác động của hoạt động công nghệ đến môi trường và tài nguyên.
+[tech] Công nghệ xanh : Công nghệ xanh — Nêu vai trò của công nghệ xanh trong sử dụng tài nguyên và giảm tác động môi trường.
+[tech] An toàn lao : An toàn lao — Xác định nguy cơ mất an toàn và lựa chọn biện pháp phòng tránh phù hợp.
+[tech] Bảo dưỡng thiết : Bảo dưỡng thiết — Nêu mục đích và nguyên tắc bảo dưỡng thiết bị theo hướng dẫn sử dụng.
+[tech] Nông nghiệp công : Nông nghiệp công — Phân tích vai trò của công nghệ trong nâng cao hiệu quả sản xuất nông nghiệp.
+[tech] Chọn giống cây : Chọn giống cây — Nêu các tiêu chí cơ bản khi lựa chọn giống cây trồng phù hợp với điều kiện sản xuất.
+[tech] Chăm sóc cây : Chăm sóc cây — Sắp xếp các công việc chăm sóc cây trồng theo giai đoạn sinh trưởng.
+[tech] Bảo quản nông : Bảo quản nông — Lựa chọn phương pháp bảo quản nông sản phù hợp với đặc điểm sản phẩm.
+[tech] Chăn nuôi an : Chăn nuôi an — Nêu biện pháp bảo đảm an toàn sinh học và phúc lợi vật nuôi.
+[tech] Thiết kế sản : Thiết kế sản — Đề xuất ý tưởng và mô tả cấu tạo, chức năng của sản phẩm công nghệ.
+[tech] Gọi bộ phận : Gọi bộ phận … là …; nêu chức năng của bộ phận đó trong hệ thống.
+[tech] Từ bản vẽ : Từ bản vẽ và yêu cầu kĩ thuật, xác định phương án chế tạo phù hợp.
+[tech] Kết luận phương : Kết luận phương án phù hợp dựa trên tiêu chí kĩ thuật, kinh tế và môi trường.
+[tech] Vấn đề kĩ thuật : Vấn đề kĩ thuật — Xác định vấn đề kĩ thuật bằng cách làm rõ nhu cầu, người sử dụng và bối cảnh thực hiện.
+[tech] Yêu cầu thiết kế : Yêu cầu thiết kế — Phân tích yêu cầu thiết kế để xác định chức năng, giới hạn và tiêu chí đánh giá sản phẩm.
+[tech] Đề xuất phương án : Đề xuất phương án — Đề xuất nhiều phương án giải quyết và so sánh ưu điểm, hạn chế của từng phương án.
+[tech] Lựa chọn phương án : Lựa chọn phương án thiết kế dựa trên mức độ đáp ứng yêu cầu, tính khả thi và nguồn lực.
+[tech] Lập quy trình thiết kế : Lập quy trình thiết kế theo các bước xác định vấn đề, đề xuất, lựa chọn, chế tạo và đánh giá.
+[tech] Đọc bản vẽ lắp : Đọc bản vẽ lắp để xác định hình dạng chung, vị trí tương quan và cách liên kết các chi tiết.
+[tech] Xác định vật liệu : Xác định vật liệu phù hợp với công dụng, tải trọng, môi trường làm việc và khả năng gia công.
+[tech] So sánh vật liệu : So sánh vật liệu theo cơ tính, tính chất hóa học, khối lượng, giá thành và tác động môi trường.
+[tech] Đánh giá kết cấu : Đánh giá kết cấu sản phẩm dựa trên độ bền, độ ổn định, khả năng lắp ráp và sử dụng.
+[tech] Phân tích truyền động : Phân tích truyền động — Phân tích cơ cấu truyền động để xác định cách biến đổi tốc độ, lực hoặc dạng chuyển động.
+[tech] Tính tỉ số truyền : Tính tỉ số truyền từ các thông số tốc độ quay hoặc kích thước bộ phận truyền động.
+[tech] Đánh giá nguồn năng lượng : Đánh giá nguồn năng lượng theo khả năng cung cấp, tính ổn định, hiệu suất và tác động môi trường.
+[tech] Phân tích mạch điều khiển : Phân tích mạch điều khiển bằng cách xác định đầu vào, bộ xử lí, cơ cấu chấp hành và tín hiệu phản hồi.
+[tech] Cảm biến phù hợp : Cảm biến phù hợp — Xác định cảm biến phù hợp dựa trên đại lượng cần đo, dải đo và điều kiện môi trường.
+[tech] Đánh giá hiệu suất : Đánh giá hiệu suất hệ thống bằng cách so sánh năng lượng hoặc công có ích với năng lượng đầu vào.
+[tech] Quy trình sản xuất : Quy trình sản xuất — Phân tích quy trình sản xuất theo thứ tự công đoạn, thiết bị, nguyên liệu và yêu cầu chất lượng.
+[tech] Kiểm tra chất lượng : Kiểm tra chất lượng sản phẩm bằng cách đối chiếu thông số thực tế với tiêu chuẩn kĩ thuật.
+[tech] Đánh giá tính bền vững : Đánh giá tính bền vững của giải pháp theo việc sử dụng tài nguyên, khả năng tái sử dụng và tác động môi trường.
+[tech] Đề xuất cải tiến : Đề xuất cải tiến sản phẩm dựa trên kết quả thử nghiệm và phản hồi của người sử dụng.
+[tech] Xét bốn phát biểu : Xét bốn phát biểu về quy trình, vật liệu hoặc sản phẩm công nghệ và xác định từng phát biểu đúng hay sai.
+[tech] Chọn một đáp án : Chọn một đáp án đúng nhất dựa trên yêu cầu thiết kế và kiến thức công nghệ.
+
 `;

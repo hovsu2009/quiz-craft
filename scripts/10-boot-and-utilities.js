@@ -479,3 +479,57 @@ document.addEventListener('click',e=>{
   }
 });
 
+// ==================== GIỚI HẠN 100 KÝ TỰ KHUNG ĐÁNH GIÁ & GÓP Ý ====================
+(function initRating100Limit() {
+  const MAX_RATING_LEN = 100;
+  const ALLOWED = new Set(['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Tab']);
+  const bindRatingBox = (el) => {
+    if (!el || el.dataset.qcLimit100) return;
+    el.dataset.qcLimit100 = '1';
+    el.maxLength = MAX_RATING_LEN;
+    el.style.paddingRight = '54px';
+    let lastValid = String(el.value || '').slice(0, MAX_RATING_LEN);
+    el.value = lastValid;
+
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:relative;flex:1;min-width:0;display:grid';
+    el.parentNode.insertBefore(wrap, el);
+    wrap.append(el);
+
+    const badge = document.createElement('span');
+    badge.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10.5px;font-weight:750;pointer-events:none;font-variant-numeric:tabular-nums;color:var(--muted,#94a3b8)';
+    const sync = () => {
+      const len = el.value.length;
+      badge.textContent = len + '/' + MAX_RATING_LEN;
+      badge.style.color = len >= MAX_RATING_LEN ? '#f87171' : (len >= 85 ? '#fbbf24' : 'var(--muted,#94a3b8)');
+    };
+    el.addEventListener('keydown', (e) => {
+      const selLen = (el.selectionEnd || 0) - (el.selectionStart || 0);
+      if (el.value.length - selLen < MAX_RATING_LEN) return;
+      if (ALLOWED.has(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      if (e.isComposing || e.key === 'Process') {
+        el.value = lastValid;
+        el.blur();
+        requestAnimationFrame(() => { el.focus(); el.setSelectionRange(lastValid.length, lastValid.length); });
+      }
+    });
+    el.addEventListener('input', () => {
+      if (el.value.length > MAX_RATING_LEN) {
+        el.value = lastValid;
+        el.blur();
+        requestAnimationFrame(() => { el.focus(); el.setSelectionRange(lastValid.length, lastValid.length); });
+      } else {
+        lastValid = el.value;
+      }
+      sync();
+    });
+    wrap.append(badge);
+    sync();
+  };
+
+  setInterval(() => {
+    document.querySelectorAll('input[id*="rating" i], textarea[id*="rating" i], input[placeholder*="lời nhắn" i], input[placeholder*="ý tưởng" i], textarea[placeholder*="góp ý" i]').forEach(bindRatingBox);
+  }, 400);
+})();
+

@@ -177,4 +177,93 @@ window.QC_KEYWORDS = `
 [chem] bài toán tính lưỡng tính của amino acid : Tính số mol HCl hoặc NaOH phản ứng với amino acid và khối lượng muối tạo thành.
 [chem] tính hệ số trùng hợp polymer : Tính phân tử khối trung bình và hệ số polymer hóa (mắt xích) của mẫu polymer.
 
+[chem] Nguyên tố X : Nguyên tố X có số hiệu nguyên tử Z = …; hãy xác định cấu tạo nguyên tử và vị trí phù hợp.
+[chem] Nguyên tử có : Nguyên tử có … proton, … neutron và … electron.
+[chem] Ion được tạo : Ion được tạo thành khi nguyên tử hoặc nhóm nguyên tử nhường hay nhận electron.
+[chem] Xác định số : Xác định số proton, neutron và electron của nguyên tử hoặc ion đã cho.
+[chem] Viết cấu hình : Viết cấu hình electron của nguyên tử theo thứ tự phân bố electron vào các phân lớp.
+[chem] Xác định vị trí : Xác định vị trí — Xác định chu kì, nhóm và ô nguyên tố dựa trên cấu hình electron.
+[chem] Liên kết cộng : Liên kết cộng — Biểu diễn sự hình thành liên kết cộng hóa trị bằng công thức electron hoặc công thức cấu tạo.
+[chem] Công thức hóa học : Công thức hóa học — Viết công thức hóa học của hợp chất dựa trên hóa trị hoặc số oxi hóa phù hợp.
+[chem] Xác định số oxi : Xác định số oxi hóa của các nguyên tố trong hợp chất hoặc ion.
+[chem] Phản ứng hóa học : Phản ứng hóa học — Cho phản ứng hóa học sau; hãy xác định các chất tham gia và sản phẩm.
+[chem] Phản ứng oxi hóa : Phản ứng oxi hóa — Xác định chất oxi hóa, chất khử và quá trình nhường – nhận electron trong phản ứng.
+[chem] Quá trình oxi hóa : Quá trình oxi hóa — Viết quá trình oxi hóa và xác định số electron được nhường.
+[chem] Quá trình khử : Quá trình khử — Viết quá trình khử và xác định số electron được nhận.
+[chem] Định luật bảo toàn : Định luật bảo toàn — Áp dụng định luật bảo toàn khối lượng hoặc bảo toàn nguyên tố để giải bài toán.
+[chem] Tính khối lượng : Tính khối lượng chất dựa vào số mol và khối lượng mol.
+[chem] Tính thể tích khí : Tính thể tích khí theo điều kiện được nêu trong đề bài.
+[chem] Tính nồng độ mol : Tính nồng độ mol của dung dịch từ số mol chất tan và thể tích dung dịch.
+[chem] Tính nồng độ phần : Tính nồng độ phần trăm của dung dịch từ khối lượng chất tan và khối lượng dung dịch.
+[chem] Pha chế dung dịch : Pha chế dung dịch — Xác định lượng chất tan và dung môi cần dùng để pha chế dung dịch theo nồng độ yêu cầu.
+[chem] Chất giới hạn : Chất giới hạn — Xác định chất phản ứng hết trước và chất còn dư dựa trên tỉ lệ số mol.
+[chem] Hiệu suất phản ứng : Hiệu suất phản ứng — Tính hiệu suất phản ứng từ lượng sản phẩm thực tế và lượng sản phẩm lí thuyết.
+[chem] Tính pH dung dịch : Tính pH dung dịch — Xác định pH của dung dịch theo dữ kiện về nồng độ ion hydrogen hoặc hydroxide.
+[chem] Môi trường dung dịch : Môi trường dung dịch — Xác định môi trường acid, base hoặc trung tính dựa trên dữ kiện pH.
+[chem] Phản ứng trao đổi : Phản ứng trao đổi — Xác định điều kiện xảy ra phản ứng trao đổi ion trong dung dịch.
+[chem] Phản ứng kết tủa : Phản ứng kết tủa — Viết phương trình phân tử và phương trình ion rút gọn của phản ứng tạo kết tủa.
+[chem] Nhận biết chất : Nhận biết chất — Đề xuất thuốc thử và hiện tượng phù hợp để nhận biết các chất được cho.
+[chem] Phân biệt các chất : Phân biệt các chất bằng phương pháp hóa học dựa trên hiện tượng quan sát được.
+[chem] Chuỗi phản ứng : Chuỗi phản ứng — Hoàn thành chuỗi chuyển hóa hóa học bằng cách xác định chất và điều kiện phản ứng thích hợp.
+[chem] Điều chế chất : Điều chế chất — Trình bày phương pháp điều chế chất theo yêu cầu và viết phương trình phản ứng minh họa.
+[chem] Nguyên lí Le : Nguyên lí Le — Vận dụng nguyên lí chuyển dịch cân bằng để dự đoán chiều chuyển dịch của hệ.
+[chem] Lực tương tác : Lực tương tác — So sánh lực tương tác giữa các phân tử để giải thích sự khác nhau về tính chất.
+[chem] Đồng phân cấu tạo : Đồng phân cấu tạo — Viết các đồng phân cấu tạo thỏa mãn công thức phân tử đã cho.
+[chem] Danh pháp hợp chất : Danh pháp hợp chất — Gọi tên hợp chất hữu cơ theo quy tắc danh pháp phù hợp.
+[chem] Phản ứng đặc trưng : Phản ứng đặc trưng — Dựa vào nhóm chức, dự đoán phản ứng hóa học đặc trưng của hợp chất.
+[chem] Polymer là : Polymer là hợp chất có phân tử khối rất lớn, được tạo thành từ nhiều mắt xích liên kết với nhau.
+[chem] Vật liệu polymer : Vật liệu polymer — Nêu đặc điểm và ứng dụng của vật liệu polymer trong đời sống và sản xuất.
+[chem] Kim loại tác dụng : Kim loại tác dụng — Dự đoán sản phẩm khi kim loại tác dụng với chất đã cho dựa trên tính chất hóa học.
+[chem] Dãy hoạt động : Dãy hoạt động — Sử dụng dãy hoạt động hóa học của kim loại để dự đoán khả năng xảy ra phản ứng.
+[chem] Gọi n là : Gọi n là số mol chất cần xét; từ phương trình hóa học, thiết lập tỉ lệ mol tương ứng.
+[chem] Theo phương trình : Theo phương trình hóa học đã cân bằng, ta có tỉ lệ số mol giữa các chất là ….
+[chem] Lập tỉ lệ mol : Lập tỉ lệ mol theo hệ số phương trình và dữ kiện của bài toán.
+[chem] Từ số mol : Từ số mol đã xác định, tính khối lượng hoặc thể tích chất theo yêu cầu.
+[chem] Kết luận sản phẩm : Kết luận sản phẩm — Kết luận chất tạo thành và lượng chất thu được sau phản ứng là ….
+[chem] Hiện tượng quan sát : Hiện tượng quan sát — Mô tả hiện tượng quan sát được và giải thích bằng phương trình hóa học phù hợp.
+[chem] Giải thích hiện tượng : Giải thích hiện tượng dựa trên bản chất phản ứng và tính chất của các chất.
+[chem] Xác định số oxi hóa : Xác định số oxi hóa của nguyên tố trong đơn chất, hợp chất hoặc ion theo các quy tắc đã học.
+[chem] Nhận diện chất oxi hóa : Nhận diện chất oxi hóa thông qua quá trình nhận electron và sự giảm số oxi hóa.
+[chem] Nhận diện chất khử : Nhận diện chất khử thông qua quá trình nhường electron và sự tăng số oxi hóa.
+[chem] Cân bằng phản ứng : Cân bằng phản ứng oxi hóa – khử bằng phương pháp thăng bằng electron.
+[chem] Viết quá trình electron : Viết quá trình electron — Viết quá trình nhường và nhận electron, sau đó cân bằng số electron trao đổi.
+[chem] Dự đoán sản phẩm : Dự đoán sản phẩm phản ứng dựa trên tính chất hóa học của các chất tham gia và điều kiện phản ứng.
+[chem] Xét chiều phản ứng : Xét chiều phản ứng dựa trên dữ kiện về tính chất chất tham gia, sản phẩm và điều kiện phản ứng.
+[chem] Tính lượng chất dư : Tính lượng chất dư bằng cách xác định chất giới hạn trước rồi so sánh lượng chất ban đầu.
+[chem] Xác định chất giới hạn : Xác định chất giới hạn dựa trên tỉ lệ số mol thực tế và hệ số trong phương trình hóa học.
+[chem] Sơ đồ chuyển hóa : Sơ đồ chuyển hóa — Thiết lập sơ đồ chuyển hóa giữa các chất và viết phương trình hóa học cho từng giai đoạn.
+[chem] Viết phương trình ion : Viết phương trình ion rút gọn bằng cách loại bỏ các ion không tham gia trực tiếp vào phản ứng.
+[chem] Nhận biết dung dịch : Nhận biết dung dịch bằng thuốc thử thích hợp và mô tả hiện tượng quan sát được.
+[chem] Tính nồng độ phần trăm : Tính nồng độ phần trăm của dung dịch từ khối lượng chất tan và khối lượng dung dịch.
+[chem] Xác định pH dung dịch : Xác định pH dung dịch từ nồng độ ion hydrogen hoặc dữ kiện cân bằng đã cho.
+[chem] Phân tích đường chuẩn : Phân tích đường chuẩn để xác định nồng độ mẫu dựa trên tín hiệu đo và mối quan hệ tuyến tính.
+[chem] Tính tốc độ phản ứng : Tính tốc độ phản ứng từ độ biến thiên nồng độ của chất trong một khoảng thời gian.
+[chem] Xét cân bằng hóa học : Xét cân bằng hóa học bằng cách phân tích chiều chuyển dịch khi thay đổi nồng độ, áp suất hoặc nhiệt độ.
+[chem] Áp dụng nguyên lí Le : Áp dụng nguyên lí Le Chatelier để dự đoán chiều chuyển dịch của cân bằng khi hệ bị tác động.
+[chem] Phân biệt liên kết : Phân biệt liên kết ion và liên kết cộng hóa trị dựa trên bản chất tương tác electron giữa các nguyên tử.
+[chem] Hình học phân tử : Hình học phân tử — Xác định hình học phân tử dựa trên sự phân bố các cặp electron xung quanh nguyên tử trung tâm.
+[chem] So sánh tính acid : So sánh tính acid của các chất dựa trên cấu tạo, liên kết và khả năng phân li trong môi trường.
+[chem] So sánh tính base : So sánh tính base của các chất dựa trên cấu tạo và khả năng nhận proton hoặc tạo ion hydroxide.
+[chem] Dự đoán tính chất : Dự đoán tính chất hóa học của chất dựa trên nhóm chức và đặc điểm cấu tạo phân tử.
+[chem] Gọi tên hợp chất : Gọi tên hợp chất hữu cơ theo quy tắc danh pháp phù hợp với mạch chính và nhóm chức.
+[chem] Viết công thức cấu tạo : Viết công thức cấu tạo của hợp chất dựa trên công thức phân tử và dữ kiện về nhóm chức.
+[chem] Xác định đồng phân : Xác định đồng phân — Xác định số đồng phân cấu tạo bằng cách xét các cách sắp xếp mạch carbon và vị trí nhóm chức hợp lệ.
+[chem] Phân biệt đồng phân : Phân biệt đồng phân — Phân biệt các đồng phân bằng sự khác nhau trong cấu tạo hoặc cách sắp xếp không gian của phân tử.
+[chem] Nhận diện nhóm chức : Nhận diện nhóm chức trong phân tử và liên hệ với tính chất hóa học đặc trưng.
+[chem] Viết phản ứng hữu cơ : Viết phản ứng hữu cơ — Viết phương trình phản ứng hữu cơ dựa trên nhóm chức, tác nhân và điều kiện phản ứng được nêu.
+[chem] Tính thành phần phần trăm : Tính thành phần phần trăm khối lượng các nguyên tố từ công thức hoặc dữ kiện phân tích.
+[chem] Công thức phân tử : Công thức phân tử — Xác định công thức phân tử từ công thức đơn giản nhất và khối lượng mol phân tử.
+[chem] Phân tích phổ khối : Phân tích phổ khối để xác định phân tử khối và hỗ trợ nhận diện cấu trúc hợp chất.
+[chem] Phân tích phổ hồng ngoại : Phân tích phổ hồng ngoại để nhận diện nhóm chức thông qua các vùng hấp thụ đặc trưng.
+[chem] Xác định điểm tương đương : Xác định điểm tương đương trong phép chuẩn độ từ tỉ lệ phản ứng và dữ liệu đo.
+[chem] Tính thể tích chuẩn độ : Tính thể tích chuẩn độ — Tính thể tích dung dịch chuẩn cần dùng dựa trên số mol và phương trình phản ứng.
+[chem] Viết phương trình : Viết phương trình hóa học cân bằng để xác định tỉ lệ mol giữa các chất.
+[chem] Từ tỉ lệ mol : Từ tỉ lệ mol trong phương trình, xác định lượng chất phản ứng hoặc sản phẩm tương ứng.
+[chem] Đổi ra số mol : Đổi ra số mol từ khối lượng, thể tích khí hoặc nồng độ theo dữ kiện đã cho.
+[chem] Đối chiếu hệ số : Đối chiếu hệ số phương trình với lượng chất ban đầu để xác định chất phản ứng hết trước.
+[chem] Suy ra lượng chất : Suy ra lượng chất cần tìm từ tỉ lệ phản ứng và dữ kiện đã xử lí.
+[chem] Xét bốn phát biểu : Xét bốn phát biểu về cấu tạo, tính chất hoặc phản ứng hóa học và xác định từng phát biểu đúng hay sai.
+[chem] Điền kết quả ngắn : Điền kết quả ngắn — Điền kết quả tính toán hoặc tên chất theo đúng yêu cầu của câu hỏi.
+[chem] Chọn một đáp án : Chọn một đáp án đúng nhất dựa trên phương trình hóa học và tính chất của chất.
+
 `;

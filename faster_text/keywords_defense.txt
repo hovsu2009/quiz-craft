@@ -97,4 +97,34 @@ window.QC_KEYWORDS = `
 [defense] An ninh mạng và bảo vệ dữ liệu cá nhân : Người sử dụng Internet cần cảnh giác trước tin giả, lừa đảo trực tuyến, không chia sẻ thông tin mật và tuân thủ Luật An ninh mạng.
 [defense] Trách nhiệm của thanh niên trong sự nghiệp bảo vệ Tổ quốc : Thanh niên học sinh cần tích cực học tập, rèn luyện đạo đức, sức khỏe, nâng cao cảnh giác cách mạng và sẵn sàng thực hiện nghĩa vụ quân sự.
 
+[defense] Kiến thức quốc : Kiến thức quốc — Trình bày khái niệm và nội dung cơ bản của vấn đề quốc phòng, an ninh được nêu.
+[defense] Nền quốc phòng : Nền quốc phòng — Phân tích tính chất, mục tiêu và sức mạnh tổng hợp của nền quốc phòng toàn dân.
+[defense] Thế trận quốc : Thế trận quốc — Nêu nội dung cơ bản của việc xây dựng thế trận quốc phòng toàn dân gắn với thế trận an ninh nhân dân.
+[defense] An ninh quốc : An ninh quốc — Trình bày khái niệm an ninh quốc gia và các yếu tố cấu thành.
+[defense] Bảo vệ chủ : Bảo vệ chủ — Nêu trách nhiệm của công dân trong bảo vệ độc lập, chủ quyền và toàn vẹn lãnh thổ.
+[defense] Biên giới quốc : Biên giới quốc — Trình bày ý nghĩa của việc xây dựng, quản lí và bảo vệ biên giới quốc gia.
+[defense] Nghĩa vụ quân : Nghĩa vụ quân — Nêu những nội dung cơ bản về nghĩa vụ quân sự và trách nhiệm của công dân theo quy định.
+[defense] Trách nhiệm học : Trách nhiệm học — Phân tích trách nhiệm của học sinh trong học tập kiến thức quốc phòng và an ninh.
+[defense] Phòng chống thiên : Phòng chống thiên — Nêu nguyên tắc chủ động phòng ngừa và ứng phó với thiên tai, sự cố.
+[defense] Phòng cháy chữa : Phòng cháy chữa — Nêu nguyên tắc phòng cháy, chữa cháy và cách báo tin, tìm kiếm trợ giúp phù hợp.
+[defense] Sơ cứu ban : Sơ cứu ban — Trình bày nguyên tắc sơ cứu ban đầu và yêu cầu thực hiện theo hướng dẫn của người có chuyên môn.
+[defense] An toàn thông : An toàn thông — Nêu biện pháp bảo đảm an toàn thông tin và phòng tránh hành vi lừa đảo trên không gian mạng.
+[defense] Phòng chống tệ : Phòng chống tệ — Phân tích trách nhiệm của cá nhân và cộng đồng trong phòng, chống tệ nạn xã hội.
+[defense] Tình huống quốc : Tình huống quốc — Đọc tình huống và xác định cách ứng xử phù hợp với kiến thức quốc phòng, an ninh.
+[defense] Nhận diện nguy : Nhận diện nguy cơ mất an toàn trong tình huống và lựa chọn phương án phòng tránh.
+[defense] Hành động phù : Hành động phù — Chọn hành động phù hợp nhằm bảo vệ bản thân, cộng đồng và giữ gìn trật tự, an toàn.
+[defense] Quyền và nghĩa : Quyền và nghĩa — Xác định quyền và nghĩa vụ của công dân trong lĩnh vực quốc phòng và an ninh.
+[defense] Kết luận trách : Kết luận trách — Kết luận về trách nhiệm của cá nhân dựa trên quy định và tình huống đã cho.
+[defense] Tình huống an toàn : Tình huống an toàn — Phân tích tình huống an toàn để nhận diện nguy cơ và lựa chọn cách ứng xử phù hợp, đúng quy định.
+[defense] Thông tin sai lệch : Thông tin sai lệch — Nhận diện thông tin sai lệch bằng cách kiểm tra nguồn phát, đối chiếu thông tin và đánh giá bằng chứng.
+[defense] Ý thức kỉ luật : Ý thức kỉ luật — Đánh giá ý thức kỉ luật qua việc tuân thủ nội quy, quy định và trách nhiệm trong hoạt động tập thể.
+[defense] Quyền và nghĩa vụ : Quyền và nghĩa vụ — Phân tích quyền và nghĩa vụ của công dân theo nội dung pháp luật và tình huống được nêu.
+[defense] Nêu nguyên tắc an toàn : Nêu nguyên tắc an toàn cần tuân thủ trong học tập, sinh hoạt và các hoạt động tập thể.
+[defense] Trách nhiệm cộng đồng : Trách nhiệm cộng đồng — Đánh giá trách nhiệm của cá nhân đối với cộng đồng trong xây dựng môi trường an toàn, văn minh.
+[defense] Chủ quyền quốc gia : Chủ quyền quốc gia — Giải thích nội dung cơ bản của chủ quyền quốc gia và trách nhiệm tôn trọng độc lập, toàn vẹn lãnh thổ.
+[defense] Hợp tác quốc tế : Hợp tác quốc tế — Phân tích vai trò của hợp tác quốc tế trong duy trì hòa bình, ổn định và phát triển.
+[defense] Hành động phù hợp : Hành động phù hợp — Đề xuất hành động phù hợp với lứa tuổi, đúng pháp luật và góp phần xây dựng môi trường học đường an toàn.
+[defense] Xét bốn phát biểu : Xét bốn phát biểu về trách nhiệm công dân, an toàn hoặc kiến thức quốc phòng và xác định từng phát biểu đúng hay sai.
+[defense] Chọn một đáp án : Chọn một đáp án đúng nhất phù hợp với kiến thức và quy định được học.
+
 `;

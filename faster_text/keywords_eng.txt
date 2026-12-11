@@ -110,4 +110,84 @@ window.QC_KEYWORDS = `
 [eng] Sentence combination : Sentence combination requires joining two or more simple sentences into one complex or compound sentence while preserving meaning.
 [eng] Paragraph organization : Paragraph organization questions test the ability to arrange sentences into a logical, coherent sequence.
 
+[eng] Choose the best : Choose the best answer A, B, C, or D to complete the sentence.
+[eng] Choose the correct : Choose the correct option for each question.
+[eng] Choose the word : Choose the word whose underlined part is pronounced differently from the others.
+[eng] Choose the sentence : Choose the sentence that has the closest meaning to the given sentence.
+[eng] Complete the sentence : Complete the sentence with the correct form of the word or verb in brackets.
+[eng] Fill in the : Fill in the — Fill in each blank with the most suitable word or phrase.
+[eng] Put the verbs : Put the verbs in brackets into the correct tense or form.
+[eng] Give the correct : Give the correct form of the words in brackets.
+[eng] Identify the error : Identify the error in each sentence and choose the best correction.
+[eng] Rewrite the sentence : Rewrite the sentence so that it has the same meaning as the original one.
+[eng] Combine the sentences : Combine the sentences using the word or structure given.
+[eng] Opposite in meaning : Opposite in meaning — Choose the word or phrase that is OPPOSITE in meaning to the underlined word.
+[eng] Read the passage : Read the passage and choose the best answer to each question.
+[eng] Read the following : Read the following passage and decide which option best completes each blank.
+[eng] According to the : According to the passage, which statement is TRUE?
+[eng] The passage mainly : The passage mainly discusses ….
+[eng] What is the : What is the main idea of the passage?
+[eng] Which of the : Which of the following is NOT mentioned in the passage?
+[eng] The word refers : The word refers — The word “…” in paragraph … refers to ….
+[eng] The phrase means : The phrase means — The phrase “…” in paragraph … is closest in meaning to ….
+[eng] What can be : What can be inferred from the passage?
+[eng] Why does the : Why does the author mention … in the passage?
+[eng] Choose the most : Choose the most appropriate response to complete the conversation.
+[eng] Complete the dialogue : Complete the dialogue with the most suitable expressions.
+[eng] Arrange the sentences : Arrange the sentences to make a meaningful conversation or paragraph.
+[eng] Put the sentences : Put the sentences in the correct order to form a coherent paragraph.
+[eng] Choose the correct tense : Choose the correct tense to complete the sentence.
+[eng] Use the passive : Use the passive — Rewrite the sentence in the passive voice without changing its meaning.
+[eng] Use reported speech : Use reported speech — Rewrite the statement in reported speech.
+[eng] Use the relative : Use the relative — Combine the sentences using an appropriate relative pronoun.
+[eng] Use conditional sentences : Use conditional sentences — Complete the sentence using the correct conditional structure.
+[eng] Use the comparison : Use the comparison — Complete the sentence with the correct comparative or superlative form.
+[eng] Prepositions and articles : Prepositions and articles — Choose the appropriate preposition or article to complete the sentence.
+[eng] Topic sentence : Topic sentence — Choose the sentence that best introduces the main idea of the paragraph.
+[eng] Supporting details : Supporting details — Identify the details that support the main idea of the passage.
+[eng] Find the synonym : Find the synonym of the underlined word in the given context.
+[eng] Find the antonym : Find the antonym of the underlined word in the given context.
+[eng] Listen and choose : Listen and choose — Listen to the recording and choose the best answer to each question.
+[eng] Listen and decide : Listen and decide — Listen to the recording and decide whether each statement is TRUE or FALSE.
+[eng] Listen for details : Listen for details — Listen carefully for specific information and complete the notes.
+[eng] Write an email : Write an email of about … words in response to the situation given.
+[eng] Write a paragraph : Write a paragraph of about … words on the topic below.
+[eng] Write an essay : Write an essay discussing the advantages and disadvantages of ….
+[eng] In your opinion : In your opinion, what are the main reasons for …? Give explanations and examples.
+[eng] Give reasons and examples : Give reasons and examples to support your answer.
+[eng] Gạch chân từ : Gạch chân từ — Underline the word or phrase that best completes the sentence.
+[eng] Select the correct : Select the correct pronunciation, stress pattern or grammatical form.
+[eng] Stress pattern : Stress pattern — Choose the word whose primary stress pattern is different from the others.
+[eng] Tense and aspect : Tense and aspect — Identify the tense and aspect used in the sentence and explain its function.
+[eng] Main verb phrase : Main verb phrase — Identify the main verb phrase and the time reference in the sentence.
+[eng] Choose the best answer : Choose the best answer to complete the sentence or respond to the question.
+[eng] Choose the correct option : Choose the correct option based on the meaning and grammatical structure of the sentence.
+[eng] Identify the main idea : Identify the main idea of the passage by considering its overall message and supporting details.
+[eng] Find specific information : Find specific information in the passage and select the option that matches the stated details.
+[eng] Choose the best title : Choose the best title that summarizes the central topic of the passage.
+[eng] Infer the meaning : Infer the meaning of the sentence from the context and the relationship between ideas.
+[eng] Identify the reference : Identify the reference — Identify what the underlined pronoun or expression refers to in the passage.
+[eng] Complete the passage : Complete the passage by selecting the options that create a coherent and cohesive text.
+[eng] Choose the closest meaning : Choose the closest meaning — Choose the option that is closest in meaning to the given word, phrase, or sentence.
+[eng] Choose the opposite meaning : Choose the opposite meaning — Choose the option that has the opposite meaning to the underlined word or phrase.
+[eng] Find the incorrect part : Find the incorrect part — Find the part of the sentence that contains a grammatical or usage error.
+[eng] Put the sentences in order : Put the sentences in order — Put the sentences in the correct order to form a coherent paragraph or conversation.
+[eng] Identify the word form : Identify the word form — Identify the correct form of the word needed to complete the sentence.
+[eng] Use the passive voice : Use the passive voice while preserving the tense and meaning of the original sentence.
+[eng] Report the statement : Report the statement using appropriate changes in tense, pronouns, and time expressions.
+[eng] Complete with a preposition : Complete with a preposition — Complete the sentence with the preposition that fits the grammatical pattern and meaning.
+[eng] Choose a suitable connector : Choose a suitable connector to show the logical relationship between the clauses.
+[eng] Identify the word stress : Identify the word stress — Identify the word whose primary stress pattern is different from the others.
+[eng] Identify the sound : Identify the sound — Identify the word whose underlined sound is pronounced differently from the others.
+[eng] Choose the correct article : Choose the correct article according to whether the noun is specific, general, countable, or uncountable.
+[eng] Use a relative clause : Use a relative clause to provide additional information about the noun.
+[eng] Choose a modal verb : Choose a modal verb — Choose the modal verb that expresses the intended meaning, such as ability, obligation, advice, or possibility.
+[eng] Identify the collocation : Identify the collocation — Identify the word combination that is natural and appropriate in the given context.
+[eng] Choose the phrasal verb : Choose the phrasal verb whose meaning fits the context of the sentence.
+[eng] Choose a polite response : Choose a polite response that is suitable for the situation and relationship between speakers.
+[eng] Identify the writer purpose : Identify the writer purpose — Identify the writer's purpose by considering the tone, content, and organization of the passage.
+[eng] Identify the tone : Identify the tone of the passage based on the writer's word choice and attitude.
+[eng] Choose True or False : Choose True or False for each statement based on the information in the passage.
+[eng] Complete the short answer : Complete the short answer using information stated or implied in the text.
+
 `;

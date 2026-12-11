@@ -159,4 +159,69 @@ window.QC_KEYWORDS = `
 [civic] giải quyết tình huống về quyền sở hữu và thừa kế : Xác định quyền sở hữu tài sản và cách phân chia di sản thừa kế theo di chúc hoặc theo pháp luật.
 [civic] phân tích quyền và nghĩa vụ bảo vệ môi trường di sản : Đánh giá hành vi của công dân trong việc chấp hành pháp luật về bảo vệ môi trường, tài nguyên và di sản văn hóa.
 [civic] vận dụng pháp luật quốc tế về biển đảo : Xác định chế độ pháp lí của các vùng biển Việt Nam và quyền, nghĩa vụ của quốc gia ven biển theo UNCLOS 1982.
+
+[civic] Tình huống sau : Tình huống sau — Đọc tình huống sau và xác định hành vi, quyền hoặc nghĩa vụ pháp lí có liên quan.
+[civic] Chủ thể trong : Chủ thể trong — Xác định các chủ thể tham gia quan hệ pháp luật trong tình huống.
+[civic] Hành vi nào : Hành vi nào sau đây phù hợp với quy định pháp luật và chuẩn mực xã hội?
+[civic] Quyền và nghĩa : Quyền và nghĩa — Phân tích quyền và nghĩa vụ của các chủ thể trong tình huống.
+[civic] Trách nhiệm pháp : Trách nhiệm pháp — Xác định trách nhiệm pháp lí có thể phát sinh từ hành vi được nêu.
+[civic] Thực hiện pháp : Thực hiện pháp — Phân biệt các hình thức thực hiện pháp luật qua ví dụ cụ thể.
+[civic] Vi phạm pháp : Vi phạm pháp — Xác định dấu hiệu và loại vi phạm pháp luật trong tình huống.
+[civic] Nguyên tắc bình : Nguyên tắc bình — Giải thích nguyên tắc bình đẳng và cách áp dụng trong đời sống.
+[civic] Quyền tự do : Quyền tự do — Xác định nội dung và giới hạn của quyền tự do trong trường hợp cụ thể.
+[civic] Quyền sở hữu : Quyền sở hữu — Phân tích quyền chiếm hữu, sử dụng và định đoạt tài sản theo quy định pháp luật.
+[civic] Quyền kinh doanh : Quyền kinh doanh — Nêu quyền và nghĩa vụ cơ bản của công dân trong hoạt động kinh doanh.
+[civic] Hợp đồng dân : Hợp đồng dân — Xác định các yếu tố cơ bản và trách nhiệm của các bên trong hợp đồng.
+[civic] Người tiêu dùng : Người tiêu dùng — Phân tích quyền của người tiêu dùng và cách bảo vệ quyền lợi hợp pháp.
+[civic] Cung và cầu : Cung và cầu — Phân tích mối quan hệ cung – cầu và tác động đến giá cả thị trường.
+[civic] Giá cả thị : Giá cả thị — Giải thích sự hình thành và biến động của giá cả trong nền kinh tế thị trường.
+[civic] Cạnh tranh trong : Cạnh tranh trong — Phân tích vai trò tích cực và những biểu hiện không lành mạnh của cạnh tranh.
+[civic] Thị trường lao : Thị trường lao — Phân tích cung, cầu lao động và các yếu tố ảnh hưởng đến việc làm.
+[civic] Thất nghiệp là : Thất nghiệp là — Nêu khái niệm, nguyên nhân và một số tác động của thất nghiệp.
+[civic] Lạm phát là : Lạm phát là — Giải thích khái niệm lạm phát và phân tích ảnh hưởng đến đời sống kinh tế.
+[civic] Tăng trưởng kinh : Tăng trưởng kinh — Phân biệt tăng trưởng kinh tế với phát triển kinh tế.
+[civic] Phát triển bền : Phát triển bền — Phân tích yêu cầu kết hợp tăng trưởng kinh tế với tiến bộ xã hội và bảo vệ môi trường.
+[civic] Ngân sách nhà : Ngân sách nhà — Trình bày vai trò của ngân sách nhà nước và trách nhiệm của công dân.
+[civic] Thuế là : Thuế là — Giải thích vai trò của thuế đối với nguồn thu ngân sách và điều tiết nền kinh tế.
+[civic] Tín dụng là : Tín dụng là — Phân tích bản chất, vai trò và nguyên tắc cơ bản của tín dụng.
+[civic] Lãi suất vay : Lãi suất vay — Xác định số tiền lãi hoặc tổng số tiền phải trả dựa trên điều kiện vay đã cho.
+[civic] Bảo hiểm là : Bảo hiểm là — Nêu vai trò của bảo hiểm trong quản lí rủi ro và bảo đảm an sinh.
+[civic] An sinh xã : An sinh xã — Phân tích ý nghĩa của chính sách an sinh xã hội đối với các nhóm dân cư.
+[civic] Kế hoạch tài : Kế hoạch tài — Lập kế hoạch thu, chi phù hợp với mục tiêu và nguồn lực cá nhân hoặc gia đình.
+[civic] Tiêu dùng thông : Tiêu dùng thông — Đề xuất cách lựa chọn hàng hóa, dịch vụ phù hợp và có trách nhiệm.
+[civic] Đạo đức kinh : Đạo đức kinh — Đánh giá hành vi kinh doanh dựa trên các chuẩn mực đạo đức và trách nhiệm xã hội.
+[civic] Khởi nghiệp là : Khởi nghiệp là — Nêu ý tưởng kinh doanh, xác định khách hàng mục tiêu và nguồn lực cần thiết.
+[civic] Hồ sơ kinh : Hồ sơ kinh — Xác định các nội dung cần có trong kế hoạch hoặc hồ sơ kinh doanh.
+[civic] Nhà nước pháp : Nhà nước pháp — Phân tích đặc điểm của Nhà nước pháp quyền xã hội chủ nghĩa Việt Nam.
+[civic] Hiến pháp là : Hiến pháp là — Nêu vị trí, vai trò và những nội dung cơ bản của Hiến pháp.
+[civic] Cơ quan nhà : Cơ quan nhà — Xác định chức năng cơ bản của cơ quan nhà nước được đề cập.
+[civic] Phòng chống tham : Phòng chống tham — Nêu trách nhiệm của công dân trong phòng, chống tham nhũng và hành vi tiêu cực.
+[civic] Bảo vệ môi : Bảo vệ môi — Xác định nghĩa vụ và hành vi phù hợp trong bảo vệ môi trường.
+[civic] Gọi A là : Gọi A là chủ thể thứ nhất, B là chủ thể thứ hai; xác định quyền và nghĩa vụ của mỗi bên.
+[civic] Theo quy định : Theo quy định pháp luật có liên quan, chủ thể … có quyền hoặc nghĩa vụ ….
+[civic] Áp dụng vào : Áp dụng vào — Áp dụng quy định đã học vào tình huống, xác định hành vi phù hợp và trách nhiệm liên quan.
+[civic] Kết luận pháp : Kết luận pháp — Kết luận về tính phù hợp của hành vi dựa trên căn cứ pháp luật được nêu.
+[civic] Phân tích tình huống : Phân tích tình huống bằng cách xác định chủ thể, hành vi, quyền lợi và nghĩa vụ liên quan.
+[civic] Xác định quyền công dân : Xác định quyền công dân được đề cập và căn cứ pháp lí phù hợp với tình huống.
+[civic] Xác định nghĩa vụ : Xác định nghĩa vụ của cá nhân hoặc tổ chức theo quy định và bối cảnh được nêu.
+[civic] Đánh giá hành vi : Đánh giá hành vi theo các tiêu chí đúng pháp luật, phù hợp đạo đức và tôn trọng quyền của người khác.
+[civic] Đề xuất cách ứng xử : Đề xuất cách ứng xử có trách nhiệm, tôn trọng pháp luật và cân nhắc lợi ích hợp pháp của các bên.
+[civic] Phân biệt vi phạm : Phân biệt vi phạm — Phân biệt các dạng vi phạm pháp luật dựa trên tính chất hành vi và quy định có liên quan.
+[civic] Xác định trách nhiệm : Xác định trách nhiệm pháp lí có thể phát sinh từ hành vi theo dữ kiện của tình huống.
+[civic] Phân tích cung cầu : Phân tích cung cầu — Phân tích quan hệ cung – cầu và tác động của sự thay đổi giá cả đến người mua và người bán.
+[civic] Giải thích giá thị trường : Giải thích giá thị trường — Giải thích sự hình thành giá thị trường thông qua quan hệ cung, cầu và các yếu tố tác động.
+[civic] Đánh giá cạnh tranh : Đánh giá cạnh tranh — Đánh giá vai trò của cạnh tranh đối với đổi mới, chất lượng sản phẩm và hiệu quả kinh tế.
+[civic] Phân tích lạm phát : Phân tích lạm phát — Phân tích tác động của lạm phát đến sức mua, chi phí sinh hoạt và hoạt động sản xuất kinh doanh.
+[civic] Phân biệt các loại thuế : Phân biệt các loại thuế theo đối tượng chịu thuế, căn cứ tính thuế và mục đích điều tiết.
+[civic] Phân tích ngân sách : Phân tích ngân sách — Phân tích vai trò của ngân sách nhà nước trong huy động, phân bổ và sử dụng nguồn lực công.
+[civic] Lập kế hoạch chi tiêu : Lập kế hoạch chi tiêu dựa trên thu nhập, nhu cầu thiết yếu, mục tiêu tiết kiệm và khả năng tài chính.
+[civic] Đánh giá quyết định mua : Đánh giá quyết định mua hàng dựa trên nhu cầu, chất lượng, giá cả và thông tin sản phẩm.
+[civic] Nhận diện rủi ro : Nhận diện rủi ro trong hoạt động kinh tế và đề xuất cách phòng ngừa phù hợp.
+[civic] Phân tích hợp đồng : Phân tích hợp đồng theo chủ thể, nội dung thỏa thuận, quyền và nghĩa vụ của các bên.
+[civic] Bảo vệ quyền lợi : Bảo vệ quyền lợi — Bảo vệ quyền và lợi ích hợp pháp bằng cách sử dụng thông tin, chứng cứ và kênh hỗ trợ phù hợp.
+[civic] Phân tích bình đẳng : Phân tích bình đẳng giữa các cá nhân trong việc thụ hưởng quyền và thực hiện nghĩa vụ.
+[civic] Trách nhiệm xã hội : Trách nhiệm xã hội — Đánh giá trách nhiệm xã hội của doanh nghiệp qua việc tuân thủ pháp luật và quan tâm đến cộng đồng.
+[civic] Xét bốn phát biểu : Xét bốn phát biểu về quyền, nghĩa vụ hoặc tình huống pháp luật và xác định từng phát biểu đúng hay sai.
+[civic] Chọn một đáp án : Chọn một đáp án đúng nhất phù hợp với quy định và tình huống được nêu.
+
 `;

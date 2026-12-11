@@ -159,4 +159,81 @@ window.QC_KEYWORDS = `
 [hist] phân tích tác động của xu thế toàn cầu hóa : Phân tích những thời cơ và thách thức mà xu thế toàn cầu hóa đặt ra đối với các quốc gia đang phát triển.
 [hist] nêu bài học từ sự phát triển của Nhật Bản Tây Âu : Rút ra bài học kinh nghiệm cho Việt Nam từ sự phát triển kinh tế thần kì của Nhật Bản và quá trình liên kết của Tây Âu.
 
+[hist] Sự kiện diễn ra : Sự kiện diễn ra trong bối cảnh lịch sử …; hãy xác định thời gian và nội dung cơ bản.
+[hist] Mốc thời gian : Mốc thời gian … gắn với sự kiện lịch sử nào?
+[hist] Trình tự sự kiện : Trình tự sự kiện — Sắp xếp các sự kiện lịch sử theo trình tự thời gian.
+[hist] Bối cảnh lịch sử : Bối cảnh lịch sử — Trình bày bối cảnh trong nước và quốc tế dẫn đến sự kiện được nêu.
+[hist] Nguyên nhân trực : Nguyên nhân trực — Phân tích những nguyên nhân trực tiếp dẫn đến sự kiện lịch sử.
+[hist] Nguyên nhân sâu : Nguyên nhân sâu — Làm rõ những nguyên nhân sâu xa dẫn đến sự kiện hoặc phong trào.
+[hist] Diễn biến chính : Diễn biến chính — Trình bày những diễn biến chính của sự kiện theo trình tự thời gian.
+[hist] Kết quả của : Kết quả của — Nêu kết quả chủ yếu của sự kiện hoặc phong trào được đề cập.
+[hist] Ý nghĩa lịch : Ý nghĩa lịch — Phân tích ý nghĩa lịch sử của sự kiện đối với dân tộc và thời đại.
+[hist] Tính chất của : Tính chất của — Làm rõ tính chất của cuộc cách mạng hoặc phong trào dựa trên mục tiêu và lực lượng tham gia.
+[hist] Lực lượng tham : Lực lượng tham — Xác định các lực lượng tham gia và vai trò của từng lực lượng trong sự kiện.
+[hist] Vai trò lãnh : Vai trò lãnh — Phân tích vai trò lãnh đạo của tổ chức hoặc nhân vật lịch sử trong sự kiện.
+[hist] Nhân vật lịch : Nhân vật lịch sử được nhắc đến có đóng góp gì đối với tiến trình lịch sử?
+[hist] Chủ trương của : Chủ trương của — Trình bày nội dung chủ trương hoặc đường lối được đề ra trong hoàn cảnh lịch sử cụ thể.
+[hist] Nội dung hiệp : Nội dung hiệp — Nêu những nội dung cơ bản của hiệp định hoặc văn kiện lịch sử được đề cập.
+[hist] Tác động của : Tác động của — Phân tích tác động của sự kiện đối với tình hình chính trị, kinh tế và xã hội.
+[hist] Hậu quả chiến : Hậu quả chiến — Phân tích những hậu quả của chiến tranh đối với các quốc gia và người dân.
+[hist] So sánh hai : So sánh hai sự kiện hoặc phong trào theo bối cảnh, mục tiêu, diễn biến và kết quả.
+[hist] Điểm giống nhau : Điểm giống nhau — Chỉ ra những điểm giống nhau giữa hai sự kiện lịch sử được nêu.
+[hist] Điểm khác nhau : Điểm khác nhau — Chỉ ra những điểm khác nhau giữa hai sự kiện lịch sử được nêu.
+[hist] Bài học kinh : Bài học kinh — Rút ra bài học kinh nghiệm từ sự kiện hoặc quá trình lịch sử.
+[hist] Độ tin cậy : Độ tin cậy — Đánh giá giá trị và độ tin cậy của nguồn sử liệu trong bối cảnh hình thành.
+[hist] Tư liệu phản : Tư liệu phản ánh vấn đề lịch sử nào và cung cấp những thông tin gì?
+[hist] Nhận xét tư : Nhận xét tư — Nhận xét nội dung tư liệu, đồng thời phân biệt thông tin trực tiếp và nhận định của người viết.
+[hist] Lịch sử Việt : Lịch sử Việt — Dựa vào kiến thức lịch sử Việt Nam, xác định sự kiện phù hợp với dữ kiện.
+[hist] Lịch sử thế : Lịch sử thế — Dựa vào kiến thức lịch sử thế giới, xác định sự kiện hoặc quá trình được đề cập.
+[hist] Phong trào yêu : Phong trào yêu — Phân tích mục tiêu, lực lượng và phương thức hoạt động của phong trào yêu nước.
+[hist] Cách mạng tháng : Cách mạng tháng — Trình bày bối cảnh, diễn biến, kết quả và ý nghĩa của Cách mạng tháng Tám năm 1945.
+[hist] Kháng chiến chống : Kháng chiến chống — Phân tích đường lối, những thắng lợi tiêu biểu và ý nghĩa của cuộc kháng chiến được nêu.
+[hist] Chiến dịch lịch : Chiến dịch lịch — Trình bày chủ trương, diễn biến khái quát, kết quả và ý nghĩa của chiến dịch.
+[hist] Công cuộc đổi : Công cuộc đổi — Phân tích bối cảnh, đường lối và những thành tựu tiêu biểu của công cuộc Đổi mới.
+[hist] Trật tự thế : Trật tự thế — Phân tích đặc điểm của trật tự thế giới hình thành sau chiến tranh.
+[hist] Quan hệ quốc : Quan hệ quốc — Nhận xét sự chuyển biến trong quan hệ quốc tế ở giai đoạn được đề cập.
+[hist] Tổ chức quốc : Tổ chức quốc — Trình bày mục tiêu, nguyên tắc và vai trò của tổ chức quốc tế được nêu.
+[hist] Quá trình hội : Quá trình hội — Phân tích biểu hiện và tác động của quá trình hội nhập quốc tế.
+[hist] Chứng minh nhận : Chứng minh nhận — Sử dụng sự kiện và tư liệu lịch sử để chứng minh nhận định đã cho.
+[hist] Đánh giá vai : Đánh giá vai trò của nhân vật hoặc tổ chức dựa trên đóng góp lịch sử cụ thể.
+[hist] Liên hệ hiện : Liên hệ hiện — Liên hệ bài học lịch sử với nhiệm vụ xây dựng và bảo vệ đất nước hiện nay.
+[hist] Giai đoạn trước : Giai đoạn trước — Đặt sự kiện vào giai đoạn trước đó để làm rõ nguyên nhân và bối cảnh.
+[hist] Giai đoạn sau : Giai đoạn sau — Phân tích những chuyển biến của tình hình lịch sử trong giai đoạn tiếp theo.
+[hist] Từ đó khẳng : Từ đó khẳng — Từ những sự kiện đã phân tích, khẳng định ….
+[hist] Rút ra nhận : Rút ra nhận xét về đặc điểm, tính chất hoặc xu thế của quá trình lịch sử.
+[hist] Kết luận lịch : Kết luận lịch — Kết luận về vai trò và ý nghĩa của sự kiện trong tiến trình lịch sử.
+[hist] Đọc tư liệu lịch sử : Đọc tư liệu lịch sử và xác định nội dung, bối cảnh hoặc quan điểm được thể hiện trong nguồn.
+[hist] Xác định bối cảnh : Xác định bối cảnh lịch sử của sự kiện dựa trên thời gian, không gian và tình hình đương thời.
+[hist] Phân tích nguồn sử liệu : Phân tích nguồn sử liệu theo xuất xứ, thời điểm hình thành, mục đích và giá trị thông tin.
+[hist] Đánh giá độ tin cậy : Đánh giá độ tin cậy của tư liệu bằng cách đối chiếu nguồn gốc, tác giả và các nguồn độc lập khác.
+[hist] Lập trục thời gian : Lập trục thời gian để sắp xếp các sự kiện theo trình tự trước sau và xác định mối liên hệ.
+[hist] Xác định mốc thời gian : Xác định mốc thời gian gắn với sự kiện và phân biệt thời điểm bắt đầu, kết thúc hoặc chuyển biến.
+[hist] Phân tích nguyên nhân : Phân tích nguyên nhân của sự kiện lịch sử, phân biệt nguyên nhân sâu xa với nguyên nhân trực tiếp.
+[hist] Phân tích kết quả : Phân tích kết quả của sự kiện và phân biệt kết quả trước mắt với tác động lâu dài.
+[hist] Ý nghĩa lịch sử : Ý nghĩa lịch sử — Đánh giá ý nghĩa lịch sử của sự kiện đối với tiến trình phát triển của dân tộc hoặc thế giới.
+[hist] So sánh phong trào : So sánh phong trào — So sánh các phong trào theo mục tiêu, lực lượng tham gia, hình thức hoạt động và kết quả.
+[hist] Nhận xét bước ngoặt : Nhận xét bước ngoặt — Nhận xét tính chất bước ngoặt của sự kiện trong tiến trình lịch sử.
+[hist] Phân tích đường lối : Phân tích đường lối hoặc chủ trương qua mục tiêu, nội dung và bối cảnh ra đời.
+[hist] Đối chiếu quan điểm : Đối chiếu quan điểm — Đối chiếu các quan điểm lịch sử để nhận diện điểm tương đồng và khác biệt trong cách đánh giá.
+[hist] Rút ra bài học : Rút ra bài học lịch sử có thể vận dụng vào xây dựng và phát triển đất nước hiện nay.
+[hist] Nhận diện tính liên tục : Nhận diện tính liên tục — Nhận diện những yếu tố liên tục và những thay đổi trong một giai đoạn lịch sử.
+[hist] Phân tích cải cách : Phân tích cải cách — Phân tích mục tiêu, nội dung, kết quả và hạn chế của một cuộc cải cách trong lịch sử.
+[hist] Đánh giá nhân vật : Đánh giá nhân vật — Đánh giá vai trò của nhân vật lịch sử dựa trên hành động, đóng góp và bối cảnh cụ thể.
+[hist] Quan hệ quốc tế : Quan hệ quốc tế — Phân tích sự thay đổi trong quan hệ giữa các quốc gia dựa trên lợi ích, bối cảnh và biến động quốc tế.
+[hist] Xu thế thời đại : Xu thế thời đại — Xác định xu thế phát triển của thế giới qua các sự kiện và chuyển biến lịch sử tiêu biểu.
+[hist] Phong trào dân tộc : Phong trào dân tộc — Phân tích mục tiêu, lực lượng và kết quả của phong trào dân tộc trong bối cảnh lịch sử cụ thể.
+[hist] Công cuộc đổi mới : Công cuộc đổi mới — Đánh giá thành tựu và những vấn đề đặt ra trong quá trình đổi mới trên các lĩnh vực.
+[hist] Hội nhập quốc tế : Hội nhập quốc tế — Phân tích cơ hội và thách thức đối với Việt Nam trong quá trình hội nhập quốc tế.
+[hist] Sự kiện và tư liệu : Sự kiện và tư liệu — Phân biệt sự kiện lịch sử với cách diễn giải hoặc nhận định của người viết tư liệu.
+[hist] Phạm vi sự kiện : Phạm vi sự kiện — Xác định phạm vi không gian và thời gian của sự kiện trước khi phân tích.
+[hist] Nguyên nhân thắng lợi : Nguyên nhân thắng lợi — Giải thích nguyên nhân thắng lợi của một phong trào hoặc quá trình lịch sử dựa trên nhiều yếu tố.
+[hist] Tác động xã hội : Tác động xã hội — Phân tích tác động của biến đổi kinh tế, chính trị và văn hóa đối với đời sống xã hội.
+[hist] Đặt trong bối cảnh : Đặt trong bối cảnh lịch sử cụ thể để làm rõ nguyên nhân và mục tiêu của sự kiện.
+[hist] Từ nguồn tư liệu : Từ nguồn tư liệu, xác định thông tin được phản ánh và phân biệt với nhận định của người viết.
+[hist] Đối chiếu mốc thời gian : Đối chiếu mốc thời gian để xác định trình tự và mối liên hệ giữa các sự kiện.
+[hist] Từ những chuyển biến : Từ những chuyển biến đó, nhận xét tác động đối với giai đoạn lịch sử tiếp theo.
+[hist] Rút ra nhận xét : Rút ra nhận xét dựa trên sự kiện, tư liệu và bối cảnh đã được phân tích.
+[hist] Xét bốn phát biểu : Xét bốn phát biểu về sự kiện, nhân vật hoặc tư liệu lịch sử và xác định từng phát biểu đúng hay sai.
+[hist] Chọn một đáp án : Chọn một đáp án đúng nhất dựa trên bối cảnh và kiến thức lịch sử.
+
 `;

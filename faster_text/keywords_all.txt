@@ -135,4 +135,184 @@ window.QC_KEYWORDS = `
 [all] Câu hỏi mở rộng : Từ kết quả bài toán trên, hãy giải quyết vấn đề mở rộng sau đây.
 [all] Tổng hợp kiến thức : Tổng hợp các kiến thức trọng tâm liên quan đến chủ đề vừa tìm hiểu.
 [all] Ôn tập chương : Hệ thống hóa toàn bộ kiến thức cơ bản và nâng cao của chương học này.
+# Bộ từ khóa mở rộng: Mẫu câu hỏi chuẩn đề thi mới [all]
+[all] Xét tính đúng sai : Xét tính đúng sai của các mệnh đề sau đây.
+[all] Cho các phát biểu sau : Cho các phát biểu sau đây về đối tượng đang xét:
+[all] Cho các nhận định sau : Cho các nhận định sau đây:
+[all] Cho các sự kiện sau : Cho các sự kiện sau đây:
+[all] Cho các bước sau : Cho các bước sau đây trong quy trình thực hiện:
+[all] Có bao nhiêu nhận định : Có bao nhiêu nhận định sau đây đúng?
+[all] Có bao nhiêu mệnh đề : Có bao nhiêu mệnh đề sau đây đúng?
+[all] Phát biểu nào dưới đây : Phát biểu nào dưới đây không đúng?
+[all] Nhận định nào dưới đây : Nhận định nào dưới đây phản ánh đúng bản chất của vấn đề?
+[all] Điều nào sau đây : Điều nào sau đây là nguyên nhân trực tiếp dẫn đến hiện tượng trên?
+[all] Nội dung cốt lõi : Nội dung cốt lõi của vấn đề được đề cập ở trên là gì?
+[all] Điểm chung của : Điểm chung của các đối tượng được nêu trên là gì?
+[all] Điểm mới của : Điểm mới nổi bật của nội dung trên so với giai đoạn trước là gì?
+[all] Sự khác biệt : Sự khác biệt cơ bản giữa hai đối tượng trên thể hiện ở điểm nào?
+[all] Cơ sở khoa học : Cơ sở khoa học của biện pháp hoặc ứng dụng trên là gì?
+[all] Ý nghĩa thực tiễn : Ý nghĩa thực tiễn quan trọng nhất của kiến thức trên là gì?
+[all] Bài học kinh nghiệm : Bài học kinh nghiệm sâu sắc nhất được rút ra từ sự kiện trên là gì?
+[all] Dựa vào bảng : Dựa vào bảng số liệu trên, hãy cho biết nhận xét nào sau đây đúng.
+[all] Dựa vào sơ đồ : Dựa vào sơ đồ trên, hãy xác định mối quan hệ giữa các thành phần.
+[all] Dựa vào hình : Dựa vào hình vẽ trên, hãy xác định tên gọi và chức năng của từng bộ phận.
+[all] Đọc đoạn trích : Đọc đoạn trích sau đây và trả lời các câu hỏi bên dưới.
+[all] Theo văn bản : Theo văn bản trên, tác giả đã khẳng định điều gì?
+[all] Theo đoạn thông tin : Theo đoạn thông tin trên, yếu tố nào giữ vai trò quyết định?
+[all] Từ dữ liệu : Từ dữ liệu đã cho, hãy tính toán và điền kết quả vào ô trống.
+[all] Kết quả làm tròn : Kết quả làm tròn đến hàng phần mười.
+[all] Làm tròn kết quả : Làm tròn kết quả đến chữ số thập phân thứ hai.
+[all] Giá trị của : Giá trị của đại lượng cần tìm bằng bao nhiêu?
+[all] Tỉ số giữa : Tỉ số giữa hai đại lượng được đề cập trong bài bằng bao nhiêu?
+[all] Nêu vai trò : Nêu vai trò và tầm quan trọng của yếu tố trên đối với thực tiễn.
+[all] Phân biệt : Phân biệt sự giống nhau và khác nhau cơ bản giữa hai khái niệm sau.
+
+[all] Chọn đáp án : Chọn đáp án đúng nhất trong các phương án A, B, C và D.
+[all] Phát biểu nào sai : Phát biểu nào sai — Phát biểu nào sau đây không đúng?
+[all] Khẳng định nào : Khẳng định nào sau đây là chính xác?
+[all] Đâu là đáp án : Đâu là đáp án đúng cho câu hỏi trên?
+[all] Kết quả nào : Kết quả nào sau đây thu được sau khi thực hiện yêu cầu?
+[all] Công thức nào : Công thức nào sau đây được sử dụng trong trường hợp này?
+[all] Biểu thức nào : Biểu thức nào sau đây thỏa mãn điều kiện đã cho?
+[all] Đại lượng nào : Đại lượng nào sau đây cần được xác định?
+[all] Hệ quả trực tiếp : Hệ quả trực tiếp của hiện tượng hoặc sự kiện trên là gì?
+[all] Đặc điểm cơ bản : Đặc điểm cơ bản của đối tượng hoặc quá trình trên là gì?
+[all] Biện pháp nào : Biện pháp nào sau đây phù hợp để giải quyết vấn đề?
+[all] Thứ tự đúng : Thứ tự đúng — Thứ tự sắp xếp đúng của các bước hoặc sự kiện là phương án nào?
+[all] Sắp xếp theo : Sắp xếp theo — Sắp xếp các nội dung sau theo trình tự hợp lí.
+[all] Ghép mỗi nội dung : Ghép mỗi nội dung ở cột A với một nội dung phù hợp ở cột B.
+[all] Nối cột A : Nối cột A — Nối mỗi mục ở cột A với mục tương ứng ở cột B để tạo thành kết quả đúng.
+[all] Điền vào chỗ : Điền vào chỗ — Điền từ hoặc cụm từ thích hợp vào chỗ trống để hoàn thành nhận định.
+[all] Hoàn thành nhận định : Hoàn thành nhận định sau bằng thông tin phù hợp.
+[all] Chọn từ thích hợp : Chọn từ thích hợp — Chọn từ hoặc cụm từ thích hợp để điền vào chỗ trống.
+[all] Tìm kết quả đúng : Tìm kết quả đúng dựa trên các dữ kiện đã cho.
+[all] Xác định nội dung : Xác định nội dung phù hợp với thông tin được cung cấp.
+[all] Xác định đặc điểm : Xác định đặc điểm của đối tượng dựa vào dữ kiện trong câu hỏi.
+[all] Căn cứ thông tin : Căn cứ thông tin — Căn cứ vào thông tin được cung cấp, hãy lựa chọn đáp án phù hợp.
+[all] Từ dữ kiện : Từ dữ kiện — Từ các dữ kiện đã cho, hãy xác định kết quả cần tìm.
+[all] Dựa trên tư liệu : Dựa trên tư liệu đã cho, hãy xác định nội dung đúng.
+[all] Cho các phát biểu : Cho các phát biểu sau: (a) …; (b) …; (c) …; (d) …. Hãy xác định tính đúng hoặc sai của từng phát biểu.
+[all] Các phát biểu sau : Các phát biểu sau đây đúng hay sai? (a) …; (b) …; (c) …; (d) ….
+[all] Xét các nhận định : Xét các nhận định sau: (a) …; (b) …; (c) …; (d) …. Hãy đánh dấu đúng hoặc sai cho từng nhận định.
+[all] Với mỗi nhận định : Với mỗi nhận định sau, hãy xác định đúng hoặc sai và giải thích ngắn gọn nếu được yêu cầu.
+[all] Đánh giá các ý : Đánh giá các ý — Đánh giá tính đúng hoặc sai của từng ý: (a) …; (b) …; (c) …; (d) ….
+[all] Xác định đúng sai : Xác định đúng sai — Xác định mỗi phát biểu sau là đúng hay sai: (a) …; (b) …; (c) …; (d) ….
+[all] Nhận định thứ nhất : Nhận định thứ nhất: … Hãy xác định nhận định này đúng hay sai.
+[all] Nhận định thứ hai : Nhận định thứ hai: … Hãy xác định nhận định này đúng hay sai.
+[all] Nhận định thứ ba : Nhận định thứ ba: … Hãy xác định nhận định này đúng hay sai.
+[all] Nhận định thứ tư : Nhận định thứ tư: … Hãy xác định nhận định này đúng hay sai.
+[all] Cho câu hỏi : Cho câu hỏi sau và lựa chọn một đáp án đúng trong bốn phương án.
+[all] Chọn một đáp án : Chọn một đáp án đúng nhất trong bốn phương án được đưa ra.
+[all] Chọn nhiều đáp án : Chọn nhiều đáp án — Chọn tất cả các phương án đúng theo yêu cầu của câu hỏi.
+[all] Có bao nhiêu ý : Có bao nhiêu ý trong các ý được liệt kê là chính xác?
+[all] Phát biểu đúng là : Phát biểu đúng là phương án thể hiện chính xác kiến thức cần kiểm tra.
+[all] Phát biểu sai là : Phát biểu sai là phương án không phù hợp với kiến thức hoặc dữ kiện đã cho.
+[all] Chọn phát biểu sai : Chọn phát biểu sai — Chọn phát biểu không đúng trong các phát biểu sau.
+[all] Giải thích lựa chọn : Giải thích lựa chọn — Giải thích ngắn gọn căn cứ để lựa chọn đáp án.
+[all] Trình bày lời giải : Trình bày lời giải theo các bước rõ ràng và nêu kết luận cuối cùng.
+[all] Nêu cách thực hiện : Nêu cách thực hiện hoặc phương pháp được sử dụng để giải quyết yêu cầu.
+[all] Tính giá trị : Tính giá trị cần tìm và ghi kết quả theo yêu cầu của đề bài.
+[all] Tính kết quả : Tính kết quả dựa trên các dữ kiện đã cho.
+[all] Xác định kết quả : Xác định kết quả cuối cùng và trình bày cách xác định.
+[all] Viết kết quả : Viết kết quả dưới dạng số thích hợp theo yêu cầu.
+[all] Ghi đáp số : Ghi đáp số cuối cùng kèm đơn vị nếu đề bài có yêu cầu.
+[all] Nhập kết quả : Nhập kết quả dưới dạng số; sử dụng dấu phẩy hoặc dấu chấm cho phần thập phân nếu cần.
+[all] Tính theo đơn vị : Tính theo đơn vị — Tính kết quả và biểu diễn theo đơn vị được yêu cầu.
+[all] Biểu diễn kết quả : Biểu diễn kết quả dưới dạng phân số, số thập phân hoặc kí hiệu thích hợp.
+[all] Chính xác đến : Chính xác đến — Cho kết quả chính xác đến … chữ số thập phân.
+[all] Không cần giải thích : Không cần giải thích — Chỉ ghi kết quả cuối cùng, không cần trình bày lời giải.
+[all] Trình bày và giải thích : Trình bày và giải thích — Trình bày kết quả và giải thích căn cứ để đưa ra kết luận.
+[all] So sánh hai đối tượng : So sánh hai đối tượng theo các tiêu chí được nêu trong câu hỏi.
+[all] Nêu điểm giống : Nêu điểm giống — Nêu những điểm giống nhau giữa các đối tượng được đề cập.
+[all] Nêu điểm khác : Nêu điểm khác — Nêu những điểm khác nhau giữa các đối tượng được đề cập.
+[all] Rút ra nhận xét : Rút ra nhận xét — Từ dữ kiện đã cho, rút ra nhận xét và nêu căn cứ phù hợp.
+[all] Đưa ra kết luận : Đưa ra kết luận dựa trên kết quả phân tích các thông tin.
+[all] Chọn nhận xét phù hợp : Chọn nhận xét phù hợp nhất với dữ liệu hoặc tư liệu được cung cấp.
+[all] Xác định mối quan hệ : Xác định mối quan hệ giữa các yếu tố được nêu trong câu hỏi.
+[all] Phân tích nguyên nhân : Phân tích nguyên nhân — Phân tích các nguyên nhân dẫn đến hiện tượng hoặc sự kiện được đề cập.
+[all] Phân tích kết quả : Phân tích kết quả và chỉ ra ý nghĩa của kết quả đó.
+[all] Đọc kĩ dữ kiện : Đọc kĩ dữ kiện, chú ý điều kiện và đơn vị trước khi trả lời.
+[all] Chọn đáp án phù hợp : Chọn đáp án phù hợp nhất với yêu cầu và dữ kiện của câu hỏi.
+[all] Kiểm tra điều kiện : Kiểm tra điều kiện của kết quả trước khi đưa ra kết luận.
+[all] Đối chiếu kết quả : Đối chiếu kết quả thu được với yêu cầu của đề bài.
+[all] Gọi A là : Gọi A là … theo quy ước của bài toán; từ đó xác định các đại lượng liên quan.
+[all] Đặt x là : Đặt x là …; biểu diễn các dữ kiện còn lại theo x.
+[all] Theo giả thiết : Theo giả thiết của bài toán hoặc tình huống, ta có ….
+[all] Từ giả thiết : Từ giả thiết đã cho, suy ra ….
+[all] Khi đó ta có : Khi đó ta có …, từ đây tiếp tục xác định ….
+[all] Mặt khác ta có : Mặt khác ta có — Mặt khác, ta có …; kết hợp với điều kiện trên, suy ra ….
+[all] Từ đó suy ra : Từ đó suy ra — Từ các kết quả trên, suy ra ….
+[all] Do đó ta có : Do đó ta có — Do đó, ta có ….
+[all] Vậy ta được : Vậy ta được kết quả ….
+[all] Kết luận là : Kết luận là ….
+[all] Xét trường hợp : Xét trường hợp …; khi đó ….
+[all] Ngược lại ta có : Ngược lại ta có — Ngược lại, ta có …; điều này cho thấy ….
+[all] Thay vào biểu thức : Thay vào biểu thức — Thay các giá trị đã biết vào biểu thức, ta được ….
+[all] Rút gọn biểu thức : Rút gọn biểu thức bằng các phép biến đổi tương đương, ta thu được ….
+[all] Đối chiếu điều kiện : Đối chiếu điều kiện — Đối chiếu với điều kiện ban đầu, ta nhận thấy ….
+[all] Đọc phần dẫn : Đọc phần dẫn sau đây và sử dụng thông tin được cung cấp để trả lời các câu hỏi bên dưới.
+[all] Dựa vào ngữ cảnh : Dựa vào ngữ cảnh của văn bản, hình ảnh hoặc dữ liệu đã cho để xác định nội dung phù hợp nhất.
+[all] Căn cứ dữ kiện : Căn cứ dữ kiện trong đề bài, hãy lựa chọn hoặc xác định kết quả phù hợp.
+[all] Đánh giá phát biểu : Đánh giá phát biểu — Đánh giá tính chính xác của từng phát biểu dựa trên kiến thức và dữ kiện đã cho.
+[all] Chọn phương án đúng : Chọn phương án đúng nhất trong bốn phương án A, B, C và D.
+[all] Chọn nhận định đúng : Chọn nhận định đúng — Chọn nhận định phản ánh chính xác nội dung được trình bày trong câu hỏi.
+[all] Chọn nhận định sai : Chọn nhận định sai — Chọn nhận định không phù hợp với kiến thức hoặc dữ kiện đã cho.
+[all] Phương án phù hợp : Phương án phù hợp nhất với yêu cầu của câu hỏi là phương án nào?
+[all] Nội dung phản ánh : Nội dung phản ánh — Nội dung nào phản ánh đúng nhất đặc điểm hoặc ý nghĩa của đối tượng được đề cập?
+[all] Ý nghĩa quan trọng : Ý nghĩa quan trọng nhất của sự kiện hoặc hiện tượng được đề cập là gì?
+[all] Vai trò cơ bản : Vai trò cơ bản của yếu tố được nêu đối với đối tượng hoặc quá trình là gì?
+[all] Biểu hiện cụ thể : Biểu hiện cụ thể nào cho thấy đặc điểm đang được đề cập?
+[all] Bản chất vấn đề : Bản chất vấn đề — Bản chất của vấn đề được thể hiện rõ nhất qua nội dung nào?
+[all] Mối quan hệ nào : Mối quan hệ nào giữa các yếu tố được thể hiện trong dữ liệu hoặc tình huống?
+[all] Điểm khác biệt : Điểm khác biệt quan trọng nhất giữa hai đối tượng là gì?
+[all] Thông tin chưa đúng : Thông tin chưa đúng — Thông tin nào chưa chính xác khi đối chiếu với dữ kiện đã cho?
+[all] Kết luận phù hợp : Kết luận phù hợp — Kết luận nào phù hợp nhất với kết quả phân tích?
+[all] Sắp xếp trình tự : Sắp xếp trình tự — Sắp xếp các sự kiện, thao tác hoặc giai đoạn theo đúng trình tự logic.
+[all] Xác định đối tượng : Xác định đối tượng được mô tả trong tư liệu hoặc tình huống sau.
+[all] Nhận diện đặc điểm : Nhận diện đặc điểm của đối tượng dựa trên các dấu hiệu được cung cấp.
+[all] Giải thích hiện tượng : Giải thích hiện tượng được nêu bằng kiến thức đã học và các dữ kiện liên quan.
+[all] Phân tích hệ quả : Phân tích hệ quả — Phân tích những hệ quả quan trọng của quá trình hoặc sự kiện được nêu.
+[all] Vận dụng kiến thức : Vận dụng kiến thức đã học để giải quyết tình huống mới được nêu trong đề bài.
+[all] Nêu căn cứ lựa chọn : Nêu căn cứ lựa chọn — Nêu căn cứ kiến thức hoặc dữ kiện được sử dụng để lựa chọn phương án.
+[all] Chứng minh nhận định : Chứng minh nhận định — Sử dụng lập luận và dẫn chứng phù hợp để chứng minh nhận định đã cho.
+[all] Bác bỏ nhận định : Bác bỏ nhận định — Chỉ ra điểm chưa chính xác và sử dụng căn cứ phù hợp để bác bỏ nhận định.
+[all] Nhận xét xu hướng : Nhận xét xu hướng biến đổi của đối tượng qua các mốc hoặc dữ liệu được cung cấp.
+[all] Rút ra thông điệp : Rút ra thông điệp hoặc bài học phù hợp từ văn bản, tư liệu hay tình huống.
+[all] Xác định thông tin : Xác định thông tin được nêu trực tiếp hoặc suy ra hợp lí từ nguồn tư liệu.
+[all] Đọc bảng dữ liệu : Đọc bảng dữ liệu sau đây và trả lời câu hỏi dựa trên số liệu trong bảng.
+[all] Quan sát sơ đồ : Quan sát sơ đồ và xác định các thành phần, mối liên hệ hoặc trình tự được biểu diễn.
+[all] Phân tích hình ảnh : Phân tích hình ảnh được cung cấp và liên hệ với kiến thức của chủ đề đang học.
+[all] Đối chiếu các nguồn : Đối chiếu các nguồn thông tin để xác định điểm thống nhất và khác biệt giữa chúng.
+[all] Kiểm tra tính hợp lí : Kiểm tra tính hợp lí của kết quả bằng cách đối chiếu với điều kiện và dữ kiện ban đầu.
+[all] Ghi đáp án ngắn : Ghi đáp án ngắn gọn vào ô trả lời, không bổ sung đơn vị nếu đề bài không yêu cầu.
+[all] Trình bày lập luận : Trình bày lập luận theo trình tự rõ ràng, nêu căn cứ cho từng bước và kết luận cuối cùng.
+[all] Nêu dẫn chứng phù hợp : Nêu dẫn chứng phù hợp — Nêu dẫn chứng cụ thể, tiêu biểu và có liên quan trực tiếp đến nhận định cần làm rõ.
+[all] Từ dữ kiện trên : Từ dữ kiện trên, hãy xác định mối liên hệ và rút ra kết luận phù hợp.
+[all] Từ kết quả đó : Từ kết quả đó, tiếp tục đối chiếu với yêu cầu để hoàn thành câu hỏi.
+[all] Điều này cho thấy : Điều này cho thấy mối liên hệ giữa các yếu tố cần được xem xét trong cùng một bối cảnh.
+[all] Mặt khác có thể : Mặt khác có thể đối chiếu với dữ kiện còn lại để kiểm tra tính nhất quán của nhận xét.
+[all] Do đó kết luận : Do đó kết luận cần được rút ra dựa trên toàn bộ lập luận và bằng chứng đã trình bày.
+[all] Căn cứ vào đó : Căn cứ vào đó, hãy lựa chọn kết luận đáp ứng đầy đủ các điều kiện của câu hỏi.
+[all] Xét trong trường hợp : Xét trong trường hợp cụ thể này, cần sử dụng đúng giả thiết và không bỏ qua điều kiện kèm theo.
+[all] Trước hết cần xác định : Trước hết cần xác định đối tượng, phạm vi và dữ kiện có liên quan đến yêu cầu.
+[all] Tiếp theo hãy xét : Tiếp theo hãy xét mối quan hệ giữa các dữ kiện để lựa chọn cách giải quyết phù hợp.
+[all] Sau khi đối chiếu : Sau khi đối chiếu các kết quả, hãy đưa ra nhận xét hoặc kết luận có căn cứ.
+[all] Từ đó có thể : Từ đó có thể rút ra kết luận phù hợp với phạm vi thông tin đã được cung cấp.
+[all] Gọi đại lượng là : Gọi đại lượng là — Gọi đại lượng cần tìm là x và xác định đơn vị đo tương ứng trước khi thiết lập mối quan hệ.
+[all] Đặt kí hiệu cho : Đặt kí hiệu cho các đại lượng đã biết và chưa biết để trình bày lập luận thống nhất.
+[all] Từ điều kiện đầu : Từ điều kiện đầu bài, xác định các dữ kiện có thể sử dụng trực tiếp.
+[all] Theo quy ước trên : Theo quy ước trên, các đại lượng và dấu được hiểu thống nhất trong toàn bộ lời giải.
+[all] Từ quan hệ này : Từ quan hệ này, ta có thể thiết lập bước suy luận tiếp theo.
+[all] Áp dụng kiến thức : Áp dụng kiến thức đã học vào dữ kiện cụ thể để thu được kết quả trung gian.
+[all] Thay dữ kiện vào : Thay dữ kiện vào mối quan hệ đã xác định và tiến hành xử lí theo yêu cầu.
+[all] Kết hợp hai điều : Kết hợp hai điều kiện đã cho để thu hẹp phạm vi kết quả có thể nhận.
+[all] Suy luận tiếp theo : Suy luận tiếp theo được thực hiện bằng cách đối chiếu kết quả trung gian với yêu cầu ban đầu.
+[all] Kiểm tra lại kết quả : Kiểm tra lại kết quả bằng cách thay ngược vào giả thiết hoặc đối chiếu với dữ kiện ban đầu.
+[all] Từ đây suy ra : Từ đây suy ra kết luận phù hợp với các điều kiện đã xác định.
+[all] Vậy có thể kết luận : Vậy có thể kết luận kết quả đáp ứng yêu cầu của câu hỏi trong phạm vi giả thiết.
+[all] Xét bốn phát biểu : Xét bốn phát biểu a), b), c), d) và xác định tính đúng hoặc sai của từng phát biểu.
+[all] Mỗi ý chọn đúng : Mỗi ý chọn Đúng hoặc Sai căn cứ vào kiến thức và dữ kiện được cung cấp.
+[all] Điền kết quả ngắn : Điền kết quả ngắn gọn theo đúng định dạng và đơn vị mà câu hỏi yêu cầu.
+[all] Không cần trình bày : Không cần trình bày lời giải trong ô đáp án ngắn; chỉ ghi kết quả theo yêu cầu.
+
 `;

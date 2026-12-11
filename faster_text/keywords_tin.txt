@@ -82,4 +82,80 @@ window.QC_KEYWORDS = `
 [tin] Chuyển đổi số : Chuyển đổi số là quá trình thay đổi tổng thể và toàn diện cách thức sống, làm việc và sản xuất dựa trên công nghệ số và dữ liệu.
 [tin] Dữ liệu mở và khai thác thông tin số : Dữ liệu mở cho phép mọi người tự do truy cập, sử dụng và chia sẻ lại phục vụ nghiên cứu, đổi mới sáng tạo và minh bạch thông tin cộng đồng.
 
+[tin] Bài toán tin : Bài toán tin học gồm dữ liệu vào, yêu cầu xử lí và kết quả cần đưa ra.
+[tin] Xác định đầu : Xác định đầu — Xác định dữ liệu đầu vào và dữ liệu đầu ra của bài toán.
+[tin] Mô tả thuật : Mô tả thuật toán bằng liệt kê các bước hoặc sơ đồ khối.
+[tin] Sơ đồ khối : Sơ đồ khối — Biểu diễn thuật toán bằng sơ đồ khối với các kí hiệu quy ước.
+[tin] Viết giả mã : Viết giả mã cho thuật toán, bảo đảm các bước rõ ràng và có thứ tự.
+[tin] Kiểm tra thuật : Kiểm tra thuật toán bằng một số bộ dữ liệu thử và đối chiếu kết quả.
+[tin] Độ phức tạp : Độ phức tạp — Nhận xét độ phức tạp của thuật toán ở mức phù hợp với yêu cầu bài học.
+[tin] Biến trong : Biến trong — Xác định biến, kiểu dữ liệu và phạm vi sử dụng trong chương trình.
+[tin] Phép gán : Phép gán — Xác định giá trị của biến sau khi thực hiện câu lệnh gán.
+[tin] Biểu thức logic : Biểu thức logic — Đánh giá giá trị đúng hoặc sai của biểu thức logic đã cho.
+[tin] Cấu trúc rẽ : Cấu trúc rẽ — Mô tả hoạt động của cấu trúc rẽ nhánh trong thuật toán.
+[tin] Cấu trúc lặp : Cấu trúc lặp — Xác định số lần lặp và kết quả của vòng lặp theo điều kiện đã cho.
+[tin] Vòng lặp while : Vòng lặp while — Phân tích điều kiện lặp và quá trình thực hiện của vòng lặp while.
+[tin] Vòng lặp for : Vòng lặp for — Phân tích giá trị biến điều khiển qua từng lượt của vòng lặp for.
+[tin] Hàm trong : Hàm trong — Xác định tham số, giá trị trả về và nhiệm vụ của hàm trong chương trình.
+[tin] Phạm vi biến : Phạm vi biến — Phân biệt phạm vi cục bộ và phạm vi toàn cục của biến.
+[tin] Danh sách dữ : Danh sách dữ — Mô tả cách truy cập, thêm, sửa hoặc xóa phần tử trong danh sách dữ liệu.
+[tin] Tìm kiếm tuần : Tìm kiếm tuần — Mô tả thuật toán tìm kiếm tuần tự và xác định kết quả tìm kiếm.
+[tin] Tìm kiếm nhị : Tìm kiếm nhị — Phân tích điều kiện áp dụng và các bước của thuật toán tìm kiếm nhị phân.
+[tin] Sắp xếp dữ : Sắp xếp dữ — Mô tả cách sắp xếp dữ liệu theo thứ tự tăng dần hoặc giảm dần.
+[tin] Cơ sở dữ : Cơ sở dữ — Xác định bảng, trường, bản ghi và khóa trong cơ sở dữ liệu quan hệ.
+[tin] Truy vấn dữ : Truy vấn dữ — Xác định điều kiện lọc và trường dữ liệu cần lấy trong truy vấn.
+[tin] Mạng máy : Mạng máy — Phân tích vai trò của thiết bị và giao thức trong mạng máy tính.
+[tin] An toàn thông : An toàn thông — Nêu biện pháp bảo vệ dữ liệu cá nhân và tài khoản khi sử dụng Internet.
+[tin] Bản quyền số : Bản quyền số — Phân biệt việc sử dụng hợp pháp và vi phạm bản quyền đối với sản phẩm số.
+[tin] Đạo đức số : Đạo đức số — Đánh giá hành vi ứng xử trong môi trường số theo nguyên tắc tôn trọng và trách nhiệm.
+[tin] Trí tuệ nhân : Trí tuệ nhân — Nêu ứng dụng, lợi ích và giới hạn của trí tuệ nhân tạo trong tình huống được cho.
+[tin] Dữ liệu lớn : Dữ liệu lớn — Giải thích vai trò của dữ liệu trong việc hỗ trợ phân tích và ra quyết định.
+[tin] Học máy là : Học máy là — Mô tả khái quát cách hệ thống học máy tìm ra mẫu từ dữ liệu.
+[tin] Biểu diễn thông : Biểu diễn thông tin dưới dạng bit và xác định dung lượng dữ liệu theo đơn vị phù hợp.
+[tin] Đổi hệ cơ : Đổi hệ cơ — Đổi số giữa các hệ cơ số theo quy tắc đã học.
+[tin] Mã hóa thông : Mã hóa thông — Phân biệt mã hóa thông tin với nén dữ liệu và nêu mục đích của từng phương pháp.
+[tin] Lỗi chương : Lỗi chương — Xác định lỗi cú pháp, lỗi thực thi hoặc lỗi logic trong chương trình.
+[tin] Dự đoán kết : Dự đoán kết quả thực hiện chương trình bằng cách theo dõi giá trị các biến.
+[tin] Hoàn thiện chương : Hoàn thiện chương — Hoàn thiện các câu lệnh còn thiếu để chương trình thực hiện đúng yêu cầu.
+[tin] Gỡ lỗi chương : Gỡ lỗi chương — Đề xuất cách kiểm tra và sửa lỗi dựa trên thông báo hoặc kết quả chương trình.
+[tin] Gọi n là : Gọi n là số phần tử của dữ liệu đầu vào; xác định cách xử lí phù hợp.
+[tin] Sau mỗi vòng : Sau mỗi vòng lặp, cập nhật giá trị biến và kiểm tra lại điều kiện lặp.
+[tin] Kết quả chương : Kết quả chương trình được xác định bằng cách thực hiện lần lượt các câu lệnh.
+[tin] Mô tả bài toán : Mô tả bài toán bằng cách xác định dữ liệu vào, kết quả cần đưa ra và các ràng buộc.
+[tin] Xác định dữ liệu vào : Xác định dữ liệu vào, kiểu dữ liệu và giới hạn giá trị trước khi xây dựng thuật toán.
+[tin] Xác định dữ liệu ra : Xác định dữ liệu ra cần thu được sau khi thuật toán hoàn thành.
+[tin] Thiết kế thuật toán : Thiết kế thuật toán bằng các bước hữu hạn, rõ ràng và có thể thực hiện được.
+[tin] Viết mã giả : Viết mã giả để mô tả logic xử lí mà không phụ thuộc vào cú pháp của một ngôn ngữ lập trình cụ thể.
+[tin] Vẽ sơ đồ khối : Vẽ sơ đồ khối bằng các kí hiệu chuẩn để biểu diễn trình tự và luồng điều khiển của thuật toán.
+[tin] Phân tích độ phức tạp : Phân tích độ phức tạp thuật toán theo số phép toán hoặc bộ nhớ cần thiết khi kích thước dữ liệu tăng.
+[tin] Kiểm tra thuật toán : Kiểm tra thuật toán bằng các bộ dữ liệu đại diện, trường hợp biên và trường hợp đặc biệt.
+[tin] Tìm lỗi chương trình : Tìm lỗi chương trình bằng cách đối chiếu kết quả thực tế với kết quả mong đợi trên bộ dữ liệu kiểm thử.
+[tin] Sửa lỗi cú pháp : Sửa lỗi cú pháp bằng cách kiểm tra tên biến, dấu câu, cấu trúc lệnh và quy tắc của ngôn ngữ.
+[tin] Theo dõi chương trình : Theo dõi chương trình theo từng bước để xác định giá trị biến và luồng thực hiện.
+[tin] Phân tích vòng lặp : Phân tích vòng lặp bằng cách xác định điều kiện dừng, số lần lặp và sự thay đổi của biến điều khiển.
+[tin] Xử lí danh sách : Xử lí danh sách bằng các thao tác truy cập, thêm, xóa, cập nhật và duyệt phần tử.
+[tin] Sắp xếp dữ liệu : Sắp xếp dữ liệu theo thứ tự tăng dần hoặc giảm dần bằng thuật toán thích hợp.
+[tin] Tìm kiếm dữ liệu : Tìm kiếm dữ liệu bằng phương pháp tuần tự hoặc phương pháp phù hợp với cấu trúc dữ liệu.
+[tin] Phân tích bảng dữ liệu : Phân tích bảng dữ liệu bằng cách xác định trường, bản ghi, khóa và mối liên hệ giữa các bảng.
+[tin] Xác định khóa chính : Xác định khóa chính là trường hoặc nhóm trường dùng để phân biệt duy nhất mỗi bản ghi.
+[tin] Xác định khóa ngoại : Xác định khóa ngoại là trường tham chiếu đến khóa chính của bảng có liên quan.
+[tin] Viết truy vấn SQL : Viết truy vấn SQL để lựa chọn, lọc, sắp xếp hoặc tổng hợp dữ liệu theo yêu cầu.
+[tin] Chất lượng dữ liệu : Chất lượng dữ liệu — Đánh giá chất lượng dữ liệu theo tính chính xác, đầy đủ, nhất quán và cập nhật.
+[tin] Phân biệt dữ liệu : Phân biệt dữ liệu và thông tin thông qua quá trình xử lí và ý nghĩa trong ngữ cảnh.
+[tin] Đánh giá nguồn tin : Đánh giá nguồn tin trực tuyến dựa trên tác giả, thời điểm đăng, bằng chứng và mục đích truyền tải.
+[tin] Nhận diện tin giả : Nhận diện tin giả bằng cách kiểm tra nguồn gốc, đối chiếu nhiều nguồn đáng tin cậy và xem xét bằng chứng.
+[tin] Dữ liệu cá nhân : Dữ liệu cá nhân — Bảo vệ dữ liệu cá nhân bằng cách giới hạn chia sẻ thông tin và sử dụng cài đặt quyền riêng tư phù hợp.
+[tin] Mã hóa dữ liệu : Mã hóa dữ liệu — Giải thích mã hóa dữ liệu là quá trình biến đổi thông tin để chỉ người có quyền phù hợp mới đọc được.
+[tin] Phân tích hệ thống mạng : Phân tích hệ thống mạng dựa trên thiết bị kết nối, phương tiện truyền dẫn và giao thức trao đổi dữ liệu.
+[tin] Phân biệt Internet : Phân biệt Internet và dịch vụ web dựa trên phạm vi mạng và loại dịch vụ được cung cấp.
+[tin] Đánh giá giao diện số : Đánh giá giao diện số theo tính dễ sử dụng, khả năng truy cập, tính nhất quán và phản hồi.
+[tin] Khởi tạo biến : Khởi tạo biến với kiểu dữ liệu và giá trị ban đầu phù hợp với yêu cầu bài toán.
+[tin] Kiểm tra điều kiện : Kiểm tra điều kiện trước khi thực hiện nhánh lệnh hoặc tiếp tục vòng lặp.
+[tin] Cập nhật giá trị : Cập nhật giá trị biến sau mỗi bước để bảo đảm thuật toán tiến tới trạng thái kết thúc.
+[tin] Trả về kết quả : Trả về kết quả sau khi các bước xử lí đã hoàn thành.
+[tin] Chạy thử chương trình : Chạy thử chương trình với dữ liệu mẫu và dữ liệu biên để kiểm tra tính đúng đắn.
+[tin] Xét bốn phát biểu : Xét bốn phát biểu về thuật toán, chương trình hoặc dữ liệu và xác định từng phát biểu đúng hay sai.
+[tin] Điền kết quả ngắn : Điền kết quả ngắn — Điền kết quả thực thi hoặc giá trị cần tìm theo đúng định dạng được yêu cầu.
+[tin] Chọn một đáp án : Chọn một đáp án đúng nhất sau khi phân tích thuật toán hoặc chương trình.
+
 `;

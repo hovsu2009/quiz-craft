@@ -1493,19 +1493,19 @@
   };
 
   // ==================== BÀN PHÍM CÔNG THỨC & KÝ HIỆU NHANH (KÉO THẢ TỰ DO) ====================
-  let kbdEnabled = localStorage.getItem('qc_math_kbd_enabled') !== '0';
+  let kbdEnabled = localStorage.getItem('qc_math_kbd_enabled') === '1';
   const kbdBar = document.createElement('div');
   kbdBar.id = 'qcMathQuickKbd';
   kbdBar.hidden = !kbdEnabled;
   kbdBar.addEventListener('mousedown', e => {
-    if (e.target.id !== 'qcKbdResetPos') e.preventDefault();
+    if (e.target.id !== 'qcKbdResetPos' && e.target.id !== 'qcKbdQuickClose') e.preventDefault();
   });
   kbdBar.style.cssText = 'position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99997;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:min(620px,calc(100vw - 20px));max-width:calc(100vw - 16px);padding:5px 8px 7px;border-radius:12px;border:1.5px solid var(--primary,#38bdf8);background:var(--surface,#151a27);box-shadow:0 10px 28px rgba(0,0,0,.52)';
 
   // Thanh nắm kéo di chuyển tự do + nút đặt lại vị trí
   const dragHeader = document.createElement('div');
   dragHeader.style.cssText = 'width:100%;display:flex;align-items:center;justify-content:space-between;padding:2px 6px 5px;margin-bottom:2px;border-bottom:1px solid rgba(148,163,184,0.2);cursor:grab;user-select:none;font-size:11px;font-weight:800;color:#7dd3fc';
-  dragHeader.innerHTML = '<span>⠿ Kéo để di chuyển bàn phím</span><span id="qcKbdResetPos" title="Đưa về giữa đáy màn hình" style="cursor:pointer;opacity:.8;padding:0 4px">↺ Mặc định</span>';
+  dragHeader.innerHTML = '<span>⠿ Kéo để di chuyển bàn phím</span><span style="display:inline-flex;align-items:center;gap:6px"><span id="qcKbdResetPos" title="Đưa về giữa đáy màn hình" style="cursor:pointer;opacity:.85;padding:2px 7px;border-radius:6px;background:rgba(56,189,248,.12)">↺ Mặc định</span><span id="qcKbdQuickClose" title="Đóng bàn phím" style="cursor:pointer;padding:2px 8px;border-radius:6px;background:rgba(244,63,94,.18);color:#fda4af;font-weight:900">✕</span></span>';
   kbdBar.append(dragHeader);
 
   const applySavedKbdPos = () => {
@@ -1529,10 +1529,24 @@
     kbdBar.style.left = '50%';
     kbdBar.style.transform = 'translateX(-50%)';
   });
+  dragHeader.querySelector('#qcKbdQuickClose')?.addEventListener('mousedown', e => {
+    e.stopPropagation();
+    kbdEnabled = false;
+    localStorage.setItem('qc_math_kbd_enabled', '0');
+    kbdBar.hidden = true;
+    const tBtn = document.getElementById('qcToggleMathKbdBtn');
+    if (tBtn) {
+      tBtn.textContent = '⌨️ Bàn phím';
+      tBtn.style.background = 'rgba(56,189,248,0.12)';
+      tBtn.style.color = '#7dd3fc';
+      tBtn.style.borderColor = 'rgba(56,189,248,0.45)';
+      tBtn.style.boxShadow = 'none';
+    }
+  });
 
   let isDraggingKbd = false, dragOffX = 0, dragOffY = 0;
   dragHeader.addEventListener('pointerdown', e => {
-    if (e.target.id === 'qcKbdResetPos') return;
+    if (e.target.id === 'qcKbdResetPos' || e.target.id === 'qcKbdQuickClose') return;
     e.preventDefault();
     isDraggingKbd = true;
     dragHeader.style.cursor = 'grabbing';
@@ -1635,16 +1649,18 @@
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'qcToggleMathKbdBtn';
-    btn.style.cssText = 'flex:none;white-space:nowrap;padding:4px 11px;border-radius:99px;border:1.5px solid #38bdf8;background:linear-gradient(135deg,rgba(56,189,248,0.22),rgba(14,165,233,0.12));color:#7dd3fc;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 0 14px rgba(56,189,248,0.28);transition:all .18s ease';
+    btn.style.cssText = 'flex:none;height:30px;min-height:30px;white-space:nowrap;padding:0 11px;border-radius:9px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.12);color:#7dd3fc;font-size:11.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .18s ease';
     const syncBtnUI = () => {
-      btn.textContent = kbdEnabled ? '⌨️ Ẩn bàn phím' : '⌨️ Hiện bàn phím';
-      if (!kbdEnabled) {
+      btn.textContent = kbdEnabled ? '⌨️ Đang mở' : '⌨️ Bàn phím';
+      if (kbdEnabled) {
         btn.style.background = 'linear-gradient(135deg,#38bdf8,#0284c7)';
         btn.style.color = '#06111e';
-        btn.style.boxShadow = '0 4px 16px rgba(56,189,248,0.45)';
+        btn.style.borderColor = '#38bdf8';
+        btn.style.boxShadow = '0 3px 12px rgba(56,189,248,0.35)';
       } else {
         btn.style.background = 'rgba(56,189,248,0.12)';
         btn.style.color = '#7dd3fc';
+        btn.style.borderColor = 'rgba(56,189,248,0.45)';
         btn.style.boxShadow = 'none';
       }
     };

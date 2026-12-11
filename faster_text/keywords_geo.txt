@@ -147,4 +147,85 @@ window.QC_KEYWORDS = `
 [geo] nhận xét bảng số liệu và chọn biểu đồ : Nhận xét sự thay đổi quy mô, cơ cấu, tốc độ tăng trưởng từ bảng số liệu và xác định dạng biểu đồ thích hợp nhất để thể hiện.
 [geo] khai thác thông tin từ Atlat Địa lí Việt Nam : Căn cứ vào Atlat Địa lí Việt Nam, hãy xác định đặc điểm địa hình, khí hậu, dân cư hoặc sự phân bố các trung tâm kinh tế.
 
+[geo] Dựa vào bản : Dựa vào bản đồ đã cho, xác định vị trí hoặc đặc điểm của đối tượng địa lí.
+[geo] Quan sát Atlat : Quan sát Atlat Địa lí Việt Nam và khai thác thông tin theo yêu cầu.
+[geo] Đọc kí hiệu : Đọc kí hiệu — Đọc bảng chú giải để xác định ý nghĩa của các kí hiệu trên bản đồ.
+[geo] Xác định vị : Xác định vị trí địa lí của đối tượng dựa trên lưới kinh, vĩ tuyến và các địa danh.
+[geo] Tính khoảng cách : Tính khoảng cách thực tế dựa vào khoảng cách trên bản đồ và tỉ lệ bản đồ.
+[geo] Tính tỉ lệ : Tính tỉ lệ — Xác định tỉ lệ bản đồ từ khoảng cách trên bản đồ và khoảng cách thực tế.
+[geo] Cho bảng số : Cho bảng số liệu về …; hãy xử lí số liệu và trả lời các câu hỏi.
+[geo] Tính mật độ : Tính mật độ dân số từ dân số và diện tích của lãnh thổ.
+[geo] Tính gia tăng : Tính gia tăng — Tính tỉ lệ gia tăng dân số theo các dữ kiện đã cho.
+[geo] Tính cơ cấu : Tính cơ cấu phần trăm của từng thành phần trong tổng thể.
+[geo] Tính tốc độ : Tính tốc độ tăng trưởng của đối tượng qua các năm theo công thức phù hợp.
+[geo] Tính bình quân : Tính bình quân — Tính giá trị bình quân trên đầu người hoặc trên đơn vị diện tích theo dữ kiện.
+[geo] Tính cán cân : Tính cán cân xuất nhập khẩu từ giá trị xuất khẩu và nhập khẩu.
+[geo] Vẽ biểu đồ : Vẽ biểu đồ — Lựa chọn dạng biểu đồ thích hợp, thể hiện số liệu và ghi đầy đủ tên biểu đồ, chú giải.
+[geo] Nhận xét biểu : Nhận xét biểu — Nhận xét xu hướng, quy mô, cơ cấu và sự thay đổi thể hiện trên biểu đồ.
+[geo] Giải thích biểu : Giải thích biểu — Giải thích sự thay đổi của số liệu trên biểu đồ bằng kiến thức địa lí phù hợp.
+[geo] Phân tích bảng : Phân tích bảng số liệu để rút ra đặc điểm và xu hướng biến động.
+[geo] So sánh hai : So sánh hai vùng hoặc hai đối tượng địa lí theo tiêu chí được nêu.
+[geo] Đặc điểm khí : Đặc điểm khí — Phân tích đặc điểm khí hậu của khu vực dựa trên nhiệt độ và lượng mưa.
+[geo] Biểu đồ nhiệt : Biểu đồ nhiệt — Dựa vào biểu đồ nhiệt độ và lượng mưa, xác định đặc điểm khí hậu.
+[geo] Chế độ nước : Chế độ nước — Phân tích chế độ nước của sông dựa vào mùa lũ, mùa cạn và lượng dòng chảy.
+[geo] Đặc điểm địa : Đặc điểm địa — Nêu đặc điểm địa hình và ảnh hưởng của địa hình đến các hoạt động kinh tế – xã hội.
+[geo] Tài nguyên đất : Tài nguyên đất — Phân tích đặc điểm, hiện trạng sử dụng và vấn đề bảo vệ tài nguyên đất.
+[geo] Tài nguyên nước : Tài nguyên nước — Đánh giá vai trò và những vấn đề đặt ra trong khai thác, bảo vệ tài nguyên nước.
+[geo] Tài nguyên rừng : Tài nguyên rừng — Phân tích vai trò của rừng và đề xuất giải pháp sử dụng, bảo vệ hợp lí.
+[geo] Dân số và : Dân số và — Phân tích mối quan hệ giữa dân số với phát triển kinh tế – xã hội.
+[geo] Cơ cấu dân : Cơ cấu dân — Nhận xét sự thay đổi cơ cấu dân số theo nhóm tuổi hoặc giới tính.
+[geo] Phân bố dân : Phân bố dân — Giải thích sự phân bố dân cư không đồng đều giữa các khu vực.
+[geo] Nguồn lao động : Nguồn lao động — Đánh giá quy mô, chất lượng và sự phân bố nguồn lao động.
+[geo] Chuyển dịch cơ : Chuyển dịch cơ — Nhận xét sự chuyển dịch cơ cấu kinh tế theo ngành, thành phần hoặc lãnh thổ.
+[geo] Ngành nông : Ngành nông — Phân tích điều kiện phát triển và phân bố của ngành nông nghiệp.
+[geo] Ngành công : Ngành công — Phân tích các nhân tố ảnh hưởng đến sự phát triển và phân bố công nghiệp.
+[geo] Ngành dịch : Ngành dịch — Trình bày vai trò và các nhân tố ảnh hưởng đến sự phát triển ngành dịch vụ.
+[geo] Giao thông vận : Giao thông vận — Phân tích vai trò của mạng lưới giao thông vận tải đối với phát triển kinh tế.
+[geo] Thương mại quốc : Thương mại quốc — Nhận xét tình hình xuất nhập khẩu dựa trên số liệu đã cho.
+[geo] Du lịch phát : Du lịch phát — Phân tích tài nguyên và điều kiện phát triển du lịch của vùng.
+[geo] Liên kết vùng : Liên kết vùng — Giải thích vai trò của liên kết vùng trong khai thác thế mạnh và phát triển kinh tế.
+[geo] Biến đổi khí : Biến đổi khí — Phân tích biểu hiện, nguyên nhân và tác động của biến đổi khí hậu.
+[geo] Thiên tai thường : Thiên tai thường — Xác định các thiên tai thường gặp và đề xuất biện pháp phòng tránh phù hợp.
+[geo] Phát triển bền : Phát triển bền — Đề xuất giải pháp sử dụng tài nguyên và phát triển kinh tế theo hướng bền vững.
+[geo] Vị trí địa : Vị trí địa — Phân tích ý nghĩa của vị trí địa lí đối với tự nhiên và phát triển kinh tế – xã hội.
+[geo] Thế mạnh tự : Thế mạnh tự — Phân tích thế mạnh và hạn chế về điều kiện tự nhiên của lãnh thổ.
+[geo] Thế mạnh kinh : Thế mạnh kinh — Đánh giá các thế mạnh kinh tế – xã hội của vùng được đề cập.
+[geo] Rút ra nhận : Rút ra nhận — Từ số liệu và bản đồ, rút ra nhận xét phù hợp về đặc điểm địa lí.
+[geo] Đọc bản đồ địa lí : Đọc bản đồ địa lí dựa trên tên bản đồ, chú giải, tỉ lệ và hệ thống kí hiệu.
+[geo] Khai thác Atlat địa lí : Khai thác Atlat Địa lí Việt Nam để xác định đặc điểm tự nhiên, dân cư và phân bố kinh tế.
+[geo] Xác định vị trí : Xác định vị trí địa lí của đối tượng và nêu các mối liên hệ với khu vực xung quanh.
+[geo] Phân tích lát cắt : Phân tích lát cắt địa hình để nhận xét sự thay đổi độ cao và dạng địa hình theo tuyến.
+[geo] Nhận xét biểu đồ : Nhận xét biểu đồ theo xu hướng chung, mức độ biến động, điểm cao nhất và thấp nhất.
+[geo] Tính tốc độ tăng trưởng : Tính tốc độ tăng trưởng của đối tượng qua các năm theo số liệu gốc được xác định.
+[geo] Tính tỉ trọng cơ cấu : Tính tỉ trọng cơ cấu của từng thành phần trong tổng thể tại một thời điểm.
+[geo] Tính mật độ dân số : Tính mật độ dân số bằng cách lấy số dân chia cho diện tích lãnh thổ tương ứng.
+[geo] Tính bình quân đầu người : Tính bình quân đầu người — Tính giá trị bình quân đầu người bằng tổng giá trị chia cho quy mô dân số.
+[geo] Chọn dạng biểu đồ : Chọn dạng biểu đồ phù hợp với mục đích thể hiện quy mô, cơ cấu, tốc độ tăng trưởng hoặc mối quan hệ.
+[geo] Vẽ biểu đồ tròn : Vẽ biểu đồ tròn để thể hiện cơ cấu của một hoặc một số tổng thể tại các thời điểm.
+[geo] Vẽ biểu đồ miền : Vẽ biểu đồ miền để thể hiện sự chuyển dịch cơ cấu qua nhiều năm khi tổng các thành phần bằng toàn bộ.
+[geo] Vẽ biểu đồ đường : Vẽ biểu đồ đường để thể hiện tốc độ hoặc xu hướng biến đổi của một hay nhiều đối tượng theo thời gian.
+[geo] Vẽ biểu đồ cột : Vẽ biểu đồ cột để so sánh quy mô hoặc giá trị của các đối tượng theo thời gian hay không gian.
+[geo] Phân tích khí hậu : Phân tích khí hậu dựa trên nhiệt độ, lượng mưa, tính mùa và sự khác biệt giữa các khu vực.
+[geo] Giải thích phân hóa : Giải thích phân hóa — Giải thích sự phân hóa tự nhiên dựa trên vị trí địa lí, địa hình, gió và các yếu tố liên quan.
+[geo] Phân tích địa hình : Phân tích địa hình theo độ cao, hướng nghiêng, dạng địa hình và ảnh hưởng đến hoạt động kinh tế.
+[geo] Đánh giá đô thị hóa : Đánh giá đô thị hóa — Đánh giá quá trình đô thị hóa thông qua quy mô dân số đô thị, mạng lưới đô thị và tác động.
+[geo] Chuyển dịch cơ cấu : Chuyển dịch cơ cấu — Phân tích chuyển dịch cơ cấu kinh tế qua tỉ trọng các khu vực hoặc ngành theo thời gian.
+[geo] Xác định vùng kinh tế : Xác định vùng kinh tế dựa trên vị trí, điều kiện phát triển và các ngành kinh tế nổi bật.
+[geo] Giải thích phân bố ngành : Giải thích phân bố ngành — Giải thích sự phân bố ngành kinh tế dựa trên tài nguyên, lao động, thị trường và cơ sở hạ tầng.
+[geo] Phân tích nông nghiệp : Phân tích nông nghiệp — Phân tích đặc điểm sản xuất nông nghiệp qua điều kiện tự nhiên, lao động và thị trường tiêu thụ.
+[geo] Phân tích công nghiệp : Phân tích công nghiệp — Phân tích sự phát triển công nghiệp dựa trên cơ cấu ngành, phân bố và các nhân tố ảnh hưởng.
+[geo] Đánh giá dịch vụ : Đánh giá dịch vụ — Đánh giá vai trò của dịch vụ và sự phân bố các hoạt động dịch vụ trong nền kinh tế.
+[geo] Phân tích giao thông : Phân tích giao thông — Phân tích vai trò của mạng lưới giao thông đối với kết nối lãnh thổ và phát triển kinh tế.
+[geo] Nhận xét xuất nhập khẩu : Nhận xét xuất nhập khẩu — Nhận xét tình hình xuất nhập khẩu qua quy mô, cơ cấu và cán cân thương mại.
+[geo] Phân tích du lịch : Phân tích du lịch — Phân tích tiềm năng du lịch dựa trên tài nguyên, cơ sở vật chất và khả năng kết nối.
+[geo] Bảo vệ môi trường : Bảo vệ môi trường — Đề xuất giải pháp bảo vệ môi trường phù hợp với đặc điểm tự nhiên và hoạt động kinh tế của địa phương.
+[geo] Xác định đơn vị tính : Xác định đơn vị tính và phạm vi lãnh thổ trước khi tính toán hoặc so sánh số liệu.
+[geo] Tính giá trị từng năm : Tính giá trị từng năm theo cùng một công thức để bảo đảm khả năng so sánh.
+[geo] So sánh hai mốc : So sánh hai mốc thời gian để xác định mức tăng, giảm hoặc thay đổi cơ cấu.
+[geo] Từ bảng số liệu : Từ bảng số liệu, nhận xét xu hướng chung và chỉ ra dẫn chứng bằng số liệu cụ thể.
+[geo] Giải thích sự khác biệt : Giải thích sự khác biệt giữa các vùng dựa trên điều kiện tự nhiên và kinh tế – xã hội.
+[geo] Xét bốn phát biểu : Xét bốn phát biểu dựa trên bản đồ, biểu đồ hoặc bảng số liệu và xác định từng phát biểu đúng hay sai.
+[geo] Điền kết quả ngắn : Điền kết quả ngắn — Điền kết quả tính toán địa lí vào ô trả lời theo đúng đơn vị và quy tắc làm tròn.
+[geo] Chọn một đáp án : Chọn một đáp án đúng nhất dựa trên dữ liệu và kiến thức địa lí.
+
 `;

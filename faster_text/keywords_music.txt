@@ -17,34 +17,6 @@ window.QC_KEYWORDS = `
 [music] Hợp âm : Hợp âm là sự kết hợp đồng thời của từ ba âm trở lên có quan hệ cao độ nhất định.
 [music] Giai điệu : Giai điệu là chuỗi âm thanh nối tiếp có tổ chức về cao độ và trường độ, tạo thành đường nét âm nhạc.
 [music] Hòa âm : Hòa âm là sự kết hợp đồng thời các âm thanh và hợp âm nhằm hỗ trợ, làm phong phú giai điệu.
-[math] Tọa độ của vectơ trong không gian Oxyz : Trong không gian Oxyz, tọa độ của vectơ AB⃗ bằng tọa độ điểm ngọn B trừ tọa độ điểm gốc A: AB⃗ = (x_B − x_A; y_B − y_A; z_B − z_A).
-[math] Tọa độ trung điểm và trọng tâm trong Oxyz : Trung điểm I của AB có tọa độ là trung bình cộng tọa độ A và B; trọng tâm G của tam giác ABC có tọa độ là trung bình cộng tọa độ ba đỉnh.
-[math] Biểu thức tọa độ của tích vô hướng : Cho u⃗ = (x₁; y₁; z₁) và v⃗ = (x₂; y₂; z₂), tích vô hướng được tính bằng u⃗·v⃗ = x₁x₂ + y₁y₂ + z₁z₂.
-[math] Biểu thức tọa độ của tích có hướng : Tích có hướng [u⃗, v⃗] = (y₁z₂ − y₂z₁; z₁x₂ − z₂x₁; x₁y₂ − x₂y₁) là vectơ vuông góc với cả u⃗ và v⃗, có độ dài bằng diện tích hình bình hành dựng trên hai vectơ đó.
-[math] Điều kiện đồng phẳng của ba vectơ : Ba vectơ u⃗, v⃗, w⃗ đồng phẳng khi và chỉ khi tích hỗn tạp [u⃗, v⃗]·w⃗ = 0.
-[math] Phương trình mặt phẳng đi qua một điểm : Mặt phẳng đi qua điểm M₀(x₀; y₀; z₀) và nhận n⃗ = (A; B; C) làm vectơ pháp tuyến có phương trình A(x − x₀) + B(y − y₀) + C(z − z₀) = 0.
-[math] Phương trình mặt phẳng theo đoạn chắn : Mặt phẳng cắt ba trục tọa độ Ox, Oy, Oz tại A(a;0;0), B(0;b;0), C(0;0;c) với abc ≠ 0 có phương trình x/a + y/b + z/c = 1.
-[math] Khoảng cách từ một điểm đến một mặt phẳng trong Oxyz : Khoảng cách từ M₀(x₀; y₀; z₀) đến mặt phẳng (P): Ax + By + Cz + D = 0 bằng d(M₀, (P)) = |Ax₀ + By₀ + Cz₀ + D|/√(A² + B² + C²).
-[math] Phương trình tham số của đường thẳng trong Oxyz : Đường thẳng đi qua M₀(x₀; y₀; z₀) và có vectơ chỉ phương u⃗ = (a; b; c) có phương trình tham số x = x₀ + at, y = y₀ + bt, z = z₀ + ct.
-[math] Phương trình chính tắc của đường thẳng trong Oxyz : Khi abc ≠ 0, đường thẳng đi qua M₀(x₀; y₀; z₀) có vectơ chỉ phương u⃗ = (a; b; c) viết dưới dạng chính tắc (x − x₀)/a = (y − y₀)/b = (z − z₀)/c.
-[math] Vị trí tương đối của hai đường thẳng trong Oxyz : Hai đường thẳng trong không gian có thể trùng nhau, song song, cắt nhau hoặc chéo nhau, xét dựa trên sự cùng phương của hai vectơ chỉ phương và nghiệm hệ phương trình giao điểm.
-[math] Góc giữa đường thẳng và mặt phẳng trong Oxyz : Sin góc giữa đường thẳng có vectơ chỉ phương u⃗ và mặt phẳng có vectơ pháp tuyến n⃗ bằng sinφ = |u⃗·n⃗|/(|u⃗|·|n⃗|).
-[math] Phương trình mặt cầu dạng khai triển : Phương trình x² + y² + z² − 2ax − 2by − 2cz + d = 0 là phương trình mặt cầu tâm I(a; b; c) khi điều kiện a² + b² + c² − d > 0 được thỏa mãn.
-[math] Quy tắc cộng và quy tắc nhân đếm : Quy tắc cộng đếm số cách thực hiện một công việc theo các phương án rời nhau; quy tắc nhân đếm số cách thực hiện công việc gồm nhiều công đoạn liên tiếp.
-[math] Hoán vị : Số hoán vị của n phần tử khác nhau (n ≥ 1) là số cách sắp xếp n phần tử đó theo một thứ tự nhất định, tính bằng Pₙ = n!.
-[math] Chỉnh hợp : Số chỉnh hợp chập k của n phần tử (1 ≤ k ≤ n) là số cách chọn k phần tử từ n phần tử và sắp xếp có thứ tự, tính bằng Aₙᵏ = n!/(n − k)!.
-[math] Tổ hợp : Số tổ hợp chập k của n phần tử (0 ≤ k ≤ n) là số cách chọn ra k phần tử không phân biệt thứ tự từ n phần tử, tính bằng Cₙᵏ = n!/[k!(n − k)!].
-[math] Nhị thức Newton : Khai triển nhị thức Newton (a + b)ⁿ = Σ Cₙᵏ·aⁿ⁻ᵏ·bᵏ với k chạy từ 0 đến n, có n + 1 số hạng.
-[math] Biến cố đối : Biến cố đối của biến cố A kí hiệu là Ā, có xác suất thỏa mãn P(Ā) = 1 − P(A).
-[math] Công thức cộng xác suất tổng quát : Với hai biến cố A và B bất kì, xác suất của biến cố hợp được tính bằng P(A ∪ B) = P(A) + P(B) − P(A ∩ B).
-[math] Xác suất có điều kiện : Xác suất của biến cố A với điều kiện biến cố B đã xảy ra (P(B) > 0) được tính bằng P(A|B) = P(A ∩ B)/P(B).
-[math] Công thức nhân xác suất tổng quát : Với hai biến cố A và B bất kì, xác suất của biến cố giao bằng P(A ∩ B) = P(B)·P(A|B) = P(A)·P(B|A).
-[math] Công thức xác suất toàn phần : Nếu B₁, B₂ là hệ đầy đủ các biến cố thì P(A) = P(B₁)·P(A|B₁) + P(B₂)·P(A|B₂).
-[math] Công thức Bayes : Công thức Bayes cho phép tính xác suất ngược P(B|A) = [P(B)·P(A|B)]/P(A) khi đã biết kết quả biến cố A xảy ra.
-[math] Trung vị của mẫu số liệu : Trung vị là giá trị đứng ở vị trí chính giữa của mẫu số liệu đã được sắp xếp theo thứ tự không giảm, không bị ảnh hưởng bởi giá trị ngoại lệ.
-[math] Tứ phân vị : Tứ phân vị chia mẫu số liệu đã sắp xếp thành bốn phần bằng nhau gồm Q₁ (tứ phân vị thứ nhất), Q₂ (trung vị) và Q₃ (tứ phân vị thứ ba).
-[math] Khoảng biến thiên và khoảng tứ phân vị : Khoảng biến thiên R = x_max − x_min và khoảng tứ phân vị Δ_Q = Q₃ − Q₁ dùng để đo mức độ phân tán của mẫu số liệu.
-[math] Mẫu số liệu ghép nhóm : Mẫu số liệu ghép nhóm chia dữ liệu thành các nhóm [aᵢ; aᵢ₊₁) với tần số nᵢ tương ứng, giúp ước lượng số trung bình, trung vị, tứ phân vị và phương sai cho tập dữ liệu lớn.
 [music] Quãng trong âm nhạc : Quãng là khoảng cách về cao độ giữa hai âm thanh vang lên lần lượt (quãng giai điệu) hoặc vang lên cùng một lúc (quãng hòa âm).
 [music] Quãng trưởng và quãng thứ : Các quãng 2, 3, 6, 7 có tính chất trưởng hoặc thứ tùy thuộc vào số lượng cung và nửa cung cấu tạo nên quãng đó.
 [music] Quãng đúng : Các quãng 1, 4, 5, 8 được gọi là quãng đúng, có độ vang ổn định và thuận tai, khi thay đổi nửa cung sẽ trở thành quãng tăng hoặc quãng giảm.
@@ -95,5 +67,45 @@ window.QC_KEYWORDS = `
 [music] Nhạc sĩ Wolfgang Amadeus Mozart : Mozart (1756–1791) là thiên tài âm nhạc người Áo thời kì Cổ điển với hàng trăm tác phẩm giao hưởng, concerto, sonata và nhạc kịch bất hủ.
 [music] Nhạc sĩ Ludwig van Beethoven : Beethoven (1770–1827) là nhà soạn nhạc vĩ đại người Đức, người bắc nhịp cầu từ thời kì Cổ điển sang Lãng mạn với 9 bản giao hưởng lừng danh.
 [music] Thời kì Âm nhạc Lãng mạn : Thời kì Âm nhạc Lãng mạn (thế kỉ XIX) đề cao cảm xúc cá nhân mãnh liệt, trí tưởng tượng phong phú và màu sắc dân tộc với các nhạc sĩ như Chopin, Schubert, Tchaikovsky.
+
+[music] Nghe và nhận : Nghe và nhận — Nghe trích đoạn và nhận biết yếu tố âm nhạc được thể hiện.
+[music] Xác định nhịp : Xác định nhịp — Xác định số chỉ nhịp và cách phân chia phách trong ô nhịp.
+[music] Nhận biết tiết : Nhận biết tiết tấu qua trường độ của các hình nốt và dấu lặng.
+[music] Đọc cao độ : Đọc cao độ — Đọc tên nốt và xác định cao độ trên khuông nhạc theo khóa đã cho.
+[music] Xác định khóa : Xác định khóa — Xác định vị trí và ý nghĩa của khóa nhạc trong bản nhạc.
+[music] Dấu hóa trong : Dấu hóa trong — Xác định tác dụng của dấu hóa đối với cao độ của nốt nhạc.
+[music] Kí hiệu âm : Kí hiệu âm — Giải thích kí hiệu âm nhạc được sử dụng trong bản nhạc.
+[music] Nhận biết giai : Nhận biết giai — Nhận xét hướng chuyển động và đặc điểm của giai điệu.
+[music] Phân tích giai : Phân tích giai — Phân tích cấu trúc giai điệu qua câu nhạc và đoạn nhạc.
+[music] Nhận biết hòa : Nhận biết hòa — Nhận biết vai trò của hòa âm trong việc hỗ trợ giai điệu.
+[music] Xác định hợp : Xác định hợp — Xác định tên và cấu tạo cơ bản của hợp âm được cho.
+[music] Quãng trong : Quãng trong — Xác định tên quãng dựa trên khoảng cách giữa hai bậc âm.
+[music] Hình thức âm : Hình thức âm — Xác định hình thức âm nhạc dựa trên sự lặp lại và tương phản của các đoạn.
+[music] Câu nhạc gồm : Câu nhạc gồm — Xác định các câu nhạc và mối liên hệ giữa chúng trong đoạn nhạc.
+[music] Nhạc cụ dân : Nhạc cụ dân — Nhận biết nhạc cụ dân tộc qua hình dáng, cấu tạo và âm sắc.
+[music] Âm sắc nhạc : Âm sắc nhạc — Phân biệt âm sắc của các nhóm nhạc cụ qua ví dụ nghe.
+[music] Dàn nhạc giao : Dàn nhạc giao — Xác định nhóm nhạc cụ trong dàn nhạc giao hưởng và đặc điểm âm sắc.
+[music] Ca khúc Việt : Ca khúc Việt — Tìm hiểu nội dung, hình thức và giá trị của ca khúc Việt Nam được giới thiệu.
+[music] Dân ca Việt : Dân ca Việt — Nêu đặc điểm và giá trị văn hóa của làn điệu dân ca được đề cập.
+[music] Âm nhạc truyền : Âm nhạc truyền — Phân tích vai trò của âm nhạc truyền thống trong đời sống cộng đồng.
+[music] Tác giả tác : Tác giả tác — Giới thiệu nét chính về tác giả và hoàn cảnh ra đời của tác phẩm âm nhạc.
+[music] Cảm nhận tác : Cảm nhận tác — Trình bày cảm nhận về giai điệu, tiết tấu, sắc thái và nội dung tác phẩm.
+[music] Biểu diễn đúng : Biểu diễn đúng — Nêu yêu cầu về cao độ, trường độ, nhịp và sắc thái khi biểu diễn.
+[music] Kí hiệu sắc : Kí hiệu sắc — Giải thích kí hiệu sắc thái và cách thể hiện trong biểu diễn.
+[music] Vai trò chỉ : Vai trò chỉ — Nêu vai trò của người chỉ huy trong việc thống nhất biểu diễn của dàn nhạc.
+[music] So sánh hai : So sánh hai trích đoạn về giai điệu, tiết tấu, nhạc cụ và sắc thái.
+[music] Kết luận âm : Kết luận âm — Kết luận về đặc điểm nổi bật và giá trị biểu đạt của trích đoạn âm nhạc.
+[music] Phân tích giai điệu : Phân tích giai điệu dựa trên hướng chuyển động, âm vực, tiết tấu và cấu trúc câu nhạc.
+[music] Nhận diện tiết tấu : Nhận diện tiết tấu dựa trên trường độ, nhịp và cách sắp xếp các âm hình tiết tấu.
+[music] Xác định nhịp điệu : Xác định nhịp điệu và vị trí phách mạnh, phách nhẹ trong ô nhịp.
+[music] Phân tích sắc thái : Phân tích sắc thái biểu diễn qua cường độ, tốc độ, cách nhấn và biểu cảm âm nhạc.
+[music] Nhận diện nhạc cụ : Nhận diện nhạc cụ dựa trên âm sắc, cách phát âm và đặc điểm cấu tạo.
+[music] Hình thức biểu diễn : Hình thức biểu diễn — So sánh các hình thức biểu diễn qua số lượng người tham gia, cách phối hợp và không gian trình diễn.
+[music] Cấu trúc bài hát : Cấu trúc bài hát — Phân tích cấu trúc bài hát qua các phần, câu nhạc và sự lặp lại hoặc biến đổi.
+[music] Nhận xét phần trình bày : Nhận xét phần trình bày âm nhạc dựa trên cao độ, trường độ, tiết tấu và sự phối hợp.
+[music] Bối cảnh âm nhạc : Bối cảnh âm nhạc — Liên hệ tác phẩm âm nhạc với bối cảnh văn hóa, lịch sử và phong cách của thời kì.
+[music] Cảm xúc âm nhạc : Cảm xúc âm nhạc — Đánh giá cảm xúc âm nhạc được gợi ra từ giai điệu, nhịp điệu và sắc thái biểu diễn.
+[music] Xét bốn phát biểu : Xét bốn phát biểu về giai điệu, tiết tấu hoặc nhạc cụ và xác định từng phát biểu đúng hay sai.
+[music] Chọn một đáp án : Chọn một đáp án đúng nhất dựa trên kiến thức âm nhạc và đặc điểm nghe được.
 
 `;
