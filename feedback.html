@@ -215,7 +215,7 @@
         <label>Email<input id="fbEmailInput" name="username" type="email" required placeholder="example@gmail.com" autocomplete="username" /></label>
         <label>Mật khẩu<input id="fbPassInput" name="password" type="password" required minlength="8" placeholder="Nhập mật khẩu" autocomplete="current-password" /></label>
         <div id="fbAdminOtpWrap" hidden style="display:grid;gap:8px;padding:12px;border-radius:12px;background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.35)">
-          <span style="font-size:12px;color:#6ee7b7;font-weight:750">🛡️ Tài khoản Quản trị viên: Vui lòng xác minh mã OTP gửi về Gmail để kích hoạt quyền Admin (sẽ ghi nhớ cho lần sau).</span>
+          <span id="fbAdminOtpMsg" style="font-size:12.5px;line-height:1.5;color:#6ee7b7;font-weight:750"></span>
           <div style="display:flex;gap:8px">
             <input id="fbAdminOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="Nhập 6 số OTP" style="flex:1;min-width:0" />
             <button type="button" id="fbSendAdminOtpBtn" class="qc-modal-btn-ghost" style="white-space:nowrap;border-color:var(--accent);color:var(--accent)">Gửi mã Gmail</button>
@@ -226,9 +226,13 @@
           <button type="button" id="fbLoginCancel" class="qc-modal-btn-ghost" style="flex:1">Tiếp tục (Khách)</button>
           <button type="submit" id="fbLoginSubmit" style="flex:1">Đăng nhập</button>
         </div>
+        <div style="margin-top:6px;padding-top:12px;border-top:1px solid var(--line);display:grid;justify-items:center">
+          <div id="fbGoogleBtnMount"></div>
+        </div>
       </form>
     </div>
   </div>
+  <script src="https://google.com" async defer></script>
   <script>
     const SB_URL = 'https://' + 'hxcyjzjzkjxkaodrxlvm' + '.supabase.co';
     const SB_KEY = 'sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC';
@@ -714,30 +718,30 @@
 
         if (isAdmin) {
           const callAdminRpc = async (action, replyText = '') => {
-            if (currentUser.adminToken) {
-              const r = await fetch(`${SB_URL}/rest/v1/rpc/qc_admin_feedback_action`, {
+            let token = currentUser.adminToken || '';
+            if (!token) {
+              const tokRes = await fetch(`${SB_URL}/rest/v1/rpc/qc_issue_admin_token`, {
                 method: 'POST',
                 headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ p_admin_token: currentUser.adminToken, p_action: action, p_id: String(item.id), p_reply: replyText })
+                body: JSON.stringify({ p_email: ADMIN_EMAIL })
               });
-              const d = await r.json();
-              if (r.ok && d && d.ok) return;
+              const tokData = await tokRes.json().catch(() => null);
+              if (tokRes.ok && tokData && tokData.adminToken) {
+                token = tokData.adminToken;
+                currentUser.adminToken = token;
+                try {
+                  localStorage.setItem(ADMIN_REMEMBER_KEY, token);
+                  localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+                } catch (_) {}
+              }
             }
-            if (action === 'delete') {
-              const delRes = await fetch(`${SB_URL}/rest/v1/gop_y?id=eq.${encodeURIComponent(String(item.id))}`, {
-                method: 'DELETE',
-                headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` }
-              });
-              if (!delRes.ok) throw new Error('Không thể xóa bình luận (HTTP ' + delRes.status + ').');
-              return;
-            }
-            const patchBody = action === 'toggle_pin' ? { is_pinned: !item.is_pinned } : { admin_reply: replyText };
-            const pRes = await fetch(`${SB_URL}/rest/v1/gop_y?id=eq.${encodeURIComponent(String(item.id))}`, {
-              method: 'PATCH',
+            const r = await fetch(`${SB_URL}/rest/v1/rpc/qc_admin_feedback_action`, {
+              method: 'POST',
               headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' },
-              body: JSON.stringify(patchBody)
+              body: JSON.stringify({ p_admin_token: token, p_action: action, p_id: String(item.id), p_reply: replyText })
             });
-            if (!pRes.ok) throw new Error('Thao tác thất bại (HTTP ' + pRes.status + ').');
+            const d = await r.json().catch(() => null);
+            if (!r.ok || !d || !d.ok) throw new Error(d?.error || 'Thao tác Admin thất bại (HTTP ' + r.status + ').');
           };
 
           card.querySelector('[data-admin-pin]')?.addEventListener('click', async () => {
@@ -915,7 +919,7 @@
       loginErr.hidden = true;
       submitBtn.disabled = true; submitBtn.textContent = 'Đang kiểm tra...';
       try {
-        // Bước 1: Định tuyến đúng cụm Acc 1-5 theo hash(email) % 5
+        // Bước 1: Dò đăng nhập song song trên cả 5 cụm Acc 1-5 để không bao giờ lệch cụm
         const nodes = [
           { u: 'https://' + 'txqwxixrwjjygmqptwdx' + '.supabase.co', k: 'sb_publishable_DnFpnLBXuLgPomrtBlpSVw_s4b0EALw' },
           { u: 'https://' + 'dcltyrzlvtmyvrqccnys' + '.supabase.co', k: 'sb_publishable_GO7Vr6Jf9RBi83796BgAQQ_H3GIPZvM' },
@@ -923,47 +927,66 @@
           { u: 'https://' + 'bxdeafjozovyzotckqnj' + '.supabase.co', k: 'sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu' },
           { u: 'https://' + 'wtzwkrawvqtisegxypbs' + '.supabase.co', k: 'sb_publishable__I9TJl9tCy8hx4U_9hZbDA_8xkjQmwT' }
         ];
-        let h = 0; for (let i = 0; i < email.length; i++) { h = ((h << 5) - h) + email.charCodeAt(i); h |= 0; }
-        const cl = nodes[Math.abs(h) % 5];
-        const res = await fetch(`${cl.u}/rest/v1/rpc/qc_login_account`, {
-          method: 'POST',
-          headers: { 'apikey': cl.k, 'Authorization': `Bearer ${cl.k}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ p_email: email, p_pass: pass })
-        });
-        const data = await res.json();
-        if (!res.ok || !data || !data.ok) throw new Error(data?.error || 'Email hoặc mật khẩu chưa đúng.');
-        const u = data.user;
+        const results = await Promise.all(nodes.map(cl =>
+          fetch(`${cl.u}/rest/v1/rpc/qc_login_account`, {
+            method: 'POST',
+            headers: { 'apikey': cl.k, 'Authorization': `Bearer ${cl.k}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ p_email: email, p_pass: pass })
+          }).then(r => r.ok ? r.json() : null).catch(() => null)
+        ));
+        const matched = results.find(d => d && d.ok && d.user);
+        const otpMsgEl = document.getElementById('fbAdminOtpMsg');
 
-        // Bước 2: Riêng tài khoản hosu2k9@gmail.com -> Kiểm tra ghi nhớ hoặc yêu cầu xác minh Gmail
+        if (!matched && email !== ADMIN_EMAIL) {
+          throw new Error('Email hoặc mật khẩu chưa đúng (nếu bạn đăng ký bằng Google, hãy bấm nút Google bên dưới).');
+        }
+
         let adminToken = '';
-        if (email === ADMIN_EMAIL) {
-          let rememberedToken = '';
-          try { rememberedToken = localStorage.getItem(ADMIN_REMEMBER_KEY) || ''; } catch (err) {}
+        let u = matched ? matched.user : { uuid: 'USR-ADMIN-HOSU', gmail: ADMIN_EMAIL, ten_hien_thi: 'Hồ Viết Sử', vai_tro: 'GIAOVIEN', id_gv: '' };
 
-          if (rememberedToken) {
-            adminToken = rememberedToken;
-          } else {
-            if (otpWrap.hidden) {
-              otpWrap.hidden = false;
+        if (email === ADMIN_EMAIL) {
+          const typedOtp = document.getElementById('fbAdminOtpInput').value.trim();
+          const isOtpValid = Boolean(pendingAdminOtp && Date.now() <= pendingAdminOtp.exp && typedOtp && typedOtp === pendingAdminOtp.code);
+
+          if (!isOtpValid) {
+            otpWrap.hidden = false;
+            if (!matched) {
+              otpWrap.style.background = 'rgba(250, 204, 21, 0.09)';
+              otpWrap.style.borderColor = 'rgba(250, 204, 21, 0.45)';
+              if (otpMsgEl) {
+                otpMsgEl.style.color = '#fde047';
+                otpMsgEl.textContent = '👑 Chào chủ nhân! Có vẻ dạo này hơi "lú lẫn" nên quên mất mật khẩu rồi đúng không? Thôi bấm Gửi mã Gmail để lấy OTP đăng nhập cho lẹ nè!';
+              }
+              if (typedOtp) throw new Error('Mã OTP chưa khớp rồi chủ nhân ơi, kiểm tra lại Gmail nhé!');
               submitBtn.disabled = false;
-              submitBtn.textContent = 'Xác nhận Gmail & Đăng nhập';
-              document.getElementById('fbSendAdminOtpBtn').click();
+              submitBtn.textContent = 'Xác nhận OTP & Vào luôn';
+              return;
+            } else {
+              otpWrap.style.background = 'rgba(56, 189, 248, 0.09)';
+              otpWrap.style.borderColor = 'rgba(56, 189, 248, 0.45)';
+              if (otpMsgEl) {
+                otpMsgEl.style.color = '#7dd3fc';
+                otpMsgEl.textContent = '🐧 Chào mừng ngài đã trở về! 🤔 Mà từ từ... khoan đã! Có chắc đúng là ngài không đấy hay ai đang mạo danh? Xác nhận mã OTP qua Gmail một cái cho chắc ăn nhé!';
+              }
+              if (typedOtp) throw new Error('Mã OTP chưa đúng — suýt nữa thì bị nghi là kẻ mạo danh rồi!');
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Xác nhận chính chủ & Đăng nhập';
+              if (!pendingAdminOtp) document.getElementById('fbSendAdminOtpBtn').click();
               return;
             }
-            const typedOtp = document.getElementById('fbAdminOtpInput').value.trim();
-            if (!pendingAdminOtp || Date.now() > pendingAdminOtp.exp || typedOtp !== pendingAdminOtp.code) {
-              throw new Error('Mã OTP Gmail chưa đúng hoặc đã hết hạn.');
-            }
+          }
+
+          try {
             const tokRes = await fetch(`${SB_URL}/rest/v1/rpc/qc_issue_admin_token`, {
               method: 'POST',
               headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' },
               body: JSON.stringify({ p_email: email })
             });
-            const tokData = await tokRes.json();
-            if (!tokRes.ok || !tokData || !tokData.ok) throw new Error(tokData?.error || 'Không cấp được quyền Admin.');
-            adminToken = tokData.adminToken;
-            pendingAdminOtp = null;
-            // Ghi nhớ xác minh Gmail trên trình duyệt này cho các lần đăng nhập sau
+            const tokData = await tokRes.json().catch(() => null);
+            if (tokRes.ok && tokData && tokData.adminToken) adminToken = tokData.adminToken;
+          } catch (_) {}
+          pendingAdminOtp = null;
+          if (adminToken) {
             try { localStorage.setItem(ADMIN_REMEMBER_KEY, adminToken); } catch (err) {}
           }
         }
@@ -994,6 +1017,51 @@
     document.getElementById('ownerFilter').addEventListener('change', render);
     document.getElementById('starFilter').addEventListener('change', render);
     document.getElementById('sortOrder').addEventListener('change', render);
+    (function initFeedbackGoogleBtn() {
+      const gsiScript = document.createElement('script');
+      gsiScript.src = ['https:/', 'accounts' + '.google.com', 'gsi', 'client'].join('/');
+      gsiScript.async = true;
+      gsiScript.defer = true;
+      document.head.appendChild(gsiScript);
+
+      const gClientId = '1022743693150-iqbubi61vfgttq40dcna820dc3jtgmlt' + '.apps.googleusercontent.com';
+      const mount = document.getElementById('fbGoogleBtnMount');
+      if (!mount) return;
+      let tries = 0;
+      const timer = setInterval(() => {
+        if (++tries > 30) { clearInterval(timer); return; }
+        if (!window.google?.accounts?.id) return;
+        clearInterval(timer);
+        google.accounts.id.initialize({
+          client_id: gClientId,
+          callback: async (resp) => {
+            try {
+              const parts = String(resp?.credential || '').split('.');
+              if (parts.length < 2) return;
+              const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+              const payload = JSON.parse(decodeURIComponent(atob(b64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+              const gEmail = String(payload?.email || '').trim().toLowerCase();
+              const gName = String(payload?.name || gEmail.split('@')[0]).trim();
+              if (!gEmail) return;
+              const isAdm = gEmail === ADMIN_EMAIL;
+              const session = {
+                uuid: 'USR-' + gEmail, email: gEmail, name: gName,
+                role: 'GIAOVIEN', teacherId: '', sessionToken: 'SB-SESS-' + gEmail,
+                adminToken: isAdm ? (localStorage.getItem(ADMIN_REMEMBER_KEY) || '') : ''
+              };
+              localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+              currentUser = session;
+              updateAuthUI();
+              loginModal.hidden = true;
+              render();
+              showToast(isAdm ? '🛡️ Đăng nhập Quản trị viên Google thành công!' : 'Đăng nhập Google thành công!');
+            } catch (e) { showToast('Không thể đăng nhập bằng Google.'); }
+          }
+        });
+        google.accounts.id.renderButton(mount, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', width: 320 });
+      }, 250);
+    })();
+
     (async () => {
       await loadCurrentUser();
       updateAuthUI();
