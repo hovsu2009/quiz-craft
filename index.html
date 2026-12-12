@@ -849,7 +849,7 @@
 <form autocomplete="on" id="authForm" novalidate="">
 <div hidden="" id="nameField">
 <label for="authName">Tên của bạn</label>
-<input autocomplete="name" id="authName" maxlength="100" placeholder="Họ và tên" type="text"/>
+<input autocomplete="off" data-qc-autocomplete="off" id="authName" maxlength="100" placeholder="Họ và tên" type="text"/>
 </div>
 <label for="authEmail">Email</label>
 <input autocomplete="username" id="authEmail" name="username" placeholder="example@gmail.com" required="" type="email"/>
@@ -890,7 +890,7 @@
 
     <div class="settings-subtitle">Thông tin cá nhân</div>
     <label for="accNewNameInput">Tên hiển thị</label>
-    <input id="accNewNameInput" maxlength="100" placeholder="Nhập tên hiển thị mới" type="text"/>
+    <input autocomplete="off" data-qc-autocomplete="off" id="accNewNameInput" maxlength="100" placeholder="Nhập tên hiển thị mới" type="text"/>
     <button class="button button-primary button-wide" id="saveAccountNameBtn" style="margin-top: 12px;" type="button">Lưu tên mới</button>
 
     <div class="settings-divider"></div>
@@ -944,7 +944,7 @@
         <label for="accDeletePhraseInput" style="color: var(--danger); font-size: 12.5px;">
           Hãy viết chính xác cụm từ <strong style="user-select: all;">TÔI MUỐN XÓA TÀI KHOẢN</strong> vào ô bên dưới để xác nhận:
         </label>
-        <input autocomplete="off" id="accDeletePhraseInput" placeholder="TÔI MUỐN XÓA TÀI KHOẢN" style="margin-top: 8px; border-color: var(--danger); background: var(--surface);" type="text"/>
+        <input autocomplete="off" data-qc-autocomplete="off" id="accDeletePhraseInput" placeholder="TÔI MUỐN XÓA TÀI KHOẢN" style="margin-top: 8px; border-color: var(--danger); background: var(--surface);" type="text"/>
         <div style="display: flex; gap: 8px; margin-top: 10px;">
           <button class="button button-ghost" id="accCancelDeleteBtn" style="flex: 1; background: var(--surface);" type="button">Hủy</button>
           <button class="button" disabled="" id="accConfirmDeleteBtn" style="flex: 1; background: #dc2626; color: #fff; border: 0; opacity: 0.45; cursor: not-allowed;" type="button">Xóa</button>
