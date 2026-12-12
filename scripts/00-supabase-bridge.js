@@ -538,9 +538,40 @@
     }
     if (action === 'deleteAccountDomino') {
       const uuid = String(params.uuid || '').trim();
-      const res = await sbFetch('rpc/qc_delete_account', { method: 'POST', body: JSON.stringify({ p_uuid: uuid }) });
-      if (!res || !res.ok) throw new Error(res?.error || 'Không thể xóa tài khoản trên Supabase.');
-      return { ok: true };
+      const email = String(window.quizCraftSession?.email || '').trim().toLowerCase();
+      const tid = String(window.quizCraftSession?.teacherId || '').trim();
+      if (!uuid && !email) throw new Error('Không xác định được tài khoản cần xóa.');
+
+      // Chạy xóa song song toàn bộ 5 cụm + Acc 6 ở chế độ nền (không bắt người dùng chờ)
+      const bgCleanup = Promise.all(MAIN_KEYS.map(async (key) => {
+        const cl = CLUSTERS[key];
+        if (!cl) return;
+        try {
+          const rpcRes = await sbRpc('qc_delete_account', { p_uuid: uuid }, cl);
+          if (rpcRes && rpcRes.ok) return;
+        } catch (_) {}
+        try {
+          if (tid) {
+            await Promise.all([
+              sbFetch(`lich_su?id_gv=eq.${encodeURIComponent(tid)}`, { method: 'DELETE', prefer: 'return=minimal' }, cl).catch(() => {}),
+              sbFetch(`de_thi?id_gv=eq.${encodeURIComponent(tid)}`, { method: 'DELETE', prefer: 'return=minimal' }, cl).catch(() => {})
+            ]);
+          }
+          if (uuid) await sbFetch(`tai_khoan?uuid=eq.${encodeURIComponent(uuid)}`, { method: 'DELETE', prefer: 'return=minimal' }, cl).catch(() => {});
+          else if (email) await sbFetch(`tai_khoan?gmail=eq.${encodeURIComponent(email)}`, { method: 'DELETE', prefer: 'return=minimal' }, cl).catch(() => {});
+        } catch (_) {}
+      }));
+
+      if (tid && CLUSTERS.acc6) {
+        fetch(CLUSTERS.acc6.url + '/rest/v1/rpc/qc_delete_stored_exam', {
+          method: 'POST',
+          headers: { 'apikey': CLUSTERS.acc6.key, 'Authorization': 'Bearer ' + CLUSTERS.acc6.key, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_teacher_id: tid, p_exam_id: '', p_project_key: '' })
+        }).catch(() => {});
+      }
+
+      bgCleanup.catch(() => {});
+      return { ok: true, background: true };
     }
     return null;
   };

@@ -364,13 +364,15 @@ function bindAccountSettingsEvents(){
   $('accConfirmDeleteBtn')?.addEventListener('click',async()=>{
     const s=window.quizCraftSession;
     if(!s||$('accDeletePhraseInput').value.trim()!=='TÔI MUỐN XÓA TÀI KHOẢN')return;
-    const btn=$('accConfirmDeleteBtn');btn.disabled=true;btn.textContent='Đang xóa...';
+    const btn=$('accConfirmDeleteBtn');btn.disabled=true;btn.textContent='Đang xử lý...';
     try{
-      const res=await appsScriptJsonpDirect({action:'deleteAccountDomino',uuid:s.uuid});
-      if(!res||!res.ok)throw new Error(res?.error||'Không thể xóa tài khoản trên Supabase.');
-      await store.removeItem(SKEY);window.quizCraftSession=null;authButton(null);modal.hidden=true;loadTeacherIntegrationState();
-      toast('Đã xóa tài khoản và toàn bộ dữ liệu liên quan.');
-    }catch(err){toast(err.message||'Lỗi khi xóa tài khoản.');btn.disabled=false;btn.textContent='Xóa';}
+      appsScriptJsonpDirect({action:'deleteAccountDomino',uuid:s.uuid}).catch(()=>{});
+      await store.removeItem(SKEY);
+      try{sessionStorage.removeItem(SKEY);}catch(_){}
+      window.quizCraftSession=null;authButton(null);modal.hidden=true;loadTeacherIntegrationState();
+      toast('Đã đăng xuất và đang dọn sạch dữ liệu tài khoản ở chế độ nền.');
+    }catch(err){toast(err.message||'Lỗi khi xóa tài khoản.');}
+    finally{btn.disabled=false;btn.textContent='Xóa';}
   });
 }
 async function logout(){if(!await window.confirm('Bạn có chắc chắn muốn đăng xuất khỏi tài khoản này không?'))return;try{const s=window.quizCraftSession;if(s&&s.sessionToken)await appsScriptJsonp({action:'logout',sessionToken:s.sessionToken,guestId:s.guestId||''});await store.removeItem(SKEY);try{sessionStorage.removeItem(SKEY);}catch(e){}window.quizCraftSession=null;authButton(null);if(el.settingsModal)el.settingsModal.hidden=true;loadTeacherIntegrationState();toast(t('auth.loggedOut'));}catch(e){toast(t('auth.failed'));}}
