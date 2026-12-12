@@ -3631,3 +3631,97 @@ textarea, select, input[type="text"], input[type="email"], input[type="password"
     opacity: 0.92;
   }
 }
+/* ==================== THU GỌN CHIỀU CAO HEADER & HERO TRÊN PC (COMPACT DESKTOP) ==================== */
+@media (min-width: 769px) {
+  .topbar {
+    padding: 8px 18px !important;
+    gap: 8px !important;
+  }
+  .topbar-primary {
+    min-height: 36px !important;
+  }
+  .brand-mark {
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 15px !important;
+  }
+  .site-nav-link {
+    padding: 5px 11px !important;
+    font-size: 12.5px !important;
+  }
+  .workspace-toolbar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    padding: 6px 0 !important;
+  }
+  .workspace-toolbar .header-button,
+  .workspace-toolbar select.header-button,
+  .qc-topbar-collapse-btn {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    border-radius: 9px !important;
+  }
+  .workspace-toolbar .save-status {
+    width: auto !important;
+    min-width: 82px !important;
+    flex: none !important;
+    height: 30px !important;
+    padding: 0 10px !important;
+    font-size: 11.5px !important;
+  }
+  #qcPianoPlayBtn.qc-piano-player-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+
+  /* Ép sát khoảng trống bên trong Header (giữa tầng Logo/Menu và tầng công cụ) */
+  .topbar {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  .topbar:not(.is-nav-hidden) .topbar-primary {
+    height: 46px !important;
+    min-height: 46px !important;
+  }
+  .site-nav {
+    padding: 3px !important;
+  }
+  .site-nav-link {
+    padding: 5px 12px !important;
+    font-size: 12.5px !important;
+  }
+  .workspace-toolbar {
+    padding: 5px 0 6px !important;
+  }
+  .main-content {
+    padding-top: 26px !important;
+  }
+  .hero-row {
+    margin-bottom: 22px !important;
+    align-items: center !important;
+  }
+  .hero-row h1 {
+    font-size: clamp(32px, 5vw, 58px) !important;
+    line-height: 1.04 !important;
+    margin-bottom: 12px !important;
+  }
+  .hero-copy {
+    font-size: 15.5px !important;
+    line-height: 1.65 !important;
+  }
+  .stat-card {
+    min-width: 112px !important;
+    padding: 16px 20px !important;
+    border-radius: 16px !important;
+  }
+  .stat-card span {
+    font-size: 34px !important;
+    line-height: 1 !important;
+  }
+}
+

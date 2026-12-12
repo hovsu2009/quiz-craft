@@ -820,3 +820,19 @@
     ov.append(big,close);document.body.append(ov);
   },true);
 })();
+// Mặc định thu gọn tầng 1 Header trên PC mỗi khi vào trang để tối ưu không gian soạn đề
+(function defaultCollapseTopbar() {
+  if (window.innerWidth <= 820) return;
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries++;
+    const btn = document.getElementById('qcTopbarCollapseBtn');
+    if (btn && btn.getAttribute('aria-expanded') !== 'false') {
+      btn.click();
+      clearInterval(timer);
+    } else if (tries > 25) {
+      clearInterval(timer);
+    }
+  }, 80);
+})();
+
