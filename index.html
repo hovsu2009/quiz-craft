@@ -1086,5 +1086,54 @@
 <script defer src="./scripts/addon/geo-graph-pro.js?v=1"></script>
 <script defer src="./scripts/addon/geo-studio-lock.js?v=1"></script>
 <script defer src="./scripts/addon/qc-print-a4.js?v=2"></script>
+<style>
+  body.qc-export-eco-mode *, body.qc-export-eco-mode *::before, body.qc-export-eco-mode *::after {
+    animation-play-state: paused !important;
+    transition: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body.qc-export-eco-mode canvas:not(.qc-live-graph-cvs) {
+    visibility: hidden !important;
+  }
+</style>
+<script>
+  // Tự động hạ đồ họa xuống cực thấp trong lúc Xuất đề / Cập nhật link để giải phóng 100% CPU & GPU
+  (function () {
+    const expModal = document.getElementById('exportModal');
+    const gfxSel = document.getElementById('graphicsSelect');
+    let savedGfx = '';
+
+    const setEcoMode = (active) => {
+      window.__qcSuspendHeavyWatchers = active;
+      document.body.classList.toggle('qc-export-eco-mode', active);
+      if (!gfxSel) return;
+      if (active) {
+        if (!savedGfx && gfxSel.value !== 'low') {
+          savedGfx = gfxSel.value;
+          gfxSel.value = 'low';
+          gfxSel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      } else if (savedGfx) {
+        gfxSel.value = savedGfx;
+        savedGfx = '';
+        gfxSel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    };
+
+    if (expModal) {
+      new MutationObserver(() => setEcoMode(!expModal.hidden))
+        .observe(expModal, { attributes: true, attributeFilter: ['hidden'] });
+    }
+
+    const origFetch = window.fetch;
+    window.fetch = async function (input, init) {
+      if (init && typeof init.body === 'string' && init.body.length > 350000) {
+        await new Promise(r => setTimeout(r, 0));
+      }
+      return origFetch.apply(this, arguments);
+    };
+  })();
+</script>
 </body>
 </html>

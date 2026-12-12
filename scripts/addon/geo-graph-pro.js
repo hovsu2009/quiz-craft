@@ -323,6 +323,7 @@
   }
 
   function refreshGraphBar() {
+    if (window.__qcSuspendHeavyWatchers) return;
     const qBox = document.getElementById('questionText');
     if (!qBox) return;
     const parsed = parseGraphFormula(qBox.value);

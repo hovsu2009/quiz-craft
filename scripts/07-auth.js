@@ -110,7 +110,7 @@ async function sendAuthOtp(){
     el.authOtp.disabled=false;el.authOtp.style.opacity='1';el.authOtp.style.cursor='text';el.authOtp.placeholder='Nhập mã gửi tới email';
     setAuthOtpCooldown(Date.now()+120000);
     clearInterval(authOtpTimer);authOtpTimer=setInterval(updateAuthOtpBtn,1000);updateAuthOtpBtn();
-    el.authOtp.focus();toast('Đã gửi OTP đến email. Mã có hiệu lực 5 phút, chờ 2 phút nếu muốn gửi lại.');
+    el.authOtp.focus();toast(`Đã gửi mã OTP tới ${email}. Nếu chưa thấy ở Hộp thư đến, hãy kiểm tra thêm mục Thư rác (Spam) nhé!`);
   }catch(e){updateAuthOtpBtn();el.authError.textContent=e.message||'Không gửi được OTP.';el.authError.hidden=false;}
 }
 async function qcSaveTeacherSession(session,remember=true){
@@ -310,6 +310,11 @@ function bindAccountSettingsEvents(){
   });
   $('accSendPassOtpBtn')?.addEventListener('click',async()=>{
     const s=window.quizCraftSession;if(!s||!s.email)return toast('Không tìm thấy Email của tài khoản.');
+    const oldPassword=$('accOldPassInput')?.value||'',newPassword=$('accNewPassInput')?.value||'',confirmPassword=$('accConfirmPassInput')?.value||'';
+    if(!oldPassword)return toast('Vui lòng nhập mật khẩu cũ trước khi gửi mã OTP.');
+    if(newPassword.length<8)return toast('Mật khẩu mới phải có ít nhất 8 ký tự.');
+    if(newPassword!==confirmPassword)return toast('Mật khẩu nhập lại không khớp.');
+    if(oldPassword===newPassword)return toast('Mật khẩu mới phải khác mật khẩu cũ.');
     if(!window.__qcHumanToken)return toast('Vui lòng tích chọn "Tôi không phải là người máy" trước khi gửi mã OTP.');
     if(Date.now()<getAccOtpCooldown())return;
     const btn=$('accSendPassOtpBtn');btn.disabled=true;btn.textContent='Đang gửi...';
@@ -324,7 +329,7 @@ function bindAccountSettingsEvents(){
       accOtpTimer=setInterval(updateAccOtpBtn,1000);
       updateAccOtpBtn();
       $('accChangePassOtpInput')?.focus();
-      toast('Đã gửi mã OTP đến '+s.email+'. Vui lòng chờ 2 phút nếu muốn gửi lại.');
+      toast(`Đã gửi mã OTP xác nhận đổi mật khẩu tới ${s.email}. Nhớ kiểm tra cả mục Thư rác (Spam) nếu chưa thấy nhé!`);
     }catch(err){
       toast(err.message||'Không thể gửi mã OTP.');
       updateAccOtpBtn();

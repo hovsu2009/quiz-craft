@@ -179,6 +179,7 @@
   }
 
   function mountStudioAndLockButtons() {
+    if (window.__qcSuspendHeavyWatchers) return;
     installLockHook();
     const card = document.getElementById('qcStandaloneGeoCard');
     if (!card) return;

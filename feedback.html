@@ -896,7 +896,7 @@
         await sendAdminOtpViaGas(ADMIN_EMAIL, code, timeStr);
         pendingAdminOtp = { code, exp };
         document.getElementById('fbAdminOtpInput').focus();
-        showToast('📧 Đã gửi mã OTP 6 số tới ' + ADMIN_EMAIL);
+        showToast('📧 Đã gửi mã OTP 6 số tới ' + ADMIN_EMAIL + ' (Nhớ kiểm tra cả mục Thư rác/Spam nếu chưa thấy nhé!)');
         let left = 60;
         const iv = setInterval(() => {
           left--;
@@ -1044,9 +1044,33 @@
               const gName = String(payload?.name || gEmail.split('@')[0]).trim();
               if (!gEmail) return;
               const isAdm = gEmail === ADMIN_EMAIL;
+              const nodes = [
+                { u: 'https://' + 'txqwxixrwjjygmqptwdx' + '.supabase.co', k: 'sb_publishable_DnFpnLBXuLgPomrtBlpSVw_s4b0EALw' },
+                { u: 'https://' + 'dcltyrzlvtmyvrqccnys' + '.supabase.co', k: 'sb_publishable_GO7Vr6Jf9RBi83796BgAQQ_H3GIPZvM' },
+                { u: 'https://' + 'wfduvtnvgmklnwoqofgn' + '.supabase.co', k: 'sb_publishable_YaGmnSytCJj_a7jkWrivmQ_EZ8FjC_x' },
+                { u: 'https://' + 'bxdeafjozovyzotckqnj' + '.supabase.co', k: 'sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu' },
+                { u: 'https://' + 'wtzwkrawvqtisegxypbs' + '.supabase.co', k: 'sb_publishable__I9TJl9tCy8hx4U_9hZbDA_8xkjQmwT' }
+              ];
+              let h = 0; for (let i = 0; i < gEmail.length; i++) { h = ((h << 5) - h) + gEmail.charCodeAt(i); h |= 0; }
+              const cl = nodes[Math.abs(h) % 5];
+              let dbUser = null;
+              try {
+                const gRes = await fetch(`${cl.u}/rest/v1/rpc/qc_google_login`, {
+                  method: 'POST',
+                  headers: { 'apikey': cl.k, 'Authorization': `Bearer ${cl.k}`, 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ p_email: gEmail, p_name: gName, p_role: 'GIAOVIEN' })
+                });
+                const gData = await gRes.json().catch(() => null);
+                if (gRes.ok && gData && gData.ok && gData.user) dbUser = gData.user;
+              } catch (_) {}
+
               const session = {
-                uuid: 'USR-' + gEmail, email: gEmail, name: gName,
-                role: 'GIAOVIEN', teacherId: '', sessionToken: 'SB-SESS-' + gEmail,
+                uuid: dbUser?.uuid || ('USR-' + gEmail),
+                email: gEmail,
+                name: dbUser?.ten_hien_thi || gName,
+                role: dbUser?.vai_tro || 'GIAOVIEN',
+                teacherId: dbUser?.id_gv || '',
+                sessionToken: 'SB-SESS-' + (dbUser?.uuid || gEmail),
                 adminToken: isAdm ? (localStorage.getItem(ADMIN_REMEMBER_KEY) || '') : ''
               };
               localStorage.setItem(SESSION_KEY, JSON.stringify(session));
