@@ -1046,6 +1046,24 @@
 <script defer src="./scripts/addon/qc-keywords-finish.js"></script>
 <script defer src="./scripts/addon/qc-vn-ime.js?v=1"></script>
 <script defer src="./scripts/addon/qc-flashcard-practice.js?v=1"></script>
+<script>
+  (function () {
+    const isBlockedInput = (el) => el instanceof Element && Boolean(
+      el.matches('[data-qc-autocomplete="off"]') ||
+      el.closest('#authModal, #accountSettingsModal, #exportModal, #qcTeacherNavConfirm')
+    );
+    ['focusin', 'input', 'keydown', 'keyup'].forEach((evt) => {
+      document.addEventListener(evt, (e) => {
+        if (isBlockedInput(e.target)) {
+          e.stopImmediatePropagation();
+          document.querySelectorAll('[class*="ac-"], [class*="suggest"], [id*="autocomplete"]').forEach((box) => {
+            if (!box.closest('select, option')) box.style.display = 'none';
+          });
+        }
+      }, true);
+    });
+  })();
+</script>
 <script defer src="./scripts/addon/autocomplete.js?v=20261208"></script>
 <script defer src="./scripts/addon/qc-drive-auto-refresh.js"></script>
 <script defer src="./scripts/addon/qc-exam-variants.js"></script>
