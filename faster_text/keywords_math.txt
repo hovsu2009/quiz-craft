@@ -164,7 +164,6 @@ window.QC_KEYWORDS = `
 [math] tính xác suất của biến cố : Tính xác suất để biến cố A xảy ra trong phép thử ngẫu nhiên đã cho.
 [math] tính số trung bình và độ lệch chuẩn : Tính số trung bình cộng, phương sai và độ lệch chuẩn của mẫu số liệu ghép nhóm.
 [math] tìm tứ phân vị : Tìm các tứ phân vị Q1, Q2, Q3 và khoảng tứ phân vị của mẫu số liệu.
-
 [math] Cho hàm số : Cho hàm số y = f(x) có tập xác định … và đồ thị được biểu diễn như sau.
 [math] Xét hàm số : Xét hàm số y = f(x) = … trên tập xác định đã cho.
 [math] Tìm giá trị lớn : Tìm giá trị lớn nhất và giá trị nhỏ nhất của hàm số trên đoạn đã cho.
@@ -265,5 +264,15 @@ window.QC_KEYWORDS = `
 [math] Xét bốn phát biểu : Xét bốn phát biểu về biểu thức, đồ thị hoặc kết quả tính toán và xác định từng phát biểu đúng hay sai.
 [math] Điền kết quả ngắn : Điền kết quả ngắn — Điền kết quả tính toán vào ô trả lời và làm tròn theo yêu cầu của đề bài.
 [math] Chọn một đáp án : Chọn một đáp án đúng nhất trong bốn phương án sau khi kiểm tra điều kiện và kết quả.
-
+[math] Cho đường tròn tâm O: Cho đường tròn tâm O bán kính r
+[math] Cho đường tròn tâm O bán kính r :Cho đường tròn tâm O bán kính r, có AB và AC là tiếp tuyến của đường tròn.
+[math] Cho hình hộp chữ nhật: Cho hình hộp chữ nhật ABCD.A'B'C'D'
+[math] Cho hình lập phương: Cho hình lập phương ABCD.A'B'C'D'
+[math] Cho hình chóp : Cho hình chóp S.ABCD
+[math] Cho hình tứ diện : Cho hình tứ diện S.ABC
+[math] Cho tứ diện A : Cho hình tứ diện A.BCD
+[math]
+[math]
+[math]
+[math]
 `;
