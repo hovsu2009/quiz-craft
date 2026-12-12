@@ -1085,7 +1085,73 @@
 <script defer src="./scripts/addon/geo-frustum-3d.js?v=1"></script>
 <script defer src="./scripts/addon/geo-graph-pro.js?v=1"></script>
 <script defer src="./scripts/addon/geo-studio-lock.js?v=1"></script>
+<script defer src="./scripts/addon/geo-3d-force-delete.js?v=1"></script>
 <script defer src="./scripts/addon/qc-print-a4.js?v=2"></script>
+<script>
+  // Chống rò rỉ mô hình 3D sang câu hỏi khác & thêm nút xóa nhanh khối 3D bị dính nhầm
+  (function () {
+    const clearPending3D = () => {
+      window.__qcPendingGeo3D = null;
+      try { localStorage.removeItem('qc_pending_geo3d'); } catch (_) {}
+    };
+
+    document.addEventListener('click', (e) => {
+      const el = e.target instanceof Element ? e.target : null;
+      if (!el) return;
+
+      // 1. Khi chuyển câu, tạo câu mới, bấm Sửa câu khác, hoặc chuyển sang vẽ 2D/Đồ thị -> xóa ngay 3D cũ trong bộ nhớ
+      if (el.closest('#newQuestionBtn, #prevQuestionBtn, #nextQuestionBtn, #qcAddGraphBtn, #qcAdd2dBtn, #qcAddOxyBtn, #qcAddIntervalBtn, #qcAddPolyRegBtn')) {
+        clearPending3D();
+      }
+
+      // 2. Khi bấm nút xóa (×) trên thẻ ảnh đang soạn -> xóa luôn cả 3D pending
+      const card = el.closest('#qcStandaloneGeoCard');
+      if (card && el.closest('button') && !el.closest('.qc-card-corner-lock')) {
+        clearPending3D();
+      }
+
+      // 3. Ngay sau khi bấm Lưu câu hỏi -> đợi lưu xong (60ms) rồi reset 3D pending để không dính sang câu tiếp theo
+      if (el.closest('#saveBtn')) {
+        setTimeout(clearPending3D, 60);
+      }
+    }, true);
+
+    // 4. Gắn nút xóa (×) lên các khung 3D ở danh sách câu hỏi bên phải để gỡ ngay hình 3D bị gắn nhầm
+    setInterval(() => {
+      document.querySelectorAll('.qc-3d-card, [data-qc-3d-box], .question-item canvas').forEach((node) => {
+        const box = node.closest('.qc-3d-card, [data-qc-3d-box]') || node.parentElement;
+        if (!box || box.closest('#manualQuestionEditor') || box.dataset.qc3dDelReady === '1') return;
+        if (!/3D|lập phương|chóp|nón|trụ|tứ diện|bát diện/i.test(box.textContent || '')) return;
+        box.dataset.qc3dDelReady = '1';
+        if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.innerHTML = '&#10005;';
+        del.title = 'Gỡ mô hình 3D này khỏi câu hỏi';
+        del.style.cssText = 'position:absolute;top:11px;right:11px;width:24px;height:24px;padding:0;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:linear-gradient(135deg,#f43f5e,#dc2626);color:#fff;font-weight:900;font-size:11px;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px rgba(220,38,38,.45);transition:transform .16s ease;z-index:10;line-height:1';
+        del.onmouseenter = () => { del.style.transform = 'scale(1.12)'; };
+        del.onmouseleave = () => { del.style.transform = 'scale(1)'; };
+        del.onclick = (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const qItem = box.closest('.question-item');
+          const qId = qItem?.dataset?.questionId;
+          if (qId && typeof questions !== 'undefined' && Array.isArray(questions)) {
+            const qObj = questions.find(x => x.id === qId);
+            if (qObj) {
+              delete qObj.geo3d;
+              delete qObj.geo3D;
+              if (typeof editingId !== 'undefined' && editingId === qId) clearPending3D();
+              if (typeof save === 'function') void save();
+            }
+          }
+          box.remove();
+        };
+        box.appendChild(del);
+      });
+    }, 500);
+  })();
+</script>
 <style>
   body.qc-export-eco-mode *, body.qc-export-eco-mode *::before, body.qc-export-eco-mode *::after {
     animation-play-state: paused !important;

@@ -19,6 +19,7 @@ const ASSETS = [
   './scripts/addon/geo-frustum-3d.js',
   './scripts/addon/geo-graph-pro.js',
   './scripts/addon/geo-studio-lock.js',
+  './scripts/addon/geo-3d-force-delete.js',
   './scripts/addon/geo-student-tools.js',
   './exam-shell.html',
   './',

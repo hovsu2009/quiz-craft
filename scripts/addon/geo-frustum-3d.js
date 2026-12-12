@@ -220,5 +220,46 @@
     }
   }
 
-  global.setInterval(refreshFrustumBar, 220);
+  function clearCurrentQuestionGeo3D() {
+    global.__qcPendingGeo3D = null;
+    try { localStorage.removeItem('qc_pending_geo3d'); } catch (_) {}
+    const jumpVal = document.getElementById('questionJump')?.value;
+    const targetId = (typeof editingId !== 'undefined' && editingId) || jumpVal;
+    if (targetId && typeof questions !== 'undefined' && Array.isArray(questions)) {
+      const q = questions.find(item => item.id === targetId);
+      if (q && (q.geo3d || q.geo3D)) {
+        delete q.geo3d;
+        delete q.geo3D;
+        if (typeof save === 'function') void save();
+        if (typeof renderBank === 'function') renderBank();
+      }
+    }
+  }
+
+  function ensure3dCloseBtn() {
+    const qBox = document.getElementById('questionText');
+    const editor = qBox ? (qBox.closest('section, .card, .panel, form') || qBox.parentElement?.parentElement) : null;
+    if (!editor) return;
+    Array.from(editor.querySelectorAll('button')).filter(b => /Phóng to/i.test(b.textContent)).forEach(zBtn => {
+      const box = zBtn.parentElement?.parentElement;
+      if (!box || box.querySelector('.qc-3d-del-btn')) return;
+      if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button'; delBtn.className = 'qc-3d-del-btn'; delBtn.innerHTML = '&#10005;';
+      delBtn.title = 'Xóa mô hình 3D';
+      delBtn.style.cssText = 'position:absolute;top:11px;right:11px;width:24px;height:24px;padding:0;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:linear-gradient(135deg,#f43f5e,#dc2626);color:#fff;font-size:11px;font-weight:900;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px rgba(220,38,38,.45);transition:transform .16s ease,filter .16s ease;z-index:6';
+      delBtn.onmouseenter = () => { delBtn.style.transform = 'scale(1.12)'; delBtn.style.filter = 'brightness(1.1)'; };
+      delBtn.onmouseleave = () => { delBtn.style.transform = 'scale(1)'; delBtn.style.filter = 'none'; };
+      delBtn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        clearCurrentQuestionGeo3D();
+        if (typeof global.__qcClearCurrentGeo3D === 'function') global.__qcClearCurrentGeo3D();
+        box.remove();
+      };
+      box.appendChild(delBtn);
+    });
+  }
+
+  global.setInterval(() => { refreshFrustumBar(); ensure3dCloseBtn(); }, 220);
 })(window);

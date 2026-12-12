@@ -55,6 +55,21 @@
             map[promptKey(question.prompt)] = config;
         saveMap(map);
     }
+    function removeGeo3DItem(question, fallbackPrompt) {
+        const map = loadMap();
+        if (question) {
+            delete question.geo3d;
+            delete question.geo3D;
+            if (question.id)
+                delete map[question.id];
+            if (question.prompt)
+                delete map[promptKey(question.prompt)];
+        }
+        const pTxt = String(fallbackPrompt || '').trim();
+        if (pTxt)
+            delete map[promptKey(pTxt)];
+        saveMap(map);
+    }
     function persistCurrent3D() {
         const questionBox = document.getElementById('questionText');
         const currentText = questionBox && questionBox.value ? questionBox.value.trim() : '';
@@ -155,6 +170,6 @@
             mountTimer = global.setInterval(mountSavedModels, 650);
         global.setTimeout(mountSavedModels, 350);
     }
-    QCGeo.Persistence = Object.freeze({ init, loadMap, saveMap, persistCurrent3D, mountSavedModels });
+    QCGeo.Persistence = Object.freeze({ init, loadMap, saveMap, persistCurrent3D, mountSavedModels, removeGeo3DItem });
 })(window);
 //# sourceMappingURL=geo-persistence.js.map
