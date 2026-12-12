@@ -279,9 +279,17 @@
           const x0 = Math.max(0, Math.min(...xs)), x1 = Math.min(pw, Math.max(...xs));
           const y0 = Math.max(0, Math.min(...ys)), y1 = Math.min(ph, Math.max(...ys));
           const rw = x1 - x0, rh = y1 - y0;
-          // Lọc bỏ kẻ ngang mảnh, logo mép trang và watermark nền phủ khổ lớn
+          // Lọc bỏ kẻ ngang mảnh, logo mép trang, watermark nền và ảnh trùng tọa độ với vùng đã cắt
           if (rw >= 115 && rh >= 56 && rw / rh < 7 && rh / rw < 7 && rw < pw * 0.85 && rh < ph * 0.62 && y0 > ph * 0.05 && y1 < ph * 0.95) {
-            imgBoxes.push({ x0, y0, rw, rh });
+            const dupBox = imgBoxes.find(b => !(x1 + 12 < b.x0 || x0 - 12 > b.x0 + b.rw || y1 + 12 < b.y0 || y0 - 12 > b.y0 + b.rh));
+            if (dupBox) {
+              const nx0 = Math.min(dupBox.x0, x0), ny0 = Math.min(dupBox.y0, y0);
+              dupBox.rw = Math.max(dupBox.x0 + dupBox.rw, x1) - nx0;
+              dupBox.rh = Math.max(dupBox.y0 + dupBox.rh, y1) - ny0;
+              dupBox.x0 = nx0; dupBox.y0 = ny0;
+            } else {
+              imgBoxes.push({ x0, y0, rw, rh });
+            }
           }
         }
       }
@@ -451,9 +459,13 @@
   }
 
   function cleanAndMedia(raw, inlineImages, subj, preserveNewlines = false) {
-    const media = [];
+    const media = [], seenImgUrl = new Set();
     let txt = String(raw || '').replace(/\[\[IMG_\d+\]\]/g, (tok) => {
-      if (inlineImages[tok]) media.push({ type: 'image', url: inlineImages[tok] });
+      const u = inlineImages[tok];
+      if (u && !seenImgUrl.has(u)) {
+        seenImgUrl.add(u);
+        media.push({ type: 'image', url: u });
+      }
       return ' ';
     }).replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE):[^\]]+\]\]/g, '');
     txt = txt.replace(/(?:^|\n|\s+)(?:PHẦN|Phần)\s*(?:I{1,3}|IV|[1-4])\b[\s\S]*$/i, '');
@@ -486,15 +498,85 @@
   function splitExamOffline(rawText, inlineImages, fallbackTitle) {
     const text = String(rawText || '').replace(/\r/g, '');
     const subj = typeof window.__qcDetectSubjectFromText === 'function' ? window.__qcDetectSubjectFromText(text) : 'auto';
-    const parts = text.split(/(?:-{3,}\s*Hết\s*-{3,}|(?:^|\n)\s*(?:BẢNG\s+ĐÁP\s+ÁN|ĐÁP\s+ÁN\s*(?:CHI\s+TIẾT|THAM\s+KHẢO)|HƯỚNG\s+DẪN\s+GIẢI|LỜI\s+GIẢI\s+CHI\s+TIẾT)\s*[:\-–]?)/i);
-    const bodyText = parts[0] || '', keyText = parts.slice(1).join('\n');
 
-    const mcqKey = {}, tfKey = {}, shortKey = {}, expMap = {};
-    for (const m of keyText.matchAll(/(?:Câu\s*)?(\d{1,3})\s*[:.\-–)]\s*([A-D])(?![a-zA-ZÀ-ỹ0-9])/g)) mcqKey[+m[1]] = m[2].toUpperCase().charCodeAt(0) - 65;
-    for (const m of keyText.matchAll(/(?:Câu\s*)?(\d{1,3})\s*[:.\-–)]\s*([ĐSTF]{4})\b/gi)) tfKey[+m[1]] = [...m[2]].map(c => c.toUpperCase() === 'Đ' || c.toUpperCase() === 'T');
-    const part3Key = keyText.split(/Phần\s*III\b/i)[1] || keyText;
-    for (const m of part3Key.matchAll(/(?:^|\n|\s{2,})(?:Câu\s*)?(\d{1,2})\s*[:.\-–)]\s*([\-0-9.,\/]{1,18})(?=\s|$)/g)) {
-      shortKey[+m[1]] = m[2].trim();
+    // Tách riêng: (1) Bảng đáp án đầu file trước Câu 1, (2) Phần thân đề, (3) Bảng đáp án/Lời giải cuối file
+    const firstQIdx = text.search(/(?:^|\n)\s*Câu\s+1\s*[:.)\-–]/i);
+    const preHeadText = firstQIdx > 0 ? text.slice(0, firstQIdx) : '';
+    const mainAndTail = firstQIdx >= 0 ? text.slice(firstQIdx) : text;
+
+    const parts = mainAndTail.split(/(?:-{3,}\s*Hết\s*-{3,}|(?:^|\n)\s*(?:BẢNG\s+ĐÁP\s+ÁN|ĐÁP\s+ÁN\s*(?:CHI\s+TIẾT|THAM\s+KHẢO)?|HƯỚNG\s+DẪN\s+GIẢI|LỜI\s+GIẢI\s+CHI\s+TIẾT)\s*[:\-–]?)/i);
+    const bodyText = (preHeadText ? preHeadText.replace(/(?:^|\n)[^\n]*\b1\s*[:.\-–)]\s*(?:[A-D]|[ĐSTF]{4}|[\-0-9.,\/]+)[\s\S]*$/i, '') + '\n' : '') + (parts[0] || '');
+    const keyText = [preHeadText, ...parts.slice(1)].filter(Boolean).join('\n');
+
+    // Tự động phân loại mức độ tư duy (nb: Nhận biết, th: Thông hiểu, vd: Vận dụng)
+    const detectQuestionLevel = (prompt, opts = [], qType = 'multiple') => {
+      const full = [prompt, ...opts].join(' ').toLowerCase();
+      if (/(?:có bao nhiêu phát biểu|có bao nhiêu nhận định|có bao nhiêu mệnh đề|tham số\s*m|giá trị lớn nhất|giá trị nhỏ nhất|thực tế|bài toán|tối ưu|tổng tất cả các nghiệm|lãi suất|diện tích hình phẳng|thể tích khối tròn xoay|bài học kinh nghiệm)/i.test(full)) return 'vd';
+      if (qType === 'short') return 'vd';
+      if (qType === 'truefalse') return /(?:tính|tìm|sau\s+\d+|tại\s+t\s*=|hàm\s+số|đồ\s+thị)/i.test(full) ? 'vd' : 'th';
+      if (/(?:tính\s+(?:giá\s+trị|tổng|tích|diện\s+tích|thể\s+tích|xác\s+suất|khối\s+lượng|nồng\s+độ|công\s+suất|tần\s+số)|giải\s+thích|nguyên\s+nhân|ý\s+nghĩa|vai\s+trò|điểm\s+khác\s+biệt|so\s+sánh|dựa\s+vào\s+(?:bảng|sơ\s+đồ|biểu\s+đồ|đoạn)|nghiệm\s+của\s+phương\s+trình|đạo\s+hàm\s+của|nguyên\s+hàm\s+của)/i.test(full)) return 'th';
+      return 'nb';
+    };
+
+    // Phân vùng keyText theo từng Phần (I: Trắc nghiệm, II: Đúng/Sai, III: Trả lời ngắn) để không đè số câu
+    const mcqKey = {}, tfKey = {}, shortKey = {};
+    let keyPart = 'multiple';
+    for (const kSec of keyText.split(/(?=(?:^|\n|\s{2,})(?:PHẦN|Phần)\s*(?:I{1,3}|[1-3])\b)/i)) {
+      if (/^\s*(?:PHẦN|Phần)\s*(?:III|3)\b/i.test(kSec)) keyPart = 'short';
+      else if (/^\s*(?:PHẦN|Phần)\s*(?:II|2)\b/i.test(kSec)) keyPart = 'truefalse';
+      else if (/^\s*(?:PHẦN|Phần)\s*(?:I|1)\b/i.test(kSec)) keyPart = 'multiple';
+
+      // Chỉ lấy đáp án dạng bảng tóm tắt ("1) A", "1. A") hoặc dòng kết luận ("Chọn A", "Đáp án: A"), tránh bắt nhầm số thứ tự trong lời giải
+      const summaryZone = kSec.split(/(?:^|\n)\s*Câu\s+1\s*[:.)\-–]/i)[0] || '';
+      if (keyPart === 'multiple') {
+        for (const m of summaryZone.matchAll(/(?:^|[\s|;])(?:Câu\s*)?(\d{1,3})\s*[:.\-–)]\s*([A-D])(?![a-zA-ZÀ-ỹ0-9])/g)) {
+          const n = +m[1];
+          if (!(n in mcqKey)) mcqKey[n] = m[2].toUpperCase().charCodeAt(0) - 65;
+        }
+        for (const qSeg of kSec.split(/(?=(?:^|\n)\s*Câu\s+\d+\s*[:.)\-–])/i)) {
+          const qm = qSeg.match(/^\s*Câu\s+(\d+)\s*[:.)\-–]\s*([\s\S]*)/i);
+          if (!qm) continue;
+          const n = +qm[1];
+          const ansM = qm[2].match(/(?:Chọn|Đáp\s*án)\s*[:.\-–]?\s*([A-D])\b/i) || qm[2].match(/^([A-D])\b/);
+          if (ansM && !(n in mcqKey)) mcqKey[n] = ansM[1].toUpperCase().charCodeAt(0) - 65;
+        }
+      } else if (keyPart === 'truefalse') {
+        const normDS = (raw) => [...String(raw || '').replace(/\u00D0/g, 'Đ').replace(/\u00F0/g, 'đ').replace(/\s+/g, '')]
+          .map(c => c.toLocaleUpperCase('vi-VN') === 'Đ');
+        for (const m of summaryZone.matchAll(/(?:^|[\s|;])(?:Câu\s*)?(\d{1,3})\s*[:.\-–)]\s*([ĐđÐðSs](?:\s*[ĐđÐðSs]){3})(?![a-zA-ZÀ-ỹ0-9])/g)) {
+          const n = +m[1];
+          if (!(n in tfKey)) tfKey[n] = normDS(m[2]);
+        }
+        for (const qSeg of kSec.split(/(?=(?:^|\n)\s*Câu\s+\d+\s*[:.)\-–])/i)) {
+          const qm = qSeg.match(/^\s*Câu\s+(\d+)\s*[:.)\-–]\s*([\s\S]*)/i);
+          if (!qm) continue;
+          const n = +qm[1];
+          const tfM = qm[2].match(/(?:^|[\s:.\-–)])([ĐđÐðSs](?:\s*[ĐđÐðSs]){3})(?![a-zA-ZÀ-ỹ0-9])/);
+          if (tfM && !(n in tfKey)) {
+            tfKey[n] = normDS(tfM[1]);
+          } else if (!(n in tfKey)) {
+            // Bắt dạng lời giải từng ý: "a) Đúng ... b) Sai ... c) Đúng ... d) Sai"
+            const perSt = [null, null, null, null];
+            for (const sm of qm[2].matchAll(/(?:^|\n|\s+)([a-dA-D])\s*[.)]\s*[^\n]{0,140}?\b(Đúng|Sai)\b/gi)) {
+              const idxSt = sm[1].toLowerCase().charCodeAt(0) - 97;
+              if (idxSt >= 0 && idxSt < 4 && perSt[idxSt] === null) perSt[idxSt] = sm[2].toLowerCase() === 'đúng';
+            }
+            if (perSt.filter(x => x !== null).length >= 2) tfKey[n] = perSt.map(Boolean);
+          }
+        }
+      } else if (keyPart === 'short') {
+        for (const m of summaryZone.matchAll(/(?:^|[\s|;])(?:Câu\s*)?(\d{1,2})\s*[:.\-–)]\s*([\-−+]?\d+(?:[.,\/]\d+)?)(?=\s|$|[|;])/g)) {
+          const n = +m[1];
+          if (!(n in shortKey)) shortKey[n] = m[2].replace('−', '-').trim();
+        }
+        for (const qSeg of kSec.split(/(?=(?:^|\n)\s*Câu\s+\d+\s*[:.)\-–])/i)) {
+          const qm = qSeg.match(/^\s*Câu\s+(\d+)\s*[:.)\-–]\s*([\s\S]*)/i);
+          if (!qm) continue;
+          const n = +qm[1];
+          const shM = qm[2].match(/(?:Đáp\s*án|ĐS|KQ)\s*[:.\-–]?\s*([\-−+]?\d+(?:[.,\/]\d+)?)/i) || qm[2].match(/^([\-−+]?\d+(?:[.,\/]\d+)?)\s*(?:\n|$)/);
+          if (shM && !(n in shortKey)) shortKey[n] = shM[1].replace('−', '-').trim();
+        }
+      }
     }
     const expByPart = { multiple: {}, truefalse: {}, short: {} };
     let curPart = 'multiple';
@@ -591,7 +673,7 @@
             const st = cleanAndMedia(sp, inlineImages, subj, true);
             return { text: st.text, correct: Boolean(kArr[j]), media: st.media };
           });
-          const qObj = { type: 'truefalse', level: '', prompt: pr.text, statements, explanation: getCleanExp('truefalse'), missingAnswer: !hasTfAns };
+          const qObj = { type: 'truefalse', level: detectQuestionLevel(pr.text, statements.map(s => s.text), 'truefalse'), prompt: pr.text, statements, explanation: getCleanExp('truefalse'), missingAnswer: !hasTfAns };
           if (pr.media.length) { qObj.media = pr.media[0]; qObj.mediaItems = pr.media; }
           questions.push(qObj);
           return;
@@ -631,7 +713,7 @@
           const hasMcqAns = (qNum in mcqKey) || (optDetected !== null);
           let ans = qNum in mcqKey ? mcqKey[qNum] : (optDetected !== null ? optDetected : 0);
           if (ans < 0 || ans >= options.length) ans = 0;
-          const qObj = { type: 'multiple', level: '', prompt: pr.text, options, answer: ans, explanation, missingAnswer: !hasMcqAns };
+          const qObj = { type: 'multiple', level: detectQuestionLevel(pr.text, options, 'multiple'), prompt: pr.text, options, answer: ans, explanation, missingAnswer: !hasMcqAns };
           if (pr.media.length) { qObj.media = pr.media[0]; qObj.mediaItems = pr.media; }
           if (optionMedia.some(m => m.type === 'image')) qObj.optionMedia = optionMedia;
           questions.push(qObj);
@@ -659,7 +741,7 @@
       const isShortSec = secHint === 'short';
       const qType = (ansShort || isShortSec) ? 'short' : 'essay';
       const finalAns = qType === 'short' ? ansShort : cleanAndMedia(inlineEssayAns || inlineExp || (expByPart.essay && expByPart.essay[qNum]) || '', inlineImages, subj, true).text;
-      const qObj = { type: qType, level: '', prompt: pr.text, answer: finalAns, explanation: qType === 'essay' ? '' : getCleanExp(qType), missingAnswer: qType === 'short' && !ansShort };
+      const qObj = { type: qType, level: detectQuestionLevel(pr.text, [], qType), prompt: pr.text, answer: finalAns, explanation: qType === 'essay' ? '' : getCleanExp(qType), missingAnswer: qType === 'short' && !ansShort };
       if (pr.media.length) { qObj.media = pr.media[0]; qObj.mediaItems = pr.media; }
       questions.push(qObj);
     });

@@ -1,0 +1,16 @@
+{
+  "name": "quiz-craft-auto-geometry",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TypeScript source for Quiz Craft automatic geometry recognition and rendering add-on",
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true});require('node:fs').rmSync('test-dist',{recursive:true,force:true});require('node:fs').rmSync('test-browser',{recursive:true,force:true})\"",
+    "build": "tsc -p tsconfig.json",
+    "build:browser-test": "tsc -p tsconfig.browser-tests.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.tests.json --noEmit && tsc -p tsconfig.browser-tests.json --noEmit",
+    "test": "npm run build && tsc -p tsconfig.tests.json && node test-dist/tests/math-parser.test.js && node test-dist/tests/module-smoke.test.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}

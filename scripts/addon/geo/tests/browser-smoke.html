@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="../assets/geo-styles.css">
+  <title>QCGeo browser smoke test</title>
+  <script>window.setInterval = function () { return 1; };</script>
+  <script defer src="../dist/core/geo-math-utils.js"></script>
+  <script defer src="../dist/core/geo-models.js"></script>
+  <script defer src="../dist/core/geo-animator.js"></script>
+  <script defer src="../dist/detection/geo-detection.js"></script>
+  <script defer src="../dist/integration/geo-media.js"></script>
+  <script defer src="../dist/renderers/geo-3d-viewer.js"></script>
+  <script defer src="../dist/recognition/geo-recognition-engine.js"></script>
+  <script defer src="../dist/integration/geo-persistence.js"></script>
+  <script defer src="../dist/core/geo-core.js"></script>
+  <script defer src="../dist/plugins/math-geometry-plugin.js"></script>
+  <script defer src="../dist/ui/geo-suggest-ui.js"></script>
+  <script defer src="../dist/index.js"></script>
+  <script defer src="../test-browser/browser-smoke.js"></script>
+</head>
+<body>
+  <form id="questionForm">
+    <select id="qcSubjectSelect"><option value="auto">Tự động</option><option value="math" selected>Toán</option><option value="physics">Vật lý</option></select>
+    <textarea id="questionText"></textarea>
+    <input id="questionMediaFile" type="file" multiple>
+    <div id="questionMediaListPreview"></div>
+    <button id="saveBtn" type="button">Lưu</button>
+    <button id="newQuestionBtn" type="button">Câu mới</button>
+  </form>
+  <div id="questionList"></div><div id="quizCards"></div>
+  <pre id="result"></pre>
+</body>
+</html>

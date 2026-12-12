@@ -528,8 +528,11 @@ document.addEventListener('click',e=>{
     sync();
   };
 
-  setInterval(() => {
-    document.querySelectorAll('input[id*="rating" i], textarea[id*="rating" i], input[placeholder*="lời nhắn" i], input[placeholder*="ý tưởng" i], textarea[placeholder*="góp ý" i]').forEach(bindRatingBox);
-  }, 400);
+  document.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (el && el.matches?.('input[id*="rating" i], textarea[id*="rating" i], input[placeholder*="lời nhắn" i], input[placeholder*="ý tưởng" i], textarea[placeholder*="góp ý" i]')) {
+      bindRatingBox(el);
+    }
+  });
 })();
 

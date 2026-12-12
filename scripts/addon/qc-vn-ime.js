@@ -205,5 +205,8 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountImeSwitch);
   else mountImeSwitch();
-  setInterval(mountImeSwitch, 500);
+  const imeTimer = setInterval(() => {
+    mountImeSwitch();
+    if (document.getElementById('qcVnImeSelect')) clearInterval(imeTimer);
+  }, 500);
 })(window);

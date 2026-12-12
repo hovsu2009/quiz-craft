@@ -836,3 +836,161 @@
   }, 80);
 })();
 
+// ==================== NÂNG CẤP BẢNG ĐÁP ÁN NHANH (GOM NHÓM THEO DẠNG CÂU + VIỀN + NHẢY CÂU) ====================
+(function enhanceQuickAnswerModal() {
+  let isRenderingGrouped = false;
+
+  const renderGroupedBoard = () => {
+    if (isRenderingGrouped) return;
+    const box = document.getElementById('quickAnswerTableContainer');
+    const qArr = (typeof questions !== 'undefined' && Array.isArray(questions)) ? questions : [];
+    if (!box || !qArr.length) return;
+
+    const groups = [
+      { key: 'multiple', title: 'Phần I · Trắc nghiệm nhiều lựa chọn', color: '#34d399', cls: 'qc-qa-mcq', cols: 10, items: [] },
+      { key: 'truefalse', title: 'Phần II · Câu hỏi Đúng / Sai', color: '#38bdf8', cls: 'qc-qa-tf', cols: 5, items: [] },
+      { key: 'short', title: 'Phần III · Trả lời ngắn', color: '#fbbf24', cls: 'qc-qa-short', cols: 5, items: [] },
+      { key: 'essay', title: 'Phần IV · Tự luận / Khác', color: '#c084fc', cls: 'qc-qa-empty', cols: 5, items: [] }
+    ];
+
+    qArr.forEach((q, idx) => {
+      const num = idx + 1;
+      let ansText = '—', gKey = q.type || 'multiple';
+      if (q.type === 'multiple') {
+        const aIdx = Number(q.answer);
+        ansText = (aIdx >= 0 && aIdx < 26) ? String.fromCharCode(65 + aIdx) : '—';
+      } else if (q.type === 'truefalse') {
+        const sts = Array.isArray(q.statements) ? q.statements : [];
+        ansText = sts.length ? sts.map(s => s?.correct ? 'Đ' : 'S').join('') : '—';
+      } else if (q.type === 'short') {
+        ansText = String(q.answer ?? '').trim() || '—';
+      } else {
+        gKey = 'essay';
+        ansText = String(q.answer ?? '').trim() ? 'Có gợi ý' : 'Tự luận';
+      }
+      const grp = groups.find(g => g.key === gKey) || groups[3];
+      grp.items.push({ num, idx, ansText, q });
+    });
+
+    const activeGroups = groups.filter(g => g.items.length > 0);
+    const allCopyPairs = [];
+
+    isRenderingGrouped = true;
+    try {
+      box.innerHTML = '';
+      activeGroups.forEach(grp => {
+        const sec = document.createElement('div');
+        sec.style.cssText = `padding:11px 12px;border-radius:14px;border:1px solid color-mix(in srgb,${grp.color} 38%,var(--line));background:color-mix(in srgb,${grp.color} 5%,var(--paper));display:grid;gap:8px`;
+
+        const head = document.createElement('div');
+        head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px';
+        head.innerHTML = `
+          <strong style="font-size:12.5px;font-weight:850;color:${grp.color}">${grp.title} (${grp.items.length} câu)</strong>
+          <button type="button" class="button button-ghost" style="min-height:26px;padding:0 9px;font-size:11px;font-weight:750;border-color:color-mix(in srgb,${grp.color} 45%,var(--line));color:${grp.color}">📋 Chép phần này</button>
+        `;
+        head.querySelector('button').onclick = async () => {
+          const txt = grp.items.map((it, localIdx) => `${localIdx + 1}. ${it.ansText}`).join('  |  ');
+          try {
+            await navigator.clipboard.writeText(txt);
+            if (typeof toast === 'function') toast(`✅ Đã sao chép đáp án ${grp.title}!`);
+          } catch (e) {}
+        };
+        sec.append(head);
+
+        for (let start = 0; start < grp.items.length; start += grp.cols) {
+          const slice = grp.items.slice(start, start + grp.cols);
+          const tbl = document.createElement('table');
+          tbl.className = 'qa-grid-table';
+          tbl.style.tableLayout = 'fixed';
+          const trH = document.createElement('tr');
+          const trB = document.createElement('tr');
+
+          for (let c = 0; c < grp.cols; c++) {
+            const it = slice[c];
+            const localNum = start + c + 1;
+            const th = document.createElement('th');
+            const td = document.createElement('td');
+            if (it) {
+              allCopyPairs.push(`${localNum}. ${it.ansText}`);
+              th.textContent = String(localNum);
+              td.textContent = it.ansText;
+              td.className = it.ansText === '—' ? 'qc-qa-empty' : grp.cls;
+              td.style.cursor = 'pointer';
+              td.title = `Bấm để mở chỉnh sửa Câu ${localNum} (Câu ${it.num} trong đề)`;
+              td.onclick = () => {
+                const modal = document.getElementById('quickAnswerModal');
+                if (modal) modal.hidden = true;
+                if (typeof fill === 'function') fill(it.q);
+                if (typeof renderBank === 'function') renderBank();
+                const qInp = document.getElementById('questionText');
+                if (qInp) qInp.focus({ preventScroll: true });
+                if (typeof toast === 'function') toast(`✏️ Đang chỉnh sửa Câu ${localNum} (${grp.title.split('·')[1].trim()})`);
+              };
+            } else {
+              th.innerHTML = '&nbsp;';
+              td.innerHTML = '&nbsp;';
+              td.style.opacity = '0.25';
+            }
+            trH.append(th);
+            trB.append(td);
+          }
+          tbl.append(trH, trB);
+          sec.append(tbl);
+        }
+        box.append(sec);
+      });
+
+      let topBar = document.getElementById('qcQuickAnsTopBar');
+      if (!topBar) {
+        topBar = document.createElement('div');
+        topBar.id = 'qcQuickAnsTopBar';
+        topBar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px;padding:8px 11px;border-radius:11px;border:1px solid rgba(56,189,248,0.28);background:rgba(15,23,42,0.55)';
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.id = 'qcCopyAllQuickAnsBtn';
+        copyBtn.className = 'button button-ghost';
+        copyBtn.style.cssText = 'min-height:32px;padding:0 12px;font-size:12px;font-weight:800;border-color:#34d399;color:#6ee7b7';
+        copyBtn.textContent = '📋 Sao chép toàn bộ đáp án';
+        const legend = document.createElement('div');
+        legend.id = 'qcQuickAnsLegend';
+        legend.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11.5px;font-weight:750';
+        topBar.append(copyBtn, legend);
+        box.before(topBar);
+      }
+
+      const copyAllEl = document.getElementById('qcCopyAllQuickAnsBtn');
+      if (copyAllEl) {
+        copyAllEl.onclick = async () => {
+          if (!allCopyPairs.length) return;
+          try {
+            await navigator.clipboard.writeText(allCopyPairs.join('  |  '));
+            if (typeof toast === 'function') toast('✅ Đã sao chép toàn bộ bảng đáp án!');
+          } catch (e) {}
+        };
+      }
+
+      const legendEl = document.getElementById('qcQuickAnsLegend');
+      if (legendEl) {
+        legendEl.innerHTML = activeGroups
+          .map(g => `<span style="color:${g.color}">● ${g.title.split('·')[1].trim()}: ${g.items.length}</span>`)
+          .join('');
+      }
+
+      if (!document.getElementById('qcQuickAnsFooterHint')) {
+        const hint = document.createElement('p');
+        hint.id = 'qcQuickAnsFooterHint';
+        hint.style.cssText = 'margin:10px 0 0;font-size:11.5px;color:var(--muted,#94a3b8);text-align:right';
+        hint.textContent = '💡 Mẹo: Bấm trực tiếp vào một ô đáp án bất kỳ để mở nhanh câu hỏi đó.';
+        box.after(hint);
+      }
+    } finally {
+      isRenderingGrouped = false;
+    }
+  };
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#quickAnswerBtn')) {
+      setTimeout(renderGroupedBoard, 15);
+    }
+  });
+})();

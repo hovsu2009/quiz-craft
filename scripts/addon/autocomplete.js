@@ -834,7 +834,11 @@
       overlay.dataset.for = input.id || 'q';
       overlay._targetInput = input;
 
-      let overlayComposing = false;
+      let overlayComposing = false, lastSyncedVal = '';
+      const safeSyncOverlay = () => {
+        syncOverlayToTextarea(overlay, input);
+        lastSyncedVal = input.value;
+      };
       overlay.addEventListener('compositionstart', () => {
         overlayComposing = true;
         overlay._pendingFrac = null;
@@ -842,12 +846,14 @@
       });
       overlay.addEventListener('compositionend', () => {
         overlayComposing = false;
-        syncOverlayToTextarea(overlay, input);
-        handleOverlayTyping(overlay);
+        setTimeout(() => {
+          safeSyncOverlay();
+          handleOverlayTyping(overlay);
+        }, 0);
       });
       overlay.addEventListener('input', (ev) => {
-        if (overlayComposing || ev.isComposing) return;
-        syncOverlayToTextarea(overlay, input);
+        if (overlayComposing || ev.isComposing || (ev.inputType && ev.inputType.startsWith('insertComposition'))) return;
+        safeSyncOverlay();
         handleOverlayTyping(overlay);
       });
       overlay.addEventListener('keydown', e => {
@@ -895,7 +901,9 @@
             }
           }
         }
-        if ((e.key === 'Tab' || e.keyCode === 9) && overlay._pendingFrac) {
+        if ((e.key === 'Tab' || e.keyCode === 9) && !e.shiftKey) {
+          if (!overlay._pendingFrac) handleOverlayTyping(overlay);
+          if (!overlay._pendingFrac) return;
           e.preventDefault();
           e.stopPropagation();
           const { node, start, end, formatted } = overlay._pendingFrac;
@@ -985,7 +993,7 @@
       popup.hidden = true;
       return;
     }
-    const textBefore = sel.anchorNode.textContent.slice(0, sel.anchorOffset);
+    const textBefore = sel.anchorNode.textContent.slice(0, sel.anchorOffset).replace(/\u00A0/g, ' ');
     const fracMatch = textBefore.match(/((?:\([^()\n]+\)|[A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)\s*\/\s*(?:\([^()\n]+\)|[A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+))$/);
     const sqrtMatch = textBefore.match(/(\d*\s*(?:√|căn|can|sqrt)\s*(?:\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹⁰¹ⁿ₀₁₂₃₄₅₆₇₈₉]+))$/i);
     const tokenMatch = textBefore.match(/([^\s\n]+)$/);
@@ -1254,7 +1262,7 @@
     }
 
     const allowChem = (activeSubject === 'chem' || activeSubject === 'all');
-    const isLikelyFormula = /[0-9\(\)\+\-\^_]/.test(token) || (allowChem && /^[A-Z]/.test(token)) || activeSubject === 'chem';
+    const isLikelyFormula = /[0-9\(\)\+\-\^_\/]/.test(token) || (allowChem && /^[A-Z]/.test(token)) || activeSubject === 'chem';
     if (isLikelyFormula && ((activeSubject === 'chem' && token.length >= 1) || token.length >= 2)) {
       const bracketFixed = autoFixBrackets(token);
       const normalizedToken = allowChem ? normalizeChemCase(bracketFixed) : bracketFixed;
@@ -1373,10 +1381,53 @@
   }, true);
 
   document.addEventListener('keydown', e => {
+    if ((e.key === 'Tab' || e.code === 'Tab' || e.keyCode === 9) && !e.shiftKey) {
+      const inp = e.target;
+      if (inp && inp.matches && inp.matches(TARGET_SELECTOR) && !isAutocompleteExcluded(inp)) {
+        const val = inp.value || '';
+        const caret = Math.max(inp.selectionStart ?? 0, inp.selectionEnd ?? 0);
+        const tailAfter = val.slice(caret).match(/^[A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+/);
+        const realCaret = caret + (tailAfter ? tailAfter[0].length : 0);
+        const before = val.slice(0, realCaret);
+        const mFrac = before.match(/((?:\([^()\n]+\)|[A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)\s*\/\s*(?:\([^()\n]+\)|[A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+))$/);
+        const mSqrt = before.match(/(\d*\s*(?:√|căn|can|sqrt)\s*(?:\([^()\n]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹⁰¹ⁿ₀₁₂₃₄₅₆₇₈₉]+))$/i);
+        const rawTok = mFrac ? mFrac[1] : (mSqrt ? mSqrt[1].trimStart() : '');
+        if (rawTok) {
+          e.preventDefault();
+          e.stopPropagation();
+          isComposing = false;
+          inp.blur();
+          setTimeout(() => {
+            const formatted = formatCleanFractionText(formatScientificText(rawTok));
+            const start = realCaret - rawTok.length;
+            inp.value = val.slice(0, start) + formatted + val.slice(realCaret);
+            const nextPos = start + formatted.length;
+            inp.setSelectionRange(nextPos, nextPos);
+            hideAll();
+            activateInline2FloorView(inp);
+            const ov = inp.parentElement?.querySelector('.qc-rich-input-overlay');
+            if (ov) {
+              const blockDup = (ev) => { ev.preventDefault(); ev.stopImmediatePropagation(); };
+              ov.addEventListener('beforeinput', blockDup, true);
+              setTimeout(() => ov.removeEventListener('beforeinput', blockDup, true), 90);
+            }
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+          }, 0);
+          return;
+        }
+      }
+    }
     if (isAutocompleteExcluded(e.target)) {
       activeInput = null;
       hideAll();
       return;
+    }
+    if ((e.key === 'Tab' || e.code === 'Tab' || e.keyCode === 9) && !e.shiftKey) {
+      const inp = e.target;
+      if (inp && inp.matches && inp.matches(TARGET_SELECTOR)) {
+        activeInput = inp;
+        if (!currentMatches.length) findMatches(inp);
+      }
     }
     if (mirror.hidden && popup.hidden) return;
     if (!activeInput || e.target !== activeInput || !currentMatches.length) return;

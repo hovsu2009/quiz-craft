@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "none",
+    "rootDir": "tests",
+    "outDir": "test-browser",
+    "noEmitOnError": true,
+    "sourceMap": false
+  },
+  "include": ["tests/browser-smoke.ts"],
+  "exclude": ["node_modules", "dist", "test-dist", "test-browser"]
+}

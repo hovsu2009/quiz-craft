@@ -1,8 +1,10 @@
 # Cấu trúc mã nguồn JavaScript — Quiz Craft
 
-Toàn bộ logic chính được tách từ `script.js` thành **12 file** trong thư mục `scripts/` (nạp tuần tự bằng `<script defer>`, không dùng ES Module để dùng chung biến toàn cục) và **8 file bổ trợ** trong `scripts/addon/`.
+Logic ứng dụng chính gồm cầu nối `00-supabase-bridge.js` và **12 module** trong thư mục `scripts/` (nạp tuần tự bằng `<script defer>`, không dùng ES Module để dùng chung biến toàn cục), cùng các tiện ích trong `scripts/addon/`.
 
-## 1. 12 file cốt lõi (`./scripts/`)
+## 1. Cầu nối Supabase và 12 file cốt lõi (`./scripts/`)
+
+- `00-supabase-bridge.js` — Cầu nối Supabase/OTP và các RPC tài khoản. Được nạp sau `config.js`, trước các module ứng dụng để thiết lập API dùng chung.
 
 | STT | Tên file | Nhiệm vụ & Chức năng chính |
 |---|---|---|
@@ -37,3 +39,11 @@ Toàn bộ logic chính được tách từ `script.js` thành **12 file** trong
 1. **Giữ đúng thứ tự nạp**: Luôn nạp từ `01` đến `12` với thuộc tính `defer`, tuyệt đối không thêm `type="module"`.
 2. **Vị trí file PWA**: `sw.js` và `manifest.json` bắt buộc phải nằm ở thư mục gốc (ngang hàng `index.html`).
 3. **Hàm xuất đề độc lập**: Mọi hàm được gọi bằng `.toString()` trong `06-submit-and-export.js` phải nằm ở phạm vi toàn cục (`window`).
+
+
+## 4. Quy ước HTML và CSS
+
+- `index.html` là điểm vào ứng dụng giáo viên; `config.js` chỉ được nạp **một lần** và đứng trước `00-supabase-bridge.js`.
+- `style.css` tiếp tục là stylesheet chính của ứng dụng. Không tách cơ học thành nhiều file vì file hiện có nhiều lớp tinh chỉnh theo thứ tự cascade; đổi thứ tự có thể làm giao diện bị ghi đè sai.
+- Các trang độc lập (`about.html`, `guide.html`, `terms.html`, `support.html`, `feedback.html`, `security.html`, `stats.html`, `play.html`, `exam-shell.html`) giữ CSS riêng tại trang khi chúng cần chạy độc lập hoặc có quy tắc đặc thù. Không gom CSS của các trang này vào `style.css` để tránh rò rỉ giao diện giữa các trang.
+- `style.css` đã có các breakpoint cho màn hình nhỏ (bao gồm 768px, 560px, 480px, 420px và 360px). Khi bổ sung CSS mới, ưu tiên selector có phạm vi rõ ràng và media query phù hợp; không thêm `!important` nếu không có xung đột cụ thể cần xử lý.
