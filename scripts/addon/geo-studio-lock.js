@@ -212,18 +212,19 @@
     });
   }
 
-  // Đẩy toàn bộ N hình trong iframe + hình hiện tại (nếu đang mở) vào #questionMediaFile khi lưu câu hỏi
+  // Chỉ đồng bộ nhiều hình khi thực sự có từ 2 hình trở lên (có iframe chứa hình đã khóa)
   function syncAllLockedAndActiveMedia() {
     const doc = getLockedIframeDoc();
+    const lockedImgs = doc ? Array.from(doc.querySelectorAll('#qcIframeList img')).filter(im => im.src) : [];
+    if (!lockedImgs.length) return; // Chỉ có 1 hình hiện tại -> Quiz Craft đã tự lưu rồi, không đẩy trùng!
+
     const card = document.getElementById('qcStandaloneGeoCard');
     const activeImg = (card && card.style.display !== 'none') ? card.querySelector('img') : null;
     const input = document.getElementById('questionMediaFile');
-    if (!input || (!doc && !activeImg)) return;
+    if (!input) return;
 
-    const urls = [];
-    if (doc) doc.querySelectorAll('#qcIframeList img').forEach(im => { if (im.src) urls.push(im.src); });
-    if (activeImg && activeImg.src) urls.push(activeImg.src);
-    if (!urls.length) return;
+    const urls = lockedImgs.map(im => im.src);
+    if (activeImg && activeImg.src && !urls.includes(activeImg.src)) urls.push(activeImg.src);
 
     try {
       const dt = new DataTransfer();
@@ -327,6 +328,7 @@
 
     if (target.closest('#newQuestionBtn, #prevQuestionBtn, #nextQuestionBtn')) {
       global.__qcGeoLocked = false;
+      syncLockUI();
       document.getElementById('qcLockedGeoGallery')?.remove();
     }
   }, true);
