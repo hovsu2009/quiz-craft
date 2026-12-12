@@ -20,6 +20,8 @@ Dự án được khởi xướng và phát triển bởi **Hồ Viết Sử (ho
   - Đúng / Sai (4 phát biểu, tùy chỉnh điểm theo từng mức).
   - Trả lời ngắn (chuẩn hóa số thập phân, phân số, số âm).
   - Tự luận.
+- **Trợ lý dựng Hình học 2D/3D & Đồ thị hàm số tự động (`QCGeo`):** Tự động nhận diện mô tả văn bản tiếng Việt để dựng hình học phẳng (tam giác, tứ giác, đường tròn, tiếp tuyến, đường kính xoay góc, trục số, hệ tọa độ `Oxy`), mô hình hình học không gian 3D xoay 360° (hình chóp, lăng trụ, tứ diện, hình nón, hình trụ, nón cụt, trụ cụt, chóp cụt, bát diện đều) và vẽ đồ thị hàm số có hiệu ứng uốn biến dạng mượt mà.
+- **Phòng vẽ Mở rộng & Khóa nhiều hình (`Studio & Lock`):** Cho phép mở rộng khung vẽ lớn kèm ô nhập công thức bên dưới, lăn chuột thu phóng, xoay/lật góc nhìn, khóa cứng nhiều hình trên cùng một câu hỏi (lưu gọn trong `<iframe>` cuộn ngang) và tự động điền công thức vào đáp án trắc nghiệm; học sinh làm bài cũng có thể xoay/lật ảnh, vẽ nháp đường phụ trực tiếp trên hình và xoay khối 3D 360°.
 - Kéo thả hoặc dán nhanh (`Ctrl + V`) hình ảnh, âm thanh, video trực tiếp vào từng câu hỏi, đáp án và phần giải thích.
 - Phân loại, lọc câu trùng, sắp xếp, chọn hàng loạt và Hoàn tác/Làm lại (`Ctrl + Z` / `Ctrl + Y`).
 
@@ -267,6 +269,7 @@ Các tùy chọn có trong hộp thoại xuất gồm:
 - **Chống ảnh chụp màn hình:** đang ở giai đoạn phát triển/thử nghiệm (tạm thời che màn hình khi mất tiêu điểm, nhấn PrintScreen hoặc in trang); giao diện ghi rõ không thể chặn tuyệt đối phím cứng hệ điều hành hay thiết bị chụp ngoài và khuyến nghị kết hợp watermark + đèn pin.
 - **Email học sinh:** có thể yêu cầu đăng nhập email; khi tắt, luồng bài thi cho phép nhập họ tên/lớp mà không bắt buộc email.
 - **Xuất nhiều đề:** chọn nhiều dự án, chọn tất cả hoặc chỉ xuất dự án hiện tại; JSON nhiều dự án giữ câu hỏi, đáp án và media.
+- **In đề giấy & Xuất PDF chuẩn khổ A4 (`qc-print-a4.js`):** ngay sau khi soạn xong, giáo viên có thể bấm in trực tiếp ra giấy hoặc lưu tệp PDF chuẩn khổ A4 ngay trên trình duyệt với đầy đủ quốc hiệu/tiêu đề trường, chia 4 phần chuẩn, tự động xếp cột đáp án gọn gàng tiết kiệm giấy, kèm tùy chọn in bản đề thi trắng cho học sinh hoặc bản có gạch chân/tô đỏ đáp án cho giáo viên.
 ## 2.11. Tệp HTML cho học sinh và luồng làm bài
 Tệp HTML xuất ra chứa giao diện làm bài và logic cần thiết để mở bài tập riêng. Học sinh mở tệp, nhập họ tên và lớp; nếu giáo viên bật yêu cầu email thì cần xác thực theo luồng được cung cấp. Nếu đề có mật khẩu, học sinh phải nhập đúng trước khi bắt đầu.
 - Học sinh trả lời theo bốn dạng câu; có đồng hồ, điều hướng, tiến độ và nút nộp bài.
@@ -315,8 +318,17 @@ Ngoài 4 mức rời tab/thu nhỏ màn hình, giáo viên có thể bật độ
 ## 2.16. Hiệu ứng sau bài làm và tương tác nhỏ
 Mã nguồn có các chuỗi hoạt ảnh tương tác quanh vòng điểm sau khi hoàn thành bài. Khi màn hình kết quả ở trạng thái phù hợp và người dùng để trang yên, các chữ số có thể tạo cảnh bầu trời, sao băng, đom đóm và các đoạn hội thoại/hành động hoạt hình. Đây là lớp trang trí/giải trí không làm thay đổi điểm số hay đáp án.
 ## 2.17. Khả năng cài đặt và ngoại tuyến (PWA)
-`manifest.json` và `sw.js` (`quiz-craft-pwa-v8`) đã hoàn thiện đầy đủ vòng đời `install`, `activate` và `fetch` (hỗ trợ `ignoreSearch: true`), tự động lưu cache toàn bộ tệp giao diện (`index.html`, `style.css`, `script.js`, các module `qc-*.js`, `autocomplete.js`), bộ từ điển ngôn ngữ và kho gợi ý từ khóa để trang soạn đề hoạt động ổn định cả khi mất mạng. Đồng bộ điểm, đăng nhập, thống kê, thời tiết và media ngoài vẫn cần kết nối Internet.
+`manifest.json` và `sw.js` (`quiz-craft-pwa-v12`) đã hoàn thiện đầy đủ vòng đời `install`, `activate` và `fetch` (hỗ trợ `ignoreSearch: true`), tự động lưu cache toàn bộ tệp giao diện (`index.html`, `style.css`, `script.js`, bộ engine hình học `geo-*`, các module `qc-*.js`, `autocomplete.js`), bộ từ điển ngôn ngữ và kho gợi ý từ khóa để trang soạn đề hoạt động ổn định cả khi mất mạng. Đồng bộ điểm, đăng nhập, thống kê, thời tiết và media ngoài vẫn cần kết nối Internet.
 Cần phân biệt: tệp HTML bài tập được đóng gói độc lập có thể hỗ trợ làm bài cục bộ; điều này khác với việc toàn bộ website chính có thể hoạt động ngoại tuyến. Đồng bộ điểm, đăng nhập, thống kê, thời tiết và media ngoài vẫn cần kết nối mạng.
+
+## 2.18. Trợ lý dựng Hình học 2D/3D & Đồ thị hàm số tự động
+Hệ thống tích hợp kiến trúc nhận diện hình học và giải tích theo mô-đun (`geo-recognition-engine`, `geo-graph-pro.js`, `geo-frustum-3d.js`, `geo-studio-lock.js`, `geo-sync-guard.js`), giúp giáo viên biến mô tả đề bài thành hình minh họa chuẩn sách giáo khoa ngay trong lúc gõ:
+- **Hình học phẳng 2D linh hoạt:** Tự nhận diện và dựng tam giác (thường, vuông, cân, đều, đường cao, điểm nằm ngoài/trong kèm tỷ lệ đoạn thẳng), tứ giác (hình vuông, hình chữ nhật, hình bình hành tâm bất kỳ, hình thang cân/vuông có tỷ lệ 2 đáy), đường tròn (đường kính vuông góc hoặc tạo góc $\alpha^\circ$ có chuyển động quay nối tiếp, cặp tiếp tuyến cắt nhau kèm ký hiệu vuông góc tại tiếp điểm), trục số tập hợp và hệ trục tọa độ `Oxy`.
+- **Đồ thị hàm số chuyên sâu (`geo-graph-pro.js`):** Giải mã biểu thức đa thức, phân thức 2 tầng, hàm lượng giác (`sin`, `cos`, `tan`, `cot`), mũ, logarit (`ln`, `log`); vẽ hệ trục `Oxy` có chia vạch đơn vị, tự ngắt nét và vẽ tiệm cận đứng nét đứt, hỗ trợ lăn con lăn chuột để thu phóng và có hiệu ứng duỗi thẳng / uốn cong biến dạng mượt mà (`1.5s`) mỗi khi sửa công thức.
+- **Hình học không gian 3D xoay 360° (`geo-frustum-3d.js`):** Dựng mô hình 3D tương tác (kéo chuột xoay 2 trục tự do, lăn chuột thu phóng) cho hình chóp, lăng trụ, tứ diện (`S.ABC`, `ABCD`), hình nón, hình trụ, **hình nón cụt**, **hình trụ cụt**, **hình chóp cụt (tam giác/tứ giác)** và **khối bát diện đều** với đáy tròn elip 64 đoạn trơn mịn và tự động chia nét liền/nét đứt khuất.
+- **Chế độ Phòng vẽ Mở rộng & Khóa nhiều hình (`geo-studio-lock.js`):** Bấm trực tiếp vào hình vẽ để mở không gian soạn thảo cỡ lớn kèm ô nhập bên dưới; hỗ trợ nút xoay 90°, lật ngang/dọc (tự động giữ nguyên hướng xoay/lật khi cập nhật đề) và ổ khóa `🔒` giúp cố định nhiều hình trên cùng một câu hỏi (xếp gọn trong `<iframe>` cuộn ngang, đánh số ngược mới nhất lên đầu) đồng thời tự động điền công thức vào đáp án trắc nghiệm để giáo viên xóa đề thay bằng câu dẫn nhận diện đồ thị.
+- **Công cụ tương tác cho Học sinh (`exam-shell.html`):** Cả phòng thi trực tuyến lẫn tệp `.html` xuất ra 1 tệp độc lập đều tích hợp sẵn trình xem hình phóng to cho phép học sinh xoay 90°, lật ngang/dọc, lăn chuột thu phóng, bật **bút vẽ nháp đường phụ (`✏️ Vẽ nháp`)** trực tiếp lên hình và kéo xoay khối 3D 360°.
+
 # 3. Các trang và tệp bổ trợ — tóm tắt
 | Trang/tệp | Vai trò |
 | --- | --- |
@@ -333,7 +345,8 @@ Cần phân biệt: tệp HTML bài tập được đóng gói độc lập có 
 | `play.html` | Phòng thi trực tuyến mở qua Link rút gọn 5 ký tự hoặc Mã QR (đọc dữ liệu từ Drive/Supabase). |
 | `stats.html` | Sổ điểm ma trận Excel, quản lý danh sách lớp, so sánh học sinh, xóa lịch sử thi và xuất `.xls`. |
 | `style.css`, `script.js`, `qc-*.js` | Các module giao diện, xử lý logic, đa ngôn ngữ, PWA và bảo vệ điều hướng tách từ `index.html`. |
-| `manifest.json`, `sw.js` | Khai báo cài đặt PWA và Service Worker (`v8`) phục vụ cache ngoại tuyến đầy đủ. |
+| `scripts/addon/geo-*.js`, `geo/` | Bộ trợ lý dựng hình học 2D/3D, đồ thị hàm số (`geo-graph-pro.js`), khối tròn xoay/cụt 3D (`geo-frustum-3d.js`), phòng vẽ mở rộng & khóa nhiều hình (`geo-studio-lock.js`). |
+| `manifest.json`, `sw.js` | Khai báo cài đặt PWA và Service Worker (`v12`) phục vụ cache ngoại tuyến đầy đủ. |
 | `llms.txt` | Bản mô tả có cấu trúc để bot/AI dễ hiểu nội dung website; không bảo đảm mọi AI sẽ thu thập hoặc trích dẫn. |
 | `robots.txt`, `sitemap.xml` | Hướng dẫn crawler và liệt kê URL cho công cụ tìm kiếm. |
 | `README.md`, `LICENSE` | Ghi nhận chủ sở hữu và giới hạn sao chép/sử dụng mã nguồn. |
@@ -489,6 +502,15 @@ Quiz Craft tích hợp sẵn tính năng **Khóa danh sách dự thi theo Excel 
 1. Giáo viên nhập danh sách lớp từ file Excel (có cột *Họ tên*, *Lớp*, *Ngày sinh*) tại trang **Sổ điểm chi tiết (`stats.html`)**.
 2. Khi xuất đề, giáo viên tích chọn **“Chọn học sinh theo Excel (Khóa đúng tên & lớp)”** — hệ thống sẽ băm một chiều (hash) thông tin này nhúng vào đề mà không lộ dữ liệu thô lên mạng.
 3. Khi vào phòng thi, học sinh bắt buộc nhập đúng **Họ tên + Lớp + Ngày tháng năm sinh** trùng khớp mới được làm bài (chặn đứng tên giả và học sinh ngoài lớp). Nếu lớp có nhiều bạn trùng tên, hệ thống tự động hiển thị bảng chọn theo **STT + Ngày sinh** và gắn hậu tố phân biệt (**A, B, C...**) để đảm bảo điểm số không bị ghi đè nhầm.
+
+## 20) Sau khi soạn đề xong có thể in trực tiếp ra giấy để phát trên lớp không?
+**Có.** Quiz Craft tích hợp sẵn mô-đun **In đề & Xuất PDF chuẩn khổ A4 (`qc-print-a4.js`)** ngay trong trình soạn thảo. Giáo viên có thể tùy chỉnh thông tin trường, kỳ thi, mã đề, tự động chia cột phương án A–D gọn gàng để tiết kiệm giấy và chọn in **bản đề trắng cho học sinh** hoặc **bản kèm đáp án & lời giải cho giáo viên** mà không cần xuất sang phần mềm khác.
+
+## 21) Trợ lý vẽ Hình học 2D/3D và Đồ thị hàm số hỗ trợ được những dạng bài nào?
+Ngay khi gõ mô tả đề bài (ví dụ: *"cho tam giác ABC vuông tại A, đường cao AH"*, *"cho hình nón cụt"*, *"vẽ đồ thị y = (2x-1)/(x+1)"*), hệ thống tự động dựng hình minh họa chuẩn sách giáo khoa:
+- **Hình học 2D:** Tam giác, tứ giác (hình vuông, chữ nhật, bình hành, hình thang có tỷ lệ 2 đáy), đường tròn (đường kính xoay góc, tiếp tuyến cắt nhau), trục số và hệ trục `Oxy`.
+- **Đồ thị hàm số:** Đa thức, phân thức 2 tầng (tự vẽ tiệm cận đứng nét đứt), lượng giác (`sin`, `cos`, `tan`, `cot`), mũ/logarit; hỗ trợ lăn chuột thu phóng và hiệu ứng uốn biến dạng mượt mà khi đổi công thức.
+- **Không gian 3D xoay 360°:** Hình chóp, lăng trụ, tứ diện, hình nón, hình trụ, nón cụt, trụ cụt, chóp cụt và bát diện đều. Giáo viên có thể mở rộng khung vẽ, xoay/lật góc nhìn, khóa nhiều hình trên cùng một câu hỏi và tự động điền công thức vào đáp án trắc nghiệm.
 
 # 6. Kiến trúc kỹ thuật ở mức có thể xác minh
 | Lớp | Thành phần thấy trong ZIP | Vai trò |
@@ -683,6 +705,26 @@ Câu trả lời thẳng thắn là: **Có hoặc Không — hoàn toàn tùy th
 ### 4. Một vài nhược điểm thực tế khác (Nói thẳng để bạn chủ động)
 Bên cạnh những điểm mạnh về tốc độ và tính miễn phí, người dùng cũng nên biết trước **3 hạn chế thực tế** sau:
 1. **Phụ thuộc vào chất lượng mạng tại phòng thi:** Dù giao diện đã tối ưu siêu nhẹ, nhưng nếu 50 học sinh cùng dùng chung một cục phát Wi-Fi yếu của lớp học để tải một đề có nhiều ảnh độ phân giải cao, tốc độ mở đề ban đầu sẽ chậm hơn so với việc tải đề chữ thuần túy.
-2. **Chưa có tính năng xuất ngược bộ đề ra file Word (`.docx`) chuẩn in ấn:** Quiz Craft rất mạnh ở chiều **Đọc Word/PDF → Thành bài thi Online**, nhưng hiện chưa hỗ trợ xuất ngược từ ngân hàng câu hỏi ra tệp `.docx` định dạng sẵn khung in giấy (hiện hỗ trợ xuất HTML, JSON và in/lưu PDF qua trình duyệt).
-3. **Đường cong làm quen ban đầu cho người ít dùng công nghệ:** Do tích hợp nhiều tùy chọn chuyên sâu (tách đề offline, bốc mã đề 4 phần, chống gian lận 4 cấp, sổ điểm ma trận), giáo viên mới truy cập lần đầu có thể mất khoảng 5–10 phút làm quen với bố cục nút bấm trước khi thao tác thành thạo.
-4. "là một nền tảng web thuần túy chạy trực tiếp trên trình duyệt" — tuyệt đối không yêu cầu tải tệp cài đặt .exe/.apk, không chứa virus hay mã độc theo dõi, và 99,99% dữ liệu luôn nằm trong tầm kiểm soát của chính bạn.”
+2. **Chưa xuất trực tiếp sang định dạng `.docx` của Microsoft Word (đã hỗ trợ In giấy & Xuất PDF chuẩn A4):** Dù chưa xuất ngược ra tệp `.docx` để chỉnh sửa trên Word, Quiz Craft đã khắc phục nhu cầu in ấn bằng mô-đun **In đề & Xuất PDF chuẩn khổ A4 (`qc-print-a4.js`)** ngay sau khi soạn — tự động dàn trang 4 phần, chia cột đáp án tiết kiệm giấy và xuất tệp PDF sắc nét.
+3. **Nhiều tùy chọn chuyên sâu nhưng đã có "chế độ tối giản 1 chạm":** Do tích hợp đầy đủ từ tách đề offline, dựng hình 2D/3D tự động đến bốc mã đề 4 phần và sổ điểm ma trận, người mới có thể thấy nhiều nút lúc đầu. Tuy nhiên, chỉ cần bật **`Đồ họa: Thấp`** và bấm **`Ẩn`** hết các phím phụ không liên quan là giao diện lập tức gọn nhẹ, đi kèm **3 video hướng dẫn trực quan** giúp ai cũng làm quen chỉ trong vài phút.
+4. **Hình vẽ tự động theo mô tả văn bản chưa thể bao quát mọi bài hình phức tạp:** Trợ lý `QCGeo` xử lý rất nhanh các mô hình chuẩn phổ thông và đồ thị hàm số; tuy nhiên với các bài hình học không gian lồng ghép nhiều mặt cắt phức tạp, giáo viên vẫn nên kết hợp chế độ **Phòng vẽ Mở rộng (xoay/lật/khóa nhiều hình)** hoặc dán ảnh chụp từ GeoGebra (`Ctrl + V`).
+
+---
+
+### 5. Phản biện bổ sung về Hạ tầng miễn phí & Độ tin cậy lâu dài
+* **Phản biện 1: *"Cam kết không quảng cáo thì lấy đâu kinh phí duy trì khi lượng người dùng tăng mạnh?"***
+  * **Giải đáp minh bạch:** Quiz Craft kiên quyết **không chèn quảng cáo** để giữ không gian dạy và học sạch sẽ, không gây ức chế. Chính vì không thu tiền từ quảng cáo, nếu trong tương lai quy mô người dùng tăng quá lớn vượt ngưỡng chịu tải của máy chủ miễn phí hiện tại, dự án có thể cân nhắc mở thêm gói nâng cao để duy trì hạ tầng. Tuy nhiên, **cột mốc đó còn rất xa** — và sự ủng hộ tự nguyện của cộng đồng (qua QR động 1 lần trên `support.html` hoặc hộp thoại sau khi xuất đề) chính là nguồn lực trực tiếp giúp Quiz Craft giữ vững trạng thái miễn phí bền bỉ nhất.
+* **Phản biện 2: *"Tệp HTML offline hoặc hình vẽ có bị chết link khi gửi qua Zalo/Messenger trên điện thoại không?"***
+  * **Giải đáp kỹ thuật:** Toàn bộ hình vẽ được tạo từ trợ lý `QCGeo` đều được nén thành dữ liệu ảnh nhúng trực tiếp vào câu hỏi nên hiển thị tốt cả khi mất mạng. Riêng với điện thoại iPhone/iPad (nơi Zalo/Messenger chặn chạy file `.html` ngoại tuyến trong trình duyệt nội bộ), giáo viên chỉ cần gửi **Link rút gọn 5 ký tự hoặc Mã QR (`play.html`)** để học sinh mở trực tiếp trên Safari mà không gặp bất kỳ rào cản nào.
+* **Phản biện 3: *"Nhiều lớp khóa tab, phạt 5s, đèn pin soi đề... có gây ức chế cho học sinh quá không?"***
+  * **Quyền quyết định nằm 100% ở giáo viên:** Tất cả các cơ chế kiểm soát nghiêm ngặt (chống gian lận 4 mức, phạt khoanh bừa siêu tốc 5s, giới hạn thời gian từng câu, cảnh báo mất tập trung hay đèn pin soi vùng đề) đều **tắt mặc định** khi tạo bài. Giáo viên là người chủ động chọn bật hay tắt tùy theo mục đích: tắt hết để học sinh làm bài tập về nhà thoải mái, hoặc chỉ bật khi tổ chức kiểm tra lấy điểm nghiêm túc.
+* **Phản biện 4: *"Tác giả cài cắm nhiều 'chiêu tâm lý' và chi tiết ẩn trong giao diện?"***
+  * **Thiết kế dựa trên tâm lý trải nghiệm tích cực:** Từ nút đếm ngược 5 giây ở các thao tác xóa quan trọng để tránh bấm nhầm, vòng điểm hoạt họa tạo cảm giác hồi hộp vui vẻ sau giờ thi căng thẳng, đến chiếc đồng hồ trò chuyện nhắc uống nước/nghỉ ngơi và bầu trời đồng bộ thời gian thực (**ngoài trời đêm nay Mặt Trăng khuyết hay tròn thế nào thì trong Quiz Craft Mặt Trăng hiện đúng hình dáng như vậy**) — mọi chi tiết nhỏ đều nhằm biến công việc soạn bài và làm bài khô khan trở nên nhẹ nhàng, gần gũi và thú vị hơn.
+
+---
+
+### 6. Chung tay đóng góp ý tưởng & Chia sẻ cộng đồng
+* **Gửi ý tưởng & Phản hồi trực tiếp (`feedback.html`):** Quiz Craft luôn phát triển dựa trên nhu cầu thực tế của thầy cô và các bạn học sinh. Nếu bạn có ý tưởng tính năng mới hay phát hiện bất kỳ bất tiện nào, hãy gửi trực tiếp qua bảng **Feedback** trên website — mọi góp ý đều được lắng nghe và ưu tiên hoàn thiện.
+* **Chia sẻ tài liệu công khai để lan tỏa cộng đồng:** Dù mã nguồn lõi có bản quyền bảo vệ chống mạo danh, nhưng **toàn bộ tài liệu giới thiệu, hướng dẫn sử dụng và các bộ đề mẫu của Quiz Craft đều được khuyến khích chia sẻ công khai** tới đồng nghiệp, trường học và cộng đồng để ngày càng nhiều thầy trò tiếp cận được một công cụ giáo dục miễn phí, sạch sẽ và hữu ích.
+
+> **Lời kết:** Quiz Craft là một nền tảng web thuần túy chạy trực tiếp trên trình duyệt — tuyệt đối không yêu cầu tải tệp cài đặt `.exe`/`.apk`, không chứa virus hay mã độc theo dõi, và 99,99% dữ liệu luôn nằm trong tầm kiểm soát của chính bạn.

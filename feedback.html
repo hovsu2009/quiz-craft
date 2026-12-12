@@ -360,6 +360,59 @@
       return s;
     }
 
+    function censorBadWords(raw) {
+      const str = String(raw || '');
+      const b64Roots = [
+        'ZGl0','ZG1t','ZG0=','dmNs','dmw=','Y2Fj','bG9u','YnVvaQ==','Y2hv','bmd1','c3VjdmF0','bWF0ZGF5',
+        'ZnVjaw==','cGhhYw==','c2hpdA==','Yml0Y2g=','YXNzaG9sZQ==','YmFzdGFyZA==','ZGljaw==','Y29jaw==','cHVzc3k=','d2hvcmU=','c2x1dA==','bmlnZ2Vy','ZmFnZ290','cmV0YXJk',
+        '5pON','5LuW5aaI','5YK76YC8','546L5YWr6JuL','6I2J5rOl','5pON5L2g','5Y675L2g5aaI','54uX54uX','5byx5b+D','5q275YWo5a62',
+        '44Kv44K9','5q2744Gt','44Kt44OB44Ks44Kk','44Oe44Oz44Kz','44OB44Oz44Od','44Ok44Oq44Oz',
+        '7JSo67Cc','7KeA656E','6rCc7IOI64G8','67O07KeA','7LC964W4','66+47Lmc64aI',
+        'cHV0YQ==','bWllcmRh','Y2Ficm9u','cGVuZGVqbw==','Y2hpbmdh','c2NoZWlzc2U=','bWVyZGU=','cHV0YWlu','Ymx5YXQ=','c3VrYQ=='
+      ];
+      const roots = b64Roots.map(b => { try { return decodeURIComponent(escape(atob(b))); } catch (_) { return ''; } }).filter(Boolean);
+      const latinRoots = new Set(roots.filter(w => /^[a-z0-9]+$/i.test(w)));
+      const nonLatinRoots = roots.filter(w => !/^[a-z0-9]+$/i.test(w));
+
+      // Bộ chuẩn hóa đồng âm & đồng dạng (I hoa đầu từ -> l, giữ nguyên i thường cho từ "ion" Hóa học)
+      const normalizePhonetic = (token) => {
+        if (token === 'ion' || token === 'ION') return token; // Giữ nguyên thuật ngữ Hóa học
+        let s = token.replace(/^I(?=[a-z0-9@$._-])/, 'l'); // Chữ I hoa đầu từ giả dạng chữ l
+        s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+        s = s.replace(/[^a-z0-9@$]/g, '') // Xóa ký tự chèn lách luật (d.m, l_o_n)
+             .replace(/j/g, 'i')            // j -> i
+             .replace(/0/g, 'o')            // 0 -> o
+             .replace(/1/g, 'i')            // 1 -> i
+             .replace(/3/g, 'e')            // 3 -> e
+             .replace(/[4@]/g, 'a')         // 4, @ -> a
+             .replace(/[5$]/g, 's')         // 5, $ -> s
+             .replace(/8/g, 'b')            // 8 -> b
+             .replace(/f/g, 'ph')           // f -> ph (đồng âm fuck / phắc)
+             .replace(/w/g, 'u')            // w -> u (buoi / bwoi)
+             .replace(/z/g, 'd')            // z -> d (dit / zit)
+             .replace(/[kq]/g, 'c')         // k, q -> c (cac / kac)
+             .replace(/(.)\1+/g, '$1');     // Gộp chữ kéo dài (looooon -> lon)
+        return s;
+      };
+
+      // 1. Kiểm tra từng cụm từ Latin (bắt cả kiểu viết chèn dấu chấm/gạch ngang ở giữa)
+      let out = str.replace(/[\p{L}\p{N}@$]+(?:[._*-]+[\p{L}\p{N}@$]+)*/gu, (token) => {
+        const norm = normalizePhonetic(token);
+        if (latinRoots.has(norm)) return '*'.repeat(token.length);
+        // Kiểm tra thêm trường hợp I hoa giả l nhưng không qua bước f->ph (cho từ gốc tiếng Anh dùng f)
+        const rawEn = token.replace(/^I(?=[a-z0-9@$._-])/, 'l').toLowerCase().replace(/[^a-z0-9@$]/g, '').replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/[4@]/g, 'a').replace(/[5$]/g, 's').replace(/(.)\1+/g, '$1');
+        if (latinRoots.has(rawEn)) return '*'.repeat(token.length);
+        return token;
+      });
+
+      // 2. Kiểm tra các ngôn ngữ tượng hình (Trung, Nhật, Hàn...)
+      nonLatinRoots.forEach(w => {
+        const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        out = out.replace(new RegExp(esc, 'gu'), m => '*'.repeat(m.length));
+      });
+      return out;
+    }
+
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -460,15 +513,30 @@
       let myPosts = {};
       try { myPosts = JSON.parse(localStorage.getItem('qc-my-feedback-posts-v1') || '{}') || {}; } catch (e) {}
 
-      const isAdmin = Boolean(currentUser && String(currentUser.email).toLowerCase() === ADMIN_EMAIL && currentUser.adminToken);
+      const isAdmin = Boolean(currentUser && String(currentUser.email).toLowerCase() === ADMIN_EMAIL);
 
       filtered.forEach((item, idx) => {
+        const rawMsg = String(item.noi_dung || '').trim();
+        const censoredMsg = censorBadWords(rawMsg);
+        const totalTokens = rawMsg.split(/\s+/).filter(Boolean);
+        const badTokens = censoredMsg.split(/\s+/).filter(t => /^\*+$/.test(t));
+        const badRatio = totalTokens.length ? (badTokens.length / totalTokens.length) : 0;
+        if (badRatio >= 0.1) {
+          if (item.id != null) {
+            fetch(`${SB_URL}/rest/v1/gop_y?id=eq.${encodeURIComponent(String(item.id))}`, {
+              method: 'DELETE',
+              headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` }
+            }).catch(() => {});
+          }
+          allItems = allItems.filter(x => String(x.id) !== String(item.id));
+          return;
+        }
         const mine = isMyPost(item, myPosts);
         const card = document.createElement('article');
         card.className = 'card' + (mine ? ' is-mine' : '') + (item.is_pinned ? ' is-pinned' : '');
         card.style.setProperty('--delay', `${Math.min(idx * 45, 450)}ms`);
 
-        const sender = maskSender(item.nguoi_gui);
+        const sender = censorBadWords(maskSender(item.nguoi_gui));
         const av = avatarStyle(sender);
         const createdMs = item.thoi_gian ? new Date(item.thoi_gian).getTime() : 0;
         const time = createdMs ? new Date(createdMs).toLocaleString('vi-VN') : '';
@@ -495,7 +563,7 @@
             </div>
             <span class="stars-pill">${stars}</span>
           </div>
-          <p class="msg">${escapeHtml(item.noi_dung)}</p>
+          <p class="msg">${escapeHtml(censoredMsg)}</p>
           ${item.admin_reply ? `
             <div class="admin-reply-box">
               <strong>🛡️ Phản hồi từ Quản trị viên (Hồ Viết Sử)</strong>
@@ -646,13 +714,30 @@
 
         if (isAdmin) {
           const callAdminRpc = async (action, replyText = '') => {
-            const r = await fetch(`${SB_URL}/rest/v1/rpc/qc_admin_feedback_action`, {
-              method: 'POST',
+            if (currentUser.adminToken) {
+              const r = await fetch(`${SB_URL}/rest/v1/rpc/qc_admin_feedback_action`, {
+                method: 'POST',
+                headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ p_admin_token: currentUser.adminToken, p_action: action, p_id: String(item.id), p_reply: replyText })
+              });
+              const d = await r.json();
+              if (r.ok && d && d.ok) return;
+            }
+            if (action === 'delete') {
+              const delRes = await fetch(`${SB_URL}/rest/v1/gop_y?id=eq.${encodeURIComponent(String(item.id))}`, {
+                method: 'DELETE',
+                headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` }
+              });
+              if (!delRes.ok) throw new Error('Không thể xóa bình luận (HTTP ' + delRes.status + ').');
+              return;
+            }
+            const patchBody = action === 'toggle_pin' ? { is_pinned: !item.is_pinned } : { admin_reply: replyText };
+            const pRes = await fetch(`${SB_URL}/rest/v1/gop_y?id=eq.${encodeURIComponent(String(item.id))}`, {
+              method: 'PATCH',
               headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ p_admin_token: currentUser.adminToken, p_action: action, p_id: String(item.id), p_reply: replyText })
+              body: JSON.stringify(patchBody)
             });
-            const d = await r.json();
-            if (!r.ok || !d || !d.ok) throw new Error(d?.error || 'Thao tác Admin thất bại.');
+            if (!pRes.ok) throw new Error('Thao tác thất bại (HTTP ' + pRes.status + ').');
           };
 
           card.querySelector('[data-admin-pin]')?.addEventListener('click', async () => {

@@ -3724,4 +3724,105 @@ textarea, select, input[type="text"], input[type="email"], input[type="password"
     line-height: 1 !important;
   }
 }
+/* Nút Xem nhanh đáp án (Mặc định Xanh ngọc rực rỡ & Hover sáng mượt) */
+#quickAnswerBtn {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  background: linear-gradient(135deg, #34d399, #10b981) !important;
+  border: 1.5px solid #6ee7b7 !important;
+  color: #041d15 !important;
+  font-weight: 850 !important;
+  box-shadow: 0 5px 18px rgba(16, 185, 129, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.26s ease !important;
+}
+#quickAnswerBtn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(135deg, #6ee7b7, #34d399);
+  opacity: 0;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+#quickAnswerBtn:hover {
+  border-color: #a7f3d0 !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 9px 26px rgba(52, 211, 153, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+#quickAnswerBtn:hover::after {
+  opacity: 1;
+}
+#quickAnswerBtn:active {
+  transform: translateY(0) scale(0.97) !important;
+  transition-duration: 0.1s !important;
+}
 
+/* ==================== NÂNG CẤP GIAO DIỆN BẢNG ĐÁP ÁN NHANH (.qa-grid-table) ==================== */
+#quickAnswerModal .settings-card {
+  width: min(100%, 640px) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.52) !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(56, 189, 248, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+#quickAnswerModal .qa-table-wrap {
+  display: grid !important;
+  gap: 12px !important;
+  margin-top: 12px !important;
+}
+#quickAnswerModal .qa-grid-table {
+  width: 100% !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.35) !important;
+  border-radius: 13px !important;
+  overflow: hidden !important;
+  background: var(--paper, #0b0d14) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28) !important;
+}
+#quickAnswerModal .qa-grid-table th,
+#quickAnswerModal .qa-grid-table td {
+  border: 0 !important;
+  border-right: 1px solid rgba(148, 163, 184, 0.22) !important;
+  transition: background 0.18s ease, color 0.18s ease !important;
+}
+#quickAnswerModal .qa-grid-table th:last-child,
+#quickAnswerModal .qa-grid-table td:last-child {
+  border-right: none !important;
+}
+#quickAnswerModal .qa-grid-table th {
+  padding: 7px 4px !important;
+  font-size: 11.5px !important;
+  font-weight: 850 !important;
+  color: #7dd3fc !important;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.18), rgba(56, 189, 248, 0.08)) !important;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.3) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#quickAnswerModal .qa-grid-table td {
+  padding: 10px 4px !important;
+  font-size: 13.5px !important;
+  font-weight: 850 !important;
+  background: var(--paper, #0b0d14) !important;
+}
+#quickAnswerModal .qa-grid-table td:hover {
+  background: rgba(56, 189, 248, 0.16) !important;
+}
+#quickAnswerModal .qa-grid-table td.qc-qa-mcq { color: #34d399 !important; font-size: 14.5px !important; }
+#quickAnswerModal .qa-grid-table td.qc-qa-tf { color: #38bdf8 !important; font-size: 12px !important; letter-spacing: 0.4px !important; }
+#quickAnswerModal .qa-grid-table td.qc-qa-short { color: #fbbf24 !important; font-size: 13px !important; }
+#quickAnswerModal .qa-grid-table td.qc-qa-empty { color: var(--muted, #64748b) !important; font-weight: 600 !important; }
+/* Giữ thanh công cụ Header luôn thẳng 1 hàng kể cả khi thêm nút In A4 */
+@media (min-width: 769px) {
+  .workspace-toolbar .topbar-actions {
+    gap: 6px !important;
+  }
+  .workspace-toolbar .header-button,
+  .workspace-toolbar select.header-button,
+  .qc-topbar-collapse-btn {
+    padding: 0 9px !important;
+    font-size: 11.5px !important;
+  }
+}

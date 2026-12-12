@@ -1,10 +1,31 @@
-const CACHE_NAME = 'quiz-craft-pwa-v8';
+const CACHE_NAME = 'quiz-craft-pwa-v12';
 const ASSETS = [
   './scripts/addon/qc-exam-variants.js',
+  './scripts/addon/qc-print-a4.js',
+  './scripts/addon/geo/assets/geo-styles.css',
+  './scripts/addon/geo/dist/core/geo-math-utils.js',
+  './scripts/addon/geo/dist/core/geo-models.js',
+  './scripts/addon/geo/dist/core/geo-animator.js',
+  './scripts/addon/geo/dist/detection/geo-detection.js',
+  './scripts/addon/geo/dist/integration/geo-media.js',
+  './scripts/addon/geo/dist/renderers/geo-3d-viewer.js',
+  './scripts/addon/geo/dist/recognition/geo-recognition-engine.js',
+  './scripts/addon/geo/dist/integration/geo-persistence.js',
+  './scripts/addon/geo/dist/core/geo-core.js',
+  './scripts/addon/geo/dist/plugins/math-geometry-plugin.js',
+  './scripts/addon/geo/dist/ui/geo-suggest-ui.js',
+  './scripts/addon/geo/dist/index.js',
+  './scripts/addon/geo-sync-guard.js',
+  './scripts/addon/geo-frustum-3d.js',
+  './scripts/addon/geo-graph-pro.js',
+  './scripts/addon/geo-studio-lock.js',
+  './scripts/addon/geo-student-tools.js',
+  './exam-shell.html',
   './',
   './index.html',
   './style.css',
   './config.js',
+  './scripts/00-supabase-bridge.js',
   './manifest.json',
   './icon.svg',
   './icon.png',
@@ -50,6 +71,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') return;
   event.respondWith(
     fetch(event.request)
       .then((res) => {
