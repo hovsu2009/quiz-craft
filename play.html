@@ -102,8 +102,8 @@
 const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() : '');
     if (!hash) throw new Error('Liên kết bài thi bị trống hoặc thiếu dữ liệu.');
 
-    const SHELL_CACHE_KEY = 'qc_exam_shell_v17';
-    const SHELL_URL = 'https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=17';
+    const SHELL_CACHE_KEY = 'qc_exam_shell_v18';
+    const SHELL_URL = 'https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=18';
     const shellPromise = (async () => {
       const cached = await idbGet(SHELL_CACHE_KEY);
       if (navigator.onLine) {

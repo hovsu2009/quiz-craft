@@ -728,3 +728,956 @@ Bên cạnh những điểm mạnh về tốc độ và tính miễn phí, ngư�
 * **Chia sẻ tài liệu công khai để lan tỏa cộng đồng:** Dù mã nguồn lõi có bản quyền bảo vệ chống mạo danh, nhưng **toàn bộ tài liệu giới thiệu, hướng dẫn sử dụng và các bộ đề mẫu của Quiz Craft đều được khuyến khích chia sẻ công khai** tới đồng nghiệp, trường học và cộng đồng để ngày càng nhiều thầy trò tiếp cận được một công cụ giáo dục miễn phí, sạch sẽ và hữu ích.
 
 > **Lời kết:** Quiz Craft là một nền tảng web thuần túy chạy trực tiếp trên trình duyệt — tuyệt đối không yêu cầu tải tệp cài đặt `.exe`/`.apk`, không chứa virus hay mã độc theo dõi, và 99,99% dữ liệu luôn nằm trong tầm kiểm soát của chính bạn.
+
+
+
+===============================================================================================================================================
+nhác viết lại quá =))
+# 🎓 Quiz Craft
+
+**HỌC TẬP · SÁNG TẠO · CHINH PHỤC**
+
+Quiz Craft là nền tảng web hỗ trợ giáo viên, người biên soạn đề và người học xây dựng ngân hàng câu hỏi, tạo bài tập, tổ chức làm bài trực tuyến hoặc ngoại tuyến, quản lý kết quả và xuất báo cáo.
+
+Dự án được khởi xướng, định hướng và điều phối bởi **Hồ Viết Sử (HOVSU2009)**. Trong quá trình phát triển, dự án có sử dụng các công cụ AI để hỗ trợ nghiên cứu, lập trình, phân tích lỗi và cải thiện sản phẩm. Người phát triển chịu trách nhiệm về định hướng, lựa chọn và quyết định đối với dự án.
+
+🌐 **Website chính thức:** <https://hovsu2009.github.io/quiz-craft/>
+
+> Định hướng của Quiz Craft là giúp người dùng tiếp cận công cụ học tập và biên soạn đề mà không biến khả năng chi trả thành rào cản. Sự ủng hộ dành cho dự án là tự nguyện, không phải điều kiện để sử dụng các chức năng thiết yếu.
+
+---
+
+## Mục lục
+
+- [1. Tổng quan](#1-tổng-quan)
+- [2. Tính năng nổi bật](#2-tính-năng-nổi-bật)
+- [3. Bắt đầu sử dụng](#3-bắt-đầu-sử-dụng)
+- [4. Biên soạn và quản lý câu hỏi](#4-biên-soạn-và-quản-lý-câu-hỏi)
+- [5. Tách đề từ Word/PDF và nhập đề bằng AI](#5-tách-đề-từ-wordpdf-và-nhập-đề-bằng-ai)
+- [6. Tự động tạo hình học và đồ thị](#6-tự-động-tạo-hình-học-và-đồ-thị)
+- [7. Làm thử và kiểm tra đề](#7-làm-thử-và-kiểm-tra-đề)
+- [8. Phát hành bài tập và tổ chức làm bài](#8-phát-hành-bài-tập-và-tổ-chức-làm-bài)
+- [9. Chống gian lận và kiểm soát bài thi](#9-chống-gian-lận-và-kiểm-soát-bài-thi)
+- [10. Sổ điểm và thống kê](#10-sổ-điểm-và-thống-kê)
+- [11. Dữ liệu được lưu ở đâu?](#11-dữ-liệu-được-lưu-ở-đâu)
+- [12. Tài khoản, quyền riêng tư và an toàn](#12-tài-khoản-quyền-riêng-tư-và-an-toàn)
+- [13. Giao diện, ngôn ngữ và ứng dụng ngoại tuyến](#13-giao-diện-ngôn-ngữ-và-ứng-dụng-ngoại-tuyến)
+- [14. Âm thanh và tiện ích](#14-âm-thanh-và-tiện-ích)
+- [15. Cấu trúc các trang và thành phần](#15-cấu-trúc-các-trang-và-thành-phần)
+- [16. Giới hạn cần biết](#16-giới-hạn-cần-biết)
+- [17. Câu hỏi thường gặp](#17-câu-hỏi-thường-gặp)
+- [18. Công nghệ và kiến trúc](#18-công-nghệ-và-kiến-trúc)
+- [19. Định hướng và đóng góp](#19-định-hướng-và-đóng-góp)
+- [20. Bản quyền](#20-bản-quyền)
+
+---
+
+## 1. Tổng quan
+
+Quiz Craft hướng đến một quy trình làm việc khép kín:
+
+**Tạo dự án → Soạn câu hỏi → Rà soát → Làm thử → Thiết lập bài tập → Phát hành → Học sinh làm bài → Chấm điểm → Xem thống kê.**
+
+Nền tảng phục vụ các nhóm người dùng chính:
+
+| Người dùng | Nhu cầu có thể thực hiện |
+| --- | --- |
+| Giáo viên | Soạn ngân hàng câu hỏi, tạo bài kiểm tra, phát hành đề, quản lý lớp và xem kết quả. |
+| Người biên soạn | Tạo, phân loại, tái sử dụng và xuất bộ câu hỏi. |
+| Học sinh | Mở bài tập, làm bài, nộp bài và xem kết quả theo quyền mà giáo viên thiết lập. |
+| Người tự học | Tạo bộ câu hỏi cá nhân, làm thử và tự kiểm tra kiến thức. |
+
+### Thông tin sản phẩm
+
+| Hạng mục | Thông tin |
+| --- | --- |
+| Tên | Quiz Craft |
+| Thông điệp | Học tập · Sáng tạo · Chinh phục |
+| Website | <https://hovsu2009.github.io/quiz-craft/> |
+| Nhà phát triển | Hồ Viết Sử |
+| Nickname trực tuyến | HOVSU2009 |
+| Loại sản phẩm | Ứng dụng web chạy trên trình duyệt |
+| Mô hình tiếp cận | Miễn phí theo chính sách công bố của dự án; ủng hộ tự nguyện |
+| Quảng cáo | Dự án công bố định hướng không chèn quảng cáo |
+| Ngôn ngữ giao diện chính | Tiếng Việt, Anh, Trung giản thể, Nhật và Hàn |
+| Dạng câu hỏi | Trắc nghiệm, Đúng/Sai, Trả lời ngắn và Tự luận |
+
+### Quy ước về mức độ xác minh
+
+Để tránh hiểu nhầm, README sử dụng ba cách diễn đạt:
+
+- **Thể hiện trong ứng dụng/mã giao diện:** có thể quan sát hoặc đối chiếu trong phần mã nguồn phía trình duyệt được cung cấp.
+- **Theo mô tả/chính sách của dự án:** được nêu trong trang giới thiệu, hướng dẫn, điều khoản hoặc tài liệu dự án; không đồng nghĩa toàn bộ backend đã được kiểm toán độc lập.
+- **Cần xác minh thêm:** phụ thuộc cấu hình triển khai, mã máy chủ, cơ sở dữ liệu hoặc thử nghiệm thực tế chưa có đầy đủ trong gói tài liệu.
+
+README này mô tả các chức năng và luồng được ghi nhận trong tài liệu dự án. Nó không phải chứng nhận bảo mật, kiểm thử tải hay cam kết thời gian hoạt động của dịch vụ.
+
+---
+
+## 2. Tính năng nổi bật
+
+### 2.1. Soạn đề và ngân hàng câu hỏi
+
+- Tạo nhiều dự án riêng theo môn học, lớp, chủ đề hoặc mục đích.
+- Soạn câu hỏi thủ công hoặc nhập từ Word/PDF và dữ liệu JSON.
+- Quản lý bốn dạng câu hỏi, đáp án, lời giải, mức độ và phương tiện minh họa.
+- Lọc câu trùng, câu có đáp án giống nhau, câu có ảnh hoặc câu cần bổ sung ảnh.
+- Sắp xếp, kéo thả, nhân bản, chọn nhiều câu và thao tác hàng loạt.
+- Hoàn tác/Làm lại theo dự án bằng nút trên giao diện hoặc phím tắt.
+
+### 2.2. Tách đề và nhập dữ liệu
+
+- Tách nội dung từ tệp Word `.docx` và PDF ngay trong trình duyệt.
+- Nhận diện một số dấu hiệu đáp án như gạch chân, màu chữ nổi bật hoặc bảng đáp án cuối đề.
+- Cảnh báo những câu mà bộ phân tích chưa xác định được đáp án để người biên soạn kiểm tra.
+- Dùng ChatGPT hoặc Gemini bên ngoài để hỗ trợ chuyển tài liệu thành JSON theo cấu trúc Quiz Craft.
+- Nhập JSON bằng cách dán nội dung, chọn tệp hoặc kéo thả tệp `.json`.
+
+### 2.3. Tự động tạo hình học và đồ thị
+
+Quiz Craft có công cụ chuyển một số mô tả hình học và công thức thành hình minh họa 2D, mô hình 3D hoặc đồ thị hàm số. Người dùng có thể mở rộng khung vẽ, xoay/lật hình và khóa nhiều hình trong cùng một câu hỏi.
+
+### 2.4. Làm thử và phát hành bài tập
+
+- Làm thử ngay trong trình soạn đề.
+- Xuất bài tập thành một tệp HTML độc lập.
+- Phát hành trực tuyến bằng liên kết rút gọn và mã QR.
+- Thiết lập thời gian, thang điểm, mật khẩu, quyền truy cập, cách hiện đáp án và quyền làm lại.
+- Tạo nhiều mã đề nhưng giữ cấu trúc bốn phần.
+- In đề giấy hoặc lưu PDF theo khổ A4.
+
+### 2.5. Sổ điểm và báo cáo
+
+- Theo dõi lượt làm theo lớp và theo đề.
+- Xem biểu đồ, bảng so sánh, lịch sử làm bài và xếp hạng.
+- Nhập danh sách lớp từ Excel/CSV.
+- Quản lý dữ liệu theo dạng ma trận học sinh × đề thi.
+- Xuất báo cáo dạng `.xls` và đồng bộ sổ điểm lên Google Drive cá nhân theo luồng được hỗ trợ.
+
+### 2.6. Cá nhân hóa trải nghiệm
+
+- Nhiều giao diện màu và chế độ tự động.
+- Năm bộ từ điển cho giao diện chính.
+- Hỗ trợ cài đặt ứng dụng web trên thiết bị tương thích.
+- Âm thanh giao diện, thư viện nhạc, phát MIDI bằng piano tích hợp và các hiệu ứng sau khi làm bài.
+
+---
+
+## 3. Bắt đầu sử dụng
+
+### 3.1. Truy cập
+
+Mở website chính thức:
+
+<https://hovsu2009.github.io/quiz-craft/>
+
+Hướng dẫn thao tác chi tiết hơn có tại:
+
+<https://hovsu2009.github.io/quiz-craft/guide.html>
+
+### 3.2. Tạo bộ câu hỏi đầu tiên
+
+1. Mở ứng dụng soạn đề.
+2. Tạo một dự án mới hoặc chọn dự án đang có.
+3. Thêm câu hỏi thủ công, tách từ tài liệu Word/PDF hoặc nhập JSON.
+4. Kiểm tra nội dung, đáp án, mức độ và lời giải.
+5. Đính kèm hình ảnh hoặc phương tiện cần thiết.
+6. Chuyển sang mục **Làm thử** để kiểm tra cách hiển thị và cách chấm.
+7. Lưu dữ liệu cục bộ, xuất JSON hoặc kết nối Google Drive để sao lưu.
+
+### 3.3. Phát hành bài tập đầu tiên
+
+1. Đăng nhập tài khoản giáo viên nếu luồng phát hành yêu cầu.
+2. Chọn **Xuất bài tập**.
+3. Điền tên bài, tên hiển thị và mã lớp nếu cần.
+4. Thiết lập mật khẩu, thời gian, thang điểm, cách hiện đáp án và quyền làm lại.
+5. Chọn xuất thành tệp HTML hoặc tạo liên kết/mã QR.
+6. Thử mở bài bằng một trình duyệt hoặc thiết bị khác trước khi gửi cho cả lớp.
+
+**Khuyến nghị:** Lần đầu nên thử với một đề ngắn, ít hình ảnh và một vài tài khoản thử nghiệm. Kiểm tra cả luồng nộp bài và nơi lưu kết quả trước khi sử dụng cho bài kiểm tra quan trọng.
+
+---
+
+## 4. Biên soạn và quản lý câu hỏi
+
+### 4.1. Dự án câu hỏi
+
+Dự án giúp tách ngân hàng câu hỏi thành các nhóm độc lập. Người dùng có thể đặt tên dự án theo môn học, chủ đề, lớp hoặc mục tiêu ôn tập; chuyển đổi giữa các dự án và nhập câu hỏi từ dự án khác.
+
+Một dự án có thể chứa:
+
+- Nội dung câu hỏi và các lựa chọn/phát biểu.
+- Đáp án đúng hoặc đáp án tham chiếu.
+- Lời giải thích chung hoặc lời giải thích theo phương án.
+- Hình ảnh và một số phương tiện đính kèm.
+- Mức độ, loại câu và các thiết lập liên quan.
+
+### 4.2. Bốn dạng câu hỏi
+
+#### Trắc nghiệm
+
+- Có các lựa chọn, thường trình bày theo A, B, C, D.
+- Lựa chọn có thể chứa văn bản, hình ảnh hoặc kết hợp cả hai.
+- Có thể thiết lập đáp án đúng, giải thích chung và giải thích riêng cho từng lựa chọn.
+
+#### Đúng/Sai
+
+- Một câu gồm bốn phát biểu a, b, c, d.
+- Học sinh chọn Đúng hoặc Sai cho từng phát biểu.
+- Giáo viên có thể thiết lập điểm theo số phát biểu đúng ở từng mức hoặc chia điểm đều theo cấu hình.
+
+#### Trả lời ngắn
+
+- Người soạn nhập đáp án mà hệ thống dùng để đối chiếu.
+- Bộ chuẩn hóa xử lý một số khác biệt về chữ hoa/thường, khoảng trắng và ký hiệu số.
+- Với dữ liệu số được nhận diện đúng dạng, hệ thống có thể so sánh các cách viết tương đương như `0.5`, `0,5` và `1/2`.
+- Với câu trả lời văn bản, hệ thống thực hiện chuẩn hóa cơ bản trước khi so sánh.
+
+#### Tự luận
+
+- Học sinh nhập câu trả lời dài.
+- Giáo viên có thể lưu đáp án tham khảo hoặc ý chính.
+- Điểm tự luận được giáo viên xem xét và nhập trong khu vực kết quả; không nên hiểu rằng Quiz Craft tự động chấm tự luận bằng một mô hình AI nội bộ.
+
+### 4.3. Hình ảnh, âm thanh, video và công thức
+
+Trình soạn thảo hỗ trợ thêm phương tiện vào các vùng nội dung phù hợp:
+
+- Hình ảnh trong câu hỏi, lựa chọn, phát biểu Đúng/Sai hoặc phần giải thích.
+- Dán hình bằng `Ctrl + V` ở vùng hỗ trợ.
+- Kéo thả tệp vào khu vực nhận nội dung tương ứng.
+- Video và âm thanh có thể được dùng trong nội dung câu hỏi theo khả năng của trình phát.
+- Có phần giải thích chung và lời giải thích theo từng lựa chọn trắc nghiệm.
+
+Bộ định dạng nội dung hỗ trợ một số ký hiệu Toán – Hóa phổ biến như chỉ số trên/dưới, phân số và mũi tên phản ứng. Đây là bộ xử lý ký hiệu theo các mẫu thông dụng, không nên xem là trình biên dịch đầy đủ cho mọi biểu thức LaTeX hoặc mọi định dạng toán học phức tạp. Với biểu thức đặc biệt, hình chụp công thức có thể là lựa chọn ổn định hơn.
+
+### 4.4. Ngân hàng câu hỏi
+
+Ngân hàng hỗ trợ nhiều thao tác để quản lý bộ câu hỏi dài:
+
+- Phân loại theo mức độ hoặc loại câu.
+- Lọc câu có ảnh, câu cần ảnh, câu trùng nội dung hoặc câu có đáp án giống nhau.
+- Tìm kiếm và sắp xếp theo nhiều tiêu chí.
+- Xem nhanh đáp án của các câu có thể chấm tự động.
+- Sửa, nhân bản, tách câu sang dự án mới hoặc xóa câu.
+- Chọn nhiều câu bằng thao tác nhấp, chọn theo dải bằng `Shift` hoặc chọn tất cả.
+- Đảo thứ tự câu và đáp án theo các thao tác hỗ trợ.
+- Kéo thả để thay đổi vị trí câu trong các trường hợp giao diện cho phép.
+- Hoàn tác/Làm lại bằng `Ctrl + Z`, `Ctrl + Y` hoặc `Ctrl + Shift + Z` tùy trình duyệt và cấu hình.
+
+Khi bật bộ lọc, một số thao tác kéo thả hoặc sắp xếp có thể bị giới hạn để tránh thay đổi nhầm thứ tự dữ liệu.
+
+### 4.5. Phân tích câu hỏi
+
+Khu vực phân tích cung cấp cái nhìn tổng quan về ngân hàng câu hỏi, chẳng hạn:
+
+- Tổng số câu.
+- Số câu đã gắn và chưa gắn mức độ.
+- Tỷ lệ câu theo mức độ.
+- Phân bố theo loại câu hỏi.
+
+Thông tin này giúp người biên soạn rà soát độ cân đối của bộ đề trước khi phát hành. Đây là thống kê mô tả nội dung, không phải đánh giá tự động về chất lượng sư phạm của câu hỏi.
+
+---
+
+## 5. Tách đề từ Word/PDF và nhập đề bằng AI
+
+Quiz Craft có hai hướng nhập tài liệu khác nhau. Hai hướng này không nên bị nhầm thành một tính năng AI tự đọc mọi tệp ngay bên trong ứng dụng.
+
+### 5.1. Tách đề ngoại tuyến từ Word và PDF
+
+Bộ tách đề cục bộ (`qc-local-python.js`, theo tên thành phần trong tài liệu dự án) được thiết kế để xử lý tài liệu ngay trong trình duyệt, không cần gửi toàn bộ tệp sang một mô hình AI bên ngoài.
+
+Các khả năng được mô tả gồm:
+
+- Đọc tài liệu Word `.docx` và PDF.
+- Bóc tách nội dung cho bốn dạng câu hỏi.
+- Xử lý một số công thức Toán/Hóa, gồm dữ liệu công thức từ Word và dạng biểu thức được hỗ trợ.
+- Giữ nhiều hình ảnh trong một câu hỏi.
+- Chụp bảng số liệu trong tài liệu Word thành hình ảnh để giữ bố cục.
+- Tìm dấu hiệu đáp án từ gạch chân, màu sắc nổi bật hoặc bảng đáp án cuối tài liệu.
+- Nhận diện một số đáp án số cho dạng Trả lời ngắn.
+- Gắn cảnh báo `⚠️ Nghi lỗi`/`⚠️ Lỗi?` cho câu chưa xác định chắc chắn đáp án.
+
+**Quy trình nên dùng:**
+
+1. Chọn chức năng tách đề ngoại tuyến.
+2. Tải tài liệu Word hoặc PDF từ thiết bị.
+3. Chờ trình duyệt phân tích và hiển thị bản xem trước.
+4. Kiểm tra từng câu, nhất là đáp án, công thức, bảng và hình ảnh.
+5. Sửa các câu được gắn cảnh báo.
+6. Xác nhận nhập vào dự án sau khi rà soát.
+
+**Lưu ý:** Kết quả phụ thuộc cấu trúc tài liệu gốc. Tài liệu nhiều cột, bố cục không thống nhất, ký hiệu hiếm, bảng phức tạp hoặc đáp án không có dấu hiệu định dạng rõ ràng có thể cần sửa thủ công. Không nên hiểu “tách tự động” là bảo đảm giữ nguyên tuyệt đối mọi tài liệu.
+
+### 5.2. Nhập đề bằng JSON có AI hỗ trợ
+
+Quiz Craft cung cấp quy trình và prompt mẫu để người dùng dùng ChatGPT hoặc Gemini bên ngoài chuyển nội dung thành JSON. Ứng dụng nhận dữ liệu JSON được tạo ra; điều này khác với một mô hình AI nội bộ tự đọc mọi tài liệu trên máy chủ Quiz Craft.
+
+Quy trình:
+
+1. Mở mục **Nhập đề tự động (JSON)**.
+2. Sao chép prompt mẫu do Quiz Craft cung cấp.
+3. Mở ChatGPT hoặc Gemini trong dịch vụ bên ngoài.
+4. Tự tải tài liệu hoặc dán nội dung mà mình có quyền chia sẻ, kèm prompt yêu cầu chuyển thành JSON.
+5. Đọc lại kết quả AI, kiểm tra dữ kiện, đáp án, công thức và hình ảnh.
+6. Sao chép JSON hoặc tải tệp `.json` về thiết bị.
+7. Quay lại Quiz Craft, dán/chọn/kéo thả tệp JSON để nhập.
+8. Xem trước dữ liệu, sau đó chọn **Nối tiếp** hoặc **Thay thế** theo mục đích.
+
+Bộ nhập được mô tả là có thể nhận diện một số tên trường phổ biến, chuẩn hóa một số cấu trúc và cố gắng khôi phục các câu hợp lệ khi JSON bị lỗi một phần. Khả năng xử lý phụ thuộc cấu trúc dữ liệu đầu vào; không phải lỗi nào cũng có thể tự sửa.
+
+> **Quan trọng:** AI bên ngoài có thể tạo sai nội dung, đáp án, công thức hoặc hình minh họa. Người ra đề phải rà soát trước khi sử dụng. Khi gửi tệp hoặc nội dung sang ChatGPT/Gemini, dữ liệu được xử lý theo chính sách của dịch vụ đó.
+
+### 5.3. Khi nào nên dùng cách nào?
+
+| Nhu cầu | Hướng phù hợp |
+| --- | --- |
+| Có sẵn tệp Word/PDF với bố cục tương đối rõ | Dùng tách đề ngoại tuyến, sau đó kiểm tra bản xem trước. |
+| Tài liệu dài, cần AI diễn giải hoặc chuẩn hóa thành bộ câu hỏi | Dùng AI bên ngoài để tạo JSON, sau đó nhập và rà soát trong Quiz Craft. |
+| Muốn kiểm soát từng câu và đáp án | Soạn thủ công hoặc kết hợp chỉnh sửa sau khi nhập. |
+| Tài liệu chứa dữ liệu riêng tư/không được phép chia sẻ | Ưu tiên xử lý cục bộ; không tải lên dịch vụ AI bên ngoài nếu chưa được phép. |
+
+---
+
+## 6. Tự động tạo hình học và đồ thị
+
+Trong giao diện hướng đến người dùng, chức năng này được gọi là **Tự động tạo hình học**. Tên kỹ thuật cũ `QCGeo` có thể vẫn xuất hiện trong một số thành phần mã nguồn, nhưng không cần dùng tên đó khi mô tả tính năng cho người dùng phổ thông.
+
+Công cụ nhận diện một số mô tả bằng văn bản hoặc công thức để dựng hình minh họa. Khả năng được ghi nhận trong tài liệu dự án gồm:
+
+### 6.1. Hình học phẳng 2D
+
+- Tam giác thường, tam giác vuông, cân và đều.
+- Đường cao và một số điểm nằm trong/ngoài tam giác.
+- Tứ giác như hình vuông, hình chữ nhật, hình bình hành và hình thang.
+- Đường tròn, đường kính, góc quay và các trường hợp tiếp tuyến được hỗ trợ.
+- Trục số và hệ tọa độ `Oxy`.
+
+### 6.2. Đồ thị hàm số
+
+- Một số hàm đa thức và phân thức.
+- Một số hàm lượng giác như `sin`, `cos`, `tan`, `cot`.
+- Hàm mũ và logarit trong phạm vi bộ phân tích hỗ trợ.
+- Hệ trục tọa độ và vạch chia đơn vị.
+- Nhận diện một số tiệm cận đứng và hiển thị bằng nét đứt.
+- Thu phóng bằng con lăn chuột và hiệu ứng chuyển đổi khi chỉnh công thức.
+
+### 6.3. Mô hình hình học không gian 3D
+
+Các mô hình được mô tả gồm:
+
+- Hình chóp, lăng trụ và tứ diện.
+- Hình nón, hình trụ.
+- Hình nón cụt, hình trụ cụt và hình chóp cụt.
+- Khối bát diện đều.
+
+Người dùng có thể kéo để xoay góc nhìn và phóng to/thu nhỏ ở các mô hình được hỗ trợ.
+
+### 6.4. Phòng vẽ mở rộng và khóa nhiều hình
+
+- Nhấp vào hình để mở khung vẽ lớn hơn.
+- Nhập hoặc chỉnh mô tả/công thức ở khu vực tương ứng.
+- Xoay 90°, lật ngang hoặc lật dọc.
+- Khóa nhiều hình để giữ chúng trong cùng một câu hỏi.
+- Sắp xếp các hình đã khóa trong vùng hiển thị có thể cuộn.
+- Với một số trường hợp, công thức/mô tả có thể được đưa vào đáp án trắc nghiệm.
+
+### 6.5. Công cụ dành cho học sinh
+
+Trong phòng thi và tệp HTML được xuất, các hình minh họa được mô tả là có trình xem hỗ trợ phóng to, xoay/lật, bút vẽ nháp đường phụ và thao tác xoay mô hình 3D ở loại hình tương ứng.
+
+**Giới hạn:** Công cụ chỉ hỗ trợ các dạng mô hình và cú pháp mà bộ nhận diện hiểu được. Bài hình không gian nhiều mặt cắt, hình phụ phức tạp hoặc mô tả chưa rõ ràng có thể cần phòng vẽ mở rộng, chỉnh tay hoặc chèn ảnh từ phần mềm hình học khác. Hình dựng tự động nên được kiểm tra trước khi đưa vào đề chính thức.
+
+---
+
+## 7. Làm thử và kiểm tra đề
+
+Mục **Làm thử** cho phép người biên soạn trải nghiệm bài tập trước khi phát hành.
+
+Các chức năng được mô tả gồm:
+
+- Đồng hồ đếm ngược khi bài có giới hạn thời gian.
+- Thanh tiến độ và điều hướng câu trước/sau hoặc đến câu được chọn.
+- Hiển thị điểm tạm tính và trạng thái trả lời.
+- Tùy chọn hiển thị giải thích trong lúc làm thử.
+- Lưu tiến độ chưa nộp trên thiết bị và khôi phục khi mở lại trong cùng môi trường lưu trữ.
+- Tự nộp khi hết giờ theo thiết lập của bài.
+- Màn hình kết quả với điểm, số câu đúng, thời gian và thống kê theo mức độ.
+- Xem lại câu trả lời và làm lại bài thử sau khi chỉnh sửa nội dung.
+
+### Danh sách kiểm tra trước khi phát hành
+
+- [ ] Tất cả câu hỏi hiển thị đúng và không bị mất ký tự.
+- [ ] Đáp án đúng đã được xác nhận thủ công.
+- [ ] Hình ảnh, bảng và công thức hiển thị đủ rõ.
+- [ ] Thang điểm và điểm tối đa khớp với cấu trúc đề.
+- [ ] Các câu Đúng/Sai có đủ bốn phát biểu và đúng điểm từng mức.
+- [ ] Các câu Trả lời ngắn đã thử với cách viết số tương đương.
+- [ ] Câu Tự luận đã có hướng dẫn chấm hoặc đáp án tham khảo nếu cần.
+- [ ] Thời gian, mật khẩu, quyền truy cập và cách hiện đáp án đã được thiết lập.
+- [ ] Đề đã được mở thử trên thiết bị/trình duyệt khác.
+- [ ] Đã có bản sao lưu hoặc tệp JSON dự phòng.
+
+---
+
+## 8. Phát hành bài tập và tổ chức làm bài
+
+### 8.1. Các cách phát hành
+
+Quiz Craft hỗ trợ hai hướng phát hành chính:
+
+**Tệp HTML độc lập**
+
+- Xuất bài tập thành tệp `.html` duy nhất.
+- Tệp chứa giao diện và dữ liệu cần thiết để học sinh mở bài.
+- Có thể làm bài cục bộ khi tệp đã chứa đủ nội dung và không cần chức năng trực tuyến.
+- Có thể đóng gói nhiều đề trong cùng một tệp khi cấu trúc xuất hỗ trợ.
+
+**Liên kết rút gọn và mã QR**
+
+- Tạo đường dẫn rút gọn có mã nhận diện ngắn 5 ký tự theo mô tả dự án.
+- Tạo mã QR để học sinh quét và mở phòng thi trực tuyến.
+- Có thể sao chép liên kết hoặc tải ảnh mã QR theo chức năng trong hộp thoại xuất.
+- Khi cập nhật đề theo luồng hỗ trợ, liên kết đã phát có thể tiếp tục trỏ tới bản đề mới mà không cần gửi mã mới.
+
+### 8.2. Các thiết lập khi xuất đề
+
+Tùy chọn được mô tả trong hộp thoại xuất gồm:
+
+| Thiết lập | Ý nghĩa |
+| --- | --- |
+| Tên bài tập | Tên hiển thị cho học sinh và trong khu vực quản lý. |
+| Tên giáo viên | Tên người biên soạn hiển thị trong bài. |
+| Mã lớp | Giúp phân loại bài và kết quả theo lớp. |
+| Mật khẩu đề | Yêu cầu học sinh nhập mật khẩu trước khi bắt đầu nếu được bật. |
+| Quyền truy cập | Chọn chế độ công khai hoặc riêng tư theo thiết lập. |
+| Khóa bài | Không khóa, khóa ngay hoặc khóa theo thời điểm tùy tùy chọn có sẵn. |
+| Thời gian | Chọn thời lượng như 15 phút, 45 phút, 90 phút hoặc không giới hạn theo tùy chọn giao diện. |
+| Thang điểm | Thiết lập điểm tối đa và điểm theo từng dạng câu hỏi. |
+| Hiện đáp án | Quy định thời điểm hoặc cách học sinh được xem đáp án/giải thích. |
+| Làm lại | Cho phép hoặc không cho phép làm lại theo cấu hình. |
+| Đảo đề | Đảo thứ tự câu và/hoặc đáp án theo loại câu được hỗ trợ. |
+| Chống gian lận | Bật/tắt từng cơ chế giám sát phù hợp với mục đích bài thi. |
+| Xác thực học sinh | Có thể yêu cầu email hoặc dùng họ tên/lớp theo thiết lập. |
+
+Tên và vị trí của tùy chọn có thể thay đổi theo phiên bản giao diện.
+
+### 8.3. Chia mã đề
+
+Bộ chia mã đề (`qc-exam-variants.js` theo tên thành phần trong tài liệu) hỗ trợ tạo các mã đề dạng `MĐ-XXXX`.
+
+Theo mô tả hiện tại, thứ tự bốn phần được giữ nguyên:
+
+1. Trắc nghiệm.
+2. Đúng/Sai.
+3. Trả lời ngắn.
+4. Tự luận.
+
+Việc đảo diễn ra trong phạm vi từng phần và có thể đảo vị trí các phương án trắc nghiệm. Giáo viên cần kiểm tra bản xem trước và bảng đáp án của từng mã đề trước khi phát hành.
+
+### 8.4. Kho đề mẫu cộng đồng
+
+Kho đề mẫu cho phép người dùng chia sẻ đề công khai, phân loại theo môn học và khối lớp 1–12, tìm kiếm, xem trước và sao chép đề về dự án cá nhân. Theo tài liệu dự án, nội dung đề được đặt trên Google Drive của người chia sẻ; khu vực cộng đồng lưu thông tin tham chiếu cần thiết để tìm và mở tệp.
+
+Chỉ chia sẻ tài liệu mà bạn có quyền sử dụng và công khai. Người đăng cần kiểm tra thông tin cá nhân, đáp án và quyền sử dụng hình ảnh/tài liệu trước khi đưa đề lên kho cộng đồng.
+
+### 8.5. In đề và xuất PDF A4
+
+Mô-đun in (`qc-print-a4.js` theo tên trong tài liệu) hỗ trợ in trực tiếp qua trình duyệt hoặc lưu PDF theo khổ A4. Các tùy chọn được mô tả gồm:
+
+- Thông tin trường, kỳ thi và mã đề.
+- Bố cục bốn phần.
+- Dàn phương án thành cột để tiết kiệm giấy.
+- Bản đề không kèm đáp án cho học sinh.
+- Bản có đánh dấu đáp án cho giáo viên theo tùy chọn.
+
+Tài liệu hiện mô tả tính năng in/PDF; không nên hiểu đây là chức năng xuất trực tiếp tệp Word `.docx`.
+
+### 8.6. Luồng làm bài của học sinh
+
+1. Học sinh mở tệp HTML hoặc liên kết/mã QR do giáo viên gửi.
+2. Nhập họ tên và lớp; nhập email nếu đề yêu cầu.
+3. Nhập mật khẩu đề nếu có.
+4. Bắt đầu làm bài, theo dõi thời gian và tiến độ.
+5. Trả lời từng câu, chuyển câu và nộp bài.
+6. Hệ thống chấm tự động những dạng câu có thể chấm tự động.
+7. Câu tự luận chờ giáo viên xem và nhập điểm.
+8. Học sinh xem kết quả, lời giải hoặc bảng xếp hạng nếu giáo viên cho phép và kết nối cần thiết hoạt động.
+
+### 8.7. Lưu ý với iPhone/iPad
+
+Một số ứng dụng nhắn tin trên iOS mở tệp HTML trong trình duyệt nội bộ không hỗ trợ chạy tệp ngoại tuyến như mong đợi. Với iPhone/iPad, nên ưu tiên gửi **liên kết rút gọn hoặc mã QR** để học sinh mở bằng Safari. Nếu gửi tệp HTML, học sinh có thể cần lưu tệp vào thiết bị rồi mở bằng trình duyệt tương thích.
+
+Trên Android và máy tính, việc mở tệp HTML thường linh hoạt hơn, nhưng vẫn phụ thuộc trình duyệt, quyền truy cập tệp và nội dung có cần Internet hay không.
+
+---
+
+## 9. Chống gian lận và kiểm soát bài thi
+
+Các cơ chế này là lớp hỗ trợ giám sát hành vi trong trình duyệt. Chúng không thể thay thế giám thị, thiết bị khóa phòng thi hoặc quy trình kiểm tra trực tiếp.
+
+### 9.1. Cảnh báo rời trang theo bốn mức
+
+Khi giáo viên bật, hệ thống theo dõi một số dấu hiệu như rời tab, chuyển ứng dụng hoặc thu nhỏ trình duyệt. Các mức xử lý được mô tả như sau:
+
+| Mức | Phản hồi được mô tả |
+| --- | --- |
+| 1 | Cảnh báo và khóa thao tác tạm thời khoảng 10 giây. |
+| 2 | Khóa thao tác tạm thời khoảng 30 giây. |
+| 3 | Khóa thao tác tạm thời khoảng 60 giây và cảnh báo nghiêm trọng. |
+| 4 | Có thể yêu cầu xác thực/làm lại hoặc áp dụng chế độ cấm thi chờ giáo viên mở khóa, tùy thiết lập. |
+
+Trong chế độ cấm thi, giáo viên có thể xem cảnh báo ở trang Sổ điểm và sử dụng thao tác mở khóa nếu luồng đó được bật. Theo mô tả dự án, sau khi được mở khóa, phòng thi của học sinh có thể đếm ngược ngắn rồi cho tiếp tục bài làm; hành vi cụ thể phụ thuộc cấu hình và phiên bản đang triển khai.
+
+### 9.2. Các lớp kiểm soát bổ sung
+
+- **Chống khoanh bừa siêu tốc:** theo mô tả, nếu học sinh chọn đáp án rồi chuyển câu/nộp quá nhanh (dưới ngưỡng khoảng 1,5 giây), hệ thống có thể áp dụng thời gian phạt khoảng 5 giây.
+- **Cảnh báo mất tập trung:** có thể phủ màn hình khi học sinh đứng yên quá lâu ở một câu, tùy cấu hình.
+- **Chữ chìm định danh:** hiển thị thông tin định danh trên vùng đề theo thiết lập.
+- **Đèn pin soi đề:** làm nổi bật từng vùng nội dung để hạn chế việc quan sát toàn bộ đề cùng lúc.
+- **Hạn chế sao chép/chuột phải:** giảm một số thao tác phổ biến trên trang, nhưng không phải biện pháp bảo vệ tuyệt đối.
+- **Tạm che màn hình khi mất tiêu điểm/in trang/PrintScreen:** được mô tả là tính năng thử nghiệm hoặc giới hạn; không thể chặn mọi phím cứng, chụp ảnh bằng thiết bị khác hay thao tác ở cấp hệ điều hành.
+
+### 9.3. Giới hạn của chống gian lận
+
+- Trình duyệt không thể biết đầy đủ mọi hoạt động diễn ra ngoài màn hình.
+- Học sinh vẫn có thể sử dụng thiết bị khác hoặc chụp lại nội dung bằng phương thức bên ngoài.
+- Thông báo hệ điều hành, trình duyệt, chia đôi màn hình và thiết lập quyền riêng tư có thể ảnh hưởng việc nhận diện.
+- Các biện pháp như chặn chuột phải hoặc sao chép chỉ hạn chế thao tác thông thường.
+
+Vì vậy, không nên quảng bá Quiz Craft là hệ thống chống gian lận tuyệt đối. Với bài thi có tính quyết định cao, nên kết hợp giám sát trực tiếp, quy trình xác minh phù hợp và phương án dự phòng.
+
+---
+
+## 10. Sổ điểm và thống kê
+
+Trang **Sổ điểm chi tiết** (`stats.html`) hỗ trợ giáo viên theo dõi kết quả theo lớp và theo đề.
+
+### 10.1. Thống kê trực tuyến
+
+Các nhóm thông tin được mô tả gồm:
+
+- Điểm trung bình, điểm cao nhất và thấp nhất.
+- Số học sinh, số lượt làm và số lần thi.
+- Phân bố mức điểm.
+- Thời gian làm bài và thời điểm nộp.
+- Báo cáo theo từng đề, theo lớp hoặc theo nhóm đề.
+- Lịch sử nhiều lượt làm của học sinh.
+- Biểu đồ cột, đường, tròn, bảng so sánh và xếp hạng.
+
+Bảng xếp hạng sắp xếp theo các tiêu chí của giao diện, chẳng hạn điểm và thời gian. Đây chỉ là một góc nhìn về kết quả bài làm, không phải đánh giá toàn diện năng lực học sinh.
+
+### 10.2. Sổ điểm ma trận Excel
+
+Sổ điểm ma trận hiển thị học sinh theo hàng và đề thi theo cột. Các thao tác được mô tả gồm:
+
+- Nhập danh sách từ `.xlsx`, `.xls` hoặc `.csv`.
+- Kéo thả tệp vào vùng nhập.
+- Chọn cột dữ liệu tùy chỉnh.
+- Chọn và quản lý nhiều lớp.
+- Chọn nhiều học sinh, kể cả chọn theo dải bằng `Shift`.
+- So sánh kết quả học sinh.
+- Xem lịch sử nhiều lượt làm; tài liệu mô tả tối đa 10 lượt cho mỗi đề trong ma trận.
+- Xóa học sinh hoặc lịch sử thi theo quyền và thao tác được cung cấp.
+- Tùy chỉnh cột và hoàn tác/làm lại trong các thao tác được hỗ trợ.
+- Xuất báo cáo `.xls`.
+- Đồng bộ dữ liệu sổ điểm lên Google Drive cá nhân theo luồng được cung cấp.
+
+### 10.3. Chấm tự luận
+
+Các dạng Trắc nghiệm, Đúng/Sai và Trả lời ngắn có thể được chấm tự động theo đáp án đã cấu hình. Câu Tự luận cần giáo viên xem xét và nhập điểm. Giáo viên nên rà soát các trường hợp câu trả lời tương đương nhưng được diễn đạt khác nhau trước khi chốt điểm.
+
+---
+
+## 11. Dữ liệu được lưu ở đâu?
+
+Quiz Craft sử dụng nhiều nơi lưu trữ khác nhau tùy loại dữ liệu và việc giáo viên có kết nối Google Drive hay không. Không nên gộp tất cả thành câu khẳng định “mọi dữ liệu đều chỉ nằm trên thiết bị” hoặc “mọi dữ liệu đều nằm trên máy chủ”.
+
+### 11.1. Bảng phân biệt dữ liệu
+
+| Loại dữ liệu | Nơi lưu được mô tả | Điều cần lưu ý |
+| --- | --- | --- |
+| Dự án, câu hỏi và bản nháp | IndexedDB trên trình duyệt; `localStorage` là phương án dự phòng; có thể đồng bộ/xuất sang Google Drive hoặc JSON | Nếu chỉ lưu cục bộ, dữ liệu gắn với trình duyệt/thiết bị đó. Xóa dữ liệu trình duyệt có thể làm mất bản cục bộ. |
+| Bản sao lưu | Google Drive cá nhân nếu người dùng kết nối; hoặc tệp JSON tải về | Nên kiểm tra trạng thái sao lưu và giữ bản dự phòng độc lập. |
+| Tệp HTML đã xuất | Thiết bị của giáo viên/người nhận | Tệp có thể được gửi hoặc lưu riêng; các liên kết/media bên ngoài vẫn có thể cần mạng. |
+| Đề phát hành bằng Link/QR | Google Drive cá nhân nếu đã kết nối; nếu không, tài liệu dự án mô tả dữ liệu đề được lưu tạm trên Supabase | Dữ liệu máy chủ tạm được mô tả có cơ chế tự dọn sau thời gian không tương tác, tối đa theo chính sách 30 ngày. Chi tiết vận hành cần đối chiếu backend. |
+| Danh sách lớp Excel | Trình duyệt và/hoặc Google Drive cá nhân theo luồng sử dụng | Tài liệu mô tả không tải tệp Excel thô của lớp lên Supabase; nếu bật xác minh danh sách, một số thông tin đối chiếu được băm trước khi nhúng vào đề. |
+| Tài khoản | Dịch vụ tài khoản/backend | Có thể bao gồm email, tên hiển thị, vai trò và định danh cần cho phiên đăng nhập. |
+| Kết quả làm bài | Backend trực tuyến/Supabase theo luồng bài thi | Có thể gồm tên, lớp, mã học sinh/khách, điểm, thời gian, mã đề và thời điểm nộp. |
+| Dữ liệu kho đề mẫu | Thông tin mục lục cộng đồng và tệp trên Drive theo mô tả dự án | Cần kiểm tra quyền truy cập tệp trước khi công khai. |
+| Dữ liệu thời tiết | Dịch vụ Open-Meteo khi bật chế độ thời tiết | Nếu người dùng cấp quyền vị trí, tọa độ có thể được gửi trong yêu cầu lấy thời tiết. |
+| Dữ liệu gửi AI | ChatGPT/Gemini hoặc dịch vụ AI bên ngoài do người dùng tự chọn | Chỉ được gửi khi người dùng chủ động tải lên hoặc dán nội dung sang dịch vụ đó. |
+
+### 11.2. Lưu cục bộ trên trình duyệt
+
+Ứng dụng ưu tiên IndexedDB cho dự án và dữ liệu có cấu trúc, đồng thời có nhánh dự phòng bằng `localStorage`. Một số môi trường có thể cung cấp thêm cơ chế lưu trữ riêng.
+
+Lưu cục bộ thuận tiện khi soạn đề trên một thiết bị, nhưng không tự động đồng nghĩa với việc có bản sao trên đám mây. Nếu đổi máy, đổi trình duyệt hoặc xóa dữ liệu trang web, người dùng cần có bản sao lưu từ Drive hoặc JSON để khôi phục.
+
+### 11.3. Google Drive cá nhân
+
+Theo tài liệu dự án, giáo viên có thể kết nối Google Drive để lưu đề trong thư mục riêng `Quiz Craft`. Giao diện mô tả hai thao tác lưu độc lập, gồm lưu bản đang làm và lưu bản sao lưu cố định.
+
+Phạm vi quyền Drive được mô tả là `drive.file` cho các tệp do ứng dụng tạo ra. Trạng thái hoạt động của đăng nhập Google/OAuth còn phụ thuộc cấu hình triển khai; không nên coi luồng Google OAuth đã được xác nhận chỉ từ tài liệu giao diện.
+
+### 11.4. Supabase và thời hạn lưu dữ liệu
+
+Các chức năng trực tuyến như định danh liên kết, lượt làm bài, thống kê và tài khoản có thể sử dụng backend Supabase. Tài liệu dự án mô tả dữ liệu đề phát hành khi chưa kết nối Drive được lưu tạm trên Supabase và có cơ chế dọn dữ liệu sau tối đa 30 ngày không tương tác.
+
+README cũ có nhắc cơ chế “gia hạn trượt” và công thức `min(x + 3, 30)`. Vì mã SQL, cấu hình đầy đủ và tác vụ máy chủ không nằm trong bộ tài liệu được mô tả, đây nên được hiểu là **cơ chế theo tài liệu dự án**, chưa phải kết quả kiểm chứng độc lập cho mọi bản ghi, bản sao lưu hoặc log.
+
+### 11.5. Khuyến nghị bảo vệ dữ liệu
+
+- Kết nối Google Drive hoặc xuất JSON định kỳ nếu đề quan trọng.
+- Giữ ít nhất một bản sao lưu ngoài trình duyệt đang sử dụng.
+- Không chia sẻ công khai đề chứa thông tin cá nhân hoặc tài liệu chưa được phép phát hành.
+- Không gửi mật khẩu, mã OTP hoặc thông tin đăng nhập trong phản hồi/báo lỗi.
+- Kiểm tra trạng thái đồng bộ sau khi lưu; không đóng trang khi giao diện còn báo đang xử lý.
+
+---
+
+## 12. Tài khoản, quyền riêng tư và an toàn
+
+### 12.1. Tài khoản và vai trò
+
+Các luồng được mô tả gồm:
+
+- Đăng ký và đăng nhập bằng email/mật khẩu.
+- Xác minh email bằng mã OTP 6 chữ số trong luồng đăng ký hoặc thao tác tài khoản tương ứng.
+- Quên mật khẩu và đặt lại mật khẩu.
+- Đổi tên hiển thị và đổi mật khẩu.
+- Đăng xuất và yêu cầu xóa tài khoản qua vùng nguy hiểm.
+- Phân biệt vai trò giáo viên và học sinh trong các luồng có đăng nhập.
+- Tạo định danh khách (Guest ID) cho một số luồng làm bài không bắt buộc học sinh đăng nhập.
+
+Tài liệu mã nguồn cũ có đề cập Google OAuth, nhưng trạng thái hoạt động phụ thuộc `GOOGLE_CLIENT_ID` và cấu hình môi trường. Nếu cấu hình chưa được cung cấp, không nên quảng bá đăng nhập Google là chắc chắn hoạt động.
+
+### 12.2. Dữ liệu có thể được xử lý
+
+Tùy chức năng được sử dụng, dữ liệu có thể bao gồm:
+
+- Email và thông tin tài khoản giáo viên.
+- Tên hiển thị, mã lớp và định danh người làm bài.
+- Câu trả lời, điểm số, thời lượng và thời điểm nộp.
+- Mã đề, mã bài làm và thông tin cần để đồng bộ kết quả.
+- Dữ liệu trong dự án, tệp đính kèm và thiết lập ứng dụng.
+- Tọa độ trình duyệt nếu người dùng cho phép vị trí để lấy thông tin thời tiết.
+
+Nhà cung cấp hạ tầng như nơi lưu trữ website, backend, dịch vụ email và dịch vụ thời tiết có thể có log vận hành theo chính sách riêng. Vì vậy, không nên khẳng định rằng website không xử lý hoặc không tạo bất kỳ dữ liệu nào.
+
+### 12.3. Những gì cần thận trọng khi nói về bảo mật
+
+- Có giao diện OTP không tự động chứng minh toàn bộ việc xác thực OTP được thực hiện an toàn ở phía máy chủ.
+- Có hàm băm ở trình duyệt không chứng minh mọi mật khẩu tài khoản đều được lưu bằng cùng thuật toán.
+- Có thao tác xóa tài khoản không tự động chứng minh mọi bản sao lưu/log của mọi nhà cung cấp bị xóa tức thì.
+- Có giới hạn truy cập phía giao diện không thay thế việc kiểm tra chính sách phân quyền ở backend.
+- Có cơ chế chống gian lận không đồng nghĩa bài thi không thể bị gian lận.
+
+Để xác minh đầy đủ các điểm này cần có mã SQL, cấu hình RLS, mã Apps Script, cấu hình triển khai và kiểm thử backend. Các thành phần đó không được mô tả đầy đủ trong README nguồn.
+
+### 12.4. Sử dụng an toàn
+
+- Truy cập đúng website chính thức.
+- Dùng mật khẩu riêng, không dùng lại mật khẩu của dịch vụ khác.
+- Chỉ nhập thông tin học sinh thực sự cần cho bài thi.
+- Không tải tài liệu cá nhân hoặc tài liệu có bản quyền lên dịch vụ AI bên ngoài nếu chưa được phép.
+- Kiểm tra quyền truy cập trước khi chia sẻ đề hoặc đưa tài liệu vào Kho đề mẫu.
+- Đọc trang Điều khoản và trang Bảo mật trước khi dùng cho hoạt động có dữ liệu nhạy cảm.
+
+---
+
+## 13. Giao diện, ngôn ngữ và ứng dụng ngoại tuyến
+
+### 13.1. Giao diện và chất lượng đồ họa
+
+Giao diện chính có thanh công cụ soạn đề, vùng biên soạn, ngân hàng câu hỏi, phần phân tích và mục làm thử. Một số nút phụ có thể được ẩn để mở rộng không gian làm việc.
+
+Tài liệu dự án mô tả ba mức chất lượng đồ họa:
+
+- **Cao:** giữ nhiều hiệu ứng và chi tiết hiển thị.
+- **Trung bình:** cân bằng giữa hiệu ứng và hiệu năng.
+- **Thấp:** giảm hiệu ứng để phù hợp thiết bị yếu hoặc người thích giao diện đơn giản.
+
+Giao diện có 10 chủ đề màu định sẵn: Bạc hà, Hoàng hôn, Đại dương, Tím dịu, Đen trắng, Tối, Công nghệ, Ma trận, Vũ trụ và Than chì. Ngoài ra còn có chế độ tự động và tùy chọn nền riêng theo tính năng hiện có.
+
+### 13.2. Ngôn ngữ
+
+Giao diện chính có năm bộ từ điển:
+
+| Ngôn ngữ | Mã được mô tả |
+| --- | --- |
+| Tiếng Việt | `vi_VN` |
+| Tiếng Anh | `en_US` |
+| Tiếng Trung giản thể | `zh_CN` |
+| Tiếng Nhật | `ja_JP` |
+| Tiếng Hàn | `ko_KR` |
+
+Phạm vi dịch chủ yếu áp dụng cho giao diện chính. Một số trang thông tin phụ có thể vẫn hiển thị tiếng Việt.
+
+### 13.3. Cài đặt ứng dụng web (PWA)
+
+Ứng dụng có `manifest.json` và Service Worker `sw.js` để hỗ trợ cài đặt như ứng dụng web trên thiết bị tương thích và lưu bộ nhớ đệm một số tài nguyên tĩnh.
+
+Cần phân biệt ba trường hợp:
+
+1. **Trang soạn đề đã được lưu bộ nhớ đệm:** có thể mở một số phần giao diện khi mất mạng, tùy tài nguyên đã được tải và chính sách bộ nhớ đệm.
+2. **Tệp HTML bài tập độc lập:** có thể mở cục bộ khi nội dung cần thiết đã được đóng gói trong tệp.
+3. **Dịch vụ trực tuyến:** đăng nhập, phát hành Link/QR, đồng bộ, thống kê, gửi kết quả, thời tiết và tài nguyên ngoài vẫn có thể cần Internet.
+
+Do đó, không nên quảng bá toàn bộ hệ thống là hoạt động ngoại tuyến hoàn toàn.
+
+### 13.4. Thời tiết và quyền vị trí
+
+Chế độ thời tiết tự động có thể sử dụng Open-Meteo. Trình duyệt có thể hỏi quyền vị trí; nếu người dùng chấp thuận, tọa độ được dùng trong yêu cầu lấy thời tiết. Nếu không cấp quyền, hệ thống có thể dùng vị trí mặc định hoặc không hiển thị dữ liệu thời tiết như mong đợi.
+
+Người dùng có thể từ chối quyền vị trí. Việc từ chối không đồng nghĩa tài khoản bị khóa; nó chỉ ảnh hưởng chức năng cần vị trí.
+
+---
+
+## 14. Âm thanh và tiện ích
+
+Các tiện ích được mô tả trong ứng dụng gồm:
+
+- Âm thanh phản hồi khi thao tác và làm bài.
+- Dock phát nhạc với phát/tạm dừng, bài trước/bài sau, lặp lại, tốc độ, âm lượng và danh sách yêu thích.
+- Nạp một số định dạng âm thanh như MP3, WAV, OGG hoặc M4A.
+- Nạp tệp MIDI và phát chuỗi nốt bằng piano tích hợp.
+- Lưu thư viện nhạc tùy chỉnh trong bộ nhớ trình duyệt.
+- Đồng hồ hiển thị thời gian và nhắc nghỉ.
+- Hiệu ứng bầu trời, mặt trời/mặt trăng, mưa, sao băng và các thành phần trang trí khác theo giao diện.
+- Hoạt ảnh sau bài làm quanh khu vực điểm số; các hiệu ứng này không thay đổi đáp án hoặc kết quả.
+
+Người dùng có thể tắt âm thanh hoặc giảm hiệu ứng nếu muốn tập trung hoặc cần tiết kiệm tài nguyên thiết bị. Khi đưa nhạc hoặc media vào dự án, cần bảo đảm có quyền sử dụng nội dung đó.
+
+---
+
+## 15. Cấu trúc các trang và thành phần
+
+| Trang/tệp | Vai trò |
+| --- | --- |
+| `index.html` | Ứng dụng soạn đề chính. |
+| `play.html` | Phòng thi trực tuyến mở qua liên kết rút gọn/mã QR. |
+| `exam-shell.html` | Khung giao diện dùng cho luồng làm bài và nội dung đề xuất ra. |
+| `stats.html` | Sổ điểm, thống kê, quản lý danh sách lớp và lịch sử làm bài. |
+| `guide.html` | Hướng dẫn sử dụng. |
+| `about.html` | Giới thiệu sản phẩm và định hướng dự án. |
+| `security.html` | Thông tin về lớp bảo vệ và cơ chế chống bot/chống gian lận. |
+| `terms.html` | Điều khoản sử dụng. |
+| `support.html` | Thông tin ủng hộ tự nguyện. |
+| `feedback.html` | Khu vực gửi ý tưởng, đánh giá và phản hồi. |
+| `style.css`, `script.js` | Giao diện và mã xử lý chính theo cấu trúc triển khai. |
+| `scripts/` | Các mô-đun JavaScript được tách theo chức năng. |
+| `qc-*.js` | Các tiện ích hỗ trợ soạn đề, nhập dữ liệu, xuất đề và trải nghiệm ứng dụng. |
+| `geo/`, `geo-*.js` | Các thành phần tự động tạo hình học và đồ thị. |
+| `lang/` | Các bộ từ điển ngôn ngữ của giao diện chính. |
+| `manifest.json`, `sw.js` | Khai báo ứng dụng web cài đặt được và bộ nhớ đệm ngoại tuyến. |
+| `robots.txt`, `sitemap.xml`, `llms.txt` | Tệp hỗ trợ crawler và hệ thống AI đọc mô tả website. |
+| `README.md`, `LICENSE` | Tài liệu dự án và điều kiện sử dụng mã nguồn. |
+
+Tên tệp và cấu trúc thư mục thực tế có thể thay đổi theo phiên bản triển khai. Bảng này mô tả vai trò theo hồ sơ dự án, không phải danh sách đóng gói bất biến.
+
+---
+
+## 16. Giới hạn cần biết
+
+Quiz Craft là dự án web cá nhân đang được phát triển. Người dùng nên cân nhắc các giới hạn sau:
+
+1. **Chất lượng tách đề phụ thuộc tài liệu:** Word/PDF có bố cục phức tạp, bảng nhiều lớp, công thức hiếm hoặc đáp án không được đánh dấu rõ có thể cần chỉnh sửa thủ công.
+2. **AI có thể trả kết quả sai:** Dữ liệu JSON từ ChatGPT/Gemini phải được rà soát trước khi nhập và phát hành.
+3. **Hình học tự động có phạm vi hỗ trợ:** Một số mô hình nâng cao hoặc hình có nhiều mặt cắt có thể cần dựng lại hoặc chèn ảnh từ công cụ khác.
+4. **Đồng bộ phụ thuộc kết nối và cấu hình:** Google Drive, Supabase, email OTP và các dịch vụ ngoài có thể bị ảnh hưởng bởi mạng, hạn mức hoặc cấu hình nhà cung cấp.
+5. **Chức năng trực tuyến cần Internet:** đăng nhập, gửi bài, đồng bộ điểm, liên kết trực tuyến và thống kê không thể được xem là ngoại tuyến hoàn toàn.
+6. **Chống gian lận không tuyệt đối:** ứng dụng web không kiểm soát được toàn bộ thiết bị hoặc hành vi bên ngoài trình duyệt.
+7. **Chưa có thông tin xác nhận về xuất Word:** chức năng được mô tả là in và lưu PDF A4; không nên mặc định có xuất `.docx`.
+8. **Dự án cá nhân không đồng nghĩa có hỗ trợ 24/7:** thời gian xử lý lỗi và phản hồi phụ thuộc nguồn lực phát triển.
+9. **Không nên dùng như lớp bảo vệ duy nhất cho kỳ thi có tính quyết định cao:** cần giám sát, quy trình dự phòng và kiểm tra độc lập.
+
+### Khuyến nghị trước khi dùng cho kỳ kiểm tra quan trọng
+
+- Thử nghiệm với một lớp hoặc nhóm nhỏ trước.
+- Kiểm tra đề trên nhiều thiết bị và trình duyệt.
+- Xuất bản sao HTML/PDF hoặc JSON dự phòng.
+- Kiểm tra quyền truy cập, mật khẩu, thời gian và cách hiển thị đáp án.
+- Xác nhận giáo viên nhận được kết quả sau khi học sinh nộp.
+- Có phương án làm bài thay thế nếu mạng hoặc dịch vụ ngoài gặp sự cố.
+- Không đưa dữ liệu cá nhân không cần thiết vào bài thi.
+
+---
+
+## 17. Câu hỏi thường gặp
+
+### Quiz Craft có miễn phí không?
+
+Theo chính sách công bố của dự án, Quiz Craft được định hướng miễn phí và không bắt buộc người dùng đóng góp. Sự ủng hộ là tự nguyện. Chi phí hạ tầng vẫn có thể tồn tại đối với người phát triển; chính sách này mô tả cách tiếp cận với người dùng, không có nghĩa mọi nhà cung cấp dịch vụ đều miễn phí vô hạn.
+
+### Quiz Craft có quảng cáo không?
+
+Dự án công bố định hướng không chèn quảng cáo. Trong tài liệu mã nguồn được mô tả, không thấy tích hợp mạng quảng cáo. Tuy nhiên, người dùng vẫn nên phân biệt quảng cáo với các dịch vụ bên thứ ba được gọi để thực hiện chức năng như thời tiết hoặc xác thực.
+
+### Quiz Craft có AI riêng để tự đọc Word/PDF không?
+
+Không nên hiểu như vậy. Có bộ tách đề chạy trong trình duyệt và có quy trình dùng ChatGPT/Gemini bên ngoài để chuyển nội dung thành JSON. Hai cơ chế này khác nhau.
+
+### Tách đề Word/PDF có chính xác tuyệt đối không?
+
+Không. Công cụ có thể nhận diện nhiều cấu trúc và dấu hiệu đáp án, nhưng vẫn cần kiểm tra bản xem trước, nhất là câu có công thức, bảng hoặc bố cục phức tạp.
+
+### Nếu đề chưa có đáp án thì sao?
+
+Công cụ có thể vẫn tách nội dung và gắn cảnh báo cho câu chưa xác định được đáp án. Người biên soạn cần chọn đáp án đúng hoặc bổ sung dữ liệu trước khi phát hành.
+
+### Có thể xuất đề để học sinh làm khi không có mạng không?
+
+Tệp HTML độc lập có thể làm bài cục bộ khi nội dung cần thiết được đóng gói đầy đủ. Các chức năng gửi kết quả, đồng bộ và thống kê trực tuyến vẫn cần kết nối mạng.
+
+### Học sinh dùng iPhone có mở được tệp HTML trong Zalo không?
+
+Một số trình duyệt nội bộ của ứng dụng nhắn tin trên iOS hạn chế chạy tệp HTML ngoại tuyến. Nên gửi liên kết hoặc mã QR để học sinh mở bằng Safari.
+
+### Có thể in đề ra giấy không?
+
+Có. Tài liệu dự án mô tả mô-đun in đề và lưu PDF theo khổ A4. Chức năng này không đồng nghĩa với xuất trực tiếp tệp Word `.docx`.
+
+### Có thể tạo nhiều mã đề không?
+
+Có. Bộ chia mã đề hỗ trợ tạo mã riêng, đồng thời giữ cấu trúc bốn phần Trắc nghiệm, Đúng/Sai, Trả lời ngắn và Tự luận. Giáo viên nên kiểm tra từng mã đề và bảng đáp án tương ứng.
+
+### Chống gian lận có ngăn được mọi cách gian lận không?
+
+Không. Hệ thống có thể phát hiện một số trạng thái rời trang hoặc hành vi bất thường trong trình duyệt, nhưng không thể kiểm soát thiết bị khác hoặc mọi hoạt động bên ngoài màn hình.
+
+### Đề và dữ liệu được lưu ở đâu?
+
+Dự án và bản nháp có thể được lưu trong bộ nhớ trình duyệt; giáo viên có thể kết nối Google Drive hoặc xuất JSON để sao lưu. Đề phát hành trực tuyến và kết quả làm bài có thể dùng backend. Chi tiết phụ thuộc việc kết nối Drive và cấu hình dịch vụ.
+
+### Xóa dữ liệu trình duyệt có làm mất đề không?
+
+Có thể, nếu đề chỉ được lưu cục bộ và chưa có bản sao trên Drive hoặc tệp JSON. Hãy sao lưu trước khi xóa dữ liệu trang web hoặc đổi thiết bị.
+
+### Quiz Craft có xuất file Word không?
+
+Tài liệu hiện mô tả xuất tệp HTML độc lập, JSON, in và lưu PDF A4, cùng báo cáo sổ điểm `.xls`. Chưa có căn cứ trong tài liệu này để khẳng định có xuất đề trực tiếp thành `.docx`.
+
+### Quiz Craft có phù hợp với kỳ thi quan trọng không?
+
+Có thể cân nhắc cho luyện tập, kiểm tra thường xuyên hoặc thi thử sau khi đã thử nghiệm. Với kỳ thi có tính quyết định cao, nên kết hợp giám sát trực tiếp, xác minh dữ liệu và phương án dự phòng.
+
+### Làm sao báo lỗi hoặc gửi ý tưởng?
+
+Có thể dùng trang Phản hồi (`feedback.html`) hoặc các kênh được công bố trên website. Khi báo lỗi, hãy mô tả các bước tái hiện, thiết bị/trình duyệt, kết quả mong đợi và kết quả thực tế. Không gửi mật khẩu hoặc mã OTP.
+
+---
+
+## 18. Công nghệ và kiến trúc
+
+### 18.1. Thành phần phía trình duyệt
+
+Theo tài liệu dự án, ứng dụng sử dụng:
+
+- HTML, CSS và JavaScript.
+- IndexedDB và `localStorage` cho lưu trữ cục bộ.
+- Google Drive API cho các luồng lưu trữ/sao lưu được kết nối.
+- Web Crypto API cho một số thao tác băm/mã hóa phía trình duyệt.
+- `manifest.json` và Service Worker cho khả năng cài đặt PWA và lưu bộ nhớ đệm.
+- Các mô-đun JavaScript riêng cho nhập đề, chia mã đề, hình học, in PDF và các tiện ích.
+
+### 18.2. Thành phần dịch vụ bên ngoài
+
+Các dịch vụ được tài liệu dự án đề cập gồm:
+
+| Dịch vụ | Vai trò được mô tả |
+| --- | --- |
+| Supabase | Backend dữ liệu, định danh, lượt làm bài và thống kê trực tuyến. |
+| Google Apps Script | Một số tác vụ dịch vụ, tích hợp Google Drive và luồng email/OTP theo cấu hình. |
+| Google Drive | Lưu trữ đề và bản sao lưu của giáo viên khi được kết nối. |
+| Open-Meteo | Dữ liệu thời tiết cho giao diện tự động. |
+| ChatGPT/Gemini | Công cụ AI bên ngoài được người dùng tự chọn để tạo JSON. |
+
+### 18.3. Kiến trúc backend: phạm vi có thể khẳng định
+
+Tài liệu dự án mô tả mô hình có nhiều cụm Supabase và nhiều trạm Google Apps Script để phân tải một số tác vụ. README nguồn có nêu sáu cụm Supabase (gồm các cụm phục vụ bài thi và cụm tiện ích/cộng đồng) cùng sáu trạm Apps Script.
+
+Tuy nhiên, các tệp cấu hình triển khai, mã Apps Script đầy đủ, SQL/schema/RLS và một phần cấu hình máy chủ không nằm trong bộ README nguồn được đọc. Vì thế:
+
+- Có thể ghi nhận đây là **kiến trúc được dự án mô tả**.
+- Không nên coi số cụm, hạn mức OTP/ngày, thuật toán phân tải hoặc lịch dọn dữ liệu là kết quả kiểm toán độc lập.
+- Không nên công khai khóa bí mật, token, mật khẩu dịch vụ hoặc thông tin cấu hình riêng trong README.
+
+### 18.4. Phiên bản và cập nhật
+
+Các thành phần như Service Worker, bộ tách đề và mô-đun giao diện có thể thay đổi theo phiên bản. Khi cập nhật mã nguồn:
+
+- Kiểm tra lại luồng tạo dự án và lưu dữ liệu.
+- Kiểm tra nhập JSON và tách Word/PDF.
+- Kiểm tra phát hành HTML và Link/QR.
+- Kiểm tra gửi bài, chấm điểm và thống kê.
+- Cập nhật phiên bản cache của Service Worker khi thay đổi tài nguyên được lưu bộ nhớ đệm.
+- Đồng bộ README, hướng dẫn sử dụng và các trang mô tả tính năng.
+
+---
+
+## 19. Định hướng và đóng góp
+
+Quiz Craft được định hướng theo các nguyên tắc:
+
+- Dễ tiếp cận và hỗ trợ quy trình biên soạn thực tế.
+- Khuyến khích giáo viên và người học tự xây dựng nội dung.
+- Cho phép xuất, sao lưu và tái sử dụng dữ liệu do người dùng tạo.
+- Minh bạch về chức năng, cách lưu dữ liệu và giới hạn kỹ thuật.
+- Tiếp nhận phản hồi để cải thiện sản phẩm.
+- Duy trì mô hình miễn phí theo chính sách công bố; đóng góp là tự nguyện.
+
+### Gửi phản hồi hoặc báo lỗi
+
+Người dùng có thể gửi ý tưởng và lỗi qua trang phản hồi của dự án:
+
+<https://hovsu2009.github.io/quiz-craft/feedback.html>
+
+Một báo cáo lỗi hữu ích nên có:
+
+1. Tên chức năng hoặc trang đang sử dụng.
+2. Các bước tái hiện lỗi.
+3. Trình duyệt và thiết bị.
+4. Kết quả mong đợi và kết quả thực tế.
+5. Ảnh chụp màn hình nếu cần và không chứa dữ liệu riêng tư.
+
+Không gửi mật khẩu, mã OTP, khóa API bí mật hoặc dữ liệu cá nhân của học sinh trong báo cáo.
+
+### Hợp tác và ủng hộ
+
+Thông tin ủng hộ tự nguyện được công bố tại:
+
+<https://hovsu2009.github.io/quiz-craft/support.html>
+
+Việc ủng hộ không phải điều kiện để mở khóa các chức năng thiết yếu theo mô hình dự án công bố. Đề xuất hợp tác nên nêu rõ mục tiêu, phạm vi, phần đóng góp và điều kiện liên quan; việc tiếp nhận phụ thuộc nguồn lực và định hướng của dự án.
+
+---
+
+## 20. Bản quyền
+
+Mã nguồn, giao diện, cấu trúc dữ liệu, tài liệu và các thành phần do dự án tạo ra được bảo vệ theo điều kiện ghi trong tệp [`LICENSE`](LICENSE).
+
+**Việc công khai repository hoặc README không tự động có nghĩa mã nguồn được phát hành theo giấy phép mã nguồn mở.** Trước khi sao chép, chỉnh sửa, phân phối lại, đóng gói lại hoặc sử dụng thương mại, hãy đọc LICENSE và xin chấp thuận bằng văn bản nếu giấy phép yêu cầu.
+
+Người dùng chịu trách nhiệm bảo đảm có quyền sử dụng đối với câu hỏi, hình ảnh, âm thanh, video và tài liệu mà mình tải lên hoặc chia sẻ qua Quiz Craft.
+
+---
+
+## Tài liệu liên quan
+
+| Tài liệu | Nội dung |
+| --- | --- |
+| [Hướng dẫn sử dụng](guide.html) | Hướng dẫn thao tác và quy trình sử dụng. |
+| [Phòng thi trực tuyến](play.html) | Trang mở bài tập qua liên kết/mã QR. |
+| [Sổ điểm chi tiết](stats.html) | Quản lý kết quả và danh sách lớp. |
+| [Giới thiệu](about.html) | Mục tiêu và thông tin dự án. |
+| [Bảo mật](security.html) | Mô tả các lớp bảo vệ và giới hạn. |
+| [Điều khoản](terms.html) | Quy định sử dụng dịch vụ. |
+| [Phản hồi](feedback.html) | Gửi ý tưởng và báo lỗi. |
+| [Ủng hộ](support.html) | Hình thức đồng hành tự nguyện. |
+| [Giấy phép](LICENSE) | Điều kiện sử dụng mã nguồn. |
+
+---
+
+*Quiz Craft — Học tập · Sáng tạo · Chinh phục.*
