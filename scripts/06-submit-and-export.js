@@ -257,6 +257,8 @@ function renderRichText(input){
   }
   let out='';
   for(let i=0;i<source.length;){
+    if((source[i]==='x'||source[i]==='X')&&/\d/.test(source[i-1]||'')&&/\d/.test(source[i+1]||'')){out+='×';i++;continue;}
+    if((source[i]==='x'||source[i]==='X')&&source[i-1]===' '&&source[i+1]===' '&&/[\d)]/.test(source[i-2]||'')&&/[\d(]/.test(source[i+2]||'')){out+='×';i++;continue;}
     const symbols=[['<-->','⇌'],['<=>','⇔'],['-->','⟶'],['->','→'],['<-','←'],['<=','≤'],['>=','≥'],['!=','≠'],['+-','±'],['~=','≈'],['oo','∞']];
     let sym=null;
     for(const [token,symbol] of symbols){

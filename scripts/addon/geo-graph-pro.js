@@ -72,15 +72,17 @@
     // Nếu người dùng đang mở bảng Studio hoặc gõ trực tiếp biểu thức hàm số (không gõ "y =") -> tự nhận luôn
     if (!expr && lines.length === 1 && !/tam\s*giác|đường\s*tròn|hình\s*/i.test(lines[0])) {
       const candidate = lines[0].replace(/[.,;:?!]+$/, '').trim();
-      if (/^[0-9xX+\-*/^().\s,sincostanabsqrtlogexpi]+$/i.test(candidate) && /x/i.test(candidate)) {
+      const withoutMulX = candidate.replace(/(\d)\s*[xX]\s*(\d)/g, '$1*$2');
+      if (/^[0-9xX+\-*/^().\s,sincostanabsqrtlogexpi]+$/i.test(candidate) && /x/i.test(withoutMulX)) {
         expr = candidate;
       }
     }
     if (!expr) return null;
-    expr = expr.replace(/[.,;:?!]+$/, '').trim();
-    if (!/x/i.test(expr)) return null;
+    expr = expr.replace(/[.,;:?!]+$/, '').trim().replace(/(\d)\s+[xX]\s+(?=[0-9(xX])/g, '$1 * ');
+    if (!/x/i.test(expr.replace(/(\d)\s*[xX]\s*(\d)/g, '$1*$2'))) return null;
 
-    let js = expr.replace(/\^/g, '**')
+    let js = expr.replace(/(\d)\s*[xX]\s*(\d)/g, '$1*$2')
+      .replace(/\^/g, '**')
       .replace(/(\d)([a-zA-Z(])/g, '$1*$2')
       .replace(/(\))(\d|[a-zA-Z(])/g, '$1*$2')
       .replace(/([xX])(\()/g, '$1*$2')

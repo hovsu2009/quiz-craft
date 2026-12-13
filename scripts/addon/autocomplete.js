@@ -528,9 +528,19 @@
     { key: 'Omega', value: 'Ω', subject: 'phys' },
     { key: 'phi', value: 'φ', subject: 'phys' },
     { key: 'Delta', value: 'Δ', subject: 'all' },
+    { key: 'delta', value: 'δ', subject: 'all' },
     { key: 'alpha', value: 'α', subject: 'all' },
     { key: 'beta', value: 'β', subject: 'all' },
     { key: 'gamma', value: 'γ', subject: 'all' },
+    { key: 'gama', value: 'γ', subject: 'all' },
+    { key: 'Gamma', value: 'Γ', subject: 'all' },
+    { key: 'sigma', value: 'σ', subject: 'all' },
+    { key: 'Sigma', value: 'Σ', subject: 'all' },
+    { key: 'theta', value: 'θ', subject: 'all' },
+    { key: 'epsilon', value: 'ε', subject: 'all' },
+    { key: 'eta', value: 'η', subject: 'all' },
+    { key: 'tau', value: 'τ', subject: 'all' },
+    { key: 'psi', value: 'ψ', subject: 'all' },
     { key: 'pi', value: 'π', subject: 'all' },
     { key: 'Wđ', value: 'Wđ = 1/2.m.v^2', subject: 'phys' },
     { key: 'Wt', value: 'Wt = m.g.h', subject: 'phys' },
@@ -1179,7 +1189,7 @@
   // Các ô cấu hình xuất đề chỉ nhận dữ liệu thông thường, không dùng gợi ý từ khóa môn học.
   // Loại cả modal thay vì chỉ loại từng ID để những trường mới thêm sau này cũng không bị ảnh hưởng.
   function isAutocompleteExcluded(target) {
-    return !!(target && target.nodeType === 1 && target.closest && target.closest('#exportModal'));
+    return !!(target && target.nodeType === 1 && target.closest && target.closest('#exportModal, #qcNekoChatBox'));
   }
 
   function findMatches(input) {
@@ -1647,10 +1657,13 @@
     { lbl: '△', ins: '△' }, { lbl: '°', ins: '°' }, { lbl: '°C', ins: '°C' },
     { lbl: '→', ins: '→' }, { lbl: '⇌', ins: '⇌' }, { lbl: '⇒', ins: '⇒' }, { lbl: '⇔', ins: '⇔' },
     { lbl: '↑', ins: '↑' }, { lbl: '↓', ins: '↓' },
-    { lbl: 'π', ins: 'π' }, { lbl: 'Δ', ins: 'Δ' }, { lbl: 'α', ins: 'α' },
-    { lbl: 'β', ins: 'β' }, { lbl: 'γ', ins: 'γ' }, { lbl: 'θ', ins: 'θ' },
-    { lbl: 'φ', ins: 'φ' }, { lbl: 'Φ', ins: 'Φ' }, { lbl: 'ω', ins: 'ω' },
-    { lbl: 'Ω', ins: 'Ω' }, { lbl: 'λ', ins: 'λ' }, { lbl: 'μ', ins: 'μ' }, { lbl: 'ρ', ins: 'ρ' }
+    { lbl: 'π', ins: 'π' }, { lbl: 'Δ', ins: 'Δ' }, { lbl: 'δ', ins: 'δ' },
+    { lbl: 'α', ins: 'α' }, { lbl: 'β', ins: 'β' }, { lbl: 'γ', ins: 'γ' },
+    { lbl: 'Γ', ins: 'Γ' }, { lbl: 'σ', ins: 'σ' }, { lbl: 'Σ', ins: 'Σ' },
+    { lbl: 'θ', ins: 'θ' }, { lbl: 'ε', ins: 'ε' }, { lbl: 'η', ins: 'η' },
+    { lbl: 'τ', ins: 'τ' }, { lbl: 'ψ', ins: 'ψ' }, { lbl: 'φ', ins: 'φ' },
+    { lbl: 'Φ', ins: 'Φ' }, { lbl: 'ω', ins: 'ω' }, { lbl: 'Ω', ins: 'Ω' },
+    { lbl: 'λ', ins: 'λ' }, { lbl: 'μ', ins: 'μ' }, { lbl: 'ρ', ins: 'ρ' }
   ];
   KBD_KEYS.forEach(k => {
     const b = document.createElement('button');
