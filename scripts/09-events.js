@@ -43,8 +43,31 @@ function events(){
   el.questionJump.addEventListener('change',()=>{const q=questions.find(x=>x.id===el.questionJump.value);if(q)fill(q);else resetForm();});
   el.resetFormBtn.addEventListener('click',()=>{persistDraft();resetForm();});
   el.cancelEditBtn.addEventListener('click',()=>{persistDraft();resetForm();});
-  el.questionMediaFile.addEventListener('change',async()=>{const items=questionMediaList();for(const file of Array.from(el.questionMediaFile.files||[])){try{const type=mediaType(file);if(type!=='none')items.push({type,url:await fileData(file)});}catch(e){toast(t('media.fileFailed'));}}writeMediaList(el.questionMediaFile,items);el.questionMediaFile.dataset.mediaUrl=items[0]?.url||'';el.questionMediaFile.value='';preview(el.questionMediaPreview,items[0]?.type==='image'?items[0]?.url||'':'',el.clearQuestionMediaBtn);renderQuestionMediaPreview();scheduleDraftSave();});
-  el.clearQuestionMediaBtn.addEventListener('click',()=>{el.questionMediaFile.value='';el.questionMediaFile.dataset.mediaUrl='';writeMediaList(el.questionMediaFile,[]);preview(el.questionMediaPreview,'',el.clearQuestionMediaBtn);el.questionMediaListPreview.replaceChildren();scheduleDraftSave();});
+  el.questionMediaFile.addEventListener('change',async()=>{
+    const input=el.questionMediaFile;
+    const token=(input._qcChangeToken||0)+1;input._qcChangeToken=token;
+    const readTask=(async()=>{
+      const items=questionMediaList();
+      const files=Array.from(input.files||[]);
+      for(const file of files){
+        try{
+          const type=mediaType(file);
+          if(type!=='none'){
+            const url=await fileData(file);
+            if(!items.some(item=>item.url===url))items.push({type,url});
+          }
+        }catch(e){toast(t('media.fileFailed'));}
+      }
+      // Reset/editor change can happen while FileReader is running. Ignore stale reads.
+      if(token!==input._qcChangeToken)return;
+      writeMediaList(input,items);input.dataset.mediaUrl=items[0]?.url||'';input.value='';
+      preview(el.questionMediaPreview,items[0]?.type==='image'?items[0]?.url||'':'',el.clearQuestionMediaBtn);
+      renderQuestionMediaPreview();scheduleDraftSave();
+    })();
+    input._qcMediaReadPromise=readTask;
+    try{await readTask;}finally{if(input._qcMediaReadPromise===readTask)input._qcMediaReadPromise=null;}
+  });
+  el.clearQuestionMediaBtn.addEventListener('click',()=>{el.questionMediaFile._qcChangeToken=(el.questionMediaFile._qcChangeToken||0)+1;window.QCGeo?.Media?.clearStandaloneCard?.({removeFile:true});el.questionMediaFile.value='';el.questionMediaFile.dataset.mediaUrl='';writeMediaList(el.questionMediaFile,[]);preview(el.questionMediaPreview,'',el.clearQuestionMediaBtn);el.questionMediaListPreview.replaceChildren();scheduleDraftSave();});
   el.questionList.addEventListener('click',event=>{
     if(event.target.closest('.q-dots-wrap'))return;
     const item=event.target.closest('.question-item');
@@ -432,9 +455,31 @@ function events(){
   function qcSetDriveState(patch){try{localStorage.setItem(QC_GDRIVE_KEY,JSON.stringify({...qcGetDriveState(),...patch}));}catch(e){}}
   let qcDriveToken=qcGetDriveState().token||'',qcDriveTokenExp=Number(qcGetDriveState().tokenExp)||0;
   const GD_API='https://www.'+'googleapis.com';
+  let qcPageLeaving=false;
+  let qcDriveGestureUntil=0;
+  // Only a fresh, trusted click on a Drive/export control may start OAuth. This
+  // prevents background sync, timer callbacks and page-exit handlers from flashing
+  // Google's account chooser unexpectedly.
+  document.addEventListener('click',event=>{
+    if(!event.isTrusted)return;
+    const target=event.target instanceof Element?event.target:null;
+    if(!target)return;
+    const control=target.closest('#switchDriveAccountBtn,#syncCloudProjectsBtn,#pullRosterFromDriveBtn,#qcDriveSaveCurrentBtn,#qcDriveSaveBackupBtn,#exportBtn,#exportProjectJsonBtn,#publishExamBtn,[data-qc-drive-action],[id*="Drive"],[id*="drive"],[id*="Drv"],[id*="drv"]');
+    const textControl=target.closest('button,a,[role="button"]');
+    if(control||(textControl&&/google\s*drive|drive|lưu mây|sao lưu mây|kết nối mây/i.test(textControl.textContent||''))) qcDriveGestureUntil=Date.now()+20000;
+  },true);
+  window.addEventListener('pagehide',()=>{qcPageLeaving=true;});
+  window.addEventListener('beforeunload',()=>{qcPageLeaving=true;});
+  window.addEventListener('pageshow',()=>{qcPageLeaving=false;});
   function qcEnsureDriveToken(interactive=true,forceSelect=false){
     return new Promise((resolve,reject)=>{
+      if(qcPageLeaving||document.visibilityState==='hidden')return reject(new Error('Đang rời trang; đã bỏ qua yêu cầu đăng nhập Drive.'));
       if(!forceSelect&&qcDriveToken&&Date.now()<qcDriveTokenExp-30000)return resolve(qcDriveToken);
+      // Background/autosave/list refresh must never open Google's auth flow. Expired
+      // tokens are reported to the caller and the next explicit user action reconnects.
+      if(!interactive)return reject(new Error('Google Drive cần kết nối lại. Hãy bấm nút kết nối Drive.'));
+      const hasFreshGesture=Date.now()<qcDriveGestureUntil||window.navigator?.userActivation?.isActive===true;
+      if(!hasFreshGesture)return reject(new Error('Để tránh tự bật cửa sổ Google, hãy bấm trực tiếp nút Drive để kết nối hoặc đồng bộ.'));
       if(!GOOGLE_CLIENT_ID||!GOOGLE_CLIENT_ID.endsWith('.apps.googleusercontent.com'))return reject(new Error('Chưa cấu hình Google Client ID trong config.js.'));
       if(!window.google?.accounts?.oauth2)return reject(new Error('Thư viện Google chưa tải xong, hãy thử lại sau 2 giây.'));
       let settled=false;
@@ -446,6 +491,7 @@ function events(){
         hint:(!forceSelect&&st.driveHint)?st.driveHint:undefined,
         callback:(resp)=>{
           if(settled)return;
+          if(qcPageLeaving||document.visibilityState==='hidden')return fail('Đã bỏ qua phản hồi Drive vì trang đang đóng.');
           if(resp?.error||!resp?.access_token)return fail('Đăng nhập Google Drive thất bại hoặc đã bị hủy.');
           settled=true;
           qcDriveToken=resp.access_token;
@@ -457,7 +503,7 @@ function events(){
           fail(err?.type==='popup_closed'?'Đã hủy đăng nhập Google Drive.':'Đăng nhập Google Drive thất bại.');
         }
       });
-      client.requestAccessToken({prompt:forceSelect?'select_account':(interactive?'':'none')});
+      client.requestAccessToken({prompt:forceSelect?'select_account':''});
     });
   }
   document.getElementById('switchDriveAccountBtn')?.addEventListener('click',async()=>{
@@ -490,8 +536,8 @@ function events(){
     qcSetDriveState({folderId:created.id});
     return created.id;
   }
-  async function qcUploadExamToDrive(projectKey,payloadObj){
-    const token=await qcEnsureDriveToken(true);
+  async function qcUploadExamToDrive(projectKey,payloadObj,interactive=true){
+    const token=await qcEnsureDriveToken(interactive);
     const st=qcGetDriveState(),fileMap=st.files||{},permSet=st.sharedIds||{};
     let fileId=fileMap[projectKey]||'';
     const sendMultipart=async(targetId,folderId)=>{
@@ -531,9 +577,16 @@ function events(){
     qcSetDriveState({linked:true,files:fileMap,sharedIds:permSet,modTimes});
     return fileId;
   }
-  window.__qcUploadExamToDrive=(pk,obj)=>qcGetDriveState().linked?qcUploadExamToDrive(pk,obj):Promise.resolve('');
+  window.__qcUploadExamToDrive=(pk,obj)=>qcGetDriveState().linked?qcUploadExamToDrive(pk,obj,Date.now()<qcDriveGestureUntil):Promise.resolve('');
 
   let qcAutoDraftTimer=null,qcAutoDraftBusy=false;
+  const stopDriveBackgroundWork=()=>{
+    qcPageLeaving=true;
+    clearTimeout(qcAutoDraftTimer);
+    qcAutoDraftTimer=null;
+  };
+  window.addEventListener('pagehide',stopDriveBackgroundWork,{once:true});
+  window.addEventListener('beforeunload',stopDriveBackgroundWork,{once:true});
   window.__qcScheduleDriveAutoDraft=()=>{
     if(!qcGetDriveState().linked)return;
     clearTimeout(qcAutoDraftTimer);
@@ -736,7 +789,7 @@ function events(){
     const sb2=window.__QC_SB2||{},teacher=currentTeacherSession();
     const tid=String(teacher?.teacherId||TEACHER_CODE);
     let gdFileId='';
-    try{gdFileId=await qcUploadExamToDrive(String(projectKey||examId),payloadObj);}catch(e){gdFileId='';}
+    try{gdFileId=await qcUploadExamToDrive(String(projectKey||examId),payloadObj,false);}catch(e){gdFileId='';}
     const finalPayload=gdFileId?{gd:gdFileId,n:payloadObj.n||payloadObj.title||'Đề thi Google Drive',id:examId,pk:String(projectKey||''),tid:tid}:payloadObj;
     const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
     for(let retry=0;retry<5;retry++){
@@ -943,6 +996,7 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
       const finalUrl=saved.qrUrl;
       try{await navigator.clipboard.writeText(finalUrl);toast((saved.updated?'🔄 Đã cập nhật đề lên link cũ: ':'✅ Đã tạo & sao chép link mới: ')+finalUrl);}
       catch(e){await prompt('Sao chép liên kết thi trực tiếp bên dưới:',finalUrl);}
+      if(el.exportModal)el.exportModal.hidden=true;
       showExportSuccessModal(packTitle+' · '+packItems.length+' đề · '+(saved.updated?'Đã cập nhật link cũ':'Link mới 56 ký tự'));
     }catch(err){toast(err.message||'Không thể tạo liên kết.');}
     finally{btn.disabled=false;btn.textContent=origText;}

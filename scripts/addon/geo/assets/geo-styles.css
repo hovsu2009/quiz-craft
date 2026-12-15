@@ -141,3 +141,11 @@
     scroll-behavior: auto;
   }
 }
+
+/* Manual 3D insertion controls: always available even when text recognition has no match. */
+.qc-manual-geo3d-tools{margin:7px 0 12px;padding:8px 10px;border:1px solid rgba(56,189,248,.24);border-radius:11px;background:rgba(15,23,42,.42);color:var(--ink,#e2e8f0)}
+.qc-manual-geo3d-tools>summary{cursor:pointer;font-size:12px;font-weight:750;color:#7dd3fc;list-style:none}
+.qc-manual-geo3d-tools>summary::-webkit-details-marker{display:none}
+.qc-manual-geo3d-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:9px}
+.qc-manual-geo3d-controls select,.qc-manual-geo3d-controls input{box-sizing:border-box;width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid rgba(148,163,184,.3);border-radius:8px;background:var(--paper,#0b1220);color:var(--ink,#f8fafc);font:inherit;font-size:12px}
+.qc-manual-geo3d-controls button{justify-self:start;min-height:36px;padding:0 12px;font-size:12px}

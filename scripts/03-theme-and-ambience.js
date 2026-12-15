@@ -15,7 +15,7 @@ function buildRealMoonPhaseSvg(date=new Date()){
   const rx=Math.max(0.5,Math.abs(k)*r);
   const sweepOuter=waxing?1:0,sweepInner=(phase<0.25||(phase>0.5&&phase<0.75))?0:1;
   const path=(phase<0.02||phase>0.98)?'':`M ${cx} ${cy-r} A ${r} ${r} 0 0 ${sweepOuter} ${cx} ${cy+r} A ${rx} ${r} 0 0 ${sweepInner} ${cx} ${cy-r} Z`;
-  return `<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(148,163,184,0.16)" stroke="rgba(254,240,138,0.28)" stroke-width="1.5"/>${path?`<path d="${path}" fill="#fef08a"/>`:''}<circle cx="38" cy="36" r="4" fill="rgba(202,138,4,0.22)"/><circle cx="60" cy="54" r="5.5" fill="rgba(202,138,4,0.18)"/><circle cx="44" cy="64" r="3" fill="rgba(202,138,4,0.2)"/></svg>`;
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><radialGradient id="qcMoonLit" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#ffffff"/><stop offset="32%" stop-color="#fef9c3"/><stop offset="72%" stop-color="#fde047"/><stop offset="100%" stop-color="#eab308"/></radialGradient><clipPath id="qcMoonClip">${path?`<path d="${path}"/>`:'<circle cx="0" cy="0" r="0"/>'}</clipPath></defs><circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(254,240,138,0.045)"/><g clip-path="url(#qcMoonClip)"><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#qcMoonLit)"/><ellipse cx="38" cy="36" rx="9" ry="6" transform="rotate(-20 38 36)" fill="rgba(180,83,9,0.14)"/><ellipse cx="64" cy="48" rx="11" ry="8" transform="rotate(15 64 48)" fill="rgba(180,83,9,0.13)"/><circle cx="52" cy="68" r="6" fill="rgba(180,83,9,0.16)"/><circle cx="72" cy="34" r="4.5" fill="rgba(180,83,9,0.15)"/><circle cx="28" cy="56" r="5" fill="rgba(180,83,9,0.14)"/><circle cx="58" cy="24" r="3.5" fill="rgba(255,255,255,0.45)"/></g>${path?`<path d="${path}" fill="none" stroke="rgba(255,251,235,0.65)" stroke-width="0.9"/>`:''}</svg>`;
 }
 let qcBreakTargetMs=Number(localStorage.getItem('qc-teacher-break-ms')||0)||0;
 function qcWeatherBadge(code,isDay){
@@ -992,7 +992,7 @@ function ensureAmbientLayers(){
   ],'moon');
   night.append(moonOrbit);
   const saturn=document.createElement('div');saturn.className='qc-ambient-saturn';saturn.style.pointerEvents='auto';saturn.style.cursor='pointer';
-  saturn.innerHTML='<span class="qc-sky-toy-tip">🪐 Sao Thổ xin chào!</span><svg viewBox="0 0 80 52" width="100%" height="100%"><circle cx="40" cy="26" r="13" fill="#fde68a"/><ellipse cx="40" cy="26" rx="34" ry="8" fill="none" stroke="#93c5fd" stroke-width="2.5" transform="rotate(-18 40 26)"/></svg>';
+  saturn.innerHTML='<span class="qc-sky-toy-tip">🪐 Sao Thổ xin chào!</span><svg viewBox="0 0 96 60" width="100%" height="100%"><defs><radialGradient id="qcSatG" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fffbeb"/><stop offset="45%" stop-color="#fde047"/><stop offset="100%" stop-color="#d97706"/></radialGradient></defs><ellipse cx="48" cy="30" rx="42" ry="10" fill="none" stroke="rgba(186,230,253,0.45)" stroke-width="5" transform="rotate(-18 48 30)"/><circle cx="48" cy="30" r="15.5" fill="url(#qcSatG)" stroke="#fef9c3" stroke-width="1.2"/><path d="M34 26 Q48 31 62 26 M33 32 Q48 37 63 32" fill="none" stroke="rgba(180,83,9,0.35)" stroke-width="1.8"/><path d="M 8 42 A 42 10 -18 0 0 88 18" fill="none" stroke="#bae6fd" stroke-width="3.2" stroke-linecap="round"/><path d="M 14 40 A 35 8 -18 0 0 82 20" fill="none" stroke="#fef08a" stroke-width="1.4" stroke-linecap="round"/></svg>';
   bindSkyQuotes(saturn,[
     '🪐 Vành đai của tui làm từ hàng tỷ mảnh băng lấp lánh đó!',
     '💫 Bay từ Sao Thổ tới đây chỉ để cổ vũ thầy/cô soạn đề!',
@@ -1001,7 +1001,7 @@ function ensureAmbientLayers(){
   ]);
   night.append(saturn);
   const sat=document.createElement('div');sat.className='qc-ambient-satellite';sat.style.pointerEvents='auto';sat.style.cursor='pointer';
-  sat.innerHTML='<span class="qc-sky-toy-tip">🛰️ Đang truyền tín hiệu...</span><svg viewBox="0 0 36 36" width="100%" height="100%" fill="none" stroke="#94a3b8" stroke-width="2"><rect x="14" y="14" width="8" height="8" rx="2" fill="#e2e8f0"/><rect x="3" y="15" width="9" height="6" fill="#38bdf8"/><rect x="24" y="15" width="9" height="6" fill="#38bdf8"/></svg>';
+  sat.innerHTML='<span class="qc-sky-toy-tip">🛰️ Đang truyền tín hiệu...</span><svg viewBox="0 0 44 44" width="100%" height="100%" fill="none"><rect x="17" y="16" width="10" height="12" rx="2.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><rect x="3" y="18" width="12" height="8" rx="1.5" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.4"/><rect x="29" y="18" width="12" height="8" rx="1.5" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.4"/><path d="M22 16 V10 M19 10 H25" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/><circle cx="22" cy="8" r="2" fill="#fde047"/></svg>';
   bindSkyQuotes(sat,[
     '🛰️ Tín hiệu Quiz Craft đang phủ sóng toàn vũ trụ! Bíp bíp!',
     '📡 Đang quét radar: Phát hiện một người thầy/cô siêu tâm huyết!',
@@ -1028,7 +1028,7 @@ function ensureAmbientLayers(){
   });
   const astro=document.createElement('div');astro.className='qc-ambient-astronaut';
   astro.title='Bấm vào Phi hành gia để mở Trạm khám phá & Minigame';
-  astro.innerHTML='<span class="qc-sky-toy-tip">🧑‍🚀 Bấm vào tui để khám phá & chơi minigame!</span><svg viewBox="0 0 96 96" width="100%" height="100%"><g fill="none" stroke="#cbd5e1" stroke-width="2.5"><rect x="24" y="34" width="10" height="24" rx="4" fill="#475569"/><rect x="32" y="32" width="32" height="32" rx="10" fill="#f8fafc"/><circle cx="48" cy="24" r="15" fill="#f8fafc"/><rect x="38" y="17" width="20" height="13" rx="6.5" fill="#0f172a" stroke="#38bdf8"/><path d="M32 42 L20 50 M64 42 L75 34 M40 64 L36 80 M56 64 L62 79" stroke-linecap="round" stroke-width="5" stroke="#e2e8f0"/><circle cx="48" cy="46" r="4" fill="#38bdf8" stroke="none"/></g></svg>';
+  astro.innerHTML='<span class="qc-sky-toy-tip">🧑‍🚀 Bấm vào tui để khám phá & chơi minigame!</span><svg viewBox="0 0 96 96" width="100%" height="100%"><g fill="none" stroke="#ffffff" stroke-width="2.6"><rect x="22" y="33" width="11" height="26" rx="5" fill="#64748b"/><path d="M32 42 L19 50 M64 42 L76 33 M40 64 L35 81 M56 64 L63 80" stroke-linecap="round" stroke-width="6.5" stroke="#ffffff"/><rect x="32" y="32" width="32" height="32" rx="11" fill="#ffffff"/><circle cx="48" cy="23" r="15.5" fill="#ffffff"/><rect x="37" y="16" width="22" height="14" rx="7" fill="#071326" stroke="#38bdf8" stroke-width="2.4"/><path d="M41 19.5 Q47 18 53 20" stroke="#bae6fd" stroke-width="1.8" stroke-linecap="round"/><circle cx="48" cy="46" r="4.5" fill="#38bdf8" stroke="none"/><rect x="41" y="53" width="14" height="4" rx="2" fill="#facc15" stroke="none"/></g></svg>';
   bindSkyQuotes(astro,[
     '🧑‍🚀 Bấm vào tui để mở Trạm vũ trụ & Minigame giải lao nhé!',
     '🚀 Bộ đề này chất lượng ngang tầm tên lửa Apollo luôn đó!',
@@ -1785,7 +1785,7 @@ function fileData(file){
   return new Promise((resolve,reject)=>{
     const type=mediaType(file);if(type==='none')return reject(new Error('unsupported'));
     const reader=new FileReader();reader.onerror=()=>reject(new Error('read'));
-    reader.onload=()=>{if(type!=='image')return resolve(reader.result);
+    reader.onload=()=>{if(type!=='image'||file.name==='qc-auto-geo.png')return resolve(reader.result);
       const img=new Image();img.onload=()=>{const sc=Math.min(1,1400/img.width,1400/img.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.82));};img.onerror=()=>reject(new Error('read'));img.src=reader.result;};reader.readAsDataURL(file);
   });
 }

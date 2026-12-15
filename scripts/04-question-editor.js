@@ -65,7 +65,8 @@ function renderOptions(values=[],medias=[],exps=[]){
 
 /* ---- True/False 4-statement editor ---- */
 function questionMediaList(){const items=readMediaList(el.questionMediaFile);if(items.length)return items;const legacy=validMedia({type:'image',url:el.questionMediaFile.dataset.mediaUrl||''});return legacy.url?[legacy]:[];}
-function renderQuestionMediaPreview(){renderMediaEditor(el.questionMediaListPreview,questionMediaList(),items=>{writeMediaList(el.questionMediaFile,items);el.questionMediaFile.dataset.mediaUrl=items[0]?.url||'';preview(el.questionMediaPreview,items[0]?.type==='image'?items[0]?.url||'':'',el.clearQuestionMediaBtn);renderQuestionMediaPreview();scheduleDraftSave();});}
+function syncPromptRequiredByMedia(){if(!el.questionText)return;const hasMedia=questionMediaList().length>0||Boolean(window.__qcPendingGeo3D)||Boolean(document.getElementById('qcEditor3dPreview'))||Boolean(document.getElementById('qcStandaloneGeoCard'));el.questionText.required=!hasMedia;}
+function renderQuestionMediaPreview(){syncPromptRequiredByMedia();renderMediaEditor(el.questionMediaListPreview,questionMediaList(),items=>{writeMediaList(el.questionMediaFile,items);el.questionMediaFile.dataset.mediaUrl=items[0]?.url||'';preview(el.questionMediaPreview,items[0]?.type==='image'?items[0]?.url||'':'',el.clearQuestionMediaBtn);renderQuestionMediaPreview();scheduleDraftSave();});}
 function readMediaList(input){try{return JSON.parse(input?.dataset.mediaList||'[]').map(validMedia).filter(x=>x.url);}catch(e){return [];}}
 function writeMediaList(input,items){input.dataset.mediaList=JSON.stringify(items);}
 function renderMediaEditor(container,items,onChange){
@@ -130,7 +131,15 @@ function updateLevel(){const custom=el.questionLevel.value==='custom';el.questio
 function resetForm(){
   document.querySelectorAll('.qc-rich-input-overlay').forEach(n=>n.remove());
   flushEditorAutosave();
+  if(el.questionMediaFile)el.questionMediaFile._qcChangeToken=(el.questionMediaFile._qcChangeToken||0)+1;
+  window.QCGeo?.Media?.clearStandaloneCard?.({removeFile:true});
+  window.__qcResetAutoSubject?.();
   editingId=null;editorIndex=-1;el.questionForm.reset();
+  window.__qcPendingGeo3D=null;
+  try{localStorage.removeItem('qc_pending_geo3d');}catch(e){}
+  document.getElementById('qcStandaloneGeoCard')?.remove();
+  document.getElementById('qcEditor3dPreview')?.remove();
+  const geoBar=document.getElementById('qcAutoGeoBar');if(geoBar)geoBar.style.display='none';
   editorDirty=false;
   el.formTitle.textContent=t('editor.title');el.cancelEditBtn.hidden=true;
   el.questionType.value='multiple';el.questionLevel.value='';el.questionLevelCustom.value='';
@@ -155,7 +164,12 @@ function fill(q){
     if(collapseButton){collapseButton.textContent='Thu gọn';collapseButton.setAttribute('aria-expanded','true');}
   }
   editingId=q.id;el.formTitle.textContent=t('editor.editTitle');
-  el.questionText.value=q.prompt;el.questionType.value=q.type;
+  // Never carry a pending model from the previously edited question into this one.
+  window.__qcPendingGeo3D=window.QCGeo?.Persistence?.getGeo3DForQuestion?.(q)||null;
+  el.questionText.value=q.prompt;
+  window.__qcSetAutoSubjectFromQuestion?.(q.prompt);
+  window.QCGeo?.Persistence?.mountSavedModels?.();
+  el.questionType.value=q.type;
   const known=levelKey(q.level);el.questionLevel.value=known||(q.level?'custom':'');
   el.questionLevelCustom.value=known?'':String(q.level||'');updateLevel();
   el.explanation.value=q.explanation||'';el.cancelEditBtn.hidden=false;
@@ -173,6 +187,10 @@ function fill(q){
   // Refresh the collapsed bank immediately so the question just opened moves to the top.
   renderBank();
   el.questionText.focus();
+  // Restore a saved 3D model immediately when editing, before the recognition debounce runs.
+  window.QCGeo?.Persistence?.mountSavedModels?.();
+  window.QCGeo?.UI?.refresh?.();
+  window.QCGeo?.Persistence?.mountSavedModels?.();
 }
 function syncBankCurrentItem(){const bank=document.querySelector('.bank-panel');if(!bank)return;bank.querySelectorAll('.question-item').forEach(node=>node.classList.toggle('is-current-edit',node.dataset.questionId===editingId));const note=bank.querySelector('.bank-collapsed-note');if(note)note.textContent=editingId?'Đang hiển thị câu hỏi bạn đang chỉnh sửa.':'Đang thu gọn danh sách. Nhấn “Mở rộng” để xem toàn bộ câu hỏi.';}
 function label(type){return t({multiple:'form.typeMultiple',truefalse:'form.typeTrueFalse',short:'form.typeShort',essay:'form.typeEssay'}[type]);}
@@ -433,7 +451,8 @@ function qcAttachSmartBorderGlow(card){
   card.addEventListener('pointermove',ev=>{hovered=true;targetAngle=pointToAngle(ev);});
   card.addEventListener('pointerleave',()=>{hovered=false;});
   const tick=(now)=>{
-    if(!card.isConnected){cancelAnimationFrame(raf);return;}
+    if(!card.isConnected&&card.dataset.qcMounted){cancelAnimationFrame(raf);return;}
+    if(card.isConnected)card.dataset.qcMounted='1';
     const gfx=document.body.dataset.graphics||'high';
     if(gfx==='low'){
       card.style.removeProperty('--qc-orbit-angle');
@@ -443,8 +462,8 @@ function qcAttachSmartBorderGlow(card){
     if(hovered){
       const diff=shortestDelta(angle,targetAngle);
       angle=(angle+diff*Math.min(1,dt*14)+360)%360;
-    }else if(gfx==='high'){
-      angle=(angle+dt*82)%360;
+    }else if(gfx==='high'||gfx==='ultra'){
+      angle=(angle+dt*88)%360;
     }
     card.style.setProperty('--qc-orbit-angle',angle.toFixed(2)+'deg');
     raf=requestAnimationFrame(tick);
@@ -900,6 +919,39 @@ feedbackPageLink.textContent=t('exportDone.feedbackLink');
   closeBtn.addEventListener('click',close);backdrop.addEventListener('click',close);document.addEventListener('keydown',onKey);
   actions.append(starGroup,closeBtn);
   card.append(title,body,feedbackWrap,actions);overlay.append(backdrop,card);document.body.append(overlay);
+  document.body.classList.remove('qc-export-eco-mode');
+  window.__qcSuspendHeavyWatchers=false;
+  const savedGfx=(()=>{try{return localStorage.getItem('qc-graphics-mode')||'';}catch(e){return '';}})();
+  if(window.QCPerfBoost?.applyMode)window.QCPerfBoost.applyMode(savedGfx||window.QCPerfBoost.detectBestMode(),{persist:false});
+  document.dispatchEvent(new Event('qc-export-eco-mode-change'));
+  if(typeof qcPlayUiSound==='function')qcPlayUiSound('success');
+  if(!document.getElementById('qcExportDoneFxStyle')){
+    const fxSt=document.createElement('style');
+    fxSt.id='qcExportDoneFxStyle';
+    fxSt.textContent='@keyframes qcExportBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(0deg)}14%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--fx-x)),calc(-50% + var(--fx-y))) scale(1) rotate(var(--fx-r))}}';
+    document.head.append(fxSt);
+  }
+  const fireExportCelebration=()=>{
+    if(!overlay.isConnected)return;
+    const fxLayer=document.createElement('div');
+    fxLayer.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:295000;overflow:hidden';
+    const cols=['#38bdf8','#34d399','#facc15','#f472b6','#a78bfa','#fb923c','#ef4444','#ffffff'];
+    for(let i=0;i<84;i++){
+      const sp=document.createElement('span');
+      const ang=(Math.PI*2*i/84)+(Math.random()*0.18-0.09);
+      const dist=110+Math.random()*260;
+      const dx=Math.cos(ang)*dist;
+      const dy=Math.sin(ang)*dist+55;
+      const delay=(Math.random()*0.22).toFixed(2);
+      const col=cols[i%cols.length];
+      sp.style.cssText=`position:absolute;left:50%;top:48%;width:${6+i%4}px;height:${11+i%5}px;border-radius:3px;background:${col};box-shadow:0 0 10px ${col};--fx-x:${dx.toFixed(0)}px;--fx-y:${dy.toFixed(0)}px;--fx-r:${240+(i%6)*120}deg;animation:qcExportBurst 1.85s cubic-bezier(.14,.74,.25,1) ${delay}s both`;
+      fxLayer.append(sp);
+    }
+    overlay.append(fxLayer);
+    setTimeout(()=>fxLayer.remove(),2200);
+  };
+  fireExportCelebration();
+  setTimeout(fireExportCelebration,520);
   closeBtn.focus();
 }
 function qcSyncBulkSelectionUI(cachedVisList){

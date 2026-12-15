@@ -22,14 +22,17 @@
       @keyframes qcEarIdleL { 0%,78%,100%{transform:rotate(0deg)} 84%{transform:rotate(-13deg)} 90%{transform:rotate(5deg)} }
       @keyframes qcEarIdleR { 0%,56%,100%{transform:rotate(0deg)} 62%{transform:rotate(13deg)} 68%{transform:rotate(-5deg)} }
       @keyframes qcRingPulse { 0%,100%{transform:scaleX(1);opacity:.78} 50%{transform:scaleX(.85);opacity:.42} }
-      @keyframes qcNekoHoverDance {
-        0% { transform: scale(1.04) rotate(0deg); }
-        25% { transform: scale(1.13) rotate(-12deg) translateY(-6px); }
-        55% { transform: scale(1.13) rotate(12deg) translateY(-6px); }
-        80% { transform: scale(1.09) rotate(-5deg) translateY(-2px); }
-        100% { transform: scale(1.08) rotate(0deg); }
-      }
-      @keyframes qcEarWiggleFast { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-18deg)} }
+      @keyframes qcEarWiggleL { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(-16deg)} }
+      @keyframes qcEarWiggleR { 0%,100%{transform:rotate(4deg)} 50%{transform:rotate(16deg)} }
+      @keyframes qcOrbBreath { 0%,100%{transform:scale(1)} 50%{transform:scale(1.035)} }
+      @keyframes qcOrbOrbit { 0%,100%{transform:rotateX(0deg) rotateY(0deg)} 25%{transform:rotateX(8deg) rotateY(-9deg)} 60%{transform:rotateX(-5deg) rotateY(8deg)} }
+      @keyframes qcOrbSpark { 0%,100%{opacity:0;transform:scale(.45) rotate(-25deg)} 35%{opacity:.95;transform:scale(1) rotate(20deg)} 68%{opacity:.25;transform:scale(.7) rotate(70deg)} }
+      @keyframes qcOrbCelebrate { 0%,100%{transform:translateY(0) rotate(0) scale(1)} 18%{transform:translateY(-13px) rotate(-12deg) scale(1.08)} 38%{transform:translateY(-5px) rotate(10deg) scale(1.02)} 58%{transform:translateY(-11px) rotate(-7deg) scale(1.07)} 78%{transform:translateY(-2px) rotate(4deg) scale(1.01)} }
+      @keyframes qcOrbThink { 0%,100%{transform:translateY(0) rotate(-4deg)} 30%{transform:translateY(-5px) rotate(5deg)} 65%{transform:translateY(-2px) rotate(-7deg)} }
+      @keyframes qcNekoVisorGlow { 0%,100%{filter:brightness(1);stroke:#38bdf8} 50%{filter:brightness(1.42);stroke:#a5f3fc} }
+      @keyframes qcNekoCheekPulse { 0%,100%{opacity:.48;transform:scale(.92)} 50%{opacity:.9;transform:scale(1.18)} }
+      @keyframes qcNekoMouthMove { 0%,82%,100%{transform:scaleY(1)} 87%,94%{transform:scaleY(.55)} }
+      @keyframes qcNekoEyeShine { 0%,100%{opacity:.65} 50%{opacity:1} }
       #qcNekoBotHost {
         position: fixed; right: 20px; bottom: 92px; z-index: 99985;
         display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none;
@@ -37,30 +40,60 @@
       #qcNekoBotBtn {
         pointer-events: auto; width: 64px; height: 66px; padding: 0; border: 0;
         background: transparent; cursor: pointer; position: relative;
-        animation: qcNekoSway 7.2s ease-in-out infinite;
+        animation: qcNekoSway 7.2s ease-in-out infinite running;
         filter: drop-shadow(0 8px 16px rgba(14,165,233,.38));
-        transition: transform .28s cubic-bezier(.34,1.56,.64,1), filter .25s ease;
+        transition: filter .3s ease;
       }
-      #qcNekoBotBtn ellipse[cy="95"] { transform-origin: 50px 95px; animation: qcRingPulse 7.2s ease-in-out infinite; }
+      #qcNekoBotBtn:hover {
+        animation-play-state: paused;
+        filter: drop-shadow(0 14px 26px rgba(56,189,248,.85));
+      }
+      #qcNekoBotBtn svg { overflow:visible; will-change: transform; }
+      #qcNekoBotBtn ellipse[cy="95"] { transform-origin: 50px 95px; transform-box:fill-box; animation: qcRingPulse 5.4s ease-in-out infinite running; }
+      #qcNekoBotBtn ellipse[cy="100"] { transform-origin: 50px 100px; transform-box:fill-box; animation: qcRingPulse 4.2s ease-in-out -1.1s infinite reverse running; }
+      #qcNekoBotBtn circle[cx="50"][cy="54"] { transform-box:fill-box;transform-origin:center;animation:qcOrbBreath 4.8s ease-in-out infinite running; }
+      #qcNekoBotBtn::before,#qcNekoBotBtn::after{content:"✦";position:absolute;z-index:2;pointer-events:none;color:#a5f3fc;text-shadow:0 0 8px #38bdf8,0 0 18px rgba(56,189,248,.8);font-size:13px;opacity:0;}
+      #qcNekoBotBtn::before{top:2px;left:3px;animation:qcOrbSpark 5.8s ease-in-out 1.4s infinite;}
+      #qcNekoBotBtn::after{right:1px;bottom:9px;font-size:10px;animation:qcOrbSpark 6.3s ease-in-out 3.1s infinite;}
       #qcNekoBotBtn .qc-neko-ear-l { transform-origin: 24px 28px; animation: qcEarIdleL 5s cubic-bezier(.34,1.56,.64,1) infinite; }
       #qcNekoBotBtn .qc-neko-ear-r { transform-origin: 76px 28px; animation: qcEarIdleR 5.8s cubic-bezier(.34,1.56,.64,1) infinite; }
-      #qcNekoBotBtn .qc-neko-eyes { transform-origin: 50px 52px; animation: qcNekoBlinkLook 6.5s ease-in-out infinite; }
-      #qcNekoBotBtn:hover { animation: qcNekoHoverDance .85s cubic-bezier(.34,1.56,.64,1) forwards !important; filter: drop-shadow(0 12px 24px rgba(56,189,248,.8)); }
-      #qcNekoBotBtn:hover .qc-neko-ear-l { animation: qcEarWiggleFast .25s ease-in-out infinite !important; }
-      #qcNekoBotBtn:hover .qc-neko-ear-r { animation: qcEarWiggleFast .28s ease-in-out .12s infinite reverse !important; }
-      #qcNekoBotBtn:active { transform: scale(0.92) rotate(8deg) !important; }
-   #qcNekoBotBtn:active { transform: scale(0.92) rotate(8deg) !important; }
-      body.qc-export-eco-mode #qcNekoBotBtn, body[data-gfx="low"] #qcNekoBotBtn { animation: none !important; }
+      #qcNekoBotBtn .qc-neko-eyes { transform-box: fill-box; transform-origin: center; animation: qcNekoBlinkLook 6.5s ease-in-out infinite; }
+      #qcNekoBotBtn rect[x="23"][y="37"]{animation:qcNekoVisorGlow 4.6s ease-in-out infinite}
+      #qcNekoBotBtn ellipse[cy="59"]{transform-box:fill-box;transform-origin:center;animation:qcNekoCheekPulse 3.8s ease-in-out infinite}
+      #qcNekoBotBtn path[d^="M45 59"]{transform-box:fill-box;transform-origin:center;animation:qcNekoMouthMove 5.2s ease-in-out infinite}
+      #qcNekoBotBtn .qc-neko-eyes circle{animation:qcNekoEyeShine 3.2s ease-in-out infinite}
+      #qcNekoBotBtn .qc-neko-eyes circle:last-child{animation-delay:.22s}
+      #qcNekoBotBtn:hover .qc-neko-ear-l { animation: qcEarWiggleL .45s ease-in-out infinite !important; }
+      #qcNekoBotBtn:hover .qc-neko-ear-r { animation: qcEarWiggleR .45s ease-in-out .15s infinite !important; }
+      #qcNekoBotBtn:hover ellipse[cy="59"] { opacity: 1 !important; transform: scale(1.28) !important; }
+      #qcNekoBotBtn:active svg { transform: scale(0.9) !important; }
+      body.qc-export-eco-mode #qcNekoBotBtn, body[data-graphics="low"] #qcNekoBotBtn { animation: none !important; }
+      body[data-graphics="low"] #qcNekoBotBtn *,body.qc-export-eco-mode #qcNekoBotBtn *{animation:none!important;}
+      @keyframes qcChatPopIn {
+        from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.92); }
+        to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      }
       #qcNekoChatBox {
         position: fixed; right: 20px; bottom: 150px; z-index: 99986;
         pointer-events: auto; width: min(350px, calc(100vw - 28px));
         border-radius: 18px; border: 1.5px solid #38bdf8;
-        background: #0f172a; will-change: transform;
+        background: #0f172a; will-change: transform, opacity;
         color: #f8fafc; box-shadow: 0 14px 34px rgba(0,0,0,.65);
         overflow: hidden; font: 13px/1.45 Inter, system-ui, sans-serif;
-        contain: layout style paint;
+        contain: layout style paint; transform-origin: bottom right;
+        animation: qcChatPopIn .28s cubic-bezier(.22,1,.36,1) both;
+        transition: opacity .22s ease, transform .22s cubic-bezier(.22,1,.36,1);
       }
+      #qcNekoChatBox.is-closing { opacity: 0 !important; transform: translate3d(0, 10px, 0) scale(.94) !important; pointer-events: none; }
       #qcNekoChatBox[hidden] { display: none !important; }
+      @media (prefers-reduced-motion: reduce) {
+        #qcNekoBotBtn,#qcNekoBotBtn::before,#qcNekoBotBtn::after,
+        #qcNekoBotBtn .qc-neko-ear-l,#qcNekoBotBtn .qc-neko-ear-r,
+        #qcNekoBotBtn .qc-neko-eyes,#qcNekoBotBtn circle[cx="50"][cy="54"],
+        #qcNekoBotBtn ellipse[cy="95"],#qcNekoBotBtn ellipse[cy="100"],
+        #qcNekoBotBtn rect[x="23"][y="37"],#qcNekoBotBtn ellipse[cy="59"],
+        #qcNekoBotBtn path[d^="M45 59"],#qcNekoBotBtn .qc-neko-eyes circle{animation:none!important;}
+      }
       .qc-neko-head {
         display: flex; align-items: center; justify-content: space-between; padding: 9px 13px;
         background: linear-gradient(135deg, rgba(14,165,233,.25), rgba(37,99,235,.22));
@@ -175,7 +208,7 @@
     const chipWrap = box.querySelector('.qc-neko-chips');
     const DEFAULT_CHIPS = [
       { label: '📤 Xuất bài tập', q: 'Mở xuất bài tập' },
-      { label: '⚠️ Câu hỏi lỗi', q: 'Tìm câu hỏi lỗi' },
+      { label: '🩺 Soi lỗi đề', q: 'audit_exam' },
       { label: '🌐 Tra cứu mạng', q: 'Tìm kiếm trên mạng' }
     ];
 
@@ -253,6 +286,12 @@
       global.QCRobotFX?.setMood('thinking', 0);
       const typingNode = global.QCRobotFX ? global.QCRobotFX.createTypingBubble(msgs) : appendMsg('...', 'bot');
       await new Promise(r => setTimeout(r, 420));
+
+      if (/^(?:audit_exam|soi lỗi đề|kiểm tra lỗi đề|soi lỗi câu hỏi)$/i.test(q.trim())) {
+        typingNode.textContent = global.QCRobotBrain?.auditExam?.() || 'Neko chưa thể kiểm tra đề lúc này.';
+        global.QCRobotFX?.setMood('happy', 1600);
+        return;
+      }
 
       if (global.QCRobotFX?.tryScreenAction(q)) {
         typingNode.textContent = /xuất/i.test(q)
@@ -359,13 +398,58 @@
       if (kwEl && kwEl.dataset.q) askBot(kwEl.dataset.q);
     });
 
+    const closeChatBox = () => {
+      if (box.hidden || box.classList.contains('is-closing')) return;
+      box.classList.add('is-closing');
+      global.setTimeout(() => { box.hidden = true; box.classList.remove('is-closing'); }, 220);
+    };
     renderChips(DEFAULT_CHIPS);
     btn.onclick = () => {
-      box.hidden = !box.hidden;
-      if (!box.hidden) inp.focus();
+      if (box.hidden) {
+        box.classList.remove('is-closing');
+        box.hidden = false;
+        inp.focus();
+      } else {
+        closeChatBox();
+      }
     };
-    box.querySelector('#qcNekoClose').onclick = () => { box.hidden = true; };
+    box.querySelector('#qcNekoClose').onclick = closeChatBox;
     box.querySelector('#qcNekoForm').onsubmit = (e) => { e.preventDefault(); const v = inp.value; inp.value = ''; askBot(v); };
+
+    const svgEl = btn.querySelector('svg');
+    let curY = 0, curR = 0, curS = 1, velY = 0, velR = 0, velS = 0;
+    let tgtY = 0, tgtR = 0, tgtS = 1, hovered = false, springRaf = 0;
+    const stepSpring = (now) => {
+      if (!svgEl || !btn.isConnected) { springRaf = 0; return; }
+      if (hovered) {
+        tgtY = -7 + Math.sin(now / 320) * 2.5;
+        tgtR = Math.sin(now / 420) * 8.5;
+        tgtS = 1.11 + Math.sin(now / 360) * 0.025;
+      } else {
+        tgtY = 0; tgtR = 0; tgtS = 1;
+      }
+      const k = hovered ? 0.14 : 0.11, d = hovered ? 0.72 : 0.68;
+      velY = (velY + (tgtY - curY) * k) * d; curY += velY;
+      velR = (velR + (tgtR - curR) * k) * d; curR += velR;
+      velS = (velS + (tgtS - curS) * k) * d; curS += velS;
+      svgEl.style.transform = `translate3d(0,${curY.toFixed(2)}px,0) rotate(${curR.toFixed(2)}deg) scale(${curS.toFixed(4)})`;
+      if (!hovered && Math.abs(curY) < 0.05 && Math.abs(velY) < 0.05 && Math.abs(curR) < 0.05 && Math.abs(curS - 1) < 0.002) {
+        svgEl.style.transform = '';
+        springRaf = 0;
+        return;
+      }
+      springRaf = global.requestAnimationFrame(stepSpring);
+    };
+    btn.addEventListener('pointerenter', () => {
+      hovered = true;
+      velY -= 2.2;
+      if (!springRaf) springRaf = global.requestAnimationFrame(stepSpring);
+    });
+    btn.addEventListener('pointerleave', () => {
+      hovered = false;
+      velY += 2.6;
+      if (!springRaf) springRaf = global.requestAnimationFrame(stepSpring);
+    });
 
     alignWithClock();
     global.addEventListener('resize', alignWithClock, { passive: true });

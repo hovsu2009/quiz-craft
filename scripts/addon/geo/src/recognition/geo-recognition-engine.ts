@@ -14,21 +14,60 @@
   const renderGraphUrl = QCGeo.Detection.renderGraphUrl;
   const detect3DFromText = QCGeo.Detection.detect3DFromText;
 
+  function getSavedEditingGeo() {
+    let editing: any = null;
+    let list: any[] = [];
+    try { if (typeof editingId !== 'undefined') editing = editingId; } catch (_) {}
+    try { if (typeof questions !== 'undefined' && Array.isArray(questions)) list = questions; } catch (_) {}
+    const question = editing ? list.find(item => item && String(item.id) === String(editing)) : null;
+    return question ? QCGeo.Persistence?.getGeo3DForQuestion?.(question) || null : null;
+  }
+
   function updateGeoSuggestBar() {
     const qBox = document.getElementById('questionText') as HTMLTextAreaElement | HTMLInputElement | null;
     if (!qBox) return;
+    const txt = String(qBox.value || '').trim();
+    // A manually selected model is an explicit user choice. Automatic recognition
+    // must not replace it while the user edits the question text.
+    if (global.__qcPendingGeo3D?._manual) {
+      global.__qcPendingGeo3D.rawText = txt;
+      const manualBar = document.getElementById('qcAutoGeoBar');
+      if (manualBar) manualBar.style.display = 'none';
+      return;
+    }
+    if (txt.length < 4) {
+      const oldBar = document.getElementById('qcAutoGeoBar');
+      if (oldBar) oldBar.style.display = 'none';
+      const savedGeo = getSavedEditingGeo();
+      if (savedGeo) {
+        // An empty/short prompt is valid for image-led questions; keep its saved model.
+        global.__qcPendingGeo3D = savedGeo;
+        QCGeo.Persistence?.mountSavedModels?.();
+        return;
+      }
+      document.getElementById('qcEditor3dPreview')?.remove();
+      global.__qcPendingGeo3D = null;
+      try { global.localStorage.removeItem('qc_pending_geo3d'); } catch (_) {}
+      return;
+    }
     let bar = document.getElementById('qcAutoGeoBar');
     if (!bar) {
       bar = document.createElement('div'); bar.id = 'qcAutoGeoBar';
       bar.style.cssText = 'display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0;padding:7px 11px;border-radius:10px;border:1px dashed #38bdf8;background:rgba(56,189,248,.1);font-size:12px';
       qBox.insertAdjacentElement('afterend', bar);
     }
-    const txt = qBox.value || '';
     const geo3d = detect3DFromText(txt);
     if (!geo3d) {
-      const oldPv = document.getElementById('qcEditor3dPreview');
-      if (oldPv) oldPv.remove();
-      window.__qcPendingGeo3D = null;
+      const savedGeo = getSavedEditingGeo();
+      if (savedGeo) {
+        // Do not detach a persisted model just because an edited prompt no longer matches rules.
+        global.__qcPendingGeo3D = savedGeo;
+        QCGeo.Persistence?.mountSavedModels?.();
+      } else {
+        const oldPv = document.getElementById('qcEditor3dPreview');
+        if (oldPv) oldPv.remove();
+        window.__qcPendingGeo3D = null;
+      }
     }
     if (geo3d) {
       geo3d.rawText = txt;

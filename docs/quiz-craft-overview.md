@@ -38,7 +38,7 @@ Sản phẩm hướng đến quy trình khép kín: **tạo nội dung → rà s
 > — Triết lý định hướng của Quiz Craft
 
 # 2. `index.html` & các module — ứng dụng lõi và thành phần chi tiết
-`index.html` cùng các module tách rời (`style.css`, `scripts/01-*.js` đến `scripts/12-*.js`, `qc-local-python.js`, `qc-exam-variants.js`, `qc-drive-auto-refresh.js`, `qc-i18n.js`, `qc-pwa.js`, `qc-human-activity.js`, `qc-teacher-navigation-guard.js`, `qc-keyword-loader.js`, `qc-keywords-finish.js`, `autocomplete.js`) là trung tâm vận hành của Quiz Craft.
+`index.html` cùng các module tách rời (`style.css`, `scripts/01-*.js` đến `scripts/12-*.js`, `qc-local-python.js`, `qc-exam-variants.js`, `qc-i18n.js`, `qc-pwa.js`, `qc-human-activity.js`, `qc-teacher-navigation-guard.js`, `qc-keyword-loader.js`, `qc-keywords-finish.js`, `autocomplete.js`) là trung tâm vận hành của Quiz Craft.
  **Riêng tệp HTML xuất cho học sinh vẫn được đóng gói nguyên khối thành 1 tệp độc lập duy nhất** để hoạt động ổn định cả khi mở ngoại tuyến.
 ## 2.1. Thanh công cụ trên cùng và điều khiển toàn cục
 - **Thanh công cụ soạn đề:** luôn ghim cố định trên đầu trang (`sticky`); khi bấm **Ẩn**, thanh điều hướng trên cùng và 4 nút phụ (*Đồ họa, Ngôn ngữ, Giao diện, Âm thanh*) mờ dần biến mất trước rồi ô chọn đề từ từ giãn dài mượt mà (`1.5s linear`) lấp kín hàng; khi bấm **Hiện**, ô đề thu ngắn lại (`0.6s linear`) trước khi 4 nút phụ hiện lại.

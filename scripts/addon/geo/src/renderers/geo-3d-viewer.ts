@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
   const QCGeo = global.QCGeo = global.QCGeo || {};
-  const MODELS_3D = QCGeo.models3D = QCGeo.models3D || {};
+  const MODELS_3D = QCGeo.models3D = Object.assign({}, QCGeo.models3D || {});
 
   // Bổ sung các mô hình 3D mở rộng: Nón cụt, Chóp cụt, Trụ cụt, Bát diện đều
   (function registerExtended3DModels() {
@@ -69,9 +69,40 @@
     };
   })();
 
+  function normalizeViewerConfig(config) {
+    if (!config || typeof config !== 'object') return null;
+    const source = String(config.rawText || config.title || '');
+    const text = source.toLocaleLowerCase('vi');
+    const base = String(config.base || '').replace(/[^a-z]/gi, '');
+    const labelBase = source.match(/(?:hình\s*)?chóp\s+[A-Z]\s*\.\s*([A-Z]{3,4})\b/i);
+    const labels = Array.isArray(config.labels) ? config.labels : [];
+    const baseCount = base.length || (labelBase ? labelBase[1].length : Math.max(0, labels.filter(Boolean).length - 1));
+    const legacyKind = String(config.kind || '').trim().toLowerCase();
+    let type = String(config.type || legacyKind || '').trim().toLowerCase();
+    if (type === 'pyramid' || type === 'tetra' || type === 'tetrahedron') {
+      type = baseCount === 4 || /chóp\s*tứ\s*giác/.test(text) ? 'pyramid_quad' : 'pyramid_tri';
+    } else if (type === 'prism' || type === 'triangular_prism') type = 'prism_tri';
+    else if (type === 'frustum' || type === 'truncated_pyramid') type = /tam\s*giác/.test(text) ? 'frustum_tri' : 'frustum_quad';
+    if (!MODELS_3D[type] && MODELS_3D[legacyKind]) type = legacyKind;
+    if (!MODELS_3D[type]) {
+      if (/nón\s*cụt/.test(text)) type = 'frustum_cone';
+      else if (/trụ\s*cụt/.test(text)) type = 'trunc_cyl';
+      else if (/chóp\s*cụt/.test(text)) type = /tam\s*giác/.test(text) ? 'frustum_tri' : 'frustum_quad';
+      else if (/bát\s*diện/.test(text)) type = 'octahedron';
+      else if (/tứ\s*diện/.test(text)) type = 'pyramid_tri';
+      else if (/hình\s*chóp|chóp/.test(text)) type = baseCount === 4 ? 'pyramid_quad' : 'pyramid_tri';
+    }
+    return MODELS_3D[type] ? Object.assign({}, config, { type }) : null;
+  }
+
   window.__qcMount3DViewer = function (hostEl, cfg) {
+    cfg = normalizeViewerConfig(cfg);
     const model = MODELS_3D[cfg && cfg.type];
-    if (!hostEl || !model) return;
+    if (!hostEl || !model) {
+      if (hostEl) hostEl.dataset.qc3dError = 'unsupported-model';
+      return false;
+    }
+    delete hostEl.dataset.qc3dError;
     hostEl.innerHTML = '';
     const box = document.createElement('div');
     box.style.cssText = 'margin:6px 0;padding:6px;border-radius:10px;border:1px solid #38bdf8;background:#0b1120;display:inline-block;user-select:none;touch-action:none';
@@ -333,5 +364,6 @@
     draw();
   };
   QCGeo.Renderers = QCGeo.Renderers || {};
+  QCGeo.Renderers.normalizeViewerConfig = normalizeViewerConfig;
   QCGeo.Renderers.mount3DViewer = global.__qcMount3DViewer;
 })(window);

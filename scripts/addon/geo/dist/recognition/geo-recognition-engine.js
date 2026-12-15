@@ -13,10 +13,55 @@
     const compileMathExpr = QCGeo.Detection.compileMathExpr;
     const renderGraphUrl = QCGeo.Detection.renderGraphUrl;
     const detect3DFromText = QCGeo.Detection.detect3DFromText;
+    function getSavedEditingGeo() {
+        let editing = null;
+        let list = [];
+        try {
+            if (typeof editingId !== 'undefined')
+                editing = editingId;
+        }
+        catch (_) { }
+        try {
+            if (typeof questions !== 'undefined' && Array.isArray(questions))
+                list = questions;
+        }
+        catch (_) { }
+        const question = editing ? list.find(item => item && String(item.id) === String(editing)) : null;
+        return question ? QCGeo.Persistence?.getGeo3DForQuestion?.(question) || null : null;
+    }
     function updateGeoSuggestBar() {
         const qBox = document.getElementById('questionText');
         if (!qBox)
             return;
+        const txt = String(qBox.value || '').trim();
+        // A manually selected model is an explicit user choice. Automatic recognition
+        // must not replace it while the user edits the question text.
+        if (global.__qcPendingGeo3D?._manual) {
+            global.__qcPendingGeo3D.rawText = txt;
+            const manualBar = document.getElementById('qcAutoGeoBar');
+            if (manualBar)
+                manualBar.style.display = 'none';
+            return;
+        }
+        if (txt.length < 4) {
+            const oldBar = document.getElementById('qcAutoGeoBar');
+            if (oldBar)
+                oldBar.style.display = 'none';
+            const savedGeo = getSavedEditingGeo();
+            if (savedGeo) {
+                // An empty/short prompt is valid for image-led questions; keep its saved model.
+                global.__qcPendingGeo3D = savedGeo;
+                QCGeo.Persistence?.mountSavedModels?.();
+                return;
+            }
+            document.getElementById('qcEditor3dPreview')?.remove();
+            global.__qcPendingGeo3D = null;
+            try {
+                global.localStorage.removeItem('qc_pending_geo3d');
+            }
+            catch (_) { }
+            return;
+        }
         let bar = document.getElementById('qcAutoGeoBar');
         if (!bar) {
             bar = document.createElement('div');
@@ -24,13 +69,20 @@
             bar.style.cssText = 'display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0;padding:7px 11px;border-radius:10px;border:1px dashed #38bdf8;background:rgba(56,189,248,.1);font-size:12px';
             qBox.insertAdjacentElement('afterend', bar);
         }
-        const txt = qBox.value || '';
         const geo3d = detect3DFromText(txt);
         if (!geo3d) {
-            const oldPv = document.getElementById('qcEditor3dPreview');
-            if (oldPv)
-                oldPv.remove();
-            window.__qcPendingGeo3D = null;
+            const savedGeo = getSavedEditingGeo();
+            if (savedGeo) {
+                // Do not detach a persisted model just because an edited prompt no longer matches rules.
+                global.__qcPendingGeo3D = savedGeo;
+                QCGeo.Persistence?.mountSavedModels?.();
+            }
+            else {
+                const oldPv = document.getElementById('qcEditor3dPreview');
+                if (oldPv)
+                    oldPv.remove();
+                window.__qcPendingGeo3D = null;
+            }
         }
         if (geo3d) {
             geo3d.rawText = txt;
@@ -343,10 +395,10 @@
             };
             return;
         }
-    // QUÉT KHÔNG GIỚI HẠN MỌI ĐỐI TƯỢNG HÌNH HỌC TRONG ĐỀ (Tam giác, Tứ giác, Đường tròn, Elip)
-    const cleanShapeTxt = txt.replace(/(?:nằm\s+)?(?:ngoài|trong|của|với)\s+tam\s*giác(?![A-Z]|\s+[A-Z]{3})/gi, ' ');
-    const triMatches = [...cleanShapeTxt.matchAll(/tam\s*giác(?:\s+(?:vuông|cân|đều|tù|nhọn))?(?:\s+cân)?(?:\s+([A-Z]{3}))?(?:\s+(?:vuông|cân))?(?:\s+tại\s+([A-Z]))?(?:\s+([A-Z]{3}))?/gi)];
-    const quadMatches = [...cleanShapeTxt.matchAll(/(hình\s*(?:vuông|chữ\s*nhật|bình\s*hành|thang(?:\s*vuông|\s*cân)?|thoi)|tứ\s*giác)\s*([A-Z]{4})?/gi)];
+        // QUÉT KHÔNG GIỚI HẠN MỌI ĐỐI TƯỢNG HÌNH HỌC TRONG ĐỀ (Tam giác, Tứ giác, Đường tròn, Elip)
+        const cleanShapeTxt = txt.replace(/(?:nằm\s+)?(?:ngoài|trong|của|với)\s+tam\s*giác(?![A-Z]|\s+[A-Z]{3})/gi, ' ');
+        const triMatches = [...cleanShapeTxt.matchAll(/tam\s*giác(?:\s+(?:vuông|cân|đều|tù|nhọn))?(?:\s+cân)?(?:\s+([A-Z]{3}))?(?:\s+(?:vuông|cân))?(?:\s+tại\s+([A-Z]))?(?:\s+([A-Z]{3}))?/gi)];
+        const quadMatches = [...cleanShapeTxt.matchAll(/(hình\s*(?:vuông|chữ\s*nhật|bình\s*hành|thang(?:\s*vuông|\s*cân)?|thoi)|tứ\s*giác)\s*([A-Z]{4})?/gi)];
         const mCir = txt.match(/(đường\s*tròn|hình\s*tròn|elip)/i);
         if (triMatches.length || quadMatches.length || mCir) {
             const tris = [];
@@ -1144,51 +1196,55 @@
                             ctx.fillText(footL, K[0] + 5, K[1] - 4);
                         }
                     });
-          // 8B. Điểm tự do nằm ngoài / trong tam giác (VD: "lấy 1 điểm K bất kì nằm ngoài tam giác, nối KA sao cho KA = 1/2 CB")
-          const mExtPt = txt.match(/(?:lấy|cho|chọn)\s+(?:1\s+|một\s+)?điểm\s+([A-Z])\s*(?:bất\s*k[ìỳ]\s*)?(?:nằm\s+)?(ngoài|trong)\s+tam\s*giác/i);
-          if (mExtPt) {
-            const kL = mExtPt[1].toUpperCase();
-            const isOutside = /ngoài/i.test(mExtPt[2]);
-            if (!pts[kL]) {
-              const gx = (vA[0] + vB[0] + vC[0]) / 3, gy = (vA[1] + vB[1] + vC[1]) / 3;
-              if (!isOutside) {
-                pts[kL] = new Array(gx + 10, gy + 8);
-              } else {
-                const mAnchor = txt.match(new RegExp('(?:nối|đoạn)\\s*(?:' + kL + '([A-Z])|([A-Z])' + kL + ')|\\b(?:' + kL + '([A-Z])|([A-Z])' + kL + ')\\s*=', 'i'));
-                const anchorL = (mAnchor && (mAnchor[1] || mAnchor[2] || mAnchor[3] || mAnchor[4]) || p[0]).toUpperCase();
-                const anchorPt = pts[anchorL] || vA;
-
-                let targetLen = 58;
-                const normRatioTxt = txt.replace(/\s*\n\s*/g, '/');
-                const mLenRatio = normRatioTxt.match(new RegExp('\\b(?:' + kL + anchorL + '|' + anchorL + kL + ')\\s*=\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:\\/\\s*(\\d+(?:[.,]\\d+)?))?\\s*([A-Z])([A-Z])\\b', 'i'));
-                if (mLenRatio && pts[mLenRatio[3].toUpperCase()] && pts[mLenRatio[4].toUpperCase()]) {
-                  const kVal = parseFloat(mLenRatio[1].replace(',', '.')) / (mLenRatio[2] ? parseFloat(mLenRatio[2].replace(',', '.')) : 1);
-                  const refP1 = pts[mLenRatio[3].toUpperCase()], refP2 = pts[mLenRatio[4].toUpperCase()];
-                  const refDist = Math.hypot(refP2[0] - refP1[0], refP2[1] - refP1[1]);
-                  if (kVal > 0 && refDist > 0) targetLen = Math.max(24, Math.min(110, kVal * refDist));
-                }
-
-                let dx = anchorPt[0] - gx, dy = anchorPt[1] - gy;
-                if (Math.hypot(dx, dy) < 1) { dx = -1; dy = -0.4; }
-                const baseAng = Math.atan2(dy, dx) + 0.35;
-                const kx = Math.max(24, Math.min(312, anchorPt[0] + Math.cos(baseAng) * targetLen));
-                const ky = Math.max(22, Math.min(192, anchorPt[1] + Math.sin(baseAng) * targetLen));
-                pts[kL] = new Array(kx, ky);
-              }
-              ctx.beginPath(); ctx.arc(pts[kL][0], pts[kL][1], 2.5, 0, Math.PI * 2); ctx.fill();
-              ctx.fillText(kL, pts[kL][0] - 14, pts[kL][1] - 5);
-            }
-          }
-
-          // 9. Nối liệt kê nhiều đoạn thẳng cùng lúc (VD: "nối MH và GK", "đoạn thẳng MH")
-          for (const jm of txt.matchAll(/(?:nối|kẻ|vẽ|đoạn(?:\s*thẳng)?)\s+((?:[A-Za-z][A-Za-z](?:\s*(?:,|và|&)\s*)?)+)/gi)) {
-            for (const seg of jm[1].matchAll(/([A-Za-z])([A-Za-z])/g)) {
-              const l1 = seg[1].toUpperCase(), l2 = seg[2].toUpperCase();
-              if (pts[l1] && pts[l2]) drawSeg(pts[l1], pts[l2], false);
-            }
-          }
-          renderAnglesFromText(pts);
-renderAnglesFromText(pts);
+                    // 8B. Điểm tự do nằm ngoài / trong tam giác (VD: "lấy 1 điểm K bất kì nằm ngoài tam giác, nối KA sao cho KA = 1/2 CB")
+                    const mExtPt = txt.match(/(?:lấy|cho|chọn)\s+(?:1\s+|một\s+)?điểm\s+([A-Z])\s*(?:bất\s*k[ìỳ]\s*)?(?:nằm\s+)?(ngoài|trong)\s+tam\s*giác/i);
+                    if (mExtPt) {
+                        const kL = mExtPt[1].toUpperCase();
+                        const isOutside = /ngoài/i.test(mExtPt[2]);
+                        if (!pts[kL]) {
+                            const gx = (vA[0] + vB[0] + vC[0]) / 3, gy = (vA[1] + vB[1] + vC[1]) / 3;
+                            if (!isOutside) {
+                                pts[kL] = new Array(gx + 10, gy + 8);
+                            }
+                            else {
+                                const mAnchor = txt.match(new RegExp('(?:nối|đoạn)\\s*(?:' + kL + '([A-Z])|([A-Z])' + kL + ')|\\b(?:' + kL + '([A-Z])|([A-Z])' + kL + ')\\s*=', 'i'));
+                                const anchorL = (mAnchor && (mAnchor[1] || mAnchor[2] || mAnchor[3] || mAnchor[4]) || p[0]).toUpperCase();
+                                const anchorPt = pts[anchorL] || vA;
+                                let targetLen = 58;
+                                const normRatioTxt = txt.replace(/\s*\n\s*/g, '/');
+                                const mLenRatio = normRatioTxt.match(new RegExp('\\b(?:' + kL + anchorL + '|' + anchorL + kL + ')\\s*=\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:\\/\\s*(\\d+(?:[.,]\\d+)?))?\\s*([A-Z])([A-Z])\\b', 'i'));
+                                if (mLenRatio && pts[mLenRatio[3].toUpperCase()] && pts[mLenRatio[4].toUpperCase()]) {
+                                    const kVal = parseFloat(mLenRatio[1].replace(',', '.')) / (mLenRatio[2] ? parseFloat(mLenRatio[2].replace(',', '.')) : 1);
+                                    const refP1 = pts[mLenRatio[3].toUpperCase()], refP2 = pts[mLenRatio[4].toUpperCase()];
+                                    const refDist = Math.hypot(refP2[0] - refP1[0], refP2[1] - refP1[1]);
+                                    if (kVal > 0 && refDist > 0)
+                                        targetLen = Math.max(24, Math.min(110, kVal * refDist));
+                                }
+                                let dx = anchorPt[0] - gx, dy = anchorPt[1] - gy;
+                                if (Math.hypot(dx, dy) < 1) {
+                                    dx = -1;
+                                    dy = -0.4;
+                                }
+                                const baseAng = Math.atan2(dy, dx) + 0.35;
+                                const kx = Math.max(24, Math.min(312, anchorPt[0] + Math.cos(baseAng) * targetLen));
+                                const ky = Math.max(22, Math.min(192, anchorPt[1] + Math.sin(baseAng) * targetLen));
+                                pts[kL] = new Array(kx, ky);
+                            }
+                            ctx.beginPath();
+                            ctx.arc(pts[kL][0], pts[kL][1], 2.5, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.fillText(kL, pts[kL][0] - 14, pts[kL][1] - 5);
+                        }
+                    }
+                    // 9. Nối liệt kê nhiều đoạn thẳng cùng lúc (VD: "nối MH và GK", "đoạn thẳng MH")
+                    for (const jm of txt.matchAll(/(?:nối|kẻ|vẽ|đoạn(?:\s*thẳng)?)\s+((?:[A-Za-z][A-Za-z](?:\s*(?:,|và|&)\s*)?)+)/gi)) {
+                        for (const seg of jm[1].matchAll(/([A-Za-z])([A-Za-z])/g)) {
+                            const l1 = seg[1].toUpperCase(), l2 = seg[2].toUpperCase();
+                            if (pts[l1] && pts[l2])
+                                drawSeg(pts[l1], pts[l2], false);
+                        }
+                    }
+                    renderAnglesFromText(pts);
                 }
                 else if (quads.length === 1) {
                     const mQuad = new Array(quads[0].raw, quads[0].kind, quads[0].letters);
@@ -1391,15 +1447,17 @@ renderAnglesFromText(pts);
                         const onCircle = (ang) => new Array(cx + r * Math.cos(ang), cy + r * Math.sin(ang));
                         let freeAngle = -Math.PI * 0.72;
                         const nextCirclePt = () => { const pt = onCircle(freeAngle); freeAngle += Math.PI * 0.45; return pt; };
-                        // 1. Giải vị trí nhiều đường kính (tự xoay theo góc đề bài, VD: "tạo nên góc 60 độ") & dây cung
-                        const mDiamAngle = txt.match(/(?:tạo\s*(?:nên|thành|với\s*nhau)?|hợp\s*nhau)\s*(?:một\s*)?(?:góc\s*)?(\d+(?:[.,]\d+)?)\s*(?:°|độ)/i);
-                        const diamStepRad = mDiamAngle ? (parseFloat(mDiamAngle[1].replace(',', '.')) * Math.PI / 180) : (Math.PI / 3);
+                        // 1. Giải vị trí nhiều đường kính linh hoạt (vuông góc, góc bất kỳ, thẳng đứng/nằm ngang) & dây cung
+                        const mDiamAngle = txt.match(/(?:(?:tạo\s*(?:nên|thành|với\s*nhau)?|hợp\s*nhau)\s*(?:một\s*)?(?:góc\s*)?|(?:góc|∠|widehat)\s*[A-Z]O[A-Z]\s*=\s*)(\d+(?:[.,]\d+)?)\s*(?:°|độ)/i);
+                        const isDiamPerp = !mDiamAngle && /vuông\s*góc|⊥/i.test(txt);
+                        const diamStepRad = isDiamPerp ? (Math.PI / 2) : (mDiamAngle ? (parseFloat(mDiamAngle[1].replace(',', '.')) * Math.PI / 180) : (Math.PI / 3));
+                        const baseDiamAng = /thẳng\s*đứng/i.test(txt) ? (-Math.PI / 2) : Math.PI;
                         let diamCount = 0;
                         const diamList = [];
                         rawLines.forEach(l => {
                             const a = l.p1.toUpperCase(), b = l.p2.toUpperCase();
                             if (/đường\s*kính/.test(l.kind)) {
-                                const ang = diamCount === 0 ? Math.PI : (Math.PI - diamCount * diamStepRad);
+                                const ang = diamCount === 0 ? baseDiamAng : (baseDiamAng - diamCount * diamStepRad);
                                 P[a] = onCircle(ang);
                                 P[b] = onCircle(ang + Math.PI);
                                 diamList.push([a, b]);
@@ -1417,8 +1475,11 @@ renderAnglesFromText(pts);
                                     P[rim] = nextCirclePt();
                             }
                         });
-                        // Nếu có 2 đường kính giao nhau tại O và đề cho số đo góc -> vẽ ký hiệu cung góc tại O
-                        if (diamList.length >= 2 && mDiamAngle) {
+                        // Vẽ ký hiệu vuông góc hoặc cung số đo góc tại tâm O khi có 2 đường kính
+                        if (diamList.length >= 2 && isDiamPerp) {
+                            drawRightMark(P[O], P[diamList[0][1]], P[diamList[1][1]], 9);
+                        }
+                        else if (diamList.length >= 2 && mDiamAngle) {
                             const degStr = mDiamAngle[1].replace(',', '.') + '°';
                             const p1 = P[diamList[0][1]], p2 = P[diamList[1][1]];
                             const a1 = Math.atan2(p1[1] - cy, p1[0] - cx);

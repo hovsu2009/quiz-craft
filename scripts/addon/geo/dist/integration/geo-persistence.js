@@ -44,84 +44,162 @@
     function promptKey(prompt) {
         return 'p:' + String(prompt || '').trim().slice(0, 80);
     }
+    // Các addon 3D đời trước dùng `kind` hoặc `type: 'pyramid'`, trong khi viewer mới
+    // chỉ hiểu khóa `type` trong catalog. Chuẩn hóa ngay tại biên lưu/đọc để không mất
+    // mô hình khi câu hỏi được lưu, tải lại hoặc mở từ dữ liệu cũ.
+    function normalizeGeoConfig(config) {
+        if (!config || typeof config !== 'object')
+            return null;
+        const declaredType = String(config.type || '').trim().toLowerCase();
+        const legacyKind = String(config.kind || '').trim().toLowerCase();
+        const rawType = declaredType || legacyKind;
+        const base = String(config.base || '').replace(/[^a-z]/gi, '');
+        const labels = Array.isArray(config.labels) ? config.labels : [];
+        const sourceText = String(config.rawText || config.title || '');
+        const text = sourceText.toLocaleLowerCase('vi');
+        const labelBase = sourceText.match(/(?:hình\s*)?chóp\s+[A-Z]\s*\.\s*([A-Z]{3,4})\b/i);
+        const baseCount = base.length || (labelBase ? labelBase[1].length : Math.max(0, labels.filter(Boolean).length - 1));
+        let type = rawType;
+        const catalog = QCGeo.models3D || {};
+        // Resolve legacy aliases before the catalogue lookup. Old addons emitted both
+        // {kind:'pyramid'} and {type:'pyramid'}, neither is a viewer catalogue key.
+        if (type === 'pyramid' || type === 'tetra' || type === 'tetrahedron') {
+            type = baseCount === 4 || /chóp\s*tứ\s*giác/.test(text) ? 'pyramid_quad' : 'pyramid_tri';
+        }
+        if (type === 'prism' || type === 'triangular_prism')
+            type = 'prism_tri';
+        if (type === 'frustum' || type === 'truncated_pyramid') {
+            type = /tam\s*giác/.test(text) ? 'frustum_tri' : 'frustum_quad';
+        }
+        if (!catalog[type] && legacyKind && catalog[legacyKind])
+            type = legacyKind;
+        if (!catalog[type]) {
+            if (/nón\s*cụt/.test(text))
+                type = 'frustum_cone';
+            else if (/trụ\s*cụt/.test(text))
+                type = 'trunc_cyl';
+            else if (/chóp\s*cụt/.test(text))
+                type = /tam\s*giác/.test(text) ? 'frustum_tri' : 'frustum_quad';
+            else if (/bát\s*diện/.test(text))
+                type = 'octahedron';
+            else if (/tứ\s*diện/.test(text))
+                type = 'pyramid_tri';
+            else if (/hình\s*chóp|chóp/.test(text))
+                type = baseCount === 4 ? 'pyramid_quad' : 'pyramid_tri';
+            else if (/lăng\s*trụ/.test(text))
+                type = 'prism_tri';
+        }
+        if (!catalog[type]) {
+            console.warn('[QCGeo] Bỏ qua cấu hình 3D không thuộc catalog:', rawType || '(trống)');
+            return null;
+        }
+        return Object.assign({}, config, {
+            type,
+            kind: config.kind || type,
+            title: String(config.title || catalog[type].name || type),
+            labels: Array.isArray(config.labels) ? config.labels.slice() : (catalog[type].defaultLabels || []).slice()
+        });
+    }
     function saveGeo3DItem(question, config) {
         if (!question || !config)
-            return;
-        question.geo3d = config;
+            return false;
+        const safeConfig = normalizeGeoConfig(config);
+        if (!safeConfig)
+            return false;
+        question.geo3d = safeConfig;
         const map = loadMap();
         if (question.id)
-            map[question.id] = config;
+            map[question.id] = safeConfig;
         if (question.prompt)
-            map[promptKey(question.prompt)] = config;
-        saveMap(map);
+            map[promptKey(question.prompt)] = safeConfig;
+        return saveMap(map);
     }
-    function removeGeo3DItem(question, fallbackPrompt) {
+    function getGeo3DForQuestion(question) {
+        return resolveGeo(question, loadMap());
+    }
+    function removeGeo3DItem(question, prompt = '') {
         const map = loadMap();
+        const id = question?.id ? String(question.id) : '';
+        const text = String(prompt || question?.prompt || '').trim();
+        if (id)
+            delete map[id];
+        if (text)
+            delete map[promptKey(text)];
         if (question) {
             delete question.geo3d;
             delete question.geo3D;
-            if (question.id)
-                delete map[question.id];
-            if (question.prompt)
-                delete map[promptKey(question.prompt)];
         }
-        const pTxt = String(fallbackPrompt || '').trim();
-        if (pTxt)
-            delete map[promptKey(pTxt)];
-        saveMap(map);
+        return saveMap(map);
     }
     function persistCurrent3D() {
         const questionBox = document.getElementById('questionText');
         const currentText = questionBox && questionBox.value ? questionBox.value.trim() : '';
         const pending = global.__qcPendingGeo3D;
-        const previewExists = !!document.getElementById('qcEditor3dPreview');
-        const config = pending || (currentText && previewExists && QCGeo.Detection
-            ? QCGeo.Detection.detect3DFromText(currentText)
-            : null);
-        if (!config)
-            return false;
-        const safeConfig = Object.assign({}, config);
-        if (currentText)
-            safeConfig.rawText = currentText;
-        const map = loadMap();
-        if (currentText)
-            map[promptKey(currentText)] = safeConfig;
         const id = getEditingId();
-        if (id)
-            map[id] = safeConfig;
-        saveMap(map);
-        const list = getQuestionArray();
-        if (list.length) {
-            const target = (id && list.find(item => item && item.id === id))
-                || list.find(item => item && item.prompt && item.prompt.trim() === currentText)
-                || list[list.length - 1];
-            if (target)
-                saveGeo3DItem(target, safeConfig);
-        }
+        const target = id ? getQuestionArray().find(item => item && String(item.id) === String(id)) : null;
+        // Never attach a newly drawn model to the last item as a fallback.
+        if (!pending || !target)
+            return false;
+        const safeConfig = normalizeGeoConfig(Object.assign({}, pending, currentText ? { rawText: currentText } : {}));
+        if (!safeConfig)
+            return false;
+        saveGeo3DItem(target, safeConfig);
+        const preview = document.getElementById('qcEditor3dPreview');
+        if (preview && target.id)
+            preview.dataset.questionId = String(target.id);
         return true;
     }
     function resolveGeo(question, savedMap) {
         if (!question)
             return null;
-        if (question.geo3d)
-            return question.geo3d;
-        const restored = (question.id && savedMap[question.id])
-            || (question.prompt && savedMap[promptKey(question.prompt)]);
-        if (restored) {
-            question.geo3d = restored;
-            return restored;
+        // A corrupt legacy property must not shadow a valid copy stored under the
+        // question ID or prompt key. Try each source until a supported model is found.
+        const candidates = [
+            question.geo3d,
+            question.geo3D,
+            question.id && savedMap[question.id],
+            question.prompt && savedMap[promptKey(question.prompt)]
+        ];
+        for (const candidate of candidates) {
+            const restored = normalizeGeoConfig(candidate);
+            if (restored) {
+                question.geo3d = restored;
+                return restored;
+            }
         }
         return null;
+    }
+    function geoSignature(geo) {
+        try {
+            return JSON.stringify(geo || null);
+        }
+        catch (_) {
+            return String(geo?.type || geo?.kind || '3d');
+        }
     }
     function mountList(selector, questionList, map, kind) {
         if (typeof global.__qcMount3DViewer !== 'function')
             return;
         document.querySelectorAll(selector).forEach((card, index) => {
-            const geo = resolveGeo(questionList[index], map);
-            if (!geo || card.querySelector('.qc-3d-mounted'))
+            const questionId = card.getAttribute('data-question-id') || card.getAttribute('data-id') || '';
+            const question = questionId
+                ? questionList.find(item => item && String(item.id) === String(questionId))
+                : questionList[Number(card.getAttribute('data-q-index')) || index];
+            const geo = resolveGeo(question, map);
+            const existing = card.querySelector('.qc-3d-mounted');
+            if (!question || !geo) {
+                existing?.remove();
                 return;
+            }
+            const signature = `${geo.type || ''}|${geo.title || ''}|${(geo.labels || []).join(',')}`;
+            if (existing && existing.dataset.questionId === String(question.id || '')
+                && existing.dataset.geoSignature === signature && existing.querySelector('canvas'))
+                return;
+            existing?.remove();
             const slot = document.createElement('div');
             slot.className = 'qc-3d-mounted';
+            slot.dataset.questionId = String(question.id || '');
+            slot.dataset.geoSignature = signature;
             if (kind === 'list')
                 slot.style.marginTop = '6px';
             const anchor = kind === 'quiz'
@@ -133,43 +211,92 @@
             global.__qcMount3DViewer(slot, geo);
         });
     }
-    function mountSavedModels() {
-        const list = getQuestionArray();
-        if (!list.length || !document.body)
+    function mountEditorPreview(list = getQuestionArray(), map = loadMap()) {
+        const editing = getEditingId();
+        const question = editing ? list.find(item => item && String(item.id) === String(editing)) : null;
+        const qBox = document.getElementById('questionText');
+        const current = document.getElementById('qcEditor3dPreview');
+        const pending = global.__qcPendingGeo3D;
+        const currentText = String(qBox?.value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+        const pendingText = String(pending?.rawText || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+        const pendingMatches = !!pending && (!pendingText || pendingText === currentText);
+        if (!qBox) {
+            current?.remove();
             return;
+        }
+        if (!question) {
+            if (!pendingMatches)
+                current?.remove();
+            return;
+        }
+        const geo = pendingMatches ? pending : resolveGeo(question, map);
+        if (!geo) {
+            current?.remove();
+            return;
+        }
+        let preview = current;
+        if (!preview) {
+            preview = document.createElement('div');
+            preview.id = 'qcEditor3dPreview';
+            qBox.insertAdjacentElement('afterend', preview);
+        }
+        const signature = geoSignature(geo);
+        const sameQuestion = preview.dataset.questionId === String(question.id);
+        if (sameQuestion && preview.dataset.geoSignature === signature && preview.querySelector('canvas'))
+            return;
+        preview.replaceChildren();
+        preview.dataset.questionId = String(question.id);
+        preview.dataset.geoSignature = signature;
+        if (typeof global.__qcMount3DViewer === 'function')
+            global.__qcMount3DViewer(preview, geo);
+    }
+    function mountSavedModels() {
+        if (!document.body)
+            return;
+        const list = getQuestionArray();
         const map = loadMap();
         mountList('#quizCards .quiz-card', list, map, 'quiz');
-        mountList('#questionList .question-item, #questionList .saved-question-card, #questionList > div', list, map, 'list');
+        mountList('#questionList > .question-item, #questionList > .saved-question-card, #questionList > div', list, map, 'list');
+        mountEditorPreview(list, map);
     }
     function init() {
         if (global.__qcGeoPersistenceInitialized)
             return;
         global.__qcGeoPersistenceInitialized = true;
+        if (typeof global.renderBank === 'function' && !global.renderBank.__qcGeo3dHooked) {
+            const origRenderBank = global.renderBank;
+            const hookedRenderBank = function () {
+                const res = origRenderBank.apply(this, arguments);
+                mountSavedModels();
+                return res;
+            };
+            hookedRenderBank.__qcGeo3dHooked = true;
+            global.renderBank = hookedRenderBank;
+        }
         document.addEventListener('click', event => {
             const target = event.target instanceof Element ? event.target : null;
             if (!target)
                 return;
-            if (target.closest('#qcAdd3dBtn'))
-                global.setTimeout(persistCurrent3D, 30);
-            if (target.closest('#saveBtn, form#questionForm button[type="submit"]')) {
-                persistCurrent3D();
-                global.setTimeout(persistCurrent3D, 150);
-            }
+            // Pending model metadata is attached synchronously by submitQuestion to the
+            // exact question object. Click-time persistence could target the previous item.
             if (target.closest('#newQuestionBtn, #prevQuestionBtn, #nextQuestionBtn')) {
                 global.setTimeout(mountSavedModels, 220);
             }
-            if (target.closest('[data-action="edit"], .edit-question-btn, #questionList button')) {
+            if (target.closest('[data-action="edit"], .edit-question-btn, #questionList button, .question-item')) {
                 global.setTimeout(() => {
                     if (QCGeo.UI)
                         QCGeo.UI.refresh();
                     mountSavedModels();
-                }, 140);
+                }, 180);
             }
         }, true);
         if (!mountTimer)
             mountTimer = global.setInterval(mountSavedModels, 650);
         global.setTimeout(mountSavedModels, 350);
     }
-    QCGeo.Persistence = Object.freeze({ init, loadMap, saveMap, persistCurrent3D, mountSavedModels, removeGeo3DItem });
+    QCGeo.Persistence = Object.freeze({
+        init, loadMap, saveMap, persistCurrent3D, mountSavedModels,
+        saveQuestionGeo3D: saveGeo3DItem, getGeo3DForQuestion, removeGeo3DItem
+    });
 })(window);
 //# sourceMappingURL=geo-persistence.js.map

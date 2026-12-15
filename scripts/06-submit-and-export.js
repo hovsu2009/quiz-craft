@@ -6,40 +6,77 @@
 /* ==================== Submit question (editor) ==================== */
 async function submitQuestion(event){
   event.preventDefault();
-  clearTimeout(draftTimer);draftTimer=0;
-  const prompt=el.questionText.value.trim(),type=el.questionType.value,
-        level=el.questionLevel.value==='custom'?el.questionLevelCustom.value.trim():el.questionLevel.value;
-  if(!prompt&&!questionMediaList().length)return toast(t('errors.completeForm'));
-  let q;
-  if(type==='multiple'){
-    const slots=optionSlots(),filled=slots.filter(x=>hasChoice(x.text,x.media));
-    if(filled.length<2||filled.length>4)return toast(t('errors.completeOptions'));
-    const selected=Number(el.correctAnswer.value);
-    const answer=filled.findIndex(x=>slots.indexOf(x)===selected);
-    if(answer<0)return toast(t('errors.completeOptions'));
-    q=normalize({id:editingId||'q-'+Date.now(),type,level,prompt,
-      options:filled.map(x=>x.text),optionMedia:filled.map(x=>x.media),
-      explanations:filled.map(x=>x.explanation),
-      media:{type:el.questionMediaFile.dataset.mediaUrl?'image':'none',url:el.questionMediaFile.dataset.mediaUrl||''},mediaItems:questionMediaList(),
-      answer,explanation:el.explanation.value,explanationMedia:readMediaList(el.explanationMediaFiles)});
-  }else if(type==='truefalse'){
-    const stmts=tfSlots();if(stmts.filter(s=>s.text).length<2)return toast(t('errors.completeTF'));
-    q=normalize({id:editingId||'q-'+Date.now(),type,level,prompt,statements:stmts,
-      media:{type:el.questionMediaFile.dataset.mediaUrl?'image':'none',url:el.questionMediaFile.dataset.mediaUrl||''},mediaItems:questionMediaList(),
-      explanation:el.explanation.value,explanationMedia:readMediaList(el.explanationMediaFiles)});
-  }else{
-    const answer=el.textAnswer.value.trim();
-    if(type==='short'&&!answer)return toast(t('errors.completeAnswer'));
-    q=normalize({id:editingId||'q-'+Date.now(),type,level,prompt,answer,
-      media:{type:el.questionMediaFile.dataset.mediaUrl?'image':'none',url:el.questionMediaFile.dataset.mediaUrl||''},mediaItems:questionMediaList(),
-      explanation:el.explanation.value,explanationMedia:readMediaList(el.explanationMediaFiles)});
+  if(window.__qcQuestionSubmitBusy)return;
+  window.__qcQuestionSubmitBusy=true;
+  try{
+    clearTimeout(draftTimer);draftTimer=0;
+    const prompt=el.questionText.value.trim(),type=el.questionType.value,
+          level=el.questionLevel.value==='custom'?el.questionLevelCustom.value.trim():el.questionLevel.value;
+    // Capture the selected model and edited record before awaiting FileReader. A reset
+    // or a delayed input event must not replace the model attached to this submission.
+    const pendingGeo=window.__qcPendingGeo3D?{...window.__qcPendingGeo3D}:null;
+    if(pendingGeo?._manual)pendingGeo.rawText=prompt;
+    const originalQuestion=editingId?questions.find(item=>item&&item.id===editingId):null;
+    const normalizePromptKey=value=>String(value||'').normalize('NFC').replace(/\s+/g,' ').trim().toLocaleLowerCase();
+    const pendingRaw=String(pendingGeo?.rawText||'');
+    const pendingMatches=!!pendingGeo&&(!pendingRaw||normalizePromptKey(pendingRaw)===normalizePromptKey(prompt));
+    const originalPromptMatches=!!originalQuestion&&normalizePromptKey(originalQuestion.prompt)===normalizePromptKey(prompt);
+    const existingGeo=originalQuestion?window.QCGeo?.Persistence?.getGeo3DForQuestion?.(originalQuestion):null;
+    const geoToSave=pendingMatches?pendingGeo:existingGeo;
+
+    // Wait for the normal file-input reader, otherwise a fast click on Save can race
+    // the asynchronous change handler and persist an empty mediaItems array.
+    const mediaInput=el.questionMediaFile;
+    const pendingMediaRead=mediaInput?._qcMediaReadPromise;
+    if(pendingMediaRead)try{await pendingMediaRead;}catch(error){console.warn('[QuizCraft] Lỗi chờ đọc media:',error);}
+    const mediaItems=questionMediaList().slice();
+    for(const file of Array.from(mediaInput?.files||[])){
+      try{
+        const mediaKind=mediaType(file),url=mediaKind!=='none'?await fileData(file):'';
+        if(url&&!mediaItems.some(item=>item.url===url))mediaItems.push({type:mediaKind,url});
+      }catch(error){console.warn('[QuizCraft] Không đọc được media trước khi lưu:',error);}
+    }
+    const generatedMedia=window.QCGeo?.Media?.getGeneratedMediaItems?.()||[];
+    generatedMedia.forEach(item=>{if(item?.url&&!mediaItems.some(existing=>existing.url===item.url))mediaItems.push(item);});
+    const primaryMedia=mediaItems[0]||{type:'none',url:''};
+    if(!prompt&&!mediaItems.length&&!geoToSave)return toast(t('errors.completeForm'));
+
+    let q;
+    if(type==='multiple'){
+      const slots=optionSlots(),filled=slots.filter(x=>hasChoice(x.text,x.media));
+      if(filled.length<2||filled.length>4)return toast(t('errors.completeOptions'));
+      const selected=Number(el.correctAnswer.value);
+      const answer=filled.findIndex(x=>slots.indexOf(x)===selected);
+      if(answer<0)return toast(t('errors.completeOptions'));
+      q=normalize({id:editingId||'q-'+Date.now(),type,level,prompt,
+        options:filled.map(x=>x.text),optionMedia:filled.map(x=>x.media),
+        explanations:filled.map(x=>x.explanation),
+        media:primaryMedia,mediaItems,
+        answer,explanation:el.explanation.value,explanationMedia:readMediaList(el.explanationMediaFiles)});
+    }else if(type==='truefalse'){
+      const stmts=tfSlots();if(stmts.filter(s=>s.text).length<2)return toast(t('errors.completeTF'));
+      q=normalize({id:editingId||'q-'+Date.now(),type,level,prompt,statements:stmts,
+        media:primaryMedia,mediaItems,
+        explanation:el.explanation.value,explanationMedia:readMediaList(el.explanationMediaFiles)});
+    }else{
+      const answer=el.textAnswer.value.trim();
+      if(type==='short'&&!answer)return toast(t('errors.completeAnswer'));
+      q=normalize({id:editingId||'q-'+Date.now(),type,level,prompt,answer,
+        media:primaryMedia,mediaItems,
+        explanation:el.explanation.value,explanationMedia:readMediaList(el.explanationMediaFiles)});
+    }
+    q.missingAnswer=false;
+    if(geoToSave)q.geo3d=Object.assign({},geoToSave,prompt?{rawText:prompt}:{});
+    if(editingId){const idx=questions.findIndex(x=>x.id===editingId);if(idx>=0)questions[idx]=q;toast(t('messages.updated'));}
+    else{questions.push(q);toast(t('messages.added'));}
+    if(originalQuestion&&!originalPromptMatches)window.QCGeo?.Persistence?.removeGeo3DItem?.(originalQuestion,originalQuestion.prompt);
+    if(q.geo3d&&window.QCGeo?.Persistence?.saveQuestionGeo3D)window.QCGeo.Persistence.saveQuestionGeo3D(q,q.geo3d);
+    touchRecentQuestion(q.id);
+    clearTimeout(draftTimer);draftTimer=0;editorDirty=false;
+    await save();await store.removeItem(DKEY).catch(()=>{});renderBank();resetForm();
+  }finally{
+    window.__qcQuestionSubmitBusy=false;
   }
-  q.missingAnswer=false;
-  if(editingId){const idx=questions.findIndex(x=>x.id===editingId);if(idx>=0)questions[idx]=q;toast(t('messages.updated'));}
-  else{questions.push(q);toast(t('messages.added'));}
-  touchRecentQuestion(q.id);
-  clearTimeout(draftTimer);draftTimer=0;editorDirty=false;
-  await save();await store.removeItem(DKEY).catch(()=>{});renderBank();resetForm();
 }
 
 /* ==================== Export project JSON (để chuyển dự án) ==================== */

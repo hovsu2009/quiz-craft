@@ -67,6 +67,45 @@
     return null;
   }
 
+
+  function auditExam() {
+    let bank = [];
+    // `questions` may be a global lexical binding (`let questions`), not a window property.
+    try { if (typeof questions !== 'undefined' && Array.isArray(questions)) bank = questions; } catch (_) {}
+    if (!bank.length && Array.isArray(global.questions)) bank = global.questions;
+
+    const markedQuestions = [];
+    const missingAnswers = [];
+    bank.forEach((q, index) => {
+      if (!q || typeof q !== 'object') return;
+      const missing = Boolean(q.missingAnswer);
+      const suspect = Boolean(q.suspect || q.isSuspect || q.is_suspect || q.classList?.contains?.('is-suspect'));
+      if (missing) missingAnswers.push(index + 1);
+      if (missing || suspect) markedQuestions.push(index + 1);
+    });
+
+    const markedCards = document.querySelectorAll('.is-suspect');
+    const uiCount = markedCards.length;
+    const total = Math.max(markedQuestions.length, uiCount);
+    if (!bank.length && !uiCount) {
+      return 'Neko chưa đọc được ngân hàng câu hỏi hiện tại. Hãy mở trang soạn đề và thử lại nhé. 🐾';
+    }
+    if (!total) {
+      return `🩺 **Neko đã kiểm tra ${bank.length || uiCount} câu:** chưa phát hiện câu nào đang được gắn cờ lỗi (.is-suspect / suspect / missingAnswer).
+
+Lưu ý: đây là kiểm tra các cờ lỗi hiện có, không thay thế việc giáo viên rà soát nội dung và đáp án.`;
+    }
+    const details = [];
+    if (markedQuestions.length) details.push(`Vị trí câu được đánh dấu trong dữ liệu: ${markedQuestions.slice(0, 12).join(', ')}${markedQuestions.length > 12 ? '…' : ''}.`);
+    if (missingAnswers.length) details.push(`Câu có cờ thiếu đáp án (missingAnswer): ${missingAnswers.slice(0, 12).join(', ')}${missingAnswers.length > 12 ? '…' : ''}.`);
+    if (uiCount) details.push(`Thẻ câu hỏi đang gắn class .is-suspect trên giao diện: ${uiCount}.`);
+    return `🩺 **Neko phát hiện ${total} câu cần xem lại** trong ${bank.length || '—'} câu.
+
+${details.join('\n')}
+
+Bạn nên mở các câu được đánh dấu và kiểm tra lại nội dung, đáp án cùng lời giải trước khi xuất đề.`;
+  }
+
   const DIALOGUE_INTENTS = [
     {
       id: 'greet',
@@ -118,6 +157,7 @@
   ];
 
   global.QCRobotBrain = {
+    auditExam,
     talk(rawText) {
       const clean = String(rawText || '').trim();
       if (!clean) return null;

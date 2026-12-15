@@ -307,9 +307,9 @@ select{height:45px;margin-top:9px;padding:0 12px;appearance:none;background-imag
 @keyframes pop{from{transform:scale(.5);opacity:0}}
 @keyframes qcModalIn{from{transform:scale(.88) translateY(14px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
 @keyframes qcBackdropIn{from{opacity:0}to{opacity:1}}
-body[data-graphics="high"] .qc-smooth-resize{transition:height .42s cubic-bezier(.22,1,.36,1)!important;overflow:hidden!important}
+body:is([data-graphics="high"],[data-graphics="ultra"]) .qc-smooth-resize{transition:height .42s cubic-bezier(.22,1,.36,1)!important;overflow:hidden!important}
 @keyframes qcContentFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-body[data-graphics="high"] .qc-step-fade{animation:qcContentFade .28s ease both}
+body:is([data-graphics="high"],[data-graphics="ultra"]) .qc-step-fade{animation:qcContentFade .28s ease both}
 body[data-graphics="low"] *,body[data-graphics="low"] *::before,body[data-graphics="low"] *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 @keyframes qcModalOut{to{transform:scale(.88) translateY(12px);opacity:0}}
 @keyframes qcBackdropOut{to{opacity:0}}
@@ -989,13 +989,13 @@ body:is([data-theme=dark],[data-theme=cyber],[data-theme=matrix],[data-theme=neb
 .qc-export-done-card::before,.qc-qr-zoom-card::before,.qc-orbit-card::before{content:"";position:absolute;inset:0;padding:1.8px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--qc-orbit-angle,0deg),transparent 0deg,transparent 75deg,color-mix(in srgb,var(--primary) 38%,transparent) 125deg,color-mix(in srgb,var(--primary) 96%,#fff) 162deg,transparent 180deg,transparent 255deg,color-mix(in srgb,var(--primary) 38%,transparent) 305deg,color-mix(in srgb,var(--primary) 96%,#fff) 342deg,transparent 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 body[data-graphics="low"] .qc-orbit-card::before{display:none!important}
 /* Hiệu ứng viền chạy vòng vòng & hover ở Đồ họa: Cao */
-body[data-graphics="high"] #exportModal .settings-card.qc-orbit-card,
-body[data-graphics="high"] #qcExpandExcelRosterModal .settings-card.qc-orbit-card{
+body:is([data-graphics="high"],[data-graphics="ultra"]) #exportModal .settings-card.qc-orbit-card,
+body:is([data-graphics="high"],[data-graphics="ultra"]) #qcExpandExcelRosterModal .settings-card.qc-orbit-card{
   transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .25s ease!important;
   box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 24px color-mix(in srgb,var(--primary) 24%,transparent)!important;
 }
-body[data-graphics="high"] #exportModal .settings-card.qc-orbit-card:hover,
-body[data-graphics="high"] #qcExpandExcelRosterModal .settings-card.qc-orbit-card:hover{
+body:is([data-graphics="high"],[data-graphics="ultra"]) #exportModal .settings-card.qc-orbit-card:hover,
+body:is([data-graphics="high"],[data-graphics="ultra"]) #qcExpandExcelRosterModal .settings-card.qc-orbit-card:hover{
   transform:translateY(-2px)!important;
   border-color:var(--primary)!important;
   box-shadow:0 28px 70px rgba(0,0,0,.65),0 0 34px color-mix(in srgb,var(--primary) 38%,transparent)!important;
@@ -1108,9 +1108,9 @@ body,.panel,.topbar,.quiz-option,.tf-statement{transition:background-color 2.2s 
 .qc-celestial-orbit[data-celestial="sun"].is-set{transform:translate(-55px,220px) scale(.62) rotate(-32deg);opacity:0;pointer-events:none}
 .qc-celestial-orbit[data-celestial="moon"].is-set{transform:translate(55px,220px) scale(.62) rotate(32deg);opacity:0;pointer-events:none}
 .qc-celestial-orbit.is-risen{transform:translate(0,0) scale(1) rotate(0deg);opacity:1}
-.qc-ambient-moon{position:absolute;inset:8px;width:64px;height:64px;border-radius:50%;box-shadow:0 0 18px 2px rgba(254,240,138,.26),0 0 36px 6px rgba(186,230,253,.12);filter:drop-shadow(0 0 14px rgba(254,240,138,.5));animation:qcChillFloat 7s ease-in-out infinite alternate;transition:transform .45s cubic-bezier(.22,1,.36,1),filter .45s ease,box-shadow .45s ease}
-.qc-ambient-moon::before{content:"";position:absolute;inset:-12px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(254,240,138,.20) 38%,rgba(224,242,254,.08) 65%,transparent 85%);animation:qcMoonHaloBreathe 5.5s ease-in-out infinite alternate}
-.qc-ambient-moon::after{content:"";position:absolute;inset:-21px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,transparent 55%,rgba(186,230,253,.07) 74%,transparent 92%);animation:qcMoonHaloBreathe 7s ease-in-out infinite alternate-reverse}
+.qc-ambient-moon{position:absolute;inset:8px;width:66px;height:66px;border-radius:50%;box-shadow:0 0 22px 4px rgba(254,240,138,.32),0 0 48px 12px rgba(250,204,21,.16),0 0 80px 20px rgba(186,230,253,.1);filter:drop-shadow(0 0 14px rgba(254,240,138,.68));animation:qcChillFloat 7s ease-in-out infinite alternate;transition:transform .45s cubic-bezier(.22,1,.36,1),filter .45s ease,box-shadow .45s ease}
+.qc-ambient-moon::before{content:"";position:absolute;inset:-16px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(254,240,138,.28) 28%,rgba(253,224,71,.1) 56%,transparent 76%);animation:qcMoonHaloBreathe 5.5s ease-in-out infinite alternate}
+.qc-ambient-moon::after{content:"";position:absolute;inset:-28px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,transparent 48%,rgba(186,230,253,.09) 68%,transparent 88%);animation:qcMoonHaloBreathe 7s ease-in-out infinite alternate-reverse}
 @keyframes qcMoonHaloBreathe{0%{transform:scale(.97);opacity:.8}100%{transform:scale(1.04);opacity:1}}
 .qc-celestial-orbit:hover .qc-ambient-moon{transform:scale(1.18) rotate(10deg);box-shadow:0 0 26px 5px rgba(254,240,138,.42),0 0 50px 10px rgba(186,230,253,.20);filter:drop-shadow(0 0 24px rgba(254,240,138,.88))}
 .qc-celestial-orbit:hover .qc-ambient-sun{transform:scale(1.22);box-shadow:0 0 60px rgba(245,158,11,.75),0 0 110px rgba(251,191,36,.48)}
@@ -2071,7 +2071,8 @@ body[data-graphics="low"] .qc-caro-strike-bar{transform:translateY(-50%) rotate(
   .site-nav-link{white-space:nowrap!important;min-height:32px!important;padding:0 4px!important;font-size:11px!important;border-radius:9px!important}
   .toolbar-mobile-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:min(1180px,calc(100% - 36px));margin:0 auto;padding:7px 0;border-top:1px solid rgba(255,255,255,.12)}
   .toolbar-mobile-bar span{color:#a6beb2;font-size:11.5px;font-weight:700}
-  .toolbar-mobile-toggle{min-height:30px;padding:0 11px;border:1px solid #3b5849;border-radius:9px;background:#1d3027;color:#bcebd2;font-size:11px;font-weight:800;cursor:pointer}
+  .toolbar-mobile-graphics{flex:1 1 130px;min-width:112px;max-width:190px;height:32px;padding:0 8px;border:1px solid rgba(56,189,248,.42);border-radius:9px;background:#101a25;color:#d9f2ff;font-size:11px;font-weight:800}
+  .toolbar-mobile-toggle{flex:0 0 auto;min-height:30px;padding:0 11px;border:1px solid #3b5849;border-radius:9px;background:#1d3027;color:#bcebd2;font-size:11px;font-weight:800;cursor:pointer}
   .workspace-toolbar{align-items:stretch!important;flex-direction:column!important;gap:7px!important;padding:4px 0 10px!important;border-top:0!important}
   .workspace-toolbar.is-collapsed{display:none!important}
   .workspace-toolbar .save-status{margin:0!important;font-size:11px!important}
@@ -3826,3 +3827,75 @@ textarea, select, input[type="text"], input[type="email"], input[type="password"
     font-size: 11.5px !important;
   }
 }
+
+
+/* Ultra graphics: enhanced glass lighting + layered deep-space scene. High keeps the normal ambient scene. */
+body.qc-ultra-mode{isolation:isolate;--qc-ultra-cyan:rgba(94,220,255,.36);--qc-ultra-violet:rgba(154,112,255,.23)}
+body.qc-ultra-mode .app-shell{position:relative;z-index:1}
+body.qc-ultra-mode .topbar{background:linear-gradient(110deg,rgba(9,17,37,.9),rgba(15,19,44,.84),rgba(15,29,50,.88))!important;border-bottom-color:rgba(118,190,255,.34)!important;box-shadow:0 7px 30px rgba(17,62,130,.19),0 1px 0 rgba(255,255,255,.06) inset}
+body.qc-ultra-mode .panel,body.qc-ultra-mode .stat-card{border-color:rgba(112,190,255,.27)!important;box-shadow:0 14px 38px rgba(12,30,75,.22),0 0 0 1px rgba(139,177,255,.035) inset,0 0 24px rgba(70,135,255,.055)!important}
+body.qc-ultra-mode .button-primary{box-shadow:0 5px 22px rgba(48,146,255,.2),0 0 0 1px rgba(181,222,255,.15) inset}
+.qc-ultra-cosmos{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict;isolation:isolate;opacity:.86;}
+.qc-ultra-starfield{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 5% 14%,#fff 70%,transparent),radial-gradient(1.5px 1.5px at 14% 68%,#b8d9ff 70%,transparent),radial-gradient(1px 1px at 29% 31%,#fff 70%,transparent),radial-gradient(2px 2px at 38% 78%,#d6caff 70%,transparent),radial-gradient(1px 1px at 54% 18%,#fff 70%,transparent),radial-gradient(1.5px 1.5px at 69% 61%,#b8e9ff 70%,transparent),radial-gradient(1px 1px at 83% 23%,#fff 70%,transparent),radial-gradient(1.5px 1.5px at 94% 84%,#d9e8ff 70%,transparent);background-size:310px 250px;opacity:.46;animation:qcUltraStarDrift 140s linear infinite;}
+.qc-ultra-milkyway{position:absolute;inset:-30% -15%;opacity:.2;transform:rotate(-22deg);background:radial-gradient(ellipse at 48% 50%,rgba(167,183,255,.18),transparent 26%),linear-gradient(160deg,transparent 34%,rgba(92,119,219,.14) 42%,rgba(211,181,255,.2) 47%,rgba(105,205,222,.11) 53%,transparent 62%);filter:blur(14px);}
+.qc-ultra-nebula{position:absolute;inset:-22%;opacity:.62;filter:blur(22px);background:radial-gradient(ellipse at 18% 28%,rgba(69,108,230,.3),transparent 29%),radial-gradient(ellipse at 72% 42%,rgba(158,61,192,.29),transparent 30%),radial-gradient(ellipse at 48% 82%,rgba(18,170,181,.23),transparent 34%),radial-gradient(ellipse at 85% 12%,rgba(240,121,169,.18),transparent 24%),radial-gradient(ellipse at 55% 38%,rgba(82,78,183,.19),transparent 42%);animation:qcUltraNebulaDrift 48s ease-in-out infinite alternate;}
+.qc-ultra-nebula::before{content:"";position:absolute;inset:0;opacity:.75;background-image:radial-gradient(2px 2px at 8% 13%,#fff 60%,transparent),radial-gradient(1px 1px at 23% 72%,#b8d5ff 60%,transparent),radial-gradient(2px 2px at 42% 19%,#fff 60%,transparent),radial-gradient(1px 1px at 61% 61%,#d7caff 60%,transparent),radial-gradient(1.5px 1.5px at 83% 33%,#fff 60%,transparent),radial-gradient(1px 1px at 92% 84%,#b8e9ff 60%,transparent);background-size:230px 190px;}
+.qc-ultra-nebula::after{content:"";position:absolute;inset:0;opacity:.3;background:linear-gradient(112deg,transparent 26%,rgba(87,220,205,.22) 42%,rgba(126,106,255,.2) 52%,transparent 69%);filter:blur(28px);animation:qcUltraAurora 32s ease-in-out infinite alternate;}
+.qc-ultra-aurora{position:absolute;left:-12%;right:-12%;top:0;height:48%;opacity:.22;background:radial-gradient(ellipse at 35% 0%,rgba(50,235,205,.42),transparent 45%),radial-gradient(ellipse at 72% 0%,rgba(105,115,255,.34),transparent 47%);filter:blur(32px);transform:skewY(-8deg);animation:qcUltraAurora 24s ease-in-out infinite alternate;}
+.qc-ultra-night-shader{position:absolute;inset:0;opacity:0;background:linear-gradient(180deg,rgba(3,7,23,.32),rgba(11,14,43,.08) 42%,rgba(4,18,33,.34)),radial-gradient(ellipse at 52% 5%,rgba(61,96,180,.19),transparent 53%),radial-gradient(ellipse at 10% 95%,rgba(20,126,156,.17),transparent 48%);transition:opacity 2s ease;}
+body.qc-ultra-night .qc-ultra-cosmos{opacity:1}
+body.qc-ultra-night .qc-ultra-night-shader{opacity:1}
+.qc-ultra-black-hole{position:absolute;top:10.5%;left:52%;width:clamp(170px,21vw,310px);aspect-ratio:1;transform:translate(-50%,-50%);filter:drop-shadow(0 0 30px rgba(78,128,255,.34));opacity:.68;animation:qcBlackHoleFloat 18s ease-in-out infinite alternate;}
+.qc-ultra-black-hole::before{content:"";position:absolute;left:-7%;top:33%;width:114%;height:34%;border-radius:50%;transform:rotate(-13deg);background:conic-gradient(from 10deg,transparent 0deg,rgba(79,116,255,.22) 35deg,rgba(255,237,190,.98) 70deg,rgba(255,132,71,.88) 112deg,rgba(119,155,255,.83) 155deg,transparent 205deg,rgba(80,121,255,.7) 252deg,rgba(255,222,164,.95) 300deg,transparent 345deg);filter:blur(2px);mask:radial-gradient(ellipse,transparent 0 25%,#000 29% 58%,transparent 65%);box-shadow:0 0 38px rgba(255,177,107,.62),0 0 72px rgba(91,131,255,.24);}
+.qc-ultra-black-hole::after{content:"";position:absolute;left:27%;top:27%;width:46%;height:46%;border-radius:50%;background:radial-gradient(circle at 40% 38%,#101322 0 35%,#03040a 58%,#000 75%);box-shadow:0 0 20px 10px rgba(0,0,0,.96),0 0 28px rgba(98,151,255,.46);}
+.qc-ultra-black-hole span{position:absolute;left:17%;top:18%;width:66%;height:66%;border-radius:50%;border:2px solid rgba(193,213,255,.45);transform:rotate(-13deg) scaleY(.48);box-shadow:0 0 18px rgba(152,190,255,.78),inset 0 0 16px rgba(255,194,137,.42);}
+.qc-ultra-black-hole i{position:absolute;left:11%;top:27%;width:78%;height:44%;border-radius:50%;border:1px solid rgba(241,211,171,.52);transform:rotate(-13deg) scaleY(.45);box-shadow:0 0 21px rgba(255,190,123,.35);}
+.qc-ultra-black-hole b{position:absolute;left:34%;top:34%;width:32%;height:32%;border-radius:50%;background:#000;box-shadow:0 0 26px 15px #000;}
+.qc-ultra-moon{position:absolute;top:8%;right:11%;width:clamp(54px,7.5vw,104px);aspect-ratio:1;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 29% 26%,#f8fbff 0 2%,#dbe6f8 15%,#98a9c5 43%,#52617e 73%,#1b2742 100%);box-shadow:inset -20px -12px 24px rgba(0,0,0,.76),inset 6px 5px 15px rgba(255,255,255,.44),0 0 30px rgba(156,188,255,.44),0 0 70px rgba(102,154,255,.14);opacity:.86;}
+.qc-ultra-moon::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 28% 35%,rgba(40,51,76,.42) 0 6%,transparent 7%),radial-gradient(circle at 61% 23%,rgba(35,49,72,.48) 0 8%,transparent 9%),radial-gradient(circle at 64% 65%,rgba(31,44,66,.43) 0 11%,transparent 12%),radial-gradient(circle at 35% 76%,rgba(255,255,255,.17) 0 5%,transparent 6%),radial-gradient(circle at 78% 44%,rgba(22,34,56,.32) 0 4%,transparent 5%),radial-gradient(circle at 47% 48%,rgba(255,255,255,.08) 0 3%,transparent 4%);box-shadow:inset 2px 3px 9px rgba(255,255,255,.2),inset -8px -4px 17px rgba(0,0,0,.38);}
+.qc-ultra-moon::after{content:"";position:absolute;inset:-4%;border-radius:50%;background:linear-gradient(105deg,transparent 36%,rgba(5,10,27,.25) 57%,rgba(1,4,15,.76) 100%);}
+@keyframes qcUltraNebulaDrift{from{transform:translate3d(-1.5%,0,0) scale(1)}to{transform:translate3d(1.5%,-1%,0) scale(1.06)}}
+@keyframes qcUltraAurora{from{transform:translateX(-3%) rotate(-4deg)}to{transform:translateX(4%) rotate(3deg)}}
+@keyframes qcUltraStarDrift{from{transform:translateY(0)}to{transform:translateY(-18px)}}
+@keyframes qcBlackHoleFloat{from{translate:0 0}to{translate:0 8px}}
+body.qc-ultra-mode.qc-export-eco-mode .qc-ultra-cosmos{display:none}
+@media(max-width:760px){.qc-ultra-black-hole{width:clamp(135px,34vw,220px);left:54%;opacity:.56}.qc-ultra-moon{right:5%;top:7%;width:54px;opacity:.62}}
+@media(prefers-reduced-motion:reduce){.qc-ultra-nebula,.qc-ultra-nebula::after,.qc-ultra-aurora,.qc-ultra-starfield,.qc-ultra-black-hole{animation:none!important}}
+
+/* Ultra tier v2: a clearly stronger, layered night-sky treatment. */
+body.qc-ultra-mode .qc-ultra-cosmos{opacity:1}
+body.qc-ultra-mode .qc-ultra-starfield{opacity:.82;background-size:205px 175px;filter:drop-shadow(0 0 2px rgba(178,219,255,.35))}
+body.qc-ultra-mode .qc-ultra-starfield::after{content:"";position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 22%,#fff 70%,transparent),radial-gradient(2px 2px at 32% 82%,#d9e5ff 70%,transparent),radial-gradient(2px 2px at 58% 41%,#fff 70%,transparent),radial-gradient(2px 2px at 77% 17%,#b6f4ff 70%,transparent),radial-gradient(1.5px 1.5px at 91% 71%,#fff 70%,transparent);background-size:390px 310px;opacity:.72;animation:qcUltraStarDrift 95s linear infinite reverse}
+body.qc-ultra-mode .qc-ultra-milkyway{inset:-38% -24%;opacity:.48;filter:blur(17px) saturate(1.45);background:radial-gradient(ellipse at 52% 48%,rgba(195,199,255,.28),transparent 18%),radial-gradient(ellipse at 47% 50%,rgba(91,135,238,.32),transparent 31%),linear-gradient(157deg,transparent 30%,rgba(81,141,245,.25) 40%,rgba(229,193,255,.38) 47%,rgba(86,236,226,.2) 53%,rgba(137,98,226,.22) 59%,transparent 69%)}
+body.qc-ultra-mode .qc-ultra-nebula{opacity:.92;filter:blur(27px) saturate(1.55)}
+body.qc-ultra-mode .qc-ultra-nebula::after{opacity:.64;filter:blur(34px)}
+body.qc-ultra-mode .qc-ultra-aurora{opacity:.4;filter:blur(39px) saturate(1.45)}
+body.qc-ultra-night .qc-ultra-cosmos{filter:saturate(1.28) contrast(1.08)}
+body.qc-ultra-night .qc-ultra-night-shader{opacity:1;background:linear-gradient(180deg,rgba(2,5,22,.18),rgba(9,9,37,.1) 38%,rgba(2,17,35,.46)),radial-gradient(ellipse at 52% 9%,rgba(71,105,220,.24),transparent 48%),radial-gradient(ellipse at 5% 78%,rgba(18,173,190,.2),transparent 42%),radial-gradient(ellipse at 94% 62%,rgba(141,61,188,.18),transparent 39%)}
+.qc-ultra-cosmos{opacity:0;transition:opacity .65s cubic-bezier(.22,1,.36,1)}
+.qc-ultra-cosmos.is-visible{opacity:1}
+.qc-ambient-astronaut,.qc-ambient-saturn,.qc-ambient-satellite,.qc-ambient-moon,.panel,.stat-card,.topbar{transition:opacity .5s ease,filter .55s ease,background-color .45s ease,backdrop-filter .45s ease}
+.qc-gargantua{position:absolute;top:92px;left:53%;width:240px;height:144px;transform:translateX(-50%) scale(1);pointer-events:none;opacity:.95;transition:opacity .65s ease,transform .75s cubic-bezier(.22,1,.36,1)}
+body:not(.qc-ultra-night) .qc-gargantua{opacity:0!important;transform:translateX(-50%) scale(.72)!important}
+body.qc-ultra-mode.qc-ultra-night .qc-ultra-starfield{opacity:1!important;filter:brightness(1.45) contrast(1.25)}
+body.qc-ultra-mode.qc-ultra-night .qc-ultra-milkyway{opacity:.95!important;filter:brightness(1.45) saturate(1.45)}
+body.qc-ultra-mode.qc-ultra-night .qc-ultra-nebula{opacity:.9!important;filter:brightness(1.4) saturate(1.5)}
+body.qc-ultra-mode.qc-ultra-night .qc-ultra-aurora{opacity:.72!important;filter:saturate(1.35)}
+@keyframes qcStarFlare{0%,38%,62%,100%{transform:scale(.6);opacity:.2;box-shadow:0 0 2px #fff}50%{transform:scale(1.75);opacity:1;box-shadow:0 0 10px 3px rgba(255,255,255,.95),0 0 20px 5px rgba(186,230,253,.75)}}
+@keyframes qcUltraAstroFloat{0%{transform:translate3d(0,0,0) rotate(-6deg)}50%{transform:translate3d(10px,-14px,0) rotate(7deg)}100%{transform:translate3d(-6px,-6px,0) rotate(-3deg)}}
+@keyframes qcUltraSaturnGlide{0%{transform:translate3d(0,0,0) rotate(-8deg) scale(1)}50%{transform:translate3d(-12px,-9px,0) rotate(5deg) scale(1.06)}100%{transform:translate3d(8px,-4px,0) rotate(-4deg) scale(1)}}
+body:not(.qc-ultra-night) .qc-ultra-twinkle{display:none!important}
+.qc-ultra-twinkle{position:absolute;inset:0;pointer-events:none}
+.qc-ultra-twinkle i{position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:#fff;animation:qcStarFlare 7.2s ease-in-out infinite}
+.qc-ambient-scene,.qc-ambient-layer:not(.is-hidden){opacity:1!important}
+.qc-ambient-astronaut{opacity:1!important;filter:contrast(1.22) brightness(1.15) drop-shadow(0 0 8px rgba(255,255,255,.5)) drop-shadow(0 0 18px rgba(56,189,248,.42))!important}
+.qc-ambient-saturn{opacity:1!important;filter:contrast(1.2) brightness(1.15) drop-shadow(0 0 10px rgba(254,240,138,.6))!important}
+.qc-ambient-satellite{opacity:1!important;filter:contrast(1.25) brightness(1.2) drop-shadow(0 0 9px rgba(56,189,248,.7))!important}
+body.qc-ultra-mode.qc-ultra-night .qc-ambient-astronaut{animation:qcUltraAstroFloat 8s ease-in-out infinite alternate!important}
+body.qc-ultra-mode.qc-ultra-night .qc-ambient-saturn{animation:qcUltraSaturnGlide 10s ease-in-out infinite alternate!important}
+body.qc-ultra-mode.qc-ultra-night .qc-ambient-moon{opacity:1!important;filter:brightness(1.2) contrast(1.12) drop-shadow(0 0 22px rgba(254,240,138,.85)) drop-shadow(0 0 46px rgba(250,204,21,.4))!important}
+#qcAutoGeoBar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-height:46px!important;max-height:46px!important;margin:8px 0!important;padding:6px 12px!important;border-radius:12px!important;border:1px dashed rgba(56,189,248,.35)!important;background:rgba(15,23,42,.55)!important;overflow:hidden!important;box-sizing:border-box!important}
+#qcAutoGeoBar:empty::before{content:"✨ Khu vực gợi ý vẽ hình & đồ thị tự động";font-size:12px;color:var(--muted,#94a3b8);font-weight:600}
+body.qc-ultra-mode .topbar{backdrop-filter:blur(18px) saturate(1.35)}
+body.qc-ultra-mode .panel,body.qc-ultra-mode .stat-card{backdrop-filter:blur(14px) saturate(1.2)}
+@media(max-width:760px){.qc-gargantua{width:170px;height:102px;left:54%;top:84px;opacity:.8}}

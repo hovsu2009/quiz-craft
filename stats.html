@@ -417,6 +417,55 @@ body[data-theme="mint"] .qc-g-visual{
   .modal{padding:10px}
   .modal-card{padding:16px;border-radius:16px;max-height:90vh}
 }
+
+/* Rebuild: calm glass KPI cards, inline Excel preview and quick stats. */
+.kpi-row .kpi-card,
+body[data-theme="mint"] .kpi-row .kpi-card:nth-child(n){
+  background:linear-gradient(145deg,rgba(30,41,59,.96),rgba(15,23,42,.94))!important;
+  border:1px solid rgba(148,163,184,.16)!important;
+  border-left:3px solid rgba(125,211,252,.58)!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+.kpi-row .kpi-card span{color:#bdc9d8!important}
+.kpi-row .kpi-card strong{color:#e2e8f0!important}
+#matrixPanel > div:first-child .btn:not(.btn-primary):not(.btn-danger){background:rgba(30,41,59,.72);border-color:rgba(148,163,184,.2);color:#dbeafe}
+.inline-excel-bar{margin:0 0 10px;padding:12px;border:1px solid rgba(56,189,248,.25);border-radius:13px;background:linear-gradient(135deg,rgba(15,35,56,.96),rgba(15,23,42,.96));box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.inline-excel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;color:#e2e8f0}
+.inline-excel-controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.inline-excel-controls label{display:grid;gap:4px;min-width:145px;color:#cbd5e1;font-size:11px;font-weight:800}
+.inline-excel-controls select{height:34px;min-width:145px;padding:0 9px;background:#0f172a;border-color:#40516b;color:#f8fafc}
+.inline-excel-controls .btn{min-height:34px;padding:0 10px;font-size:11.5px}
+.inline-excel-hint{margin:8px 0 0;color:#9fb1c7;font-size:11px}
+.inline-excel-column-label{display:flex;align-items:center;justify-content:center;gap:7px;min-width:115px;white-space:normal;font-size:11px;color:#f8fafc;cursor:pointer}
+.inline-excel-column-label input{accent-color:#38bdf8;margin:0}
+.inline-excel-name{background:rgba(56,189,248,.12)!important}
+.inline-excel-class{background:rgba(110,231,162,.10)!important}
+.inline-excel-extra{background:rgba(251,191,36,.10)!important}
+.inline-excel-muted{opacity:.45}
+#matrixTable thead{position:sticky;top:0;z-index:25!important}
+#matrixTable thead th{z-index:25!important;background:#1b2a40!important;color:#f8fafc!important;border-bottom:1px solid #53657d!important}
+#matrixTable thead th.sticky-col-1,#matrixTable thead th.sticky-col-2,#matrixTable thead th.sticky-col-3{z-index:26!important;background:#24364f!important}
+.quick-stats-card{width:min(100%,980px);max-height:90vh;padding:18px;background:linear-gradient(145deg,#172338,#0f172a);border-color:#3b4b64;color:#e2e8f0}
+.quick-stats-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.quick-stats-head h3{margin:0;font-size:18px}.quick-stats-head p{margin:4px 0 0;color:#9fb1c7;font-size:11.5px}
+.quick-stats-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 12px;padding-bottom:10px;border-bottom:1px solid rgba(148,163,184,.18)}
+.quick-stats-tabs button{border:1px solid #40516b;background:#1e293b;color:#cbd5e1;border-radius:9px;padding:8px 11px;font:700 11.5px system-ui;cursor:pointer}
+.quick-stats-tabs button.active{background:rgba(14,165,233,.18);border-color:rgba(56,189,248,.65);color:#bae6fd}
+.quick-stats-body{max-height:65vh;overflow:auto;padding-right:3px}
+.quick-stats-body h4{margin:14px 0 8px;color:#dbeafe;font-size:13px}
+.quick-stats-empty,.quick-stats-note{padding:12px;border:1px solid rgba(148,163,184,.18);border-radius:10px;background:rgba(30,41,59,.72);color:#cbd5e1;font-size:12px;line-height:1.55}
+.quick-stats-note{margin:8px 0 12px;color:#a9bed6}
+.quick-stats-summary{display:flex;align-items:baseline;gap:8px 12px;flex-wrap:wrap;padding:10px 12px;border:1px solid rgba(56,189,248,.2);border-radius:11px;background:rgba(15,35,56,.72)}
+.quick-stats-summary strong{font-size:17px;color:#bae6fd}.quick-stats-summary span{font-size:11px;color:#9fb1c7;margin-right:8px}
+.quick-bars{display:grid;gap:9px;padding:12px;border:1px solid rgba(148,163,184,.16);border-radius:12px;background:rgba(15,23,42,.5)}
+.quick-bar-row{display:grid;grid-template-columns:minmax(130px,1.3fr) minmax(80px,2fr) auto;align-items:center;gap:9px;font-size:11.5px;color:#cbd5e1}
+.quick-bar-track{height:9px;border-radius:99px;background:#25344a;overflow:hidden}.quick-bar-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#34d399)}
+.quick-bar-row strong{font-size:11px;color:#e2e8f0;white-space:nowrap}
+.quick-rank-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.quick-table-wrap{overflow:auto;border:1px solid rgba(148,163,184,.17);border-radius:10px}
+.quick-table-wrap table{width:100%;border-collapse:collapse;font-size:11.5px}.quick-table-wrap th,.quick-table-wrap td{padding:8px;text-align:left;border-bottom:1px solid rgba(148,163,184,.13);white-space:normal;color:#dbe5f2}.quick-table-wrap th{background:#25344a;color:#bfdbfe;position:sticky;top:0}
+.quick-question-list{display:grid;gap:9px}.quick-question-list article{padding:10px;border:1px solid rgba(148,163,184,.16);border-radius:10px;background:rgba(30,41,59,.6)}
+.quick-question-title{display:flex;justify-content:space-between;gap:12px;font-size:12px}.quick-question-title strong{color:#fda4af;white-space:nowrap}.quick-question-list .quick-bar-track{margin:8px 0}.quick-question-list small{color:#9fb1c7;font-size:10.5px}
+@media(max-width:720px){.quick-rank-grid{grid-template-columns:1fr}.quick-bar-row{grid-template-columns:1fr auto}.quick-bar-row .quick-bar-track{grid-column:1/-1;grid-row:2}.inline-excel-controls label{flex:1 1 130px}.quick-stats-card{padding:13px}.quick-stats-tabs button{flex:1 1 100%;text-align:left}}
 </style>
 </head>
 <body data-theme="dark">
@@ -631,6 +680,7 @@ body[data-theme="mint"] .qc-g-visual{
           <select aria-label="Chọn nhanh lớp" hidden id="fullscreenClassFilter" style="width:auto;min-width:140px;height:32px;padding:0 10px;font-size:12px;font-weight:750"></select>
           <input aria-label="Tìm nhanh học sinh" hidden id="fullscreenStudentSearch" placeholder="🔍 Tìm học sinh..." style="width:165px;height:32px;padding:0 10px;font-size:12px" type="search"/>
           <button class="btn btn-primary" hidden id="fullscreenExportBtn" style="min-height:32px;padding:0 10px;font-size:11.5px" type="button">📤 Xuất Excel</button>
+          <button class="btn quick-stats-trigger" id="quickStatsBtn" type="button" style="min-height:32px;padding:0 10px;font-size:11.5px">📊 Thống kê nhanh</button>
           <span class="pill" id="tableStatusPill">Sẵn sàng</span>
           <button class="btn" id="statsUndoBtn" type="button" disabled title="Hoàn tác (Ctrl + Z)" style="min-height:32px;padding:0 9px;font-size:12px">↩️</button>
           <button class="btn" id="statsRedoBtn" type="button" disabled title="Làm lại (Ctrl + Y / Ctrl + Shift + Z)" style="min-height:32px;padding:0 9px;font-size:12px">↪️</button>
@@ -909,222 +959,167 @@ function saveNotes() {
 
 function openExcelColumnPickerModal(matrix) {
   if (!matrix || !matrix.length) return toast('Chưa có dữ liệu Excel để chọn cột.');
+  const panel = $('matrixPanel'), wrap = panel?.querySelector('.excel-wrap');
+  if (!panel || !wrap) return toast('Không tìm thấy bảng sổ điểm để hiển thị Excel.');
   document.getElementById('qcExcelPickerModal')?.remove();
-  const maxCols = Math.max(...matrix.slice(0, 30).map(r => (r || []).length), 1);
-  const colLetter = i => { let s = '', n = i + 1; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
-  const stripAccents = s => normKey(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  document.getElementById('inlineExcelBar')?.remove();
 
-  let guessHeader = -1, guessName = 0, guessClass = -1;
-  for (let r = 0; r < Math.min(20, matrix.length); r++) {
-    const row = (matrix[r] || []).map(c => stripAccents(c));
-    const nCol = row.findIndex(c => /^(ho\s*(va\s*)?ten|ten(\s*hoc\s*sinh|\s*hs)?|full\s*name|name)$/.test(c));
-    if (nCol >= 0) {
-      guessHeader = r; guessName = nCol;
-      guessClass = row.findIndex(c => /^(?:lop(?:\s+(?:hoc|hoc sinh))?|ten\s+lop(?:\s+hoc)?|ma\s+lop(?:\s+hoc)?|class(?:\s+(?:name|code|room))?|homeroom)$/.test(c));
+  const maxCols = Math.max(...matrix.map(row => Array.isArray(row) ? row.length : 0), 1);
+  const colLetter = i => { let out = '', n = i + 1; while (n > 0) { const r = (n - 1) % 26; out = String.fromCharCode(65 + r) + out; n = Math.floor((n - 1) / 26); } return out; };
+  const stripAccents = value => normKey(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  let headerRow = -1, nameCol = 0, classCol = -1;
+  for (let r = 0; r < Math.min(30, matrix.length); r++) {
+    const row = (matrix[r] || []).map(stripAccents);
+    const foundName = row.findIndex(c => /^(ho\s*(va\s*)?ten|ten(\s*hoc\s*sinh|\s*hs)?|full\s*name|name)$/.test(c));
+    if (foundName >= 0) {
+      headerRow = r; nameCol = foundName;
+      classCol = row.findIndex(c => /^(lop(\s*(hoc|hoc sinh))?|ten\s+lop(\s+hoc)?|ma\s+lop(\s+hoc)?|class(\s+(name|code|room))?|homeroom)$/.test(c));
       break;
     }
   }
-  let startRow = guessHeader >= 0 ? guessHeader + 1 : 0;
-
-  const ov = document.createElement('div'); ov.id = 'qcExcelPickerModal'; ov.className = 'modal';
-  const colOpts = (allowNone) => (allowNone ? '<option value="-1">-- Không dùng / Để trống --</option>' : '') +
-    Array.from({ length: maxCols }, (_, i) => `<option value="${i}">Cột ${colLetter(i)} (${normName(matrix[Math.max(0, guessHeader)]?.[i] || 'Cột ' + (i + 1)).slice(0, 20)})</option>`).join('');
-  const rowOpts = Array.from({ length: Math.min(25, matrix.length) }, (_, r) => `<option value="${r}">Dòng ${r + 1}</option>`).join('');
-
-  const extraColSet = new Set();
-  const colWidths = {};
-  ov.innerHTML = `<div class="modal-card" style="width:min(100%,940px)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">📊 Excel Viewer — Tích chọn các cột muốn nhập</h3><button class="btn" id="closeExPick" style="min-height:32px;padding:0 10px">×</button></div><p style="font-size:12px;color:var(--muted);margin-top:0">Hệ thống đã tự nhận diện <strong>Họ tên</strong>${guessClass >= 0 ? ' và <strong>Lớp</strong>' : ''}. Tích chọn thêm các cột khác ngay trên bảng hoặc kéo mép cột để thu gọn.</p><div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:10px"><label class="field" style="min-width:150px">Dữ liệu bắt đầu từ<select id="exStartRowSel">${rowOpts}</select></label><label class="field" style="min-width:210px">Chế độ nhập<select id="exImportMode"><option value="replace">Thay thế danh sách cũ</option><option value="merge">Gộp thêm vào danh sách hiện có</option></select></label><button class="btn" id="exToggleAllColsBtn" type="button" style="height:40px">☑️ Chọn tất cả các cột</button></div><div class="excel-wrap" style="max-height:340px;margin-bottom:14px"><table class="excel-table" id="exPreviewTable"></table></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="pill" id="exPreviewCount">0 học sinh hợp lệ</span><button class="btn btn-primary" id="exConfirmImportBtn" type="button">✓ Xác nhận nhập danh sách</button></div></div>`;
-  document.body.append(ov);
-
-  const rowSel = ov.querySelector('#exStartRowSel'), tbl = ov.querySelector('#exPreviewTable'), cntPill = ov.querySelector('#exPreviewCount'), toggleAllBtn = ov.querySelector('#exToggleAllColsBtn');
-  rowSel.value = String(startRow);
-
-  const getHeaderTitle = (cIdx, sRow) => {
-    const hRow = sRow > 0 ? sRow - 1 : Math.max(0, guessHeader);
-    return normName(matrix[hRow]?.[cIdx]) || ('Cột ' + colLetter(cIdx));
+  const initialStart = headerRow >= 0 ? headerRow + 1 : 0;
+  const selectedExtraCols = new Set();
+  const dobPattern = /ngay.*sinh|\bdob\b|birthdate|birth[\s_-]*date|date[\s_-]*of[\s_-]*birth/i;
+  const titleFor = (col, start) => {
+    const hRow = start > 0 ? start - 1 : Math.max(0, headerRow);
+    return normName(matrix[hRow]?.[col]) || `Cột ${colLetter(col)}`;
   };
+  for (let c = 0; c < maxCols; c++) if (dobPattern.test(stripAccents(titleFor(c, initialStart)))) selectedExtraCols.add(c);
 
-  // Tự chọn sẵn cột ngày sinh để dữ liệu được lưu vào roster và có thể đối chiếu khi thi.
-  const dobHeaderPattern = /ngay.*sinh|\bdob\b|birthdate|birth[\s_-]*date|date[\s_-]*of[\s_-]*birth/i;
-  for (let c = 0; c < maxCols; c++) {
-    const header = stripAccents(getHeaderTitle(c, Number(rowSel.value)));
-    if (dobHeaderPattern.test(header)) extraColSet.add(c);
+  const bar = document.createElement('div');
+  bar.id = 'inlineExcelBar';
+  bar.className = 'inline-excel-bar';
+  bar.innerHTML = `
+    <div class="inline-excel-heading"><strong>📊 Xem trước Excel</strong><span id="inlineExcelCount" class="pill">Đang đọc dữ liệu…</span></div>
+    <div class="inline-excel-controls">
+      <label>Dòng bắt đầu<select id="inlineExcelStartRow"></select></label>
+      <label>Chế độ nhập<select id="inlineExcelMode"><option value="replace">Thay thế danh sách cũ</option><option value="merge">Gộp vào danh sách hiện có</option></select></label>
+      <label>Lọc lớp<select id="inlineExcelClassFilter"><option value="*">Tất cả lớp</option></select></label>
+      <button class="btn" id="inlineExcelSelectAll" type="button">☑️ Chọn tất cả cột</button>
+      <button class="btn" id="inlineExcelCancel" type="button">Hủy xem trước</button>
+      <button class="btn btn-primary" id="inlineExcelConfirm" type="button">✓ Xác nhận nhập</button>
+    </div>
+    <p class="inline-excel-hint">Họ tên${classCol >= 0 ? ' và lớp' : ''} được nhận diện tự động. Chọn thêm các cột cần lưu bằng ô đánh dấu trên tiêu đề; ngày sinh được chọn sẵn nếu có.</p>`;
+  wrap.parentNode.insertBefore(bar, wrap);
+
+  const startSel = bar.querySelector('#inlineExcelStartRow');
+  const classSel = bar.querySelector('#inlineExcelClassFilter');
+  const modeSel = bar.querySelector('#inlineExcelMode');
+  const countLabel = bar.querySelector('#inlineExcelCount');
+  for (let r = 0; r < Math.min(matrix.length, 250); r++) {
+    const op = document.createElement('option'); op.value = String(r); op.textContent = `Dòng ${r + 1}`; startSel.append(op);
   }
+  startSel.value = String(Math.min(initialStart, Math.max(0, matrix.length - 1)));
 
   const extractStudents = () => {
-    const sRow = Number(rowSel.value);
-    const chosenExtras = [...extraColSet].filter(c => c !== guessName && c !== guessClass).sort((a, b) => a - b);
-    const headers = chosenExtras.map(c => getHeaderTitle(c, sRow));
+    const start = Number(startSel.value) || 0;
+    const chosen = [...selectedExtraCols].filter(c => c !== nameCol && c !== classCol && !/^stt$/i.test(titleFor(c, start))).sort((a, b) => a - b);
+    const headers = chosen.map(c => titleFor(c, start));
     const items = [];
-    for (let r = sRow; r < matrix.length; r++) {
+    for (let r = start; r < matrix.length; r++) {
       const row = matrix[r] || [];
-      const stuName = normName(row[guessName]);
-      if (!stuName || /^\d+$/.test(stuName) || /^(stt|họ\s*(và\s*)?tên|tên|ghi\s*chú)$/i.test(stuName)) continue;
-      const cls = guessClass >= 0 ? normClass(row[guessClass]) : '';
+      const name = normName(row[nameCol]);
+      if (!name || /^\d+$/.test(name) || /^(stt|họ\s*(và\s*)?tên|tên|ghi\s*chú)$/i.test(name)) continue;
+      const classCode = classCol >= 0 ? normClass(row[classCol]) : '';
+      const selectedClass = classSel.value;
+      if (selectedClass && selectedClass !== '*' && classCode !== selectedClass) continue;
       const extraVals = {};
-      chosenExtras.forEach((c, i) => { extraVals[headers[i]] = normName(row[c]); });
-      items.push({ name: stuName, classCode: cls, extraVals });
+      chosen.forEach((col, i) => { extraVals[headers[i]] = normName(row[col]); });
+      items.push({ name, classCode, extraVals, rowIndex: r });
     }
     return { headers, items };
   };
 
+  const refreshClassFilter = () => {
+    const previous = classSel.value || '*';
+    const classes = [...new Set(matrix.slice(Number(startSel.value) || 0).map(row => classCol >= 0 ? normClass(row?.[classCol]) : '').filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+    classSel.replaceChildren();
+    const allOpt = document.createElement('option'); allOpt.value = '*'; allOpt.textContent = 'Tất cả lớp'; classSel.append(allOpt);
+    classes.forEach(cls => { const op = document.createElement('option'); op.value = cls; op.textContent = `Lớp ${cls}`; classSel.append(op); });
+    classSel.value = classes.includes(previous) ? previous : '*';
+  };
+
   const renderPreview = () => {
-    const sRow = Number(rowSel.value);
-    const { items: validItems } = extractStudents();
-    cntPill.textContent = `${validItems.length} học sinh · Đã chọn ${1 + (guessClass >= 0 ? 1 : 0) + extraColSet.size} cột`;
-    tbl.replaceChildren();
-    const thead = document.createElement('thead'), trH = document.createElement('tr');
-    trH.innerHTML = '<th style="width:52px">Dòng</th>';
+    const start = Number(startSel.value) || 0;
+    const { items } = extractStudents();
+    countLabel.textContent = `${items.length} học sinh hợp lệ · ${selectedExtraCols.size + 1 + (classCol >= 0 ? 1 : 0)} cột được chọn`;
+    const thead = $('matrixHead'), tbody = $('matrixBody');
+    thead.replaceChildren(); tbody.replaceChildren();
+    const trHead = document.createElement('tr');
+    const rowTh = document.createElement('th'); rowTh.textContent = 'Dòng'; trHead.append(rowTh);
     for (let c = 0; c < maxCols; c++) {
       const th = document.createElement('th');
-      th.style.position = 'relative';
-      const w = colWidths[c] || (c === 0 ? 68 : 145);
-      th.style.width = w + 'px'; th.style.minWidth = w + 'px'; th.style.maxWidth = w + 'px';
-      const isName = c === guessName, isCls = c === guessClass, isEx = extraColSet.has(c);
-      th.style.background = isName ? 'rgba(56,189,248,.28)' : isCls ? 'rgba(110,231,162,.24)' : isEx ? 'rgba(251,191,36,.24)' : '';
-      th.style.cursor = (isName || isCls) ? 'default' : 'pointer';
-      const lbl = document.createElement('div');
-      lbl.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;user-select:none';
-      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = isName || isCls || isEx; cb.disabled = isName || isCls;
-      cb.style.cssText = 'accent-color:var(--primary);pointer-events:none';
-      const tag = isName ? ' <small style="color:var(--primary)">[Họ tên]</small>' : isCls ? ' <small style="color:var(--success)">[Lớp]</small>' : '';
-      lbl.append(cb, Object.assign(document.createElement('span'), { innerHTML: `Cột ${colLetter(c)}${tag}` }));
-      if (!isName && !isCls) {
-        th.onclick = e => {
-          if (e.target.closest('.col-resizer')) return;
-          if (extraColSet.has(c)) extraColSet.delete(c); else extraColSet.add(c);
-          renderPreview();
-        };
-      }
-      const rz = document.createElement('span'); rz.className = 'col-resizer';
-      rz.onmousedown = e => {
-        e.preventDefault(); e.stopPropagation(); rz.classList.add('is-resizing');
-        const sx = e.clientX, sw = th.offsetWidth;
-        const onM = ev => { const nw = Math.max(70, Math.min(420, sw + (ev.clientX - sx))); colWidths[c] = nw; th.style.width = nw + 'px'; th.style.minWidth = nw + 'px'; th.style.maxWidth = nw + 'px'; };
-        const onU = () => { rz.classList.remove('is-resizing'); window.removeEventListener('mousemove', onM); window.removeEventListener('mouseup', onU); };
-        window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onU);
-      };
-      th.append(lbl, rz); trH.append(th);
+      const isName = c === nameCol, isClass = c === classCol, checked = isName || isClass || selectedExtraCols.has(c);
+      th.className = isName ? 'inline-excel-name' : isClass ? 'inline-excel-class' : '';
+      const label = document.createElement('label'); label.className = 'inline-excel-column-label';
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = checked; cb.disabled = isName || isClass;
+      cb.setAttribute('aria-label', `Chọn cột ${colLetter(c)}`);
+      cb.addEventListener('change', () => { if (cb.checked) selectedExtraCols.add(c); else selectedExtraCols.delete(c); renderPreview(); });
+      const span = document.createElement('span'); span.textContent = `${colLetter(c)} · ${titleFor(c, start)}`;
+      label.append(cb, span); th.append(label); trHead.append(th);
     }
-    thead.append(trH); tbl.append(thead);
+    thead.append(trHead);
 
-    const tbody = document.createElement('tbody');
-    matrix.slice(0, 18).forEach((row, rIdx) => {
-      const tr = document.createElement('tr');
-      if (rIdx < sRow) tr.style.opacity = '0.42';
-      const tdR = document.createElement('td'); tdR.textContent = String(rIdx + 1); tdR.style.textAlign = 'center'; tr.append(tdR);
+    const rowsToShow = [];
+    for (let r = 0; r < matrix.length && rowsToShow.length < 80; r++) {
+      const row = matrix[r] || [];
+      if (r < start) { if (r >= Math.max(0, start - 2)) rowsToShow.push({ row, index: r, muted: true }); continue; }
+      const cls = classCol >= 0 ? normClass(row[classCol]) : '';
+      if (classSel.value !== '*' && classSel.value && cls !== classSel.value) continue;
+      if (normName(row[nameCol])) rowsToShow.push({ row, index: r, muted: false });
+    }
+    rowsToShow.forEach(({ row, index, muted }) => {
+      const tr = document.createElement('tr'); if (muted) tr.classList.add('inline-excel-muted');
+      const tdNum = document.createElement('td'); tdNum.textContent = String(index + 1); tr.append(tdNum);
       for (let c = 0; c < maxCols; c++) {
-        const td = document.createElement('td');
-        const val = normName((row || [])[c]);
-        td.textContent = val; td.title = val;
-        const w = colWidths[c] || (c === 0 ? 68 : 145);
-        td.style.maxWidth = w + 'px'; td.style.overflow = 'hidden'; td.style.textOverflow = 'ellipsis';
-        if (c === guessName && rIdx >= sRow) td.style.background = 'rgba(56,189,248,.12)';
-        if (c === guessClass && rIdx >= sRow) td.style.background = 'rgba(110,231,162,.10)';
-        if (extraColSet.has(c) && rIdx >= sRow) td.style.background = 'rgba(251,191,36,.10)';
+        const td = document.createElement('td'); td.textContent = normName(row[c]); td.title = td.textContent;
+        if (c === nameCol) td.classList.add('inline-excel-name');
+        if (c === classCol) td.classList.add('inline-excel-class');
+        if (selectedExtraCols.has(c)) td.classList.add('inline-excel-extra');
         tr.append(td);
       }
       tbody.append(tr);
     });
-    tbl.append(tbody);
   };
-  renderPreview();
-  rowSel.onchange = renderPreview;
-  toggleAllBtn.onclick = () => {
-    const sRow = Number(rowSel.value);
-    const selectable = [];
-    for (let c = 0; c < maxCols; c++) if (c !== guessName && c !== guessClass && !/^stt$/i.test(getHeaderTitle(c, sRow))) selectable.push(c);
-    const allOn = selectable.every(c => extraColSet.has(c));
-    selectable.forEach(c => allOn ? extraColSet.delete(c) : extraColSet.add(c));
-    toggleAllBtn.textContent = allOn ? '☑️ Chọn tất cả các cột' : '⬜ Bỏ chọn cột phụ';
-    renderPreview();
-  };
-  ov.querySelector('#closeExPick').onclick = () => ov.remove();
-  ov.onclick = e => { if (e.target === ov) ov.remove(); };
-  const commitImportItems = (headers, filteredItems) => {
-    if (!filteredItems.length) return toast('Không có học sinh nào thuộc lớp đã chọn.');
-    if (ov.querySelector('#exImportMode').value === 'replace') { classRosters = {}; studentExtras = {}; extraColHeaders = []; }
+
+  const closePreview = () => { bar.remove(); renderMatrixTable(); };
+  const commitImport = () => {
+    const { headers, items } = extractStudents();
+    if (!items.length) return toast('Không có học sinh hợp lệ trong lớp đang lọc.');
+    if (modeSel.value === 'replace') { classRosters = {}; studentExtras = {}; extraColHeaders = []; }
     headers.forEach(h => { if (!extraColHeaders.includes(h)) extraColHeaders.push(h); });
-    let added = 0;
-    const dupMap = new Map();
-    filteredItems.forEach(({ name, classCode, extraVals }) => {
+    const dupMap = new Map(); let added = 0;
+    items.forEach(({ name, classCode, extraVals }) => {
       if (!classRosters[classCode]) classRosters[classCode] = [];
+      const isDup = classRosters[classCode].some(existing => normKey(existing) === normKey(name));
       const stt = classRosters[classCode].length + 1;
+      classRosters[classCode].push(name); added++;
+      if (isDup) dupMap.set(`${classCode}|${normKey(name)}`, `${name}${classCode ? ' (Lớp ' + classCode + ')' : ''}`);
       const dobKey = Object.keys(extraVals || {}).find(k => /sinh|birth|dob/i.test(k));
       const dob = dobKey ? normName(extraVals[dobKey]) : '';
-      const isDup = classRosters[classCode].some(x => normKey(x) === normKey(name));
-      classRosters[classCode].push(name);
-      added++;
-      if (isDup) {
-        const key = `${classCode}|${normKey(name)}`;
-        dupMap.set(key, `${name}${classCode ? ' (Lớp ' + classCode + ')' : ''}`);
-      }
-      const sKey = normKey(name) + '|' + (classCode || 'CHƯA RÕ LỚP');
-      studentExtras[sKey] = { ...(studentExtras[sKey] || {}), ...extraVals, _stt: stt, _dob: dob };
+      const studentKey = normKey(name) + '|' + (classCode || 'CHƯA RÕ LỚP');
+      studentExtras[studentKey] = { ...(studentExtras[studentKey] || {}), ...extraVals, _stt: stt, _dob: dob };
     });
-    saveRosters(); saveNotes(); rebuildClassFilter(); renderMatrixTable();
-    ov.remove();
-    if (dupMap.size) {
-      toast(`⚠️ Có ${dupMap.size} tên trùng trong lớp (sẽ tự hiện bảng STT + ngày sinh A, B, C khi xuất đề)!`);
-    } else {
-      toast(`Đã nhập ${added} học sinh${headers.length ? ' kèm ' + headers.length + ' cột bổ sung' : ''}!`);
-    }
+    saveRosters(); saveNotes(); rebuildClassFilter(); renderMatrixTable(); bar.remove();
+    toast(dupMap.size
+      ? `⚠️ Đã nhập ${added} học sinh; có ${dupMap.size} tên trùng trong lớp.`
+      : `Đã nhập ${added} học sinh${headers.length ? ' kèm ' + headers.length + ' cột bổ sung' : ''}!`);
   };
 
-  ov.querySelector('#exConfirmImportBtn').onclick = () => {
-    const { headers, items } = extractStudents();
-    if (!items.length) return toast('Không có học sinh hợp lệ.');
-    const foundClasses = [...new Set(items.map(x => x.classCode))].sort((a, b) => a.localeCompare(b, 'vi'));
-    if (foundClasses.length <= 1) {
-      commitImportItems(headers, items);
-      return;
-    }
-    const cModal = document.createElement('div'); cModal.className = 'modal'; cModal.style.zIndex = '280';
-    const picked = new Set(foundClasses);
-    cModal.innerHTML = `<div class="modal-card" style="max-width:460px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <h3 style="margin:0">🏫 Chọn lớp muốn nhập từ Excel</h3>
-        <button class="btn" id="closeImpCls" style="min-height:32px;padding:0 10px">×</button>
-      </div>
-      <p style="font-size:12.5px;color:var(--muted);margin-top:0">File Excel có <strong>${foundClasses.length} lớp</strong> (${items.length} HS). Chọn 1 lớp, nhiều lớp hoặc tất cả:</p>
-      <div style="display:flex;gap:8px;margin-bottom:10px">
-        <button class="btn btn-compact" id="impClsAllBtn" type="button">☑️ Chọn tất cả</button>
-        <button class="btn btn-compact" id="impClsNoneBtn" type="button">⬜ Bỏ chọn hết</button>
-      </div>
-      <div id="impClsList" style="max-height:260px;overflow-y:auto;display:grid;gap:7px;margin-bottom:14px"></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px">
-        <button class="btn" id="cancelImpClsBtn" type="button">Quay lại</button>
-        <button class="btn btn-primary" id="okImpClsBtn" type="button">Nhập lớp đã chọn</button>
-      </div>
-    </div>`;
-    document.body.append(cModal);
-    const listEl = cModal.querySelector('#impClsList'), okBtn = cModal.querySelector('#okImpClsBtn');
-    const renderClsOpts = () => {
-      listEl.replaceChildren();
-      const totalSel = items.filter(x => picked.has(x.classCode)).length;
-      okBtn.disabled = picked.size === 0;
-      okBtn.textContent = picked.size === foundClasses.length ? `Nhập tất cả (${totalSel} HS)` : `Nhập ${picked.size} lớp (${totalSel} HS)`;
-      foundClasses.forEach(c => {
-        const cnt = items.filter(x => x.classCode === c).length;
-        const lbl = document.createElement('label');
-        lbl.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid ' + (picked.has(c) ? 'var(--primary)' : 'var(--line)') + ';border-radius:10px;background:var(--paper);cursor:pointer';
-        const left = document.createElement('span'); left.style.cssText = 'display:flex;align-items:center;gap:8px';
-        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = picked.has(c); cb.style.accentColor = 'var(--primary)';
-        cb.onchange = () => { if (cb.checked) picked.add(c); else picked.delete(c); renderClsOpts(); };
-        left.append(cb, Object.assign(document.createElement('strong'), { textContent: c ? ('Lớp ' + c) : 'Chưa gắn lớp' }));
-        const pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = cnt + ' HS';
-        lbl.append(left, pill); listEl.append(lbl);
-      });
-    };
-    renderClsOpts();
-    cModal.querySelector('#impClsAllBtn').onclick = () => { foundClasses.forEach(c => picked.add(c)); renderClsOpts(); };
-    cModal.querySelector('#impClsNoneBtn').onclick = () => { picked.clear(); renderClsOpts(); };
-    cModal.querySelector('#closeImpCls').onclick = () => cModal.remove();
-    cModal.querySelector('#cancelImpClsBtn').onclick = () => cModal.remove();
-    okBtn.onclick = () => { cModal.remove(); commitImportItems(headers, items.filter(x => picked.has(x.classCode))); };
-  };
+  refreshClassFilter();
+  startSel.addEventListener('change', () => { refreshClassFilter(); renderPreview(); });
+  classSel.addEventListener('change', renderPreview);
+  bar.querySelector('#inlineExcelSelectAll').addEventListener('click', () => {
+    const candidates = Array.from({ length: maxCols }, (_, i) => i).filter(c => c !== nameCol && c !== classCol && !/^stt$/i.test(titleFor(c, Number(startSel.value) || 0)));
+    const allSelected = candidates.every(c => selectedExtraCols.has(c));
+    candidates.forEach(c => allSelected ? selectedExtraCols.delete(c) : selectedExtraCols.add(c));
+    bar.querySelector('#inlineExcelSelectAll').textContent = allSelected ? '☑️ Chọn tất cả cột' : '⬜ Bỏ chọn cột phụ';
+    renderPreview();
+  });
+  bar.querySelector('#inlineExcelCancel').addEventListener('click', closePreview);
+  bar.querySelector('#inlineExcelConfirm').addEventListener('click', commitImport);
+  renderPreview();
 }
-
 async function handleExcelUpload(file) {
   if (!file) return;
   try {
@@ -1963,15 +1958,17 @@ $('bulkDeleteStudentsBtn')?.addEventListener('click', () => {
   ov.querySelector('#confirmBulkStuBtn').onclick = async () => {
     const btn = ov.querySelector('#confirmBulkStuBtn');
     btn.disabled = true; btn.textContent = 'Đang xóa...';
-    let removed = 0, lastErr = '';
-    for (const stu of targets) {
-      try {
-        await deleteStudentEverywhere(stu);
-        removed++;
-      } catch (err) {
-        lastErr = err?.message || 'Lỗi máy chủ';
-      }
+    let removed = 0; const errors = [];
+    for (let i = 0; i < targets.length; i += 8) {
+      const batch = targets.slice(i, i + 8);
+      const results = await Promise.all(batch.map(async stu => {
+        try { await deleteStudentEverywhere(stu); return { ok: true }; }
+        catch (err) { return { ok: false, error: err?.message || 'Lỗi máy chủ' }; }
+      }));
+      results.forEach(result => { if (result.ok) removed++; else errors.push(result.error); });
+      btn.textContent = `Đang xóa… ${Math.min(i + batch.length, targets.length)}/${targets.length}`;
     }
+    const lastErr = errors[0] || '';
     saveRosters(); saveNotes(); rebuildClassFilter(); renderMatrixTable(); pushStatsHistory();
     ov.remove();
     if (removed > 0) {
@@ -2745,27 +2742,31 @@ function openDeleteExamsModal() {
       okBtn.disabled = true; backBtn.disabled = true;
       okBtn.textContent = 'Đang xóa...';
       const cleanUuid = String(session.uuid || session.sessionToken || '').replace(/^SB-SESS-/, '');
-      let deletedCount = 0, lastErr = '';
-      for (const g of targets) {
-        try {
-          const res = await sbRpc('qc_delete_project', {
-            p_uuid: cleanUuid,
-            p_id_gv: String(session.teacherId || ''),
-            p_id_de: g.examIds[0] || '',
-            p_project_key: g.projectKey || ''
-          });
-          if (!res || !res.ok) throw new Error(res?.error || 'Không xóa được đề.');
-          fetch(SB2_BAN_URL + '/rest/v1/rpc/qc_delete_stored_exam', {
-            method: 'POST',
-            headers: { 'apikey': SB2_BAN_KEY, 'Authorization': 'Bearer ' + SB2_BAN_KEY, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ p_teacher_id: String(session.teacherId || ''), p_exam_id: g.examIds[0] || '', p_project_key: g.projectKey || '' })
-          }).catch(() => {});
-          deletedCount++;
-          if (selectedExamColKeys) selectedExamColKeys.delete(g.key);
-        } catch (err) {
-          lastErr = err?.message || 'Lỗi kết nối';
-        }
+      let deletedCount = 0; const deleteErrors = [];
+      for (let i = 0; i < targets.length; i += 8) {
+        const batch = targets.slice(i, i + 8);
+        const results = await Promise.all(batch.map(async g => {
+          try {
+            const res = await sbRpc('qc_delete_project', {
+              p_uuid: cleanUuid,
+              p_id_gv: String(session.teacherId || ''),
+              p_id_de: g.examIds[0] || '',
+              p_project_key: g.projectKey || ''
+            });
+            if (!res || !res.ok) throw new Error(res?.error || 'Không xóa được đề.');
+            fetch(SB2_BAN_URL + '/rest/v1/rpc/qc_delete_stored_exam', {
+              method: 'POST',
+              headers: { 'apikey': SB2_BAN_KEY, 'Authorization': 'Bearer ' + SB2_BAN_KEY, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ p_teacher_id: String(session.teacherId || ''), p_exam_id: g.examIds[0] || '', p_project_key: g.projectKey || '' })
+            }).catch(() => {});
+            if (selectedExamColKeys) selectedExamColKeys.delete(g.key);
+            return { ok: true };
+          } catch (err) { return { ok: false, error: err?.message || 'Lỗi kết nối' }; }
+        }));
+        results.forEach(result => { if (result.ok) deletedCount++; else deleteErrors.push(result.error); });
+        okBtn.textContent = `Đang xóa… ${Math.min(i + batch.length, targets.length)}/${targets.length}`;
       }
+      const lastErr = deleteErrors[0] || '';
       closeConfirm();
       closeMain();
       if (deletedCount > 0) {
@@ -2818,6 +2819,7 @@ $('fullscreenStudentSearch')?.addEventListener('input', e => {
   renderMatrixTable();
 });
 $('fullscreenExportBtn')?.addEventListener('click', openExportClassPickerModal);
+$('quickStatsBtn')?.addEventListener('click', openQuickStatsModal);
 $('classFilter')?.addEventListener('change', syncFullscreenClassSelect);
 $('toggleMatrixExpandBtn')?.addEventListener('click', () => {
   const p = $('matrixPanel'), b = $('toggleMatrixExpandBtn');
@@ -2856,6 +2858,148 @@ document.addEventListener('mousedown', e => {
   window.addEventListener('dragstart', onUp);
   window.addEventListener('blur', onUp);
 });
+
+function openQuickStatsModal() {
+  document.getElementById('qcQuickStatsModal')?.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'qcQuickStatsModal'; overlay.className = 'modal'; overlay.style.zIndex = '260';
+  overlay.innerHTML = `<div class="modal-card quick-stats-card">
+    <div class="quick-stats-head"><div><h3>📊 Thống kê nhanh</h3><p>Phân tích trực tiếp từ dữ liệu đang có trong RAM · Không gọi thêm Supabase</p></div><button type="button" class="btn" id="closeQuickStatsBtn">✕</button></div>
+    <div class="quick-stats-tabs" role="tablist">
+      <button type="button" class="active" data-qc-tab="scores">📈 Phổ điểm & xếp hạng</button>
+      <button type="button" data-qc-tab="questions">🔥 Câu hỏi sai nhiều nhất</button>
+      <button type="button" data-qc-tab="speed">⚡ Tốc độ làm bài</button>
+    </div>
+    <div class="quick-stats-body" id="quickStatsBody"></div>
+  </div>`;
+  document.body.append(overlay);
+  const body = overlay.querySelector('#quickStatsBody');
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const getScore10 = row => {
+    const score = Number(row?.diem);
+    const max = Number(row?.diem_toi_da);
+    if (!Number.isFinite(score)) return null;
+    return Number.isFinite(max) && max > 0 ? (score / max) * 10 : score;
+  };
+  const getExamTitle = row => {
+    const found = allExams.find(ex => String(ex.id_de) === String(row?.id_de));
+    return found?.ten_de || found?.title || `Đề ${row?.id_de || 'không rõ'}`;
+  };
+  const average = list => list.length ? list.reduce((sum, item) => sum + item, 0) / list.length : 0;
+  const median = list => {
+    if (!list.length) return 0;
+    const sorted = list.slice().sort((a, b) => a - b), mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  };
+
+  const renderScores = () => {
+    const rows = allHistory.map(row => ({ row, score: getScore10(row) })).filter(x => x.score !== null && Number.isFinite(x.score));
+    if (!rows.length) return '<p class="quick-stats-empty">Chưa có lượt nộp hợp lệ để thống kê phổ điểm.</p>';
+    const bands = [
+      { label: 'Giỏi (8–10)', test: n => n >= 8 },
+      { label: 'Khá (6,5– dưới 8)', test: n => n >= 6.5 && n < 8 },
+      { label: 'Trung bình (5– dưới 6,5)', test: n => n >= 5 && n < 6.5 },
+      { label: 'Yếu (dưới 5)', test: n => n < 5 }
+    ].map(band => ({ ...band, count: rows.filter(x => band.test(x.score)).length }));
+    const maxCount = Math.max(1, ...bands.map(x => x.count));
+    const bars = bands.map((band, index) => `<div class="quick-bar-row"><span>${band.label}</span><div class="quick-bar-track"><i style="width:${(band.count / maxCount * 100).toFixed(1)}%"></i></div><strong>${band.count} (${(band.count / rows.length * 100).toFixed(1)}%)</strong></div>`).join('');
+    const buildRanking = keyFn => {
+      const groups = new Map();
+      rows.forEach(item => {
+        const key = keyFn(item.row) || 'Chưa rõ';
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(item.score);
+      });
+      return [...groups.entries()].map(([name, values]) => ({ name, count: values.length, avg: average(values) }))
+        .sort((a, b) => b.avg - a.avg).slice(0, 8)
+        .map((item, i) => `<tr><td>${i + 1}</td><td>${esc(item.name)}</td><td>${item.count}</td><td><strong>${item.avg.toFixed(2)}/10</strong></td></tr>`).join('')
+        || '<tr><td colspan="4">Chưa đủ dữ liệu.</td></tr>';
+    };
+    return `<div class="quick-stats-summary"><strong>${rows.length}</strong><span>lượt nộp có điểm</span><strong>${average(rows.map(x => x.score)).toFixed(2)}/10</strong><span>điểm trung bình</span></div>
+      <h4>Phân bố phổ điểm</h4><div class="quick-bars">${bars}</div>
+      <div class="quick-rank-grid"><section><h4>🏫 Xếp hạng theo lớp</h4><div class="quick-table-wrap"><table><thead><tr><th>#</th><th>Lớp</th><th>Lượt</th><th>Điểm TB</th></tr></thead><tbody>${buildRanking(r => normClass(r.ma_lop) ? 'Lớp ' + normClass(r.ma_lop) : 'Chưa rõ lớp')}</tbody></table></div></section>
+      <section><h4>📝 Xếp hạng theo đề</h4><div class="quick-table-wrap"><table><thead><tr><th>#</th><th>Đề thi</th><th>Lượt</th><th>Điểm TB</th></tr></thead><tbody>${buildRanking(getExamTitle)}</tbody></table></div></section></div>`;
+  };
+
+  const parseArray = value => {
+    if (Array.isArray(value)) return value;
+    if (typeof value === 'string') { try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch (_) {} }
+    return [];
+  };
+  const findQuestionDetails = row => {
+    const keys = ['question_results', 'questionResults', 'answers_detail', 'answer_details', 'chi_tiet_cau_tra_loi', 'chi_tiet_dap_an', 'ket_qua_tung_cau', 'responses', 'question_answers', 'cau_tra_loi_chi_tiet', 'details'];
+    for (const key of keys) { const value = parseArray(row?.[key]); if (value.length) return value; }
+    return [];
+  };
+  const qTextOf = item => {
+    const q = item?.question;
+    return item?.question_text || item?.questionText || (typeof q === 'string' ? q : q?.text || q?.content || q?.prompt) || item?.cau_hoi || item?.cauHoi || item?.prompt || item?.noi_dung || item?.content || item?.text || '';
+  };
+  const answerOf = item => item?.selected_answer ?? item?.selectedAnswer ?? item?.user_answer ?? item?.userAnswer ?? item?.tra_loi ?? item?.cau_tra_loi ?? item?.answer ?? item?.value;
+  const correctOf = item => item?.correct_answer ?? item?.correctAnswer ?? item?.dap_an_dung ?? item?.dapAnDung ?? item?.correct_option ?? item?.correctOption;
+  const isExplicitWrong = item => item?.is_correct === false || item?.isCorrect === false || item?.dung === false || item?.correct === false || item?.ket_qua === 'sai' || item?.status === 'wrong';
+  const isExplicitRight = item => item?.is_correct === true || item?.isCorrect === true || item?.dung === true || item?.correct === true || item?.ket_qua === 'đúng' || item?.status === 'correct';
+  const renderQuestions = () => {
+    const questionStats = new Map();
+    let evaluated = 0;
+    allHistory.forEach(row => {
+      const details = findQuestionDetails(row);
+      details.forEach((item, idx) => {
+        if (!item || typeof item !== 'object') return;
+        const text = String(qTextOf(item) || `Câu ${Number(item.question_number || item.stt || idx + 1)}`).trim();
+        const selected = answerOf(item), correct = correctOf(item);
+        let wrong = isExplicitWrong(item);
+        if (!wrong && !isExplicitRight(item) && selected !== undefined && correct !== undefined && correct !== null && String(correct).trim()) {
+          wrong = normKey(String(selected)) !== normKey(String(correct));
+        }
+        if (!wrong && !isExplicitRight(item) && !isExplicitWrong(item) && (selected === undefined || correct === undefined || correct === null)) return;
+        evaluated++;
+        if (!questionStats.has(text)) questionStats.set(text, { total: 0, wrong: 0, distractors: new Map() });
+        const stat = questionStats.get(text); stat.total++;
+        if (wrong) {
+          stat.wrong++;
+          const distractor = selected === undefined || selected === null || selected === '' ? '(Không ghi đáp án)' : String(selected);
+          stat.distractors.set(distractor, (stat.distractors.get(distractor) || 0) + 1);
+        }
+      });
+    });
+    const ranked = [...questionStats.entries()].map(([text, stat]) => ({ text, ...stat, ratio: stat.total ? stat.wrong / stat.total * 100 : 0 }))
+      .sort((a, b) => b.ratio - a.ratio || b.wrong - a.wrong).slice(0, 12);
+    if (!ranked.length) return `<p class="quick-stats-empty">Lịch sử hiện tại chưa chứa dữ liệu trả lời từng câu; phần phân tích lỗi câu hỏi chưa thể tính chính xác.</p><p class="quick-stats-note">Không suy đoán đáp án sai từ điểm tổng. Khi bản ghi lịch sử có dữ liệu câu trả lời và đáp án đúng, tab này sẽ tự tổng hợp tỷ lệ sai và lựa chọn nhiễu.</p>`;
+    return `<p class="quick-stats-note">Đã phân tích ${evaluated} lượt trả lời có thể xác định đúng/sai. Tỷ lệ sai được tính theo số lượt có dữ liệu của từng câu.</p>
+      <div class="quick-question-list">${ranked.map((item, i) => {
+        const topTrap = [...item.distractors.entries()].sort((a, b) => b[1] - a[1])[0];
+        return `<article><div class="quick-question-title"><b>#${i + 1} · ${esc(item.text)}</b><strong>${item.ratio.toFixed(1)}% sai</strong></div><div class="quick-bar-track"><i style="width:${item.ratio.toFixed(1)}%"></i></div><small>${item.wrong}/${item.total} lượt sai${topTrap ? ` · Nhiễu phổ biến: “${esc(topTrap[0])}” (${topTrap[1]} lượt)` : ''}</small></article>`;
+      }).join('')}</div>`;
+  };
+
+  const renderSpeed = () => {
+    const attempts = allHistory.map(row => ({
+      name: normName(row.ten_hoc_sinh) || 'Học sinh', cls: normClass(row.ma_lop), exam: getExamTitle(row),
+      duration: Number(row.thoi_luong_giay), score: getScore10(row), submittedAt: row.thoi_gian_nop || ''
+    })).filter(item => Number.isFinite(item.duration) && item.duration > 0);
+    if (!attempts.length) return '<p class="quick-stats-empty">Chưa có trường thời lượng làm bài hợp lệ trong lịch sử.</p>';
+    const med = median(attempts.map(x => x.duration));
+    const avg = average(attempts.map(x => x.duration));
+    const threshold = Math.max(5, Math.min(30, med * 0.2));
+    const fast = attempts.filter(x => x.duration < threshold).sort((a, b) => a.duration - b.duration).slice(0, 15);
+    const formatTime = seconds => seconds < 60 ? `${Math.round(seconds)} giây` : `${Math.floor(seconds / 60)} phút ${Math.round(seconds % 60)} giây`;
+    return `<div class="quick-stats-summary"><strong>${attempts.length}</strong><span>lượt có thời lượng</span><strong>${formatTime(med)}</strong><span>trung vị</span><strong>${formatTime(avg)}</strong><span>trung bình</span></div>
+      <p class="quick-stats-note">Ngưỡng rà soát tự động hiện tại: dưới ${formatTime(threshold)} (20% thời lượng trung vị, giới hạn tối đa 30 giây và tối thiểu 5 giây). ${'Các lượt nhanh chỉ cần được xem xét theo ngữ cảnh, không kết luận gian lận.'}</p>
+      <h4>⚡ Các lượt nộp nhanh nhất</h4>
+      ${fast.length ? `<div class="quick-table-wrap"><table><thead><tr><th>Học sinh</th><th>Lớp</th><th>Đề</th><th>Thời lượng</th><th>Điểm</th></tr></thead><tbody>${fast.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.cls || '—')}</td><td>${esc(x.exam)}</td><td><strong>${formatTime(x.duration)}</strong></td><td>${x.score === null ? '—' : x.score.toFixed(2)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="quick-stats-empty">Chưa có lượt nào thấp hơn ngưỡng rà soát.</p>'}`;
+  };
+
+  const renderTab = tab => {
+    overlay.querySelectorAll('[data-qc-tab]').forEach(button => button.classList.toggle('active', button.dataset.qcTab === tab));
+    body.innerHTML = tab === 'scores' ? renderScores() : tab === 'questions' ? renderQuestions() : renderSpeed();
+  };
+  overlay.querySelector('#closeQuickStatsBtn').onclick = () => overlay.remove();
+  overlay.addEventListener('click', event => { if (event.target === overlay) overlay.remove(); });
+  overlay.querySelectorAll('[data-qc-tab]').forEach(button => button.addEventListener('click', () => renderTab(button.dataset.qcTab)));
+  renderTab('scores');
+}
+
 
 function showStudentProfileModal(stu, examCols, overallAvg, rank) {
   document.getElementById('qcStuProfileModal')?.remove();

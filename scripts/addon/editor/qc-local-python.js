@@ -1,0 +1,1165 @@
+(function () {
+  const PUA_MAP = {
+    '\uF02B': '+', '\uF02D': '−', '\uF03D': '=', '\uF0B1': '±', '\uF0B4': '×', '\uF0B8': '÷',
+    '\uF0A3': '≤', '\uF0B3': '≥', '\uF0B9': '≠', '\uF0BB': '≈', '\uF0A5': '∞', '\uF0D6': '√',
+    '\uF061': 'α', '\uF062': 'β', '\uF067': 'γ', '\uF064': 'δ', '\uF044': 'Δ', '\uF070': 'π',
+    '\uF077': 'ω', '\uF057': 'Ω', '\uF06C': 'λ', '\uF06A': 'φ', '\uF071': 'θ', '\uF06D': 'μ',
+    '\uF0CE': '∈', '\uF0CF': '∉', '\uF0CC': '⊂', '\uF0C8': '∪', '\uF0C7': '∩', '\uF0C6': '∅',
+    '\uF0DE': '⇒', '\uF0DB': '⇔', '\uF0AE': '→', '\uF0B0': '°'
+  };
+  function fixPdfFont(str) {
+    let s = String(str || '').replace(/[\uF000-\uF0FF]/g, ch => PUA_MAP[ch] || ' ');
+    s = s.replace(/[\u2212\u2013\u2014]/g, '-').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD\u25A0-\u25FF]/g, ' ');
+    // Sửa lỗi font SmallCaps của PDF (vd: "CHỦ một trung tâm", "nHỏ nHất") thành chữ thường chuẩn
+    s = s.replace(/\b([A-ZÀ-ỸĐa-zà-ỹđ]{2,})\b/g, (w) => {
+      if (/^(A|B|C|D|I|II|III|IV|V|VI|Oxyz|Oxy|Oyz|Oxz|SA|SB|SC|SD|AB|BC|CD|DA|AC|BD|SM|SN|SH|SO|ABCD|SABC|MNPQ|ADN|ARN|NST|GDP|USD|THPT|QG)$/i.test(w)) return w;
+      if (/[a-zà-ỹđ]/.test(w) && /[A-ZÀ-ỸĐ]/.test(w)) return w[0] + w.slice(1).toLowerCase();
+      return w;
+    });
+    return s.replace(/\s{2,}/g, ' ').trim();
+  }
+
+  // ==================== 1. ĐỌC WORD (.DOCX) + EQUATION + ẢNH + ĐÁP ÁN ĐỎ ====================
+  function ommlToText(node) {
+    if (!node) return '';
+    const tag = node.localName;
+    if (tag === 't') return node.textContent || '';
+    if (tag === 'f') {
+      const num = ommlToText(node.getElementsByTagNameNS('*', 'num')[0]).trim();
+      const den = ommlToText(node.getElementsByTagNameNS('*', 'den')[0]).trim();
+      return num || den ? `(${num})/(${den})` : '';
+    }
+    if (tag === 'sSup') {
+      const b = ommlToText(node.getElementsByTagNameNS('*', 'e')[0]).trim();
+      const s = ommlToText(node.getElementsByTagNameNS('*', 'sup')[0]).trim();
+      return `${b.length > 1 ? `(${b})` : b}^(${s})`;
+    }
+    if (tag === 'sSub') {
+      const b = ommlToText(node.getElementsByTagNameNS('*', 'e')[0]).trim();
+      const s = ommlToText(node.getElementsByTagNameNS('*', 'sub')[0]).trim();
+      return `${b}_${s}`;
+    }
+    if (tag === 'rad') {
+      const d = ommlToText(node.getElementsByTagNameNS('*', 'deg')[0]).trim();
+      const b = ommlToText(node.getElementsByTagNameNS('*', 'e')[0]).trim();
+      return d && d !== '2' ? `${d}√(${b})` : `√(${b})`;
+    }
+    let out = '';
+    for (const ch of node.childNodes) out += ommlToText(ch);
+    return out;
+  }
+
+  function isHighlightColorHex(hex) {
+    const clean = String(hex || '').replace(/[^0-9A-Fa-f]/g, '');
+    if (clean.length !== 6) return false;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    if (r < 45 && g < 45 && b < 45) return false; // Bỏ qua màu đen / xám đậm
+    if (r > 215 && g > 215 && b > 215) return false; // Bỏ qua màu trắng
+    const isRed = r >= 135 && r > g * 1.45 && r > b * 1.45;
+    const isGreen = g >= 115 && g > r * 1.35 && g > b * 1.35;
+    const isBlue = b >= 140 && b > r * 1.4 && b > g * 1.25;
+    return isRed || isGreen || isBlue;
+  }
+
+  function isMarkedRun(rNode) {
+    const rPr = rNode.getElementsByTagNameNS('*', 'rPr')[0];
+    if (!rPr) return false;
+    const col = rPr.getElementsByTagNameNS('*', 'color')[0];
+    const cVal = col?.getAttribute('w:val') || col?.getAttribute('val') || '';
+    if (isHighlightColorHex(cVal)) return true;
+    const u = rPr.getElementsByTagNameNS('*', 'u')[0];
+    if (u && (u.getAttribute('w:val') || u.getAttribute('val') || 'single') !== 'none') return true;
+    const hl = rPr.getElementsByTagNameNS('*', 'highlight')[0];
+    if (hl && (hl.getAttribute('w:val') || hl.getAttribute('val') || 'none') !== 'none') return true;
+    return false;
+  }
+
+  async function readDocxOffline(file) {
+    if (!window.JSZip) throw new Error('Thiếu thư viện JSZip.');
+    const zip = await window.JSZip.loadAsync(await file.arrayBuffer());
+    const relsMap = {};
+    const relsXml = await zip.file('word/_rels/document.xml.rels')?.async('text');
+    if (relsXml) {
+      const relDoc = new DOMParser().parseFromString(relsXml, 'application/xml');
+      for (const rel of relDoc.getElementsByTagName('Relationship')) {
+        const id = rel.getAttribute('Id'), target = rel.getAttribute('Target') || '';
+        if (id && target) relsMap[id] = target.startsWith('/') ? target.slice(1) : 'word/' + target.replace(/^\.?\//, '');
+      }
+    }
+    const inlineImages = {}, imgCache = {};
+    let imgSeq = 0;
+    const getImgToken = async (rid) => {
+      if (!rid || !relsMap[rid]) return '';
+      if (imgCache[rid]) return imgCache[rid];
+      const f = zip.file(relsMap[rid]);
+      if (!f) return '';
+      const b64 = await f.async('base64');
+      if (b64.length < 450) return '';
+      const ext = relsMap[rid].split('.').pop().toLowerCase();
+      const mime = ext === 'png' ? 'image/png' : (ext === 'gif' ? 'image/gif' : 'image/jpeg');
+      const tok = `[[IMG_${++imgSeq}]]`;
+      inlineImages[tok] = `data:${mime};base64,${b64}`;
+      imgCache[rid] = tok;
+      return tok;
+    };
+
+    const docXml = await zip.file('word/document.xml')?.async('text');
+    const doc = new DOMParser().parseFromString(docXml, 'application/xml');
+    const getRunStyleSig = (rNode) => {
+      const rPr = rNode.getElementsByTagNameNS('*', 'rPr')[0];
+      if (!rPr) return { marked: false, sig: 'DEFAULT|u:0|h:0', hasU: false, hasHl: false };
+      const col = rPr.getElementsByTagNameNS('*', 'color')[0];
+      const rawCol = String(col?.getAttribute('w:val') || col?.getAttribute('val') || 'auto').toUpperCase();
+      const normCol = (rawCol === 'AUTO' || rawCol === '000000') ? 'DEFAULT' : rawCol;
+      const u = rPr.getElementsByTagNameNS('*', 'u')[0];
+      const hasU = !!(u && (u.getAttribute('w:val') || u.getAttribute('val') || 'single') !== 'none');
+      const hl = rPr.getElementsByTagNameNS('*', 'highlight')[0];
+      const hlVal = hl ? (hl.getAttribute('w:val') || hl.getAttribute('val') || 'none') : 'none';
+      const hasHl = hlVal !== 'none';
+      return { marked: isMarkedRun(rNode), sig: `${normCol}|u:${hasU ? 1 : 0}|h:${hasHl ? hlVal : 0}`, hasU, hasHl };
+    };
+
+    const readP = async (p) => {
+      let buf = '';
+      const charMeta = [];
+      const appendSegment = (str, meta) => {
+        for (const ch of str) { buf += ch; charMeta.push(meta); }
+      };
+      for (const node of p.childNodes) {
+        if (node.localName === 'oMath' || node.localName === 'oMathPara') {
+          appendSegment(ommlToText(node), { marked: false, sig: 'DEFAULT|u:0|h:0' });
+        } else if (node.localName === 'r') {
+          const meta = getRunStyleSig(node);
+          let txt = '';
+          for (const ch of node.childNodes) {
+            if (ch.localName === 't') txt += ch.textContent || '';
+            else if (ch.localName === 'tab') txt += '    ';
+            else if (ch.localName === 'br' || ch.localName === 'cr') txt += '\n';
+          }
+          appendSegment(txt, meta);
+          for (const blip of node.getElementsByTagNameNS('*', 'blip')) {
+            const rid = blip.getAttribute('r:embed') || blip.getAttributeNS('http://schemas.' + 'openxmlformats.org/officeDocument/2006/relationships', 'embed');
+            const tok = await getImgToken(rid);
+            if (tok) appendSegment(` ${tok} `, { marked: false, sig: 'DEFAULT|u:0|h:0' });
+          }
+        }
+      }
+      const tags = [];
+      for (const m of buf.matchAll(/(?:^|\s)([A-D])\s*[.)]/g)) {
+        const off = m.index + m[0].indexOf(m[1]);
+        const meta = charMeta[off] || { marked: false, sig: 'DEFAULT|u:0|h:0', hasU: false, hasHl: false };
+        tags.push(`[[OPTSTYLE:${m[1].toUpperCase()}:${meta.hasU ? 1 : 0}:${meta.hasHl ? 1 : 0}:${meta.marked ? 1 : 0}:${meta.sig}]]`);
+      }
+      const domMeta = charMeta.find(m => m && (m.hasU || m.hasHl || m.marked || m.sig !== 'DEFAULT|u:0|h:0')) || charMeta[0];
+      if (!tags.length && domMeta && domMeta.sig !== 'DEFAULT|u:0|h:0') {
+        tags.push(`[[RUNSTYLE:${domMeta.hasU ? 1 : 0}:${domMeta.hasHl ? 1 : 0}:${domMeta.marked ? 1 : 0}:${domMeta.sig}]]`);
+      }
+      const line = buf.trim();
+      return tags.length && line ? `${line} ${tags.join(' ')}` : line;
+    };
+
+    const lines = [];
+    const body = doc.getElementsByTagNameNS('*', 'body')[0];
+    for (const blk of body.childNodes) {
+      if (blk.localName === 'p') {
+        const l = await readP(blk);
+        if (l) lines.push(l);
+      } else if (blk.localName === 'tbl') {
+        const rowsData = [];
+        let hasTextInTbl = false;
+        for (const tr of blk.getElementsByTagNameNS('*', 'tr')) {
+          const cells = [];
+          for (const tc of tr.getElementsByTagNameNS('*', 'tc')) {
+            const ps = [];
+            for (const p of tc.getElementsByTagNameNS('*', 'p')) { const t = await readP(p); if (t) ps.push(t); }
+            if (ps.some(x => x.replace(/\[\[IMG_\d+\]\]|\[\[MARKED:[^\]]+\]\]/g, '').trim())) hasTextInTbl = true;
+            cells.push(ps.join('\n'));
+          }
+          if (cells.some(Boolean)) rowsData.push(cells);
+        }
+        const isLayoutBox = rowsData.length === 1 && rowsData[0].length <= 2 && rowsData[0].some(c => /(?:^|\n)\s*[A-Da-d]\s*[.)]/.test(c));
+        if (!isLayoutBox && hasTextInTbl && rowsData.length >= 2) {
+          const canvas = document.createElement('canvas');
+          const cols = Math.max(...rowsData.map(r => r.length));
+          const colW = Math.max(120, Math.min(260, Math.floor(780 / Math.max(1, cols))));
+          const rowH = 38;
+          canvas.width = cols * colW + 2; canvas.height = rowsData.length * rowH + 2;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.font = '600 14px Arial, sans-serif'; ctx.textBaseline = 'middle';
+          rowsData.forEach((r, ri) => {
+            for (let ci = 0; ci < cols; ci++) {
+              const x = 1 + ci * colW, y = 1 + ri * rowH;
+              ctx.strokeRect(x, y, colW, rowH);
+              const val = String(r[ci] || '').replace(/\[\[IMG_\d+\]\]|\[\[MARKED:[^\]]+\]\]/g, '').replace(/\s+/g, ' ').trim();
+              ctx.fillStyle = ri === 0 ? '#0f172a' : '#1e293b';
+              ctx.fillText(val.slice(0, 34), x + 10, y + rowH / 2, colW - 18);
+            }
+          });
+          const tok = `[[IMG_${++imgSeq}]]`;
+          inlineImages[tok] = canvas.toDataURL('image/png');
+          lines.push(tok);
+        } else {
+          for (const r of rowsData) for (const c of r) if (c.trim()) lines.push(c.trim());
+        }
+      }
+    }
+    return { text: lines.join('\n'), inlineImages, title: file.name.replace(/\.[^.]+$/, '') };
+  }
+  // ==================== 2. ĐỌC PDF (.PDF) + CẮT ẢNH GỐC + LỌC WATERMARK ====================
+  async function readPdfOffline(file) {
+    if (!window.pdfjsLib) throw new Error('Thiếu thư viện PDF.js.');
+    const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    const inlineImages = {}, pagesText = [];
+    let imgSeq = 0;
+
+    for (let pNo = 1; pNo <= pdf.numPages; pNo++) {
+      const page = await pdf.getPage(pNo);
+      const vp = page.getViewport({ scale: 1.8 });
+      const pw = vp.width, ph = vp.height;
+      const items = []; // { y, x, val }
+
+      // 1. Lấy các dòng chữ theo tọa độ thực trên trang & lọc lỗi font
+      const tc = await page.getTextContent();
+      for (const it of tc.items) {
+        const s = fixPdfFont(it.str);
+        if (!s) continue;
+        const [x, y] = vp.convertToViewportPoint(it.transform[4], it.transform[5]);
+        if (y < ph * 0.045 || y > ph * 0.955) continue;
+        items.push({ y, x, val: s });
+      }
+
+      // 2. Quét ma trận biến đổi của PDF để tìm & cắt đúng vùng ảnh gốc nhúng trong trang
+      const ops = await page.getOperatorList();
+      const OPS = window.pdfjsLib.OPS;
+      const imgBoxes = [];
+      let ctm = new Array(1, 0, 0, 1, 0, 0);
+      const stack = [];
+      const mul = (m1, m2) => [
+        m1[0] * m2[0] + m1[2] * m2[1], m1[1] * m2[0] + m1[3] * m2[1],
+        m1[0] * m2[2] + m1[2] * m2[3], m1[1] * m2[2] + m1[3] * m2[3],
+        m1[0] * m2[4] + m1[2] * m2[5] + m1[4], m1[1] * m2[4] + m1[3] * m2[5] + m1[5]
+      ];
+
+      for (let i = 0; i < ops.fnArray.length; i++) {
+        const fn = ops.fnArray[i], args = ops.argsArray[i];
+        if (fn === OPS.save) stack.push(ctm.slice());
+        else if (fn === OPS.restore && stack.length) ctm = stack.pop();
+        else if (fn === OPS.transform) ctm = mul(ctm, args);
+        else if (fn === OPS.constructPath && Array.isArray(args?.[1])) {
+          const coords = args[1], xs = [], ys = [];
+          for (let k = 0; k + 1 < coords.length; k += 2) {
+            if (typeof coords[k] === 'number' && typeof coords[k + 1] === 'number') {
+              const [px, py] = vp.convertToViewportPoint(ctm[0] * coords[k] + ctm[2] * coords[k + 1] + ctm[4], ctm[1] * coords[k] + ctm[3] * coords[k + 1] + ctm[5]);
+              xs.push(px); ys.push(py);
+            }
+          }
+          if (xs.length >= 2) {
+            const x0 = Math.max(0, Math.min(...xs) - 16), x1 = Math.min(pw, Math.max(...xs) + 16);
+            const y0 = Math.max(0, Math.min(...ys) - 16), y1 = Math.min(ph, Math.max(...ys) + 16);
+            const rw = x1 - x0, rh = y1 - y0;
+            // Bỏ qua công thức nhỏ (như √V(t), phân số), chỉ cắt hình vẽ / đồ thị / bảng biểu thật
+            if (rw >= 135 && rh >= 68 && rw < pw * 0.85 && rh < ph * 0.58 && y0 > ph * 0.06 && y1 < ph * 0.94) {
+              const near = imgBoxes.find(b => !(x1 + 16 < b.x0 || x0 - 16 > b.x0 + b.rw || y1 + 16 < b.y0 || y0 - 16 > b.y0 + b.rh));
+              if (near) {
+                const nx0 = Math.min(near.x0, x0), ny0 = Math.min(near.y0, y0);
+                near.rw = Math.max(near.x0 + near.rw, x1) - nx0;
+                near.rh = Math.max(near.y0 + near.rh, y1) - ny0;
+                near.x0 = nx0; near.y0 = ny0;
+              } else imgBoxes.push({ x0, y0, rw, rh });
+            }
+          }
+        } else if (fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject) {
+          const pts = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) =>
+            vp.convertToViewportPoint(ctm[0] * u + ctm[2] * v + ctm[4], ctm[1] * u + ctm[3] * v + ctm[5])
+          );
+          const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+          const x0 = Math.max(0, Math.min(...xs)), x1 = Math.min(pw, Math.max(...xs));
+          const y0 = Math.max(0, Math.min(...ys)), y1 = Math.min(ph, Math.max(...ys));
+          const rw = x1 - x0, rh = y1 - y0;
+          // Lọc bỏ kẻ ngang mảnh, logo mép trang, watermark nền và ảnh trùng tọa độ với vùng đã cắt
+          if (rw >= 115 && rh >= 56 && rw / rh < 7 && rh / rw < 7 && rw < pw * 0.85 && rh < ph * 0.62 && y0 > ph * 0.05 && y1 < ph * 0.95) {
+            const dupBox = imgBoxes.find(b => !(x1 + 12 < b.x0 || x0 - 12 > b.x0 + b.rw || y1 + 12 < b.y0 || y0 - 12 > b.y0 + b.rh));
+            if (dupBox) {
+              const nx0 = Math.min(dupBox.x0, x0), ny0 = Math.min(dupBox.y0, y0);
+              dupBox.rw = Math.max(dupBox.x0 + dupBox.rw, x1) - nx0;
+              dupBox.rh = Math.max(dupBox.y0 + dupBox.rh, y1) - ny0;
+              dupBox.x0 = nx0; dupBox.y0 = ny0;
+            } else {
+              imgBoxes.push({ x0, y0, rw, rh });
+            }
+          }
+        }
+      }
+
+      if (imgBoxes.length) {
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(pw);
+        canvas.height = Math.ceil(ph);
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+        for (const b of imgBoxes) {
+          const cut = document.createElement('canvas');
+          cut.width = Math.max(1, Math.round(b.rw));
+          cut.height = Math.max(1, Math.round(b.rh));
+          cut.getContext('2d').drawImage(canvas, b.x0, b.y0, b.rw, b.rh, 0, 0, cut.width, cut.height);
+          const url = cut.toDataURL('image/jpeg', 0.88);
+          if (url.length > 900) {
+            const tok = `[[IMG_${++imgSeq}]]`;
+            inlineImages[tok] = url;
+            items.push({ y: b.y0 + b.rh * 0.45, x: b.x0, val: ` ${tok} ` });
+          }
+        }
+      }
+
+      // Gom tử số & mẫu số nằm thẳng cột CHỈ KHI cả hai là biểu thức toán hợp lệ (không phải dấu +, -, = đơn lẻ hay chữ cái tiêu đề)
+      items.sort((a, b) => a.y - b.y);
+      const isValidFracPart = (v) => {
+        const s = String(v || '').trim();
+        if (!s || s.length > 14) return false;
+        if (/^[+\-=×÷*/.,;:()\[\]]+$/.test(s)) return false;
+        if (/^[a-d]\)$/i.test(s)) return false;
+        return /^(?:\d+|[a-zA-Zπ√](?:[\d+\-a-zA-Z()√]*))$/.test(s);
+      };
+      const usedFrac = new Set();
+      const mergedItems = [];
+      for (let i = 0; i < items.length; i++) {
+        if (usedFrac.has(i)) continue;
+        const top = items[i];
+        let botIdx = -1;
+        if (isValidFracPart(top.val)) {
+          for (let j = i + 1; j < items.length; j++) {
+            if (usedFrac.has(j)) continue;
+            const dy = items[j].y - top.y;
+            if (dy > 24) break;
+            if (dy >= 10 && Math.abs(items[j].x - top.x) <= 9 && isValidFracPart(items[j].val)) {
+              // Kiểm tra không có dấu +, -, = nằm chen ngang cùng hàng với tử số
+              const hasInlineOp = items.some((other, k) => k !== i && k !== j && Math.abs(other.y - top.y) <= 5 && Math.abs(other.x - top.x) <= 26 && /^[+\-=]$/.test(other.val.trim()));
+              if (!hasInlineOp) {
+                botIdx = j;
+                break;
+              }
+            }
+          }
+        }
+        if (botIdx !== -1) {
+          usedFrac.add(botIdx);
+          mergedItems.push({ y: (top.y + items[botIdx].y) * 0.5, x: Math.min(top.x, items[botIdx].x), val: `(${top.val})/(${items[botIdx].val})` });
+        } else {
+          mergedItems.push(top);
+        }
+      }
+      items.length = 0;
+      items.push(...mergedItems);
+      // Sắp xếp theo dòng với ngưỡng 10px để giữ nguyên số mũ / chỉ số dưới cùng dòng nhưng không dính sang dòng dưới
+      items.sort((a, b) => Math.abs(a.y - b.y) <= 10 ? a.x - b.x : a.y - b.y);
+      let curY = null, row = [];
+      const pageLines = [];
+      const flushRow = (rList) => {
+        if (!rList.length) return;
+        rList.sort((a, b) => a.x - b.x);
+        let lineStr = '';
+        for (let k = 0; k < rList.length; k++) {
+          const cur = rList[k];
+          if (k === 0) {
+            lineStr = cur.val;
+            continue;
+          }
+          const prev = rList[k - 1];
+          const dy = cur.y - prev.y;
+          // Phát hiện số mũ (nằm cao hơn từ 3.5px đến 9.5px và ngay sát bên phải)
+          if (dy <= -3.5 && dy >= -9.5 && /^[0-9n+\-]+$/.test(cur.val.trim()) && cur.val.trim().length <= 4) {
+            if (cur.val.trim() === '0' || cur.val.trim() === 'o') lineStr += '°';
+            else lineStr += `^(${cur.val.trim()})`;
+          } else {
+            lineStr += ' ' + cur.val;
+          }
+        }
+        pageLines.push(lineStr.replace(/\s{2,}/g, '  ').trim());
+      };
+      for (const it of items) {
+        if (curY === null || Math.abs(it.y - curY) <= 10) {
+          row.push(it);
+          if (curY === null) curY = it.y;
+        } else {
+          flushRow(row);
+          row = [it];
+          curY = it.y;
+        }
+      }
+      flushRow(row);
+      if (pageLines.length) pagesText.push(pageLines.join('\n'));
+    }
+
+    return { text: pagesText.join('\n'), inlineImages, title: file.name.replace(/\.[^.]+$/, '') };
+  }
+  // ==================== 3A. TỪ ĐIỂN VIẾT TẮT FASTER_TEXT & TÁCH CÂU ====================
+  const ABBR_DICT = {
+    'pt': 'phương trình', 'bpt': 'bất phương trình', 'hpt': 'hệ phương trình',
+    'hs': 'hàm số', 'đths': 'đồ thị hàm số', 'txđ': 'tập xác định', 'txd': 'tập xác định',
+    'gtln': 'giá trị lớn nhất', 'gtnn': 'giá trị nhỏ nhất', 'ct': 'cực trị',
+    'cđ': 'cực đại', 'ctiều': 'cực tiểu', 'đb': 'đồng biến', 'nb': 'nghịch biến',
+    'tcđ': 'tiệm cận đứng', 'tcn': 'tiệm cận ngang', 'tcx': 'tiệm cận xiên',
+    'csc': 'cấp số cộng', 'csn': 'cấp số nhân', 'nsc': 'nhiễm sắc thể', 'nst': 'nhiễm sắc thể',
+    'ptđt': 'phương trình đường thẳng', 'ptdt': 'phương trình đường thẳng',
+    'ptmp': 'phương trình mặt phẳng', 'ptmc': 'phương trình mặt cầu',
+    'vtpt': 'vectơ pháp tuyến', 'vtcp': 'vectơ chỉ phương',
+    'hh': 'hỗn hợp', 'dd': 'dung dịch', 'kt': 'kết tủa', 'spư': 'sau phản ứng', 'spu': 'sau phản ứng',
+    'ptpư': 'phương trình phản ứng', 'ptpu': 'phương trình phản ứng', 'đkc': 'điều kiện chuẩn',
+    'đktc': 'điều kiện tiêu chuẩn', 'kl': 'kim loại', 'pk': 'phi kim', 'oxh': 'oxi hóa',
+    'dđđh': 'dao động điều hòa', 'đxc': 'điện xoay chiều', 'sđđ': 'suất điện động',
+    'ptbđ': 'phương thức biểu đạt', 'ttll': 'thao tác lập luận', 'bptt': 'biện pháp tu từ', 'pcnn': 'phong cách ngôn ngữ'
+  };
+  const LOADED_KW_DICT = new Map();
+  let kwLoaded = false;
+
+  async function ensureFasterTextLoaded() {
+    if (kwLoaded) return;
+    kwLoaded = true;
+    const files = ['all', 'math', 'phys', 'chem', 'bio', 'lit', 'tin', 'hist', 'geo', 'eng', 'civic'];
+    for (const sub of files) {
+      try {
+        const res = await fetch(`./faster_text/keywords_${sub}.txt`);
+        if (!res.ok) continue;
+        const raw = await res.text();
+        const body = (raw.match(/window\.QC_KEYWORDS\s*=\s*`([\s\S]*?)`/)?.[1] || raw);
+        body.split(/\r?\n/).forEach(ln => {
+          const clean = ln.trim();
+          if (!clean || clean.startsWith('#')) return;
+          const m = clean.match(/^(?:\[([a-z]+)\]\s*)?([^:]+):\s*(.+)$/i);
+          if (m) {
+            const k = m[2].trim().toLowerCase(), v = m[3].trim();
+            if (k.length >= 2 && k.length <= 18 && !k.includes(' ') && v.length <= 45) {
+              LOADED_KW_DICT.set(k, v);
+            }
+          }
+        });
+      } catch (e) {}
+    }
+  }
+
+  function expandKeywordsAndAbbr(text) {
+    return String(text || '').replace(/\b([A-Za-zÀ-Ỹà-ỹĐđ]{2,12})\b/g, (tok) => {
+      const low = tok.toLowerCase();
+      if (/^(hay|khi|cho|với|tại|trên|dưới|trong|ngoài|của|các|một|hai|ba|bốn|năm|sau|trước|đến|từ|về|theo|như|nên|thì|mà|để|bởi|vì|do|và|hoặc|nếu|giả|sử|tìm|tính|gọi|biết|hỏi|câu|ý|phần|đúng|sai|lớn|nhỏ|nhất|bằng|khác|thuộc|đoạn|khoảng|hàm|số|điểm|đường|mặt|hình|khối|thể|tích|diện|góc|cạnh|đáy|cao|mực|nước|bể|xả|lít|phút|giây|giờ|tháng|năm|đồng|triệu|tỷ)$/i.test(low)) return tok;
+      const hit = ABBR_DICT[low];
+      if (!hit) return tok;
+      return tok[0] === tok[0].toUpperCase() ? (hit[0].toUpperCase() + hit.slice(1)) : hit;
+    });
+  }
+
+  function formatMultiClauseLines(text) {
+    let s = String(text || '').trim();
+    s = s.replace(/\s+(?=\(\d+\)\s+[A-ZÀ-ỸĐ])/g, '\n');
+    s = s.replace(/\s+(?=[•▪➢\-–]\s+[A-ZÀ-ỸĐ])/g, '\n');
+    return s;
+  }
+
+  function cleanAndMedia(raw, inlineImages, subj, preserveNewlines = false) {
+    const media = [], seenImgUrl = new Set();
+    let txt = String(raw || '').replace(/\[\[IMG_\d+\]\]/g, (tok) => {
+      const u = inlineImages[tok];
+      if (u && !seenImgUrl.has(u)) {
+        seenImgUrl.add(u);
+        media.push({ type: 'image', url: u });
+      }
+      return ' ';
+    }).replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE):[^\]]+\]\]/g, '');
+    txt = txt.replace(/(?:^|\n|\s+)(?:PHẦN|Phần)\s*(?:I{1,3}|IV|[1-4])\b[\s\S]*$/i, '');
+    txt = txt.replace(/(?:^|\n|\s+)Thí\s+sinh\s+trả\s+lời\s+từ\s+câu[\s\S]*$/i, '');
+    if (preserveNewlines) {
+      txt = txt.split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
+    } else {
+      txt = txt.replace(/\s+/g, ' ').trim();
+    }
+    txt = txt.replace(/\b(\d+)\s+o\b/g, '$1°');
+    txt = txt.replace(/\b(sin|cos|tan|cot)\s+([2-9])\s*([a-zA-Zαβγφθ])/gi, '($1)^($2) $3');
+    txt = txt.replace(/\b([xyzat])\s+([2-9])\b/g, '($1)^($2)');
+    txt = txt.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').replace(/\s*;\s*/g, '; ');
+    txt = txt.replace(/\blog\s*\(([^()]+)\)\s*([≤≥<>]=?)\s*log\s*\(([^()]+)\)([\s\S]*?)(\(\d+\)\/\(\d+\)|\d+)\s+(\(\d+\)\/\(\d+\)|\d+)\s*$/gi,
+      (_, a, op, b, mid, base1, base2) => `log_${base1}(${a}) ${op} log_${base2}(${b})${mid}`
+    );
+    txt = txt.replace(/\blog\s*\(([^()]+)\)([\s\S]*?)(\(\d+\)\/\(\d+\))\s*$/gi,
+      (_, a, mid, base1) => `log_${base1}(${a})${mid}`
+    );
+    txt = expandKeywordsAndAbbr(txt);
+    txt = txt.replace(/(^|[.?!:]\s+|\n)([a-zà-ỹđ])/g, (_, p1, p2) => p1 + p2.toUpperCase());
+    if (typeof window.__qcNormalizeMathChemText === 'function') {
+      const safeSubj = (!subj || subj === 'auto') ? 'math' : subj;
+      txt = txt.split('\n').map(line => window.__qcNormalizeMathChemText(line, safeSubj)).join('\n');
+    }
+    if (preserveNewlines) txt = formatMultiClauseLines(txt);
+    return { text: txt.trim(), media };
+  }
+
+  function splitExamOffline(rawText, inlineImages, fallbackTitle) {
+    const text = String(rawText || '').replace(/\r/g, '');
+    const subj = typeof window.__qcDetectSubjectFromText === 'function' ? window.__qcDetectSubjectFromText(text) : 'auto';
+
+    // Tách riêng: (1) Bảng đáp án đầu file trước Câu 1, (2) Phần thân đề, (3) Bảng đáp án/Lời giải cuối file
+    const firstQIdx = text.search(/(?:^|\n)\s*Câu\s+1\s*[:.)\-–]/i);
+    const preHeadText = firstQIdx > 0 ? text.slice(0, firstQIdx) : '';
+    const mainAndTail = firstQIdx >= 0 ? text.slice(firstQIdx) : text;
+
+    const parts = mainAndTail.split(/(?:-{3,}\s*Hết\s*-{3,}|(?:^|\n)\s*(?:BẢNG\s+ĐÁP\s+ÁN|ĐÁP\s+ÁN\s*(?:CHI\s+TIẾT|THAM\s+KHẢO)?|HƯỚNG\s+DẪN\s+GIẢI|LỜI\s+GIẢI\s+CHI\s+TIẾT)\s*[:\-–]?)/i);
+    const bodyText = (preHeadText ? preHeadText.replace(/(?:^|\n)[^\n]*\b1\s*[:.\-–)]\s*(?:[A-D]|[ĐSTF]{4}|[\-0-9.,\/]+)[\s\S]*$/i, '') + '\n' : '') + (parts[0] || '');
+    const keyText = [preHeadText, ...parts.slice(1)].filter(Boolean).join('\n');
+
+    // Tự động phân loại mức độ tư duy (nb: Nhận biết, th: Thông hiểu, vd: Vận dụng)
+    const detectQuestionLevel = (prompt, opts = [], qType = 'multiple') => {
+      const full = [prompt, ...opts].join(' ').toLowerCase();
+      if (/(?:có bao nhiêu phát biểu|có bao nhiêu nhận định|có bao nhiêu mệnh đề|tham số\s*m|giá trị lớn nhất|giá trị nhỏ nhất|thực tế|bài toán|tối ưu|tổng tất cả các nghiệm|lãi suất|diện tích hình phẳng|thể tích khối tròn xoay|bài học kinh nghiệm)/i.test(full)) return 'vd';
+      if (qType === 'short') return 'vd';
+      if (qType === 'truefalse') return /(?:tính|tìm|sau\s+\d+|tại\s+t\s*=|hàm\s+số|đồ\s+thị)/i.test(full) ? 'vd' : 'th';
+      if (/(?:tính\s+(?:giá\s+trị|tổng|tích|diện\s+tích|thể\s+tích|xác\s+suất|khối\s+lượng|nồng\s+độ|công\s+suất|tần\s+số)|giải\s+thích|nguyên\s+nhân|ý\s+nghĩa|vai\s+trò|điểm\s+khác\s+biệt|so\s+sánh|dựa\s+vào\s+(?:bảng|sơ\s+đồ|biểu\s+đồ|đoạn)|nghiệm\s+của\s+phương\s+trình|đạo\s+hàm\s+của|nguyên\s+hàm\s+của)/i.test(full)) return 'th';
+      return 'nb';
+    };
+
+    // Phân vùng keyText theo từng Phần (I: Trắc nghiệm, II: Đúng/Sai, III: Trả lời ngắn) để không đè số câu
+    const mcqKey = {}, tfKey = {}, shortKey = {};
+    let keyPart = 'multiple';
+    for (const kSec of keyText.split(/(?=(?:^|\n|\s{2,})(?:PHẦN|Phần)\s*(?:I{1,3}|[1-3])\b)/i)) {
+      if (/^\s*(?:PHẦN|Phần)\s*(?:III|3)\b/i.test(kSec)) keyPart = 'short';
+      else if (/^\s*(?:PHẦN|Phần)\s*(?:II|2)\b/i.test(kSec)) keyPart = 'truefalse';
+      else if (/^\s*(?:PHẦN|Phần)\s*(?:I|1)\b/i.test(kSec)) keyPart = 'multiple';
+
+      // Chỉ lấy đáp án dạng bảng tóm tắt ("1) A", "1. A") hoặc dòng kết luận ("Chọn A", "Đáp án: A"), tránh bắt nhầm số thứ tự trong lời giải
+      const summaryZone = kSec.split(/(?:^|\n)\s*Câu\s+1\s*[:.)\-–]/i)[0] || '';
+      if (keyPart === 'multiple') {
+        for (const m of summaryZone.matchAll(/(?:^|[\s|;])(?:Câu\s*)?(\d{1,3})\s*[:.\-–)]\s*([A-D])(?![a-zA-ZÀ-ỹ0-9])/g)) {
+          const n = +m[1];
+          if (!(n in mcqKey)) mcqKey[n] = m[2].toUpperCase().charCodeAt(0) - 65;
+        }
+        for (const qSeg of kSec.split(/(?=(?:^|\n)\s*Câu\s+\d+\s*[:.)\-–])/i)) {
+          const qm = qSeg.match(/^\s*Câu\s+(\d+)\s*[:.)\-–]\s*([\s\S]*)/i);
+          if (!qm) continue;
+          const n = +qm[1];
+          const ansM = qm[2].match(/(?:Chọn|Đáp\s*án)\s*[:.\-–]?\s*([A-D])\b/i) || qm[2].match(/^([A-D])\b/);
+          if (ansM && !(n in mcqKey)) mcqKey[n] = ansM[1].toUpperCase().charCodeAt(0) - 65;
+        }
+      } else if (keyPart === 'truefalse') {
+        const normDS = (raw) => [...String(raw || '').replace(/\u00D0/g, 'Đ').replace(/\u00F0/g, 'đ').replace(/\s+/g, '')]
+          .map(c => c.toLocaleUpperCase('vi-VN') === 'Đ');
+        for (const m of summaryZone.matchAll(/(?:^|[\s|;])(?:Câu\s*)?(\d{1,3})\s*[:.\-–)]\s*([ĐđÐðSs](?:\s*[ĐđÐðSs]){3})(?![a-zA-ZÀ-ỹ0-9])/g)) {
+          const n = +m[1];
+          if (!(n in tfKey)) tfKey[n] = normDS(m[2]);
+        }
+        for (const qSeg of kSec.split(/(?=(?:^|\n)\s*Câu\s+\d+\s*[:.)\-–])/i)) {
+          const qm = qSeg.match(/^\s*Câu\s+(\d+)\s*[:.)\-–]\s*([\s\S]*)/i);
+          if (!qm) continue;
+          const n = +qm[1];
+          const tfM = qm[2].match(/(?:^|[\s:.\-–)])([ĐđÐðSs](?:\s*[ĐđÐðSs]){3})(?![a-zA-ZÀ-ỹ0-9])/);
+          if (tfM && !(n in tfKey)) {
+            tfKey[n] = normDS(tfM[1]);
+          } else if (!(n in tfKey)) {
+            // Bắt dạng lời giải từng ý: "a) Đúng ... b) Sai ... c) Đúng ... d) Sai"
+            const perSt = [null, null, null, null];
+            for (const sm of qm[2].matchAll(/(?:^|\n|\s+)([a-dA-D])\s*[.)]\s*[^\n]{0,140}?\b(Đúng|Sai)\b/gi)) {
+              const idxSt = sm[1].toLowerCase().charCodeAt(0) - 97;
+              if (idxSt >= 0 && idxSt < 4 && perSt[idxSt] === null) perSt[idxSt] = sm[2].toLowerCase() === 'đúng';
+            }
+            if (perSt.filter(x => x !== null).length >= 2) tfKey[n] = perSt.map(Boolean);
+          }
+        }
+      } else if (keyPart === 'short') {
+        for (const m of summaryZone.matchAll(/(?:^|[\s|;])(?:Câu\s*)?(\d{1,2})\s*[:.\-–)]\s*([\-−+]?\d+(?:[.,\/]\d+)?)(?=\s|$|[|;])/g)) {
+          const n = +m[1];
+          if (!(n in shortKey)) shortKey[n] = m[2].replace('−', '-').trim();
+        }
+        for (const qSeg of kSec.split(/(?=(?:^|\n)\s*Câu\s+\d+\s*[:.)\-–])/i)) {
+          const qm = qSeg.match(/^\s*Câu\s+(\d+)\s*[:.)\-–]\s*([\s\S]*)/i);
+          if (!qm) continue;
+          const n = +qm[1];
+          const shM = qm[2].match(/(?:Đáp\s*án|ĐS|KQ)\s*[:.\-–]?\s*([\-−+]?\d+(?:[.,\/]\d+)?)/i) || qm[2].match(/^([\-−+]?\d+(?:[.,\/]\d+)?)\s*(?:\n|$)/);
+          if (shM && !(n in shortKey)) shortKey[n] = shM[1].replace('−', '-').trim();
+        }
+      }
+    }
+    const expByPart = { multiple: {}, truefalse: {}, short: {} };
+    let curPart = 'multiple';
+    for (const seg of keyText.split(/(?=(?:^|\n|\s{2,})(?:Phần\s*(?:I{1,3}|[123])\b|Câu\s+\d+\s*[:.)\-–]))/i)) {
+      if (/Phần\s*III\b|Phần\s*3\b/i.test(seg)) { curPart = 'short'; continue; }
+      if (/Phần\s*II\b|Phần\s*2\b/i.test(seg)) { curPart = 'truefalse'; continue; }
+      if (/Phần\s*I\b|Phần\s*1\b/i.test(seg)) { curPart = 'multiple'; continue; }
+      const hm = seg.match(/^\s*Câu\s+(\d+)\s*[:.)\-–]\s*([\s\S]*)/i);
+      if (hm) {
+        let sol = hm[2].trim();
+        const cutSol = sol.search(/(?:Phương\s*pháp|Cách\s*giải|Lời\s*giải|Hướng\s*dẫn\s*giải)\s*[:.]/i);
+        if (cutSol !== -1) sol = sol.slice(cutSol).trim();
+        expByPart[curPart][+hm[1]] = sol;
+      }
+    }
+
+    const sectionChunks = bodyText.split(/(?=(?:^|\n)\s*(?:PHẦN|Phần)\s*(?:I{1,3}|IV|[1-4])\b)/i);
+    const taggedBlocks = [];
+    let currentSectionType = 'auto';
+    for (const sec of sectionChunks) {
+      if (/^\s*(?:PHẦN|Phần)\s*(?:IV|4)\b/i.test(sec) || /tự\s*luận/i.test(sec.slice(0, 80))) currentSectionType = 'essay';
+      else if (/^\s*(?:PHẦN|Phần)\s*(?:III|3)\b/i.test(sec) || /trả\s*lời\s*ngắn/i.test(sec.slice(0, 80))) currentSectionType = 'short';
+      else if (/^\s*(?:PHẦN|Phần)\s*(?:II|2)\b/i.test(sec) || /đúng\s*sai/i.test(sec.slice(0, 80))) currentSectionType = 'truefalse';
+      else if (/^\s*(?:PHẦN|Phần)\s*(?:I|1)\b/i.test(sec) || /nhiều\s*phương\s*án/i.test(sec.slice(0, 80))) currentSectionType = 'multiple';
+
+      const fixedSec = sec.replace(/((?:\[\[IMG_\d+\]\]\s*)+)(?=\n?\s*Câu\s+\d+\s*[:.)\-–])/gi, '\n$1\n').replace(/\n((?:\[\[IMG_\d+\]\]\s*)+)\n(\s*Câu\s+\d+\s*[:.)\-–])/gi, ' $1\n$2');
+      const qBlocks = fixedSec.split(/(?=(?:^|\n)\s*Câu\s+\d+\s*[:.)\-–])/i).map(b => b.trim()).filter(b => /^Câu\s+\d+/i.test(b));
+      for (const qb of qBlocks) taggedBlocks.push({ blk: qb, secHint: currentSectionType });
+    }
+
+    const questions = [];
+
+    taggedBlocks.forEach(({ blk, secHint }, idx) => {
+      const hm = blk.match(/^Câu\s+(\d+)\s*[:.)\-–]\s*/i);
+      const qNum = hm ? +hm[1] : idx + 1;
+      let rest = hm ? blk.slice(hm[0].length).trim() : blk;
+      rest = rest.replace(/(?:^|\n|\s+)(?:PHẦN|Phần)\s*(?:I{1,3}|IV|[1-4])\b[\s\S]*$/i, '').trim();
+      let inlineExp = '';
+      const expM = rest.match(/(?:^|\n)\s*(?:Lời\s+giải|Hướng\s+dẫn|Giải)\s*[:.\-–]\s*/i);
+      if (expM) { inlineExp = rest.slice(expM.index + expM[0].length).trim(); rest = rest.slice(0, expM.index).trim(); }
+      const optStyles = [...blk.matchAll(/\[\[OPTSTYLE:([A-D]):([01]):([01]):([01]):([^\]]+)\]\]/g)].map(m => ({
+        letter: m[1], hasU: m[2] === '1', hasHl: m[3] === '1', marked: m[4] === '1', sig: m[5]
+      }));
+      let markedLetter = null;
+      const uList = optStyles.filter(x => x.hasU || x.hasHl);
+      if (uList.length === 1) {
+        markedLetter = uList[0].letter;
+      } else if (optStyles.length >= 2) {
+        const sigFreq = {};
+        optStyles.forEach(x => { sigFreq[x.sig] = (sigFreq[x.sig] || 0) + 1; });
+        const uniqueOpt = optStyles.find(x => sigFreq[x.sig] === 1 && x.sig !== 'DEFAULT|u:0|h:0');
+        if (uniqueOpt) markedLetter = uniqueOpt.letter;
+        else {
+          const mOpt = optStyles.find(x => x.marked);
+          if (mOpt) markedLetter = mOpt.letter;
+        }
+      }
+      const markedAns = markedLetter ? markedLetter.charCodeAt(0) - 65 : null;
+      const getCleanExp = (qType) => {
+        let rawExp = inlineExp || (expByPart[qType] && expByPart[qType][qNum]) || '';
+        rawExp = rawExp
+          .replace(/(?:\b[\d+\-−=⇒⇔]\s+){4,}[\d+\-−=⇒⇔]?\b/g, ' ')
+          .replace(/(?:Chọn|Đáp\s*án)\s*[A-D]\b[\s\S]*$/i, '')
+          .replace(/\s+[A-Z0-9]{1,2}\s+[A-D]\.\s*$/, '.')
+          .replace(/(\d),\s+(\d)/g, '$1,$2')
+          .replace(/\b([QSuvx])\s+(\d)\b/g, '$1_$2')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+        const cleaned = cleanAndMedia(rawExp, {}, subj).text;
+        // Rút gọn lời giải dài: giữ câu Phương pháp + câu kết luận/tính toán cuối
+        if (cleaned.length > 260) {
+          const sents = cleaned.split(/(?<=[.?!])\s+/).map(s => s.trim()).filter(Boolean);
+          const methodSent = sents.find(s => /^Phương\s*pháp\s*:/i.test(s));
+          const finalSent = [...sents].reverse().find(s => /(?:Vậy|Do\s*đó|Suy\s*ra|Kết\s*luận|=)/i.test(s) && s !== methodSent) || sents[sents.length - 1];
+          const compact = [methodSent, finalSent].filter(Boolean).join(' ');
+          if (compact.length >= 35) return compact;
+        }
+        return cleaned;
+      };
+      const explanation = getCleanExp('multiple');
+
+      const hasLowerTf = /(?:^|\n|\s+)a\)\s+/.test(rest) && /(?:^|\n|\s+)b\)\s+/.test(rest);
+      const hasUpperParenTf = (secHint === 'truefalse') && /(?:^|\n|\s+)A\)\s+/.test(rest) && /(?:^|\n|\s+)B\)\s+/.test(rest);
+      const tfRegexStart = hasLowerTf ? /(?:^|\n|\s+)a[.)]\s+/ : (hasUpperParenTf ? /(?:^|\n|\s+)A\)\s+/ : /(?:^|\n)\s*a[.)]\s+/);
+      const tfRegexSplit = hasLowerTf ? /(?:^|\n|\s+)[a-d][.)]\s+/ : (hasUpperParenTf ? /(?:^|\n|\s+)[A-D]\)\s+/ : /(?:^|\n)\s*[a-d][.)]\s+/);
+      const tfM = rest.match(tfRegexStart);
+      if (tfM && (hasLowerTf || hasUpperParenTf || /(?:^|\n)\s*b[.)]\s+/.test(rest))) {
+        const pr = cleanAndMedia(rest.slice(0, tfM.index), inlineImages, subj, true);
+        const stParts = rest.slice(tfM.index).split(tfRegexSplit).map(s => s.trim()).filter(Boolean).slice(0, 4);
+        if (stParts.length >= 2) {
+          const hasTfAns = Array.isArray(tfKey[qNum]);
+          const kArr = hasTfAns ? tfKey[qNum] : [true, false, true, false];
+          const statements = stParts.map((sp, j) => {
+            const st = cleanAndMedia(sp, inlineImages, subj, true);
+            return { text: st.text, correct: Boolean(kArr[j]), media: st.media };
+          });
+          const qObj = { type: 'truefalse', level: detectQuestionLevel(pr.text, statements.map(s => s.text), 'truefalse'), prompt: pr.text, statements, explanation: getCleanExp('truefalse'), missingAnswer: !hasTfAns };
+          if (pr.media.length) { qObj.media = pr.media[0]; qObj.mediaItems = pr.media; }
+          questions.push(qObj);
+          return;
+        }
+      }
+
+      const optM = rest.match(/(?:^|\n|\s+)A\s*[.)]\s+/);
+      if (optM && /(?:^|\n|\s+)B\s*[.)]\s+/.test(rest)) {
+        const pr = cleanAndMedia(rest.slice(0, optM.index), inlineImages, subj);
+        const rawOpts = rest.slice(optM.index).split(/(?:^|\n|\s+)[A-D]\s*[.)]\s+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
+        if (rawOpts.length >= 2) {
+          const options = [], optionMedia = [];
+          rawOpts.forEach((ro) => {
+            const o = cleanAndMedia(ro, inlineImages, subj);
+            options.push(o.text || (o.media.length ? 'Hình ảnh' : ''));
+            optionMedia.push(o.media[0] || { type: 'none', url: '' });
+          });
+          // Bổ sung quét trực tiếp từng phương án ro (bắt cả trường hợp Word dùng Auto-List <w:numPr> làm mất chữ A/B/C/D trong <w:t>)
+          let optDetected = markedAns;
+          if (optDetected === null) {
+            const perOptStyles = rawOpts.map(ro => {
+              const m = ro.match(/\[\[OPTSTYLE:[A-D]:([01]):([01]):([01]):([^\]]+)\]\]/) || ro.match(/\[\[RUNSTYLE:([01]):([01]):([01]):([^\]]+)\]\]/);
+              return m ? { hasU: m[1] === '1', hasHl: m[2] === '1', marked: m[3] === '1', sig: m[4] } : { hasU: false, hasHl: false, marked: false, sig: 'DEFAULT|u:0|h:0' };
+            });
+            const uIdx = perOptStyles.findIndex(s => s.hasU || s.hasHl);
+            if (uIdx >= 0 && perOptStyles.filter(s => s.hasU || s.hasHl).length === 1) optDetected = uIdx;
+            else {
+              const freq = {}; perOptStyles.forEach(s => { freq[s.sig] = (freq[s.sig] || 0) + 1; });
+              const uniqIdx = perOptStyles.findIndex(s => freq[s.sig] === 1 && s.sig !== 'DEFAULT|u:0|h:0');
+              if (uniqIdx >= 0) optDetected = uniqIdx;
+              else {
+                const mkIdx = perOptStyles.findIndex(s => s.marked);
+                if (mkIdx >= 0) optDetected = mkIdx;
+              }
+            }
+          }
+          const hasMcqAns = (qNum in mcqKey) || (optDetected !== null);
+          let ans = qNum in mcqKey ? mcqKey[qNum] : (optDetected !== null ? optDetected : 0);
+          if (ans < 0 || ans >= options.length) ans = 0;
+          const qObj = { type: 'multiple', level: detectQuestionLevel(pr.text, options, 'multiple'), prompt: pr.text, options, answer: ans, explanation, missingAnswer: !hasMcqAns };
+          if (pr.media.length) { qObj.media = pr.media[0]; qObj.mediaItems = pr.media; }
+          if (optionMedia.some(m => m.type === 'image')) qObj.optionMedia = optionMedia;
+          questions.push(qObj);
+          return;
+        }
+      }
+
+      let inlineShortAns = '';
+      const restCleanForAns = rest.replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE):[^\]]+\]\]/g, '').trim();
+      const inlineShortM = restCleanForAns.match(/(?:^|\n|\s+)(?:ĐÁP\s*ÁN|ĐS|KQ|KẾT\s*QUẢ)\s*[:.\-–]\s*([\-−+]?\d+(?:[.,\/]\d+)?)\s*$/i)
+        || (secHint === 'short' ? restCleanForAns.match(/\n\s*([\-−+]?\d+(?:[.,\/]\d+)?)\s*$/) : null);
+      if (inlineShortM) {
+        inlineShortAns = inlineShortM[1].replace('−', '-').trim();
+        rest = rest.replace(/(?:^|\n|\s+)(?:ĐÁP\s*ÁN|ĐS|KQ|KẾT\s*QUẢ)\s*[:.\-–]\s*[\-−+]?\d+(?:[.,\/]\d+)?(?:\s*\[\[[^\]]+\]\])*\s*$/i, '')
+                   .replace(/\n\s*[\-−+]?\d+(?:[.,\/]\d+)?(?:\s*\[\[[^\]]+\]\])*\s*$/, '').trim();
+      }
+      let inlineEssayAns = '';
+      const essayAnsM = rest.match(/(?:^|\n)\s*(?:Đáp\s*án|Trả\s*lời|Gợi\s*ý\s*(?:trả\s*lời|chấm)?)\s*[:.\-–]\s*([\s\S]*)$/i);
+      if (essayAnsM && !inlineShortAns) {
+        inlineEssayAns = essayAnsM[1].trim();
+        rest = rest.slice(0, essayAnsM.index).trim();
+      }
+      const pr = cleanAndMedia(rest, inlineImages, subj);
+      const ansShort = inlineShortAns || shortKey[qNum] || '';
+      const isShortSec = secHint === 'short';
+      const qType = (ansShort || isShortSec) ? 'short' : 'essay';
+      const finalAns = qType === 'short' ? ansShort : cleanAndMedia(inlineEssayAns || inlineExp || (expByPart.essay && expByPart.essay[qNum]) || '', inlineImages, subj, true).text;
+      const qObj = { type: qType, level: detectQuestionLevel(pr.text, [], qType), prompt: pr.text, answer: finalAns, explanation: qType === 'essay' ? '' : getCleanExp(qType), missingAnswer: qType === 'short' && !ansShort };
+      if (pr.media.length) { qObj.media = pr.media[0]; qObj.mediaItems = pr.media; }
+      questions.push(qObj);
+    });
+
+    // Trích xuất tiêu đề đề thi & thông tin mô tả từ phần đầu văn bản
+    const headLines = bodyText.split('\n').map(l => l.replace(/\[\[IMG_\d+\]\]|\[\[MARKED:[^\]]+\]\]/g, '').trim()).filter(Boolean).slice(0, 8);
+    let detectedTitle = '';
+    const descParts = [];
+    for (const ln of headLines) {
+      if (/^Câu\s+\d+/i.test(ln)) break;
+      if (!detectedTitle && /(?:ĐỀ\s*(?:THI|KIỂM\s*TRA|KHẢO\s*SÁT|ÔN\s*TẬP|MINH\s*HỌA|CHÍNH\s*THỨC)|KIỂM\s*TRA\s*(?:GIỮA|CUỐI|ĐỊNH\s*KỲ))/i.test(ln) && ln.length <= 130) {
+        detectedTitle = ln.replace(/\s{2,}/g, ' ').trim();
+      } else if (/(?:Môn|Thời\s*gian|Mã\s*đề|Năm\s*học|SỞ\s*GD|TRƯỜNG\s*THPT)/i.test(ln) && ln.length <= 110) {
+        descParts.push(ln.replace(/\s{2,}/g, ' ').trim());
+      }
+    }
+    const cleanFallback = String(fallbackTitle || 'Đề tách Offline').replace(/[-_]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+    const rawTitle = detectedTitle || cleanFallback;
+    const finalTitle = /^ĐỀ\s/i.test(rawTitle) ? rawTitle.toLocaleUpperCase('vi-VN') : rawTitle;
+
+    const SUBJ_NAMES = { math: 'Toán học', phys: 'Vật lí', chem: 'Hóa học', bio: 'Sinh học', lit: 'Ngữ văn', eng: 'Tiếng Anh', hist: 'Lịch sử', geo: 'Địa lí', civic: 'GDKT & PL', tin: 'Tin học' };
+    const cMcq = questions.filter(q => q.type === 'multiple').length;
+    const cTf = questions.filter(q => q.type === 'truefalse').length;
+    const cSh = questions.filter(q => q.type === 'short').length;
+    const cEs = questions.filter(q => q.type === 'essay').length;
+    const structStr = [cMcq && `${cMcq} Trắc nghiệm`, cTf && `${cTf} Đúng/Sai`, cSh && `${cSh} Trả lời ngắn`, cEs && `${cEs} Tự luận`].filter(Boolean).join(', ');
+    const autoSummary = [SUBJ_NAMES[subj] ? `Môn ${SUBJ_NAMES[subj]}` : '', `${questions.length} câu (${structStr})`].filter(Boolean).join(' · ');
+    const finalDesc = descParts.length ? `${descParts.slice(0, 2).join(' · ')} — ${autoSummary}` : autoSummary;
+
+    return {
+      format: 'quiz-craft-project',
+      title: finalTitle,
+      examTitle: finalTitle,
+      subject: subj,
+      project: { name: finalTitle, meta: { title: finalTitle, description: finalDesc } },
+      questions
+    };
+  }
+  // ==================== 3B. GIAO DIỆN TAB THỨ 3 & CHỌN TỪNG CÂU ====================
+  let parsedExamCache = null;
+
+  function setupOfflineTab() {
+    const panel = document.getElementById('autoJsonPanel');
+    const switchBar = panel?.querySelector('.qc-auto-mode-switch');
+    if (!panel || !switchBar) return;
+    switchBar.style.gridTemplateColumns = 'repeat(2, 1fr)';
+    switchBar.style.cssText += ';border:1px solid color-mix(in srgb,var(--primary) 42%,var(--line));box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.06)';
+    panel.classList.add('qc-orbit-card');
+    panel.style.position = 'relative';
+    if (typeof qcAttachSmartBorderGlow === 'function') qcAttachSmartBorderGlow(panel);
+    if (document.getElementById('qcOfflineTabBtn')) return;
+    const tabBtn = document.createElement('button');
+    tabBtn.type = 'button';
+    tabBtn.id = 'qcOfflineTabBtn';
+    tabBtn.className = 'qc-auto-mode-tab is-active';
+    tabBtn.dataset.sub = 'offline';
+    tabBtn.textContent = '⚡ Tách đề Offline';
+    switchBar.prepend(tabBtn);
+
+    const pane = document.createElement('div');
+    pane.id = 'qcOfflinePane';
+    pane.hidden = false;
+    pane.style.cssText = 'display:grid;gap:10px;margin-top:8px';
+    pane.innerHTML = `
+      <label class="file-button" style="width:100%;min-height:148px;padding:24px 18px;flex-direction:column;justify-content:center;align-items:center;gap:8px;border:2px dashed #38bdf8;border-radius:16px;background:rgba(56,189,248,0.09);color:#7dd3fc;font-size:14px;font-weight:800;cursor:pointer;margin:0;text-align:center">
+        <span style="font-size:32px;line-height:1">📂</span>
+        <span>Kéo thả file Word (.docx) hoặc PDF vào đây</span>
+        <small style="font-size:12px;font-weight:600;color:var(--muted)">Hoặc bấm vào khung này để chọn tệp từ máy tính</small>
+        <input type="file" id="qcOfflineFileInput" accept=".docx,.pdf,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+      </label>
+      <div id="qcOfflinePickerBox" hidden style="border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);display:grid;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
+          <strong id="qcOfflineSummary" style="color:#34d399">Đã tìm thấy 0 câu</strong>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin:0;font-size:12px">
+            <input type="checkbox" id="qcOfflineSelectAll" checked style="width:15px;height:15px;margin:0" /> Chọn tất cả
+          </label>
+        </div>
+        <div id="qcOfflineQList" style="max-height:230px;overflow-y:auto;display:grid;gap:6px;padding-right:2px"></div>
+        <button type="button" id="qcOfflineApplyBtn" class="button button-primary button-wide" style="min-height:40px">✅ Nạp các câu đã chọn vào bộ đề</button>
+      </div>
+    `;
+    panel.append(pane);
+
+    const buildGuideVideoCard = (id, titleText, videoEmbedUrl) => {
+      const box = document.createElement('div');
+      box.id = id;
+      box.style.cssText = 'margin-top:8px;padding:11px;border:1px solid var(--line);border-radius:13px;background:var(--surface)';
+      box.innerHTML = `
+        <strong style="display:block;margin-bottom:8px;font-size:12px;color:var(--primary)">🎬 ${titleText}</strong>
+        <div class="json-video-frame">
+          <iframe loading="lazy" src="${videoEmbedUrl}" title="${titleText}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+      `;
+      return box;
+    };
+    const offlineVidCard = buildGuideVideoCard('qcOfflineVideoGuide', 'Video hướng dẫn: Tách đề Offline từ Word / PDF', 'https://youtube.com');
+    const jsonVidCard = buildGuideVideoCard('qcJsonVideoGuide', 'Video hướng dẫn: Nhập đề bằng mã JSON', 'https://youtube.com');
+    pane.append(offlineVidCard);
+
+    const filePane = [...panel.children].find(ch => ch !== switchBar && ch !== pane && ch.id !== 'qcSmartDropZone');
+    if (filePane && !document.getElementById('qcJsonVideoGuide')) {
+      filePane.append(jsonVidCard);
+    }
+
+    const syncVisibility = (activeMode) => {
+      switchBar.querySelectorAll('[data-sub]').forEach(b => b.classList.toggle('is-active', b.dataset.sub === activeMode));
+      const aiPane = document.getElementById('qcSmartDropZone');
+      if (aiPane) aiPane.hidden = activeMode !== 'ai';
+      [...panel.children].forEach(ch => {
+        if (ch !== switchBar && ch !== aiPane && ch !== pane) ch.hidden = activeMode !== 'file';
+      });
+      pane.hidden = activeMode !== 'offline';
+    };
+
+    switchBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-sub]');
+      if (!btn) return;
+      e.stopImmediatePropagation();
+      syncVisibility(btn.dataset.sub);
+    }, true);
+    syncVisibility('offline');
+
+    syncVisibility('offline');
+
+    const dropLabel = pane.querySelector('label.file-button');
+    const handleOfflineFile = async (file) => {
+      if (!file) return;
+      if (typeof toast === 'function') toast(`⚡ Đang quét & cắt ảnh "${file.name}"...`);
+      try {
+        await ensureFasterTextLoaded();
+        const ext = file.name.split('.').pop().toLowerCase();
+        const raw = ext === 'docx' ? await readDocxOffline(file) : (ext === 'pdf' ? await readPdfOffline(file) : { text: await file.text(), inlineImages: {}, title: file.name.replace(/\.[^.]+$/, '') });
+        parsedExamCache = splitExamOffline(raw.text, raw.inlineImages, raw.title);
+        const qs = parsedExamCache.questions;
+        if (!qs.length) throw new Error('Không tìm thấy câu hỏi dạng "Câu 1...", "Câu 2..." trong file.');
+        const listEl = document.getElementById('qcOfflineQList');
+        document.getElementById('qcOfflineSummary').textContent = `Tìm thấy ${qs.length} câu (tích chọn câu muốn lấy):`;
+        document.getElementById('qcOfflineSelectAll').checked = true;
+        const detectSuspect = (q) => {
+          const reasons = [];
+          if (q.missingAnswer) reasons.push('chưa có đáp án');
+          const full = [q.prompt || '', ...(q.options || []), ...(q.statements || []).map(s => s.text || '')].join(' ');
+          if (/\blog\s*\(|∫|lim\s*\(|^\s*[;,]|\(\d+\)\/\(\d+\)\s*$/.test(full)) reasons.push('công thức/ký hiệu');
+          if (q.type === 'multiple' && ((q.options || []).length < 2 || (q.options || []).some(o => !o || /^[;.,\]]/.test(o.trim()) || /\b\d+\s*;\s*\d+\b/.test(o)))) reasons.push('phương án khuyết');
+          if (q.type === 'truefalse' && (q.statements || []).filter(s => String(s?.text || '').trim()).length < 4) reasons.push('thiếu ý Đúng/Sai');
+          if (q.type === 'short' && (!q.answer || String(q.answer).trim() === '0' || String(q.answer).length > 20)) reasons.push('thiếu/lệch đáp án ngắn');
+          return reasons;
+        };
+        let warnCount = 0;
+        listEl.innerHTML = qs.map((q, i) => {
+          const hasImg = q.media || (q.optionMedia && q.optionMedia.some(m => m.type === 'image'));
+          const warns = detectSuspect(q);
+          if (warns.length) warnCount++;
+          const badge = warns.length ? ` <span title="Nghi ngờ lỗi: ${warns.join(', ')}" style="padding:1px 5px;border-radius:5px;background:rgba(245,158,11,0.2);color:#fbbf24;font-size:10.5px;font-weight:800">⚠️ Lỗi?</span>` : '';
+          const borderCol = warns.length ? 'rgba(245,158,11,0.5)' : 'var(--line)';
+          const preview = (q.prompt || '(Câu hỏi hình ảnh)').slice(0, 68);
+          return `<label style="display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border:1px solid ${borderCol};border-radius:9px;background:var(--paper);font-size:12px;cursor:pointer;margin:0"><input type="checkbox" class="qc-off-qchk" data-idx="${i}" data-warn="${warns.length ? 1 : 0}" checked style="width:16px;height:16px;margin-top:2px;flex:none" /><span style="flex:1;min-width:0"><b>Câu ${i + 1}</b>${hasImg ? ' 🖼️' : ''}${badge}: ${preview}${preview.length >= 68 ? '...' : ''}</span></label>`;
+        }).join('');
+        const sumEl = document.getElementById('qcOfflineSummary');
+        if (warnCount > 0) {
+          sumEl.innerHTML = `${qs.length} câu · <button type="button" id="qcUncheckWarnBtn" style="padding:1px 7px;border-radius:6px;border:1px solid #f59e0b;background:rgba(245,158,11,0.14);color:#fbbf24;font-size:11px;font-weight:750;cursor:pointer">Bỏ ${warnCount} câu nghi lỗi</button>`;
+          document.getElementById('qcUncheckWarnBtn')?.addEventListener('click', () => {
+            document.querySelectorAll('.qc-off-qchk[data-warn="1"]').forEach(cb => { cb.checked = false; });
+          });
+        } else {
+          sumEl.textContent = `Tìm thấy ${qs.length} câu (sạch 100%)`;
+        }
+        document.getElementById('qcOfflinePickerBox').hidden = false;
+        if (typeof toast === 'function') toast(`✅ Đã bóc xong ${qs.length} câu hỏi!`);
+      } catch (err) {
+        if (typeof toast === 'function') toast('❌ ' + (err.message || 'Lỗi đọc file.'));
+      }
+    };
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(ev => {
+      panel.addEventListener(ev, (e) => {
+        if (pane.hidden) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        panel.classList.remove('is-dragging');
+        if (ev === 'dragenter' || ev === 'dragover') dropLabel?.classList.add('is-dragging');
+        if (ev === 'dragleave' || ev === 'drop') dropLabel?.classList.remove('is-dragging');
+        if (ev === 'drop') handleOfflineFile(e.dataTransfer?.files?.[0]);
+      }, true);
+    });
+    document.getElementById('qcOfflineFileInput').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      e.target.value = '';
+      handleOfflineFile(f);
+    });
+    /* cleaned */
+
+    document.getElementById('qcOfflineSelectAll').addEventListener('change', (e) => {
+      document.querySelectorAll('.qc-off-qchk').forEach(cb => { cb.checked = e.target.checked; });
+    });
+
+    document.getElementById('qcOfflineApplyBtn').addEventListener('click', () => {
+      if (!parsedExamCache) return;
+      const pickedIdx = [...document.querySelectorAll('.qc-off-qchk:checked')].map(cb => +cb.dataset.idx);
+      if (!pickedIdx.length) return typeof toast === 'function' && toast('⚠️ Hãy chọn ít nhất 1 câu hỏi!');
+      const filtered = { ...parsedExamCache, questions: pickedIdx.map(i => parsedExamCache.questions[i]) };
+      const jsonBox = document.getElementById('jsonImportText');
+      if (jsonBox) jsonBox.value = JSON.stringify(filtered, null, 2);
+      syncVisibility('file');
+      if (typeof parseJsonImport === 'function') parseJsonImport();
+      if (typeof applyJsonImport === 'function') applyJsonImport();
+    });
+  }
+
+  function initOfflineObserver() {
+    setupOfflineTab();
+    const obs = new MutationObserver(() => setupOfflineTab());
+    obs.observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#autoModeBtn')) setTimeout(setupOfflineTab, 20);
+    });
+  }
+  function setupBankErrorFilter() {
+    const sel = document.getElementById('bankGroupMode');
+    const filtersBar = document.getElementById('bankFilters');
+    const bankHeading = document.querySelector('.bank-heading');
+    if (!sel || !filtersBar || !bankHeading || document.getElementById('qcPrettyFilterStyle')) return;
+
+    const st = document.createElement('style');
+    st.id = 'qcPrettyFilterStyle';
+    st.textContent = `
+      .bank-heading { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 10px !important; }
+      .bank-heading-main { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 10px !important; width: 100% !important; }
+      .qc-bank-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+      .bank-filters { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important; gap: 8px !important; width: 100% !important; padding: 10px; border-radius: 13px; background: var(--paper); border: 1px solid var(--line); }
+      .bank-filters select, .qc-bank-search-inp { width: 100% !important; min-width: 0 !important; max-width: none !important; height: 36px !important; margin: 0 !important; padding: 0 28px 0 11px !important; border-radius: 9px !important; font-size: 12px !important; font-weight: 700 !important; background-color: var(--surface) !important; border: 1px solid var(--line) !important; }
+      .qc-bank-search-inp { padding-right: 10px !important; }
+      .qc-type-pills-row { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 5px; padding-top: 2px; }
+      .qc-type-pill { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 32px; padding: 0 7px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 11px; font-weight: 750; white-space: nowrap; cursor: pointer; user-select: none; transition: all .16s ease; }
+      .qc-type-pill:hover { border-color: var(--primary); color: var(--ink); }
+      .qc-type-pill.is-checked { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 16%, var(--surface)); color: var(--primary); }
+      .qc-type-pill input { width: 13px; height: 13px; margin: 0; accent-color: var(--primary); cursor: pointer; flex: none; }
+      .qc-err-pill-btn { height: 36px; padding: 0 11px; border-radius: 9px; border: 1px solid rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); color: #fbbf24; font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; transition: all .18s ease; }
+      .qc-err-pill-btn:hover { background: rgba(245,158,11,0.26); border-color: #fbbf24; color: #fde68a; }
+      .qc-err-pill-btn.is-active, .qc-err-pill-btn.is-active:hover { background: #f59e0b !important; color: #0b0f19 !important; border-color: #fbbf24 !important; box-shadow: 0 4px 16px rgba(245,158,11,0.45) !important; }
+      .question-item.qc-suspect-card { border-color: rgba(245,158,11,0.72) !important; background: linear-gradient(165deg, rgba(245,158,11,0.08), var(--paper)) !important; }
+      .question-item.qc-suspect-card:hover { border-color: #fbbf24 !important; box-shadow: 0 10px 26px rgba(245,158,11,0.2) !important; }
+      .question-navigator { display: grid !important; grid-template-columns: 1fr auto 1fr !important; align-items: center !important; padding: 12px 14px !important; gap: 10px !important; }
+      .question-navigator select { grid-column: 1 / -1 !important; order: -1 !important; width: 100% !important; min-width: 0 !important; padding: 0 36px 0 14px !important; height: 42px !important; }
+      .question-navigator button { width: 100% !important; justify-content: center !important; padding: 0 16px !important; height: 38px !important; white-space: nowrap !important; }
+      .question-navigator > span { padding: 0 12px !important; text-align: center !important; white-space: nowrap !important; }
+    `;
+    document.head.append(st);
+
+    const h2 = bankHeading.querySelector('h2');
+    const actBar = bankHeading.querySelector('.bank-heading-actions');
+    if (h2 && actBar && !bankHeading.querySelector('.qc-bank-top-row')) {
+      const topRow = document.createElement('div');
+      topRow.className = 'qc-bank-top-row';
+      topRow.append(h2, actBar);
+      bankHeading.querySelector('.bank-heading-main')?.prepend(topRow);
+    }
+
+    // Xóa mục thừa & chỉ hiện "Câu hỏi cần ảnh" khi thực sự có câu cần bổ sung ảnh
+    sel.querySelector('option[value="type"]')?.remove();
+    sel.querySelector('option[value="media"]')?.remove();
+    const imgSortOpt = document.querySelector('#bankSort option[value="hasImage"]');
+    if (imgSortOpt) imgSortOpt.textContent = 'Có ảnh lên đầu';
+
+    const syncDynamicFilterOptions = () => {
+      const qArr = (typeof questions !== 'undefined' && Array.isArray(questions)) ? questions : [];
+      const needImgOpt = sel.querySelector('option[value="needImage"]');
+      if (needImgOpt) {
+        const hasNeedImg = qArr.some(q => !questionHasImage?.(q) && (q.needImage === true || Boolean(String(q.imageSuggestion || q.image_suggestion || '').trim())));
+        needImgOpt.hidden = !hasNeedImg;
+        if (!hasNeedImg && sel.value === 'needImage') {
+          sel.value = 'none';
+          sel.dispatchEvent(new Event('change'));
+        }
+      }
+      if (![...sel.options].some(o => o.value === sel.value && !o.hidden)) {
+        sel.value = 'none';
+        sel.dispatchEvent(new Event('change'));
+      }
+    };
+    syncDynamicFilterOptions();
+    setTimeout(syncDynamicFilterOptions, 250);
+
+    const searchInp = document.createElement('input');
+    searchInp.type = 'search';
+    searchInp.id = 'qcBankSearchInput';
+    searchInp.className = 'qc-bank-search-inp';
+    searchInp.placeholder = '🔍 Tìm nhanh...';
+    filtersBar.prepend(searchInp);
+
+    let onlySuspect = false;
+    const errQuickBtn = document.createElement('button');
+    errQuickBtn.type = 'button';
+    errQuickBtn.id = 'qcQuickErrorToggleBtn';
+    errQuickBtn.className = 'qc-err-pill-btn';
+    errQuickBtn.textContent = '⚠️ Nghi lỗi (0)';
+    filtersBar.append(errQuickBtn);
+
+    // Hàng 1 dòng 4 nút tick chọn nhiều: Trắc nghiệm | Đ/S | Trả lời ngắn | Tự luận
+    const typeRow = document.createElement('div');
+    typeRow.className = 'qc-type-pills-row';
+    const pickedTypes = new Set();
+    const TYPE_META = [
+      ['multiple', 'Trắc nghiệm'],
+      ['truefalse', 'Đ/S'],
+      ['short', 'Trả lời ngắn'],
+      ['essay', 'Tự luận']
+    ];
+    TYPE_META.forEach(([val, lbl]) => {
+      const pill = document.createElement('label');
+      pill.className = 'qc-type-pill';
+      pill.dataset.qtype = val;
+      pill.innerHTML = `<input type="checkbox" value="${val}" /><span>${lbl}</span><b class="qc-tcnt"></b>`;
+      const cb = pill.querySelector('input');
+      cb.addEventListener('change', () => {
+        if (cb.checked) pickedTypes.add(val);
+        else pickedTypes.delete(val);
+        pill.classList.toggle('is-checked', cb.checked);
+        filterCards();
+      });
+      typeRow.append(pill);
+    });
+    filtersBar.append(typeRow);
+
+    const isSuspectItem = (q, cardText) => {
+      if (q) {
+        if (q.missingAnswer) return true;
+        const full = [q.prompt || '', ...(q.options || []), ...(q.statements || []).map(s => s.text || '')].join(' ');
+        if (/\blog\s*\(|∫|lim\s*\(|^\s*[;,]|\(\d+\)\/\(\d+\)\s*$/.test(full)) return true;
+        if (q.type === 'multiple' && ((q.options || []).length < 2 || (q.options || []).some(o => !o || /^[;.,\]]/.test(o.trim()) || /\b\d+\s*;\s*\d+\b/.test(o)))) return true;
+        if (q.type === 'truefalse' && (q.statements || []).filter(s => String(s?.text || '').trim()).length < 4) return true;
+        if (q.type === 'short' && (!q.answer || String(q.answer).trim() === '0' || String(q.answer).length > 20)) return true;
+      }
+      const cleanTxt = String(cardText || '').replace(/Sửa|Xóa|Đã có giải thích riêng cho đáp án/g, ' ');
+      return /\blog\s*\(|∫|lim\s*\(|Đúng:\s*[A-D]\s*—\s*(?:[;.,\]]|\d+\s*;)|Đáp án:\s*0\s*$/.test(cleanTxt);
+    };
+
+    const filterCards = () => {
+      const qList = document.getElementById('questionList');
+      if (!qList) return;
+      const cards = [...qList.querySelectorAll('.question-item')];
+      const kw = searchInp.value.trim().toLocaleLowerCase();
+      let qArr = [];
+      try { if (typeof questions !== 'undefined' && Array.isArray(questions)) qArr = questions; } catch (e) {}
+      if (!qArr.length && Array.isArray(window.questions)) qArr = window.questions;
+      const qById = new Map(qArr.map(item => [String(item.id), item]));
+
+      // Ẩn mục "Theo mức độ" nếu chưa có câu nào gán mức độ
+      const hasAnyLevel = qArr.some(q => String(q.level || '').trim());
+      const lvlOpt = sel.querySelector('option[value="level"]');
+      if (lvlOpt) lvlOpt.hidden = !hasAnyLevel;
+
+      const typeCounts = { multiple: 0, truefalse: 0, short: 0, essay: 0 };
+      let errTotal = 0, shownCount = 0;
+
+      cards.forEach((card) => {
+        const qObj = qById.get(String(card.dataset.questionId || ''));
+        const qType = qObj?.type || 'multiple';
+        if (qType in typeCounts) typeCounts[qType]++;
+        const bad = isSuspectItem(qObj, card.textContent);
+        if (bad) errTotal++;
+
+        const matchType = pickedTypes.size === 0 || pickedTypes.has(qType);
+        const matchErr = !onlySuspect || bad;
+        const matchKw = !kw || (card.textContent || '').toLocaleLowerCase().includes(kw);
+        const show = matchType && matchErr && matchKw;
+
+        card.classList.toggle('qc-suspect-card', bad);
+        card.style.removeProperty('border-color');
+        if (show) {
+          shownCount++;
+          card.style.removeProperty('display');
+        } else {
+          card.style.setProperty('display', 'none', 'important');
+        }
+      });
+
+      typeRow.querySelectorAll('.qc-type-pill').forEach(p => {
+        const cntEl = p.querySelector('.qc-tcnt');
+        if (cntEl) cntEl.textContent = `(${typeCounts[p.dataset.qtype] || 0})`;
+      });
+
+      errQuickBtn.textContent = `⚠️ Nghi lỗi (${errTotal})`;
+      errQuickBtn.classList.toggle('is-active', onlySuspect);
+      const isFiltered = onlySuspect || kw || pickedTypes.size > 0 || sel.value !== 'none';
+      const countPill = document.getElementById('bankCount');
+      if (countPill) countPill.textContent = isFiltered ? `${shownCount} / ${cards.length}` : String(cards.length);
+
+      // Hiện video hướng dẫn ngay dưới thanh lọc khi bộ câu hỏi đang trống (0 câu), tự ẩn khi đã có câu hỏi
+      let emptyGuide = document.getElementById('qcEmptyBankVideoGuide');
+      if (!emptyGuide) {
+        emptyGuide = document.createElement('div');
+        emptyGuide.id = 'qcEmptyBankVideoGuide';
+        emptyGuide.style.cssText = 'margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--paper);display:grid;gap:10px';
+        emptyGuide.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong style="font-size:13px;color:var(--primary)">🎬 Video hướng dẫn tạo &amp; nhập đề nhanh trên Quiz Craft</strong>
+            <span style="font-size:11px;color:var(--muted)">Tự động ẩn khi bạn thêm câu hỏi</span>
+          </div>
+          <div class="json-video-frame">
+            <iframe loading="lazy" src="https://youtube.com" title="Video hướng dẫn sử dụng Quiz Craft" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          </div>
+        `;
+        bankHeading.after(emptyGuide);
+      }
+      emptyGuide.style.display = cards.length > 0 ? 'none' : 'grid';
+    };
+
+    errQuickBtn.addEventListener('click', () => {
+      onlySuspect = !onlySuspect;
+      filterCards();
+    });
+    searchInp.addEventListener('input', filterCards);
+    sel.addEventListener('change', () => setTimeout(filterCards, 40));
+    const qList = document.getElementById('questionList');
+    if (qList) new MutationObserver(filterCards).observe(qList, { childList: true });
+    setTimeout(filterCards, 120);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { initOfflineObserver(); setupBankErrorFilter(); });
+  else { initOfflineObserver(); setupBankErrorFilter(); }
+})();

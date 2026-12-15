@@ -17,44 +17,82 @@
   let activeSubject = 'all';
   let isSubjectLocked = false;
 
-  function detectSubjectFromContext(token, fullLine) {
-    if (isSubjectLocked) return;
-    const currentInputTxt = (activeInput?.value || '') + ' ' + (fullLine || '') + ' ' + (token || '');
-    const bgSamples = [];
-    document.querySelectorAll('input[placeholder*="tên đề" i], input[placeholder*="tiêu đề" i], #quizTitle, .quiz-title, .question-list, .question-item, .q-card').forEach(el => {
-      const txt = el.value || el.textContent || '';
-      if (txt.trim()) bgSamples.push(txt.slice(0, 250));
-    });
-    const bgBlob = bgSamples.join(' ');
+  function classifySubjectText(rawText) {
+    const text = String(rawText || '').normalize('NFC').trim();
+    if (text.length < 4) return 'all';
 
-    const isChemFormula = /^[A-Z][a-z]?\d+(?:[A-Z\(][A-Za-z0-9\)]*)*$/.test((token || '').trim());
     const rules = {
-      chem: /(->|<=>|\bmol\b|hòa tan|đốt cháy|este|axit|bazơ|muối|polime|kim loại|phi kim|dung dịch|kết tủa|khí|hiđrocacbon|ancol|andehit|amin|peptit|fe|cu|zn|al|mg|naoh|hcl|h2so4|hno3|caco3|ch3cooh)/gi,
-      phys: /(sóng|từ thông|dao động|con lắc|điện xoay chiều|mạch điện|tần số|bước sóng|vận tốc|gia tốc|công suất|điện trở|cảm ứng|từ trường|điện trường|quang|hạt nhân|phóng xạ|wđ|wt|lambda|omega|hz|kwh|ev)/gi,
-      math: /(hình chóp|lăng trụ|hàm số|đạo hàm|tích phân|nguyên hàm|logarit|mũ|phương trình|bất phương trình|tọa độ|vectơ|xác suất|tổ hợp|chỉnh hợp|diện tích|thể tích|tam giác|đường tròn|mặt cầu|log|ln|lim|sin|cos|tan|cot|sqrt)/gi,
-      bio: /(nhân đôi|phiên mã|dịch mã|gen|alen|nhiễm sắc thể|nst|quần thể|quần xã|hệ sinh thái|tiến hóa|sinh quyển|adn|arn|protein|nguyên phân|giảm phân|đột biến|menđen|di truyền|quang hợp|hô hấp tế bào)/gi
+      chem: ['mol', 'nồng độ', 'dung dịch', 'kết tủa', 'axit', 'bazơ', 'muối', 'este', 'ancol', 'andehit', 'amin', 'peptit', 'polime', 'hiđrocacbon', 'oxi hóa', 'khử', 'đốt cháy', 'điện phân', 'thủy phân', 'phản ứng hóa học', 'phương trình hóa học', 'kim loại', 'phi kim', 'hòa tan'],
+      phys: ['sóng', 'từ thông', 'dao động', 'con lắc', 'điện xoay chiều', 'mạch điện', 'tần số', 'bước sóng', 'vận tốc', 'gia tốc', 'công suất', 'điện trở', 'cảm ứng điện từ', 'từ trường', 'điện trường', 'quang học', 'hạt nhân', 'phóng xạ', 'động năng', 'thế năng', 'nhiệt lượng', 'cường độ dòng điện'],
+      math: ['hình tứ diện', 'tứ diện', 'hình chóp', 'hình lăng trụ', 'lăng trụ', 'hình hộp', 'hình lập phương', 'hình nón', 'hình trụ', 'hình cầu', 'tam giác', 'đường tròn', 'mặt cầu', 'hình học', 'hàm số', 'đạo hàm', 'tích phân', 'nguyên hàm', 'logarit', 'bất phương trình', 'phương trình', 'tọa độ', 'vectơ', 'vector', 'xác suất', 'tổ hợp', 'chỉnh hợp', 'diện tích', 'thể tích', 'đồ thị', 'trục số', 'tập hợp'],
+      bio: ['nhân đôi', 'phiên mã', 'dịch mã', 'alen', 'gen', 'nhiễm sắc thể', 'quần thể', 'quần xã', 'hệ sinh thái', 'tiến hóa', 'sinh quyển', 'adn', 'arn', 'protein', 'nguyên phân', 'giảm phân', 'đột biến', 'menđen', 'di truyền', 'quang hợp', 'hô hấp tế bào', 'chuỗi thức ăn', 'enzym']
     };
 
+    const lowerText = text.toLocaleLowerCase();
+    // Explicit solid-geometry vocabulary is decisive. Do not let a formula-like
+    // vertex label (SABC, ABCD) or a stray chemistry keyword override Mathematics.
+    if (/(?:tứ\s*diện|hình\s*chóp|hình\s*lập\s*phương|hình\s*hộp|hình\s*lăng\s*trụ|lăng\s*trụ|hình\s*nón|hình\s*trụ|mặt\s*cầu|hình\s*cầu)/i.test(lowerText)) return 'math';
     const scores = { chem: 0, math: 0, phys: 0, bio: 0 };
-    for (const [sub, regex] of Object.entries(rules)) {
-      const curHits = (currentInputTxt.match(regex) || []).length;
-      const bgHits = (bgBlob.match(regex) || []).length;
-      scores[sub] = curHits * 5 + Math.min(bgHits, 4);
+    for (const [subject, terms] of Object.entries(rules)) {
+      const hits = terms.reduce((count, term) => count + (lowerText.includes(term) ? 1 : 0), 0);
+      scores[subject] = hits * 4;
+    }
+    if (/(?:^|[^a-z])(?:y\s*=|f\s*\(\s*x\s*\)|(?:sin|cos|tan|cot|arcsin|arccos|arctan|lim|log|ln|sqrt)(?=[0-9(xXyYtTuUvVα-ωΑ-Ω\s]|$)|∫|√|≤|≥)/i.test(text)) scores.math += 4;
+    if (/(?:^|[^a-z])(?:[EFPUWI]\s*=|W[đt]\s*=|λ\s*=|ω\s*=|Ω\s*=|Φ\s*=)(?:$|[^a-z])/i.test(text)) scores.phys += 4;
+    if (/(?:^|[^a-z])(?:NaOH|HCl|H2SO4|HNO3|CaCO3|CH3COOH|NaCl|CO2|O2|H2O|NH3|CH4|C2H5OH)(?:$|[^a-z])/i.test(text)) scores.chem += 5;
+
+
+    // Chỉ coi chuỗi có cấu trúc công thức và có chữ số là công thức hóa học.
+    // Tránh nhận nhầm tên đỉnh như SABC, ABCD thành ký hiệu nguyên tố.
+    const formulaTokens = text.match(/(?:^|[^A-Za-z])(?:[A-Z][a-z]?\d*){2,}(?:\([A-Z][a-z]?\d*\)\d*)?(?=$|[^A-Za-z])/g) || [];
+    if (formulaTokens.some(token => /\d/.test(token))) scores.chem += 5;
+
+    // Chỉ xét từ kích hoạt cuối cùng, không dò đuôi tùy ý trong cả câu.
+    const tail = (text.match(/[\p{L}\p{N}]+$/u) || [''])[0].toLocaleLowerCase();
+    if (tail.length >= 3) {
+      const matched = KEYWORD_LIST
+        .filter(item => item.subject !== 'all' && item.key && item.key.length >= 3 && item.key.toLocaleLowerCase() === tail)
+        .sort((a, b) => b.key.length - a.key.length)[0];
+      if (matched && Object.prototype.hasOwnProperty.call(scores, matched.subject)) scores[matched.subject] += 4;
     }
 
-    if (isChemFormula) scores.chem += 5; if (/(^|[\s\(])(E\s*=|F\s*=|P\s*=|U\s*=|I\s*=|Wđ|Wt|λ|ω|Ω|Φ)/i.test(currentInputTxt)) scores.phys += 5; if (/(^|[\s\(])(y\s*=|f\(x\)|∫|lim|log|ln|sin|cos|tan|√|Δ\s*=)/i.test(currentInputTxt)) scores.math += 5; const matchedKw = KEYWORD_LIST.find(it => it.subject !== 'all' && currentInputTxt.trim().toLowerCase().endsWith(it.key.toLowerCase())); if (matchedKw && scores[matchedKw.subject] !== undefined) scores[matchedKw.subject] += 6;
-    let bestSub = 'all', maxScore = 0;
-    for (const [sub, sc] of Object.entries(scores)) {
-      if (sc > maxScore) { maxScore = sc; bestSub = sub; }
-    }
-    activeSubject = maxScore >= 2 ? bestSub : 'all';
-    const sel = document.getElementById('qcSubjectSelect');
-    if (sel && !isSubjectLocked) {
-      const labels = { all: '🤖 Tự động', math: '📐 Toán (Tự động)', phys: '⚡ Vật lý (Tự động)', chem: '🧪 Hóa (Tự động)', bio: '🧬 Sinh (Tự động)' };
-      sel.options[0].text = labels[activeSubject] || '🤖 Tự động';
-      sel.value = 'auto';
-    }
+    const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+    const top = ranked[0], second = ranked[1];
+    // Khi tín hiệu yếu hoặc có nhiều môn ngang nhau, để ở Tự động thay vì đoán bừa.
+    return top[1] >= 4 && top[1] - second[1] >= 2 ? top[0] : 'all';
   }
+
+  function applyAutoSubject(rawText) {
+    if (isSubjectLocked) return activeSubject;
+    activeSubject = classifySubjectText(rawText);
+    const sel = document.getElementById('qcSubjectSelect');
+    if (sel) {
+      if (typeof syncSubjectToolbarUI === 'function') syncSubjectToolbarUI();
+      else {
+        sel.value = 'auto';
+        if (sel.options[0]) sel.options[0].text = '🤖 Tự động nhận diện';
+      }
+    }
+    return activeSubject;
+  }
+
+  function detectSubjectFromContext(input) {
+    if (isSubjectLocked) return;
+    let field = input?._targetInput || input || activeInput?._targetInput || activeInput;
+    if (field?.closest?.('.qc-rich-input-overlay[data-for="questionText"]')) {
+      field = document.getElementById('questionText') || field;
+    }
+    // Chỉ nội dung câu hỏi đang soạn được dùng để nhận diện; ô trống phải trở về Tự động.
+    if (field && field.id !== 'questionText') return;
+    applyAutoSubject(field?.value || '');
+  }
+
+  globalThis.__qcSetAutoSubjectFromQuestion = function (text) {
+    return applyAutoSubject(text);
+  };
+  globalThis.__qcResetAutoSubject = function () {
+    if (!isSubjectLocked) applyAutoSubject('');
+  };
 
   // Full 118 nguyên tố Bảng tuần hoàn: 'Nguyên_tử_khối_M|Số_hiệu_Z'
   const PERIODIC_RAW = {
@@ -477,7 +515,7 @@
   }
 
   function formatScientificText(text) {
-    return autoFixBrackets(text)
+    return autoFixBrackets(String(text || '').replace(/([A-Za-zÀ-ỹ]+)\u20D7/g, 'vec($1)'))
       .replace(/<=>|<->|↔/g, '⇌').replace(/->/g, '→').replace(/=>/g, '⇒')
       .replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/!=/g, '≠').replace(/\+-/g, '±')
       .replace(/(\d+(?:[.,]\d+)?)\s*oC\b/g, '$1°C')
@@ -565,8 +603,9 @@
       }
       const idx = body.indexOf(':');
       if (idx > 0) {
-        const k = body.slice(0, idx).trim();
-        const v = body.slice(idx + 1).trim();
+        const fixVec = s => s.replace(/([A-Za-zÀ-ỹ]+)\u20D7/g, 'vec($1)');
+        const k = fixVec(body.slice(0, idx).trim());
+        const v = fixVec(body.slice(idx + 1).trim());
         if (k && v) customItems.push({ key: k, value: v, subject });
       }
     });
@@ -1211,9 +1250,8 @@
     const currentLine = textBefore.split('\n').pop();
     const lineTrimStart = currentLine.trimStart();
 
+    detectSubjectFromContext(input);
     if (token.length < 1 && lineTrimStart.length < 1) return hideAll();
-
-    detectSubjectFromContext(token, currentLine);
 
     const results = [];
     const startIdx = caret - token.length;
@@ -1352,6 +1390,14 @@
     if (!isAutocompleteExcluded(e.target)) return;
     activeInput = null;
     hideAll();
+  });
+  document.addEventListener('focusin', e => {
+    const target = e.target;
+    const questionField = target?.id === 'questionText'
+      || target?.closest?.('.qc-rich-input-overlay[data-for="questionText"]');
+    // Recalculate when the editor is focused even before the first keystroke.
+    // This prevents a previous question's subject from lingering on an empty prompt.
+    if (questionField && !isSubjectLocked) detectSubjectFromContext(target);
   });
   document.addEventListener('compositionend', e => {
     isComposing = false;

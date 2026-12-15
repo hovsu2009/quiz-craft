@@ -51,6 +51,7 @@ Người phát triển chịu trách nhiệm về định hướng, lựa chọn
 -   [19. Công nghệ và kiến trúc](#19-công-nghệ-và-kiến-trúc)
 -   [20. Định hướng và đóng góp](#20-định-hướng-và-đóng-góp)
 -   [21. Bản quyền](#21-bản-quyền)
+-   [22. Tái cấu trúc addon và kiểm tra cập nhật](#22-tái-cấu-trúc-addon-và-kiểm-tra-cập-nhật)
 
 ------------------------------------------------------------------------
 
@@ -1370,6 +1371,55 @@ LICENSE và xin chấp thuận bằng văn bản nếu giấy phép yêu cầu.
 Người dùng chịu trách nhiệm bảo đảm có quyền sử dụng đối với câu hỏi,
 hình ảnh, âm thanh, video và tài liệu mà mình tải lên hoặc chia sẻ qua
 Quiz Craft.
+
+------------------------------------------------------------------------
+
+## 22. Tái cấu trúc addon và kiểm tra cập nhật
+
+Các tiện ích JavaScript được nhóm theo trách nhiệm trong `scripts/addon/`:
+
+```text
+scripts/addon/
+├── editor/   # Soạn đề, nhập liệu, từ khóa, bộ gõ và trợ lý offline
+├── system/   # Hiệu năng, đa ngôn ngữ, PWA, Drive, in và điều hướng
+├── geo/      # Hình học 2D/3D: src TypeScript, dist JavaScript và assets
+└── robot/    # Neko-Orb: brain, UI, hành động, tri thức và tìm kiếm
+```
+
+### Bốn mức đồ họa
+
+- `low`: ưu tiên thiết bị cấu hình thấp hoặc người dùng bật giảm chuyển động.
+- `medium`: mức cân bằng.
+- `high`: giữ các hiệu ứng chất lượng cao hiện có.
+- `ultra`: mức cao nhất; vào ban đêm mới bổ sung nền sao, tinh vân, hố đen và Mặt trăng. Không dùng ánh sáng chạy theo con trỏ.
+
+Lần đầu mở ứng dụng, `qc-perf-boost.js` ước lượng cấu hình từ số lõi CPU, bộ nhớ thiết bị (nếu trình duyệt cung cấp), loại thiết bị và tùy chọn giảm chuyển động. Người dùng có thể chọn lại trong `#graphicsSelect` trên máy tính hoặc `#graphicsSelectMobile` trên màn hình hẹp; hai bộ chọn luôn đồng bộ. Watchdog quan sát độ trễ luồng chính và có thể hạ một bậc đồ họa khi phát hiện nhiều lần khựng.
+
+### Bộ gõ nội bộ
+
+`qc-vn-ime.js` hỗ trợ bảy lựa chọn: `off`, `telex`, `vni`, `viqr`, `math`, `en` và `ru`. `math` chuyển các toán tử/ký hiệu thông dụng thành ký hiệu toán học; `en` bật spellcheck; `ru` hỗ trợ phiên âm Latinh sang Cyrillic.
+
+### Neko-Orb và hình học
+
+Neko-Orb có lệnh **Soi lỗi đề** để tổng hợp những câu đang được gắn cờ bởi `.is-suspect`, `q.suspect` hoặc `q.missingAnswer`. Đây là rà soát cờ trạng thái, không thay thế bước đọc lại nội dung và đáp án.
+
+Mã nguồn hình học nằm trong `scripts/addon/geo/src/`; các file trình duyệt nằm trong `scripts/addon/geo/dist/`. Sau khi sửa TypeScript, build và chạy kiểm tra bằng các lệnh tại thư mục `scripts/addon/geo/`:
+
+```bash
+npx tsc -p tsconfig.json
+npx tsc -p tsconfig.tests.json
+node test-dist/tests/math-parser.test.js
+node test-dist/tests/module-smoke.test.js
+npx tsc -p tsconfig.browser-tests.json
+```
+
+### Sổ điểm và dữ liệu thống kê
+
+Nút **Thống kê nhanh** tính phổ điểm, xếp hạng lớp/đề và tốc độ nộp bài trực tiếp từ `allHistory`/`allExams` đang có trong bộ nhớ; việc mở bảng này không tự gọi thêm RPC. Phân tích câu hỏi sai cần dữ liệu trả lời theo từng câu trong bản ghi lịch sử. Nếu dữ liệu nguồn không có các trường đó, giao diện phải thông báo chưa đủ dữ liệu thay vì tự suy đoán.
+
+Khi cập nhật tài nguyên runtime, cần kiểm tra đường dẫn `<script>`, `<link>`, import, worker và danh sách `ASSETS` trong `sw.js`; sau đó tăng `CACHE_NAME` để trình duyệt tải bộ tài nguyên mới.
+
+------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
 

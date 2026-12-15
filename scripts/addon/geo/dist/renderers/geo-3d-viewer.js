@@ -2,11 +2,111 @@
 (function (global) {
     'use strict';
     const QCGeo = global.QCGeo = global.QCGeo || {};
-    const MODELS_3D = QCGeo.models3D || {};
+    const MODELS_3D = QCGeo.models3D = Object.assign({}, QCGeo.models3D || {});
+    // Bổ sung các mô hình 3D mở rộng: Nón cụt, Chóp cụt, Trụ cụt, Bát diện đều
+    (function registerExtended3DModels() {
+        const mkCircleVerts = (r, y, n = 16) => Array.from({ length: n }, (_, i) => {
+            const a = (i / n) * Math.PI * 2;
+            return [r * Math.cos(a), y, r * Math.sin(a)];
+        });
+        const mkCircleEdges = (off, n = 16) => Array.from({ length: n }, (_, i) => [off + i, off + ((i + 1) % n)]);
+        // 1. Hình nón cụt (đáy dưới R = 1.25, đáy trên r = 0.65, tâm O, O')
+        const nSeg = 16;
+        MODELS_3D.frustum_cone = {
+            name: 'Hình nón cụt',
+            verts: [[0, 1.05, 0], [0, -1.05, 0], ...mkCircleVerts(1.25, 1.05, nSeg), ...mkCircleVerts(0.65, -1.05, nSeg)],
+            edges: [[0, 1], [0, 2], [1, 2 + nSeg],
+                [2, 2 + nSeg], [2 + nSeg / 2, 2 + nSeg + nSeg / 2],
+                ...mkCircleEdges(2, nSeg), ...mkCircleEdges(2 + nSeg, nSeg)
+            ],
+            defaultLabels: ['O', "O'", 'A', '', '', '', '', '', '', '', 'B', '', '', '', '', '', '', '', "A'", '', '', '', '', '', '', '', "B'"]
+        };
+        // 2. Hình trụ cụt (đáy dưới ngang, mặt cắt trên nghiêng)
+        const topTiltVerts = mkCircleVerts(1.05, -0.95, nSeg).map(([x, y, z]) => [x, y - x * 0.42, z]);
+        MODELS_3D.trunc_cyl = {
+            name: 'Hình trụ cụt',
+            verts: [[0, 1.05, 0], [0, -0.95, 0], ...mkCircleVerts(1.05, 1.05, nSeg), ...topTiltVerts],
+            edges: [[0, 1], [2, 2 + nSeg], [2 + nSeg / 2, 2 + nSeg + nSeg / 2],
+                ...mkCircleEdges(2, nSeg), ...mkCircleEdges(2 + nSeg, nSeg)
+            ],
+            defaultLabels: ['O', "O'", 'A', '', '', '', '', '', '', '', 'B', '', '', '', '', '', '', '', "A'", '', '', '', '', '', '', '', "B'"]
+        };
+        // 3. Hình chóp cụt tứ giác ABCD.A'B'C'D'
+        MODELS_3D.frustum_quad = {
+            name: 'Hình chóp cụt tứ giác',
+            verts: [
+                [-1.15, 1.0, 1.15], [1.15, 1.0, 1.15], [1.15, 1.0, -1.15], [-1.15, 1.0, -1.15],
+                [-0.62, -1.0, 0.62], [0.62, -1.0, 0.62], [0.62, -1.0, -0.62], [-0.62, -1.0, -0.62]
+            ],
+            edges: [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]],
+            defaultLabels: ['A', 'B', 'C', 'D', "A'", "B'", "C'", "D'"]
+        };
+        // 4. Hình chóp cụt tam giác ABC.A'B'C'
+        MODELS_3D.frustum_tri = {
+            name: 'Hình chóp cụt tam giác',
+            verts: [
+                [0, 1.0, 1.3], [1.15, 1.0, -0.75], [-1.15, 1.0, -0.75],
+                [0, -1.0, 0.68], [0.6, -1.0, -0.4], [-0.6, -1.0, -0.4]
+            ],
+            edges: [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 3], [0, 3], [1, 4], [2, 5]],
+            defaultLabels: ['A', 'B', 'C', "A'", "B'", "C'"]
+        };
+        // 5. Khối bát diện đều SABCDS'
+        MODELS_3D.octahedron = {
+            name: 'Khối bát diện đều',
+            verts: [[0, -1.35, 0], [-1.1, 0, 1.1], [1.1, 0, 1.1], [1.1, 0, -1.1], [-1.1, 0, -1.1], [0, 1.35, 0]],
+            edges: [
+                [0, 1], [0, 2], [0, 3], [0, 4], [5, 1], [5, 2], [5, 3], [5, 4],
+                [1, 2], [2, 3], [3, 4], [4, 1]
+            ],
+            defaultLabels: ['S', 'A', 'B', 'C', 'D', "S'"]
+        };
+    })();
+    function normalizeViewerConfig(config) {
+        if (!config || typeof config !== 'object')
+            return null;
+        const source = String(config.rawText || config.title || '');
+        const text = source.toLocaleLowerCase('vi');
+        const base = String(config.base || '').replace(/[^a-z]/gi, '');
+        const labelBase = source.match(/(?:hình\s*)?chóp\s+[A-Z]\s*\.\s*([A-Z]{3,4})\b/i);
+        const labels = Array.isArray(config.labels) ? config.labels : [];
+        const baseCount = base.length || (labelBase ? labelBase[1].length : Math.max(0, labels.filter(Boolean).length - 1));
+        const legacyKind = String(config.kind || '').trim().toLowerCase();
+        let type = String(config.type || legacyKind || '').trim().toLowerCase();
+        if (type === 'pyramid' || type === 'tetra' || type === 'tetrahedron') {
+            type = baseCount === 4 || /chóp\s*tứ\s*giác/.test(text) ? 'pyramid_quad' : 'pyramid_tri';
+        }
+        else if (type === 'prism' || type === 'triangular_prism')
+            type = 'prism_tri';
+        else if (type === 'frustum' || type === 'truncated_pyramid')
+            type = /tam\s*giác/.test(text) ? 'frustum_tri' : 'frustum_quad';
+        if (!MODELS_3D[type] && MODELS_3D[legacyKind])
+            type = legacyKind;
+        if (!MODELS_3D[type]) {
+            if (/nón\s*cụt/.test(text))
+                type = 'frustum_cone';
+            else if (/trụ\s*cụt/.test(text))
+                type = 'trunc_cyl';
+            else if (/chóp\s*cụt/.test(text))
+                type = /tam\s*giác/.test(text) ? 'frustum_tri' : 'frustum_quad';
+            else if (/bát\s*diện/.test(text))
+                type = 'octahedron';
+            else if (/tứ\s*diện/.test(text))
+                type = 'pyramid_tri';
+            else if (/hình\s*chóp|chóp/.test(text))
+                type = baseCount === 4 ? 'pyramid_quad' : 'pyramid_tri';
+        }
+        return MODELS_3D[type] ? Object.assign({}, config, { type }) : null;
+    }
     window.__qcMount3DViewer = function (hostEl, cfg) {
+        cfg = normalizeViewerConfig(cfg);
         const model = MODELS_3D[cfg && cfg.type];
-        if (!hostEl || !model)
-            return;
+        if (!hostEl || !model) {
+            if (hostEl)
+                hostEl.dataset.qc3dError = 'unsupported-model';
+            return false;
+        }
+        delete hostEl.dataset.qc3dError;
         hostEl.innerHTML = '';
         const box = document.createElement('div');
         box.style.cssText = 'margin:6px 0;padding:6px;border-radius:10px;border:1px solid #38bdf8;background:#0b1120;display:inline-block;user-select:none;touch-action:none';
@@ -52,9 +152,12 @@
         const FACES_MAP = {
             cube: [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [0, 3, 7, 4]],
             box_rect: [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [0, 3, 7, 4]],
+            frustum_quad: [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [0, 3, 7, 4]],
             pyramid_quad: [[1, 2, 3, 4], [0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1]],
             pyramid_tri: [[1, 2, 3], [0, 1, 2], [0, 2, 3], [0, 3, 1]],
-            prism_tri: [[0, 1, 2], [3, 4, 5], [0, 1, 4, 3], [1, 2, 5, 4], [2, 0, 3, 5]]
+            prism_tri: [[0, 1, 2], [3, 4, 5], [0, 1, 4, 3], [1, 2, 5, 4], [2, 0, 3, 5]],
+            frustum_tri: [[0, 1, 2], [3, 4, 5], [0, 1, 4, 3], [1, 2, 5, 4], [2, 0, 3, 5]],
+            octahedron: [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [5, 2, 1], [5, 3, 2], [5, 4, 3], [5, 1, 4]]
         };
         // Ma trận xoay 3x3 theo hệ tọa độ màn hình (kéo hướng nào mặt trước đi đúng hướng đó)
         let rotMat = new Array(1, 0, 0, 0, 1, 0, 0, 0, 1);
@@ -278,6 +381,7 @@
         draw();
     };
     QCGeo.Renderers = QCGeo.Renderers || {};
+    QCGeo.Renderers.normalizeViewerConfig = normalizeViewerConfig;
     QCGeo.Renderers.mount3DViewer = global.__qcMount3DViewer;
 })(window);
 //# sourceMappingURL=geo-3d-viewer.js.map

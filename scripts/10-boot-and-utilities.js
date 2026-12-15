@@ -4,38 +4,22 @@
    ============================================================ */
 
 function initGraphicsQuality(){
-  const sel=document.getElementById('graphicsSelect');
-  const KEY='qc-graphics-quality-v1';
-  const applyGfx=(mode)=>{
-    const valid=['high','medium','low'].includes(mode)?mode:'high';
-    document.body.dataset.graphics=valid;
-    if(sel)sel.value=valid;
-  };
-  let saved='';
-  try{saved=localStorage.getItem(KEY)||'';}catch(e){}
-  if(['high','medium','low'].includes(saved)){
-    applyGfx(saved);
-  }else{
-    const cores=Number(navigator.hardwareConcurrency)||4;
-    const ram=Number(navigator.deviceMemory)||4;
-    const reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const autoMode=(reduceMotion||cores<=2||ram<=2)?'low':((cores<=4||ram<=4)?'medium':'high');
-    applyGfx(autoMode);
-    if(autoMode!=='high')setTimeout(()=>toast('Đã tự động chỉnh Đồ họa: '+(autoMode==='low'?'Thấp':'Trung bình')+' cho mượt máy. Bạn có thể đổi lại ở góc trái.'),1200);
+  if(window.QCPerfBoost&&typeof window.QCPerfBoost.init==='function'){
+    window.QCPerfBoost.init();
+    return;
   }
-  sel?.addEventListener('change',()=>{
-    applyGfx(sel.value);
-    try{localStorage.setItem(KEY,sel.value);}catch(e){}
-    toast('Đã chuyển chất lượng đồ họa: '+(sel.value==='high'?'Cao':sel.value==='medium'?'Trung bình':'Thấp'));
-  });
+  const sel=document.getElementById('graphicsSelect');
+  const valid=['low','medium','high','ultra'];
+  let saved='';
+  try{saved=localStorage.getItem('qc-graphics-mode')||localStorage.getItem('qc-graphics-quality-v1')||'';}catch(e){}
+  const mode=valid.includes(saved)?saved:'medium';
+  document.body.dataset.graphics=mode;
+  if(sel)sel.value=mode;
+  sel?.addEventListener('change',()=>{if(valid.includes(sel.value)){document.body.dataset.graphics=sel.value;try{localStorage.setItem('qc-graphics-mode',sel.value);}catch(e){}}});
 }
 async function boot(){
   initGraphicsQuality();
   cache();
-  const lockAutoBtnLabel=()=>{if(el.autoModeBtn&&el.autoModeBtn.textContent!=='✨ Nhập đề tự động')el.autoModeBtn.textContent='✨ Nhập đề tự động';};
-  lockAutoBtnLabel();
-  setTimeout(lockAutoBtnLabel,120);
-  setTimeout(lockAutoBtnLabel,500);
   if(el.saveStatus)el.saveStatus.textContent='Đang tải...';
   try{
     const rawSess=sessionStorage.getItem(SKEY)||localStorage.getItem(SKEY);

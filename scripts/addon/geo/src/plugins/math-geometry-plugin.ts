@@ -11,7 +11,7 @@
     subject: 'math',
     priority: 50,
     detect(text) {
-      return /(?:\by\s*=|f\s*\(\s*x\s*\)\s*=|trục\s*số|tập\s*hợp|khoảng\s*\(|nửa\s*khoảng|tọa\s*độ|vectơ|vector|tam\s*giác|tứ\s*giác|hình\s*(?:vuông|chữ\s*nhật|thoi|thang|tròn|trụ|nón|cầu|chóp|lập\s*phương|hộp|quạt)|đường\s*(?:tròn|cao|kính|phân\s*giác|trung\s*trực|tiếp\s*tuyến|chéo)|vuông\s*góc|trung\s*điểm|lăng\s*trụ|elip|ellipse|parabol|bán\s*kính|dây\s*chung|hình\s*học)/i.test(text);
+      return /(?:\by\s*=|f\s*\(\s*x\s*\)\s*=|trục\s*số|tập\s*hợp|khoảng\s*\(|nửa\s*khoảng|tọa\s*độ|vectơ|vector|tam\s*giác|tứ\s*giác|tứ\s*diện|hình\s*(?:vuông|chữ\s*nhật|thoi|thang|tròn|trụ|nón|cầu|chóp|lập\s*phương|hộp|quạt)|đường\s*(?:tròn|cao|kính|phân\s*giác|trung\s*trực|tiếp\s*tuyến|chéo)|vuông\s*góc|trung\s*điểm|lăng\s*trụ|elip|ellipse|parabol|bán\s*kính|dây\s*chung|hình\s*học)/i.test(text);
     },
     render(ctx, matchData, rawText) {
       global.QCGeo.Recognition.update();

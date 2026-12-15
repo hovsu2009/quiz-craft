@@ -30,9 +30,12 @@ function buildEditorQuestion(id){
         level=el.questionLevel.value==='custom'?el.questionLevelCustom.value.trim():el.questionLevel.value;
   const mediaItems=questionMediaList(),primary=mediaItems[0]||{type:'none',url:''};
   const existing=questions.find(item=>item.id===id)||{};
+  const pendingGeo=window.__qcPendingGeo3D?{...window.__qcPendingGeo3D}:(window.QCGeo?.Persistence?.getGeo3DForQuestion?.(existing)||null);
+  if(pendingGeo?._manual)pendingGeo.rawText=prompt;
   const data={...existing,id,type,level,prompt,
     media:{type:primary.type||'none',url:primary.url||''},mediaItems,
     explanation:el.explanation.value,explanationMedia:readMediaList(el.explanationMediaFiles)};
+  if(pendingGeo)data.geo3d=pendingGeo;
   if(type==='multiple'){
     const slots=optionSlots();
     const filled=slots.map((slot,index)=>({...slot,originalIndex:index})).filter(slot=>hasChoice(slot.text,slot.media));
@@ -63,6 +66,9 @@ function autosaveEditorQuestion(){
     editingId=id;
     el.formTitle.textContent=t('editor.editTitle');
     el.cancelEditBtn.hidden=false;
+  }
+  if(question.geo3d&&window.QCGeo?.Persistence?.saveQuestionGeo3D){
+    window.QCGeo.Persistence.saveQuestionGeo3D(question,question.geo3d);
   }
   touchRecentQuestion(id);
   editorDirty=false;

@@ -87,9 +87,12 @@
                 global.__qcLastAutoGeoUrl = '';
                 global.__qcDirtyAutoGeoUrl = '';
                 global.__qcPrevGeoOps = [];
+                removeGeneratedMediaFromList();
                 removeGeneratedFileFromInput();
                 purgeAutoCards();
                 card.remove();
+                if (typeof global.syncPromptRequiredByMedia === 'function') global.syncPromptRequiredByMedia();
+                if (typeof global.scheduleDraftSave === 'function') global.scheduleDraftSave();
             });
             card.append(image, removeButton);
             if (preview)
@@ -99,28 +102,98 @@
         }
         return card;
     }
-    function dataUrlToFile(dataUrl) {
-        const parts = String(dataUrl).split(',');
-        if (parts.length < 2)
-            throw new Error('Data URL không hợp lệ');
-        const binary = global.atob(parts[1]);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++)
-            bytes[i] = binary.charCodeAt(i);
-        return new File([bytes], AUTO_FILE_NAME, { type: 'image/png', lastModified: Date.now() });
+    function setInputFiles(files, dispatchChange = false) {
+        const input = document.getElementById('questionMediaFile');
+        if (!input || typeof DataTransfer === 'undefined')
+            return false;
+        try {
+            const transfer = new DataTransfer();
+            files.forEach(file => transfer.items.add(file));
+            input.files = transfer.files;
+            if (dispatchChange)
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            return true;
+        }
+        catch (_) {
+            return false;
+        }
     }
-    function setInputFiles(files) {
+    function appendGeneratedImageToMediaList(input, dataUrl) {
+        if (!input || !dataUrl || !/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(String(dataUrl)))
+            return false;
+        let items = [];
+        try {
+            const parsed = JSON.parse(input.dataset.mediaList || '[]');
+            if (Array.isArray(parsed))
+                items = parsed;
+        }
+        catch (_) {
+            items = [];
+        }
+        // Keep only the newest generated diagram, but never remove images uploaded by the user.
+        items = items.filter(item => !autoDataUrls.has(String(item?.url || '')) || String(item?.url || '') === dataUrl);
+        if (!items.some(item => String(item?.url || '') === dataUrl)) {
+            items.push({ type: 'image', url: dataUrl });
+        }
+        input.dataset.mediaList = JSON.stringify(items);
+        input.dataset.mediaUrl = items[0]?.url || dataUrl;
+        // The media list is the source of truth; do not depend on DataTransfer/FileReader
+        // for an image that was already produced as a Canvas data URL.
+        try {
+            if (typeof global.renderQuestionMediaPreview === 'function')
+                global.renderQuestionMediaPreview();
+            if (typeof global.scheduleDraftSave === 'function')
+                global.scheduleDraftSave();
+        }
+        catch (error) {
+            console.warn('[QCGeo] Không cập nhật được danh sách xem trước media:', error);
+        }
+        [0, 40, 160].forEach(ms => global.setTimeout(markAndHideGeneratedCards, ms));
+        return true;
+    }
+    function getGeneratedMediaItems() {
+        const input = document.getElementById('questionMediaFile');
+        const image = document.querySelector('#qcStandaloneGeoCard img');
+        const candidates = [
+            global.__qcDirtyAutoGeoUrl,
+            global.__qcLastAutoGeoUrl,
+            image?.getAttribute('src') || ''
+        ];
+        const urls = Array.from(new Set(candidates.map(value => String(value || '').trim())
+            .filter(value => /^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(value))));
+        const stored = input?.dataset.mediaList || '[]';
+        try {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed)) {
+                parsed.forEach(item => {
+                    const url = String(item?.url || '').trim();
+                    if (/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(url) && !urls.includes(url))
+                        urls.push(url);
+                });
+            }
+        }
+        catch (_) { }
+        return urls.map(url => ({ type: 'image', url }));
+    }
+    function removeGeneratedMediaFromList() {
         const input = document.getElementById('questionMediaFile');
         if (!input)
-            return false;
-        if (typeof DataTransfer === 'undefined' || typeof File === 'undefined') {
-            throw new Error('Trình duyệt này không hỗ trợ đồng bộ file tự động.');
+            return;
+        const image = document.querySelector('#qcStandaloneGeoCard img');
+        const removed = new Set([global.__qcDirtyAutoGeoUrl, global.__qcLastAutoGeoUrl, image?.getAttribute('src') || ''].map(String));
+        try {
+            const current = JSON.parse(input.dataset.mediaList || '[]');
+            const next = Array.isArray(current) ? current.filter(item => !removed.has(String(item?.url || ''))) : [];
+            input.dataset.mediaList = JSON.stringify(next);
+            if (removed.has(String(input.dataset.mediaUrl || '')))
+                input.dataset.mediaUrl = next[0]?.url || '';
+            try {
+                if (typeof global.renderQuestionMediaPreview === 'function')
+                    global.renderQuestionMediaPreview();
+            }
+            catch (_) { }
         }
-        const transfer = new DataTransfer();
-        files.forEach(file => transfer.items.add(file));
-        input.files = transfer.files;
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-        return true;
+        catch (_) { }
     }
     function syncFileToInput(dataUrl) {
         if (!dataUrl)
@@ -129,17 +202,19 @@
         if (!input)
             return false;
         try {
-            purgeAutoCards();
-            const existing = Array.from(input.files || []).filter(file => file.name !== AUTO_FILE_NAME);
-            const generated = dataUrlToFile(dataUrl);
-            const nextFiles = input.multiple ? [...existing, generated] : [generated];
-            setInputFiles(nextFiles);
-            global.__qcDirtyAutoGeoUrl = '';
-            [30, 100, 250].forEach(ms => global.setTimeout(markAndHideGeneratedCards, ms));
-            return true;
+            const cardImg = document.querySelector('#qcStandaloneGeoCard img');
+            if (cardImg && cardImg.src !== dataUrl)
+                cardImg.src = dataUrl;
+            autoDataUrls.add(dataUrl);
+            global.__qcLastAutoGeoUrl = dataUrl;
+            global.__qcDirtyAutoGeoUrl = dataUrl;
+            const ok = appendGeneratedImageToMediaList(input, dataUrl);
+            if (typeof global.scheduleDraftSave === 'function')
+                global.scheduleDraftSave();
+            return ok;
         }
         catch (error) {
-            console.warn('[QCGeo] Không thể đồng bộ hình vẽ vào input ảnh:', error);
+            console.warn('[QCGeo] Không thể đồng bộ hình vẽ vào danh sách ảnh:', error);
             return false;
         }
     }
@@ -149,7 +224,8 @@
             return;
         try {
             const remaining = Array.from(input.files).filter(file => file.name !== AUTO_FILE_NAME);
-            setInputFiles(remaining);
+            // Removing the generated file is an internal cleanup, not a new user upload.
+            setInputFiles(remaining, false);
         }
         catch (error) {
             console.warn('[QCGeo] Không thể gỡ file hình tự động:', error);
@@ -161,8 +237,11 @@
         const standaloneCard = ensureStandaloneCard();
         if (!standaloneCard)
             return;
-        if (global.__qcLastAutoGeoUrl === dataUrl)
+        if (global.__qcLastAutoGeoUrl === dataUrl) {
+            syncFileToInput(dataUrl);
+            if (typeof global.scheduleDraftSave === 'function') global.scheduleDraftSave();
             return;
+        }
         const mySequence = ++sequence;
         autoDataUrls.add(dataUrl);
         global.__qcLastAutoGeoUrl = dataUrl;
@@ -171,9 +250,11 @@
         global.clearTimeout(global.__qcGeoAttachTimer);
         const image = standaloneCard.querySelector('img');
         const isFirstDraw = !image.getAttribute('src');
+        // Capture the final image immediately. The visual stroke animation is decorative
+        // and must never determine whether the image is included in the saved question.
+        image.src = dataUrl;
+        syncFileToInput(dataUrl);
         if (isFirstDraw) {
-            image.src = dataUrl;
-            syncFileToInput(dataUrl);
             if (drawOps && QCGeo.Animator)
                 QCGeo.Animator.playStrokeAnimation(standaloneCard, drawOps, dataUrl);
             return;
@@ -185,19 +266,23 @@
                 QCGeo.Animator.playStrokeAnimation(standaloneCard, drawOps, dataUrl);
             else
                 image.src = dataUrl;
+            syncFileToInput(dataUrl);
         }, 260);
     }
     function clearStandaloneCard(options = {}) {
         sequence++;
         global.clearTimeout(global.__qcGeoAttachTimer);
+        // Remove the generated URL while the card/global references still exist.
+        if (options.removeFile) {
+            removeGeneratedMediaFromList();
+            removeGeneratedFileFromInput();
+        }
         const card = document.getElementById('qcStandaloneGeoCard');
         if (card)
             card.remove();
         global.__qcLastAutoGeoUrl = '';
         global.__qcDirtyAutoGeoUrl = '';
         global.__qcPrevGeoOps = [];
-        if (options.removeFile)
-            removeGeneratedFileFromInput();
     }
     function init() {
         if (global.__qcGeoMediaInitialized)
@@ -217,8 +302,8 @@
     }
     QCGeo.Media = Object.freeze({
         init, getAutoCards, purgeAutoCards, ensureStandaloneCard,
-        syncFileToInput, removeGeneratedFileFromInput,
-        attachGeneratedImageToQuestion, clearStandaloneCard
+        syncFileToInput, appendGeneratedImageToMediaList, removeGeneratedFileFromInput,
+        attachGeneratedImageToQuestion, clearStandaloneCard, getGeneratedMediaItems
     });
 })(window);
 //# sourceMappingURL=geo-media.js.map

@@ -161,11 +161,12 @@
 <a class="site-nav-link" href="https://hovsu2009.github.io/quiz-craft/support.html">Ủng hộ</a>
 </nav>
 </div>
-<div class="toolbar-mobile-bar"><span>Thanh công cụ soạn đề</span><button class="toolbar-mobile-toggle" id="toolbarMobileToggle" type="button" aria-expanded="false">Hiện công cụ</button></div>
+<div class="toolbar-mobile-bar"><span>Thanh công cụ</span><select aria-label="Chất lượng đồ họa" class="toolbar-mobile-graphics" id="graphicsSelectMobile" title="Chất lượng đồ họa"><option value="ultra">✨ Siêu cao</option><option value="high">Cao</option><option value="medium">Trung bình</option><option value="low">Thấp</option></select><button class="toolbar-mobile-toggle" id="toolbarMobileToggle" type="button" aria-expanded="false">Hiện công cụ</button></div>
 <div class="workspace-toolbar" id="workspaceToolbar">
 <span class="save-status" id="saveStatus">Đã lưu</span>
 <div class="topbar-actions">
-<select aria-label="Chất lượng đồ họa" class="header-button graphics-header-select" id="graphicsSelect" title="Tự động giảm hiệu ứng khi máy yếu hoặc chỉnh thủ công">
+<select aria-label="Chất lượng đồ họa" class="header-button graphics-header-select" id="graphicsSelect" title="Chọn Siêu cao ✨; hiệu ứng vũ trụ xuất hiện từ 19:00 đến 05:59">
+  <option value="ultra">Đồ họa: Siêu cao ✨</option>
   <option value="high">Đồ họa: Cao</option>
   <option value="medium">Đồ họa: Trung bình</option>
   <option value="low">Đồ họa: Thấp</option>
@@ -982,7 +983,7 @@
   ['https:/', 'cdn.jsdelivr' + '.net', 'npm', 'pdfjs-dist@3.11.174', 'build', 'pdf.min.js'].join('/')
 ].forEach(function(u) { document.write('<scr' + 'ipt src="' + u + '"></scr' + 'ipt>'); });
 </script>
-<script defer src="./scripts/addon/ai-prompt.js?v=1"></script>
+<script defer src="./scripts/addon/editor/ai-prompt.js?v=1"></script>
 <script defer src="./scripts/01-core.js"></script>
 <script defer src="./scripts/02-projects-and-teachers.js"></script>
 <script defer src="./scripts/03-theme-and-ambience.js"></script>
@@ -991,8 +992,9 @@
 <script defer src="./scripts/06-submit-and-export.js"></script>
 <script defer src="./scripts/07-auth.js"></script>
 <script defer src="./scripts/08-json-import.js"></script>
-<script defer src="./scripts/addon/qc-local-python.js"></script>
+<script defer src="./scripts/addon/editor/qc-local-python.js"></script>
 <script defer src="./scripts/09-events.js"></script>
+<script defer src="./scripts/addon/system/qc-perf-boost.js?v=20261215-fix3-ultra"></script>
 <script defer src="./scripts/10-boot-and-utilities.js"></script>
 <script defer src="./scripts/11-ui-enhancements.js"></script>
 <script defer src="./scripts/12-startup.js"></script>
@@ -1013,20 +1015,11 @@
 <small style="display:block;width:100%;line-height:1.65">© 2026 Quiz Craft · Bản quyền thuộc về Hồ Viết Sử (hovsu2009) · Xuất bản: 29/11/2026<br>Nghiêm cấm sao chép, đánh cắp mã nguồn hoặc mạo danh dưới mọi hình thức; nếu phát hiện vi phạm vui lòng báo về <a href="mailto:hosu2k9@gmail.com" style="color:red">hosu2k9@gmail.com</a>. Chân thành cảm ơn quý thầy cô và các bạn đã tin dùng Quiz Craft, chúc mọi người soạn đề và giảng dạy thật hiệu quả! 🌟</small><p style="width:100%;margin:4px 0 0;font-size:12px">Thông tin chi tiết: <a style="color:var(--primary,#60a5fa)" href="https://github.com/hovsu2009/quiz-craft" target="_blank" rel="noopener noreferrer">Tại đây!</a></p>
 </footer>
 
-<script defer id="qc-teacher-navigation-guard" src="./scripts/addon/qc-teacher-navigation-guard.js"></script>
-<script defer src="./qc-human-activity.js"></script>
-<script defer src="./scripts/addon/qc-pwa.js"></script>
-<script defer id="qcI18nEngine" src="./scripts/addon/qc-i18n.js"></script>
-<script>
-(function(){
-  const btn=document.getElementById('autoModeBtn');
-  if(!btn)return;
-  const keep=()=>{if(btn.textContent.includes('JSON'))btn.textContent='✨ Nhập đề tự động';};
-  keep();
-  new MutationObserver(keep).observe(btn,{childList:true,characterData:true,subtree:true});
-})();
-</script>
-<script defer src="./scripts/addon/qc-keyword-loader.js"></script>
+<script defer id="qc-teacher-navigation-guard" src="./scripts/addon/system/qc-teacher-navigation-guard.js"></script>
+<script defer src="./scripts/addon/system/qc-human-activity.js"></script>
+<script defer src="./scripts/addon/system/qc-pwa.js"></script>
+<script defer id="qcI18nEngine" src="./scripts/addon/system/qc-i18n.js"></script>
+<script defer src="./scripts/addon/editor/qc-keyword-loader.js"></script>
 <script defer src="./faster_text/keywords_all.txt" onload="qcPushKw()"></script>
 <script defer src="./faster_text/keywords_math.txt" onload="qcPushKw()"></script>
 <script defer src="./faster_text/keywords_phys.txt" onload="qcPushKw()"></script>
@@ -1043,9 +1036,9 @@
 <script defer src="./faster_text/keywords_art.txt" onload="qcPushKw()"></script>
 <script defer src="./faster_text/keywords_music.txt" onload="qcPushKw()"></script>
 <script defer src="./faster_text/keywords_defense.txt" onload="qcPushKw()"></script>
-<script defer src="./scripts/addon/qc-keywords-finish.js"></script>
-<script defer src="./scripts/addon/qc-vn-ime.js?v=1"></script>
-<script defer src="./scripts/addon/qc-flashcard-practice.js?v=1"></script>
+<script defer src="./scripts/addon/editor/qc-keywords-finish.js"></script>
+<script defer src="./scripts/addon/editor/qc-vn-ime.js?v=1"></script>
+<script defer src="./scripts/addon/editor/qc-flashcard-practice.js?v=1"></script>
 <script>
   (function () {
     const isBlockedInput = (el) => el instanceof Element && Boolean(
@@ -1064,9 +1057,8 @@
     });
   })();
 </script>
-<script defer src="./scripts/addon/autocomplete.js?v=20261208"></script>
-<script defer src="./scripts/addon/qc-drive-auto-refresh.js"></script>
-<script defer src="./scripts/addon/qc-exam-variants.js"></script>
+<script defer src="./scripts/addon/editor/autocomplete.js?v=20261215-subject3"></script>
+<script defer src="./scripts/addon/editor/qc-exam-variants.js?v=20261215-drive2"></script>
 <!-- ==================== Hệ thống Tự động Vẽ Hình & Đồ Thị (Modular TS) ==================== -->
 <link rel="stylesheet" href="./scripts/addon/geo/assets/geo-styles.css">
 <script defer src="./scripts/addon/geo/dist/core/geo-math-utils.js"></script>
@@ -1074,25 +1066,25 @@
 <script defer src="./scripts/addon/geo/dist/core/geo-animator.js"></script>
 <script defer src="./scripts/addon/geo/dist/detection/geo-detection.js"></script>
 <script defer src="./scripts/addon/geo/dist/integration/geo-media.js"></script>
-<script defer src="./scripts/addon/geo/dist/renderers/geo-3d-viewer.js"></script>
+<script defer src="./scripts/addon/geo/dist/renderers/geo-3d-viewer.js?v=20261215-fix3"></script>
 <script defer src="./scripts/addon/geo/dist/recognition/geo-recognition-engine.js"></script>
-<script defer src="./scripts/addon/geo/dist/integration/geo-persistence.js"></script>
+<script defer src="./scripts/addon/geo/dist/integration/geo-persistence.js?v=20261215-fix3"></script>
 <script defer src="./scripts/addon/geo/dist/core/geo-core.js"></script>
 <script defer src="./scripts/addon/geo/dist/plugins/math-geometry-plugin.js"></script>
 <script defer src="./scripts/addon/geo/dist/ui/geo-suggest-ui.js"></script>
 <script defer src="./scripts/addon/geo/dist/index.js"></script>
-<script defer src="./scripts/addon/geo-sync-guard.js?v=1"></script>
-<script defer src="./scripts/addon/geo-frustum-3d.js?v=1"></script>
-<script defer src="./scripts/addon/geo-graph-pro.js?v=1"></script>
-<script defer src="./scripts/addon/geo-studio-lock.js?v=1"></script>
-<script defer src="./scripts/addon/geo-3d-force-delete.js?v=1"></script>
-<script defer src="./scripts/addon/offline-ai-assistant.js?v=1"></script>
+<script defer src="./scripts/addon/geo/geo-sync-guard.js?v=3"></script>
+<script defer src="./scripts/addon/geo/geo-frustum-3d.js?v=1"></script>
+<script defer src="./scripts/addon/geo/geo-graph-pro.js?v=1"></script>
+<script defer src="./scripts/addon/geo/geo-studio-lock.js?v=1"></script>
+<script defer src="./scripts/addon/geo/geo-3d-force-delete.js?v=3"></script>
+<script defer src="./scripts/addon/editor/offline-ai-assistant.js?v=1"></script>
 <script defer src="./scripts/addon/robot/bot-chat-brain.js?v=1"></script>
 <script defer src="./scripts/addon/robot/bot-local-kb.js?v=1"></script>
 <script defer src="./scripts/addon/robot/bot-web-search.js?v=1"></script>
-<script defer src="./scripts/addon/robot/bot-fx-actions.js?v=1"></script>
-<script defer src="./scripts/addon/robot/bot-ui.js?v=2"></script>
-<script defer src="./scripts/addon/qc-print-a4.js?v=2"></script>
+<script defer src="./scripts/addon/robot/bot-fx-actions.js?v=3"></script>
+<script defer src="./scripts/addon/robot/bot-ui.js?v=4"></script>
+<script defer src="./scripts/addon/system/qc-print-a4.js?v=2"></script>
 <script>
   // Chống rò rỉ mô hình 3D sang câu hỏi khác & thêm nút xóa nhanh khối 3D bị dính nhầm
   (function () {
@@ -1106,7 +1098,7 @@
       if (!el) return;
 
       // 1. Khi chuyển câu, tạo câu mới, bấm Sửa câu khác, hoặc chuyển sang vẽ 2D/Đồ thị -> xóa ngay 3D cũ trong bộ nhớ
-      if (el.closest('#newQuestionBtn, #prevQuestionBtn, #nextQuestionBtn, #qcAddGraphBtn, #qcAdd2dBtn, #qcAddOxyBtn, #qcAddIntervalBtn, #qcAddPolyRegBtn')) {
+      if (el.closest('#resetFormBtn, #cancelEditBtn, #prevQuestionBtn, #nextQuestionBtn, #qcAddGraphBtn, #qcAdd2dBtn, #qcAddOxyBtn, #qcAddIntervalBtn, #qcAddPolyRegBtn')) {
         clearPending3D();
       }
 
@@ -1179,6 +1171,7 @@
     const setEcoMode = (active) => {
       window.__qcSuspendHeavyWatchers = active;
       document.body.classList.toggle('qc-export-eco-mode', active);
+      document.dispatchEvent(new Event('qc-export-eco-mode-change'));
       if (!gfxSel) return;
       if (active) {
         if (!savedGfx && gfxSel.value !== 'low') {
