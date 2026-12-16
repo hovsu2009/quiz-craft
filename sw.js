@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quiz-craft-pwa-v17-fix3-3d-ultra-drive';
+const CACHE_NAME = 'quiz-craft-pwa-v22-neko-adaptive-memory';
 const ASSETS = [
   './index.html',
   './stats.html',
@@ -37,6 +37,7 @@ const ASSETS = [
   './scripts/addon/editor/qc-keywords-finish.js',
   './scripts/addon/editor/qc-local-python.js',
   './scripts/addon/editor/qc-vn-ime.js',
+  './scripts/addon/editor/qc-live-score-controller.js',
   './scripts/addon/system/qc-human-activity.js',
   './scripts/addon/system/qc-i18n.js',
   './scripts/addon/system/qc-index-boot.js',
@@ -67,6 +68,9 @@ const ASSETS = [
   './scripts/addon/robot/bot-local-kb.js',
   './scripts/addon/robot/bot-web-search.js',
   './scripts/addon/robot/bot-fx-actions.js',
+  './scripts/addon/robot/neko-memory.js',
+  './scripts/addon/robot/neko-adaptive.js',
+  './scripts/addon/robot/neko-webllm.js',
   './scripts/addon/robot/bot-ui.js',
   './lang/languages.json',
   './lang/vi_VN.lang',

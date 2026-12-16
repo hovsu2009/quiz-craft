@@ -1452,3 +1452,7 @@ Khi cập nhật tài nguyên runtime, cần kiểm tra đường dẫn `<script
 ------------------------------------------------------------------------
 
 *Quiz Craft --- Học tập · Sáng tạo · Chinh phục.*
+
+## Neko-Orb 2.0
+
+Neko có thể bật mô hình Qwen3 1.7B cục bộ bằng WebLLM/WebGPU, giữ hồ sơ và sở thích theo tài khoản trên IndexedDB, di chuyển ký ức bằng tệp Neko Passport `.neko` được mã hóa, và kéo khung trò chuyện đến vị trí mong muốn. Mô hình cục bộ không tương đương ChatGPT; xem `NEKO-ORB-2.0.md` để biết yêu cầu và giới hạn.

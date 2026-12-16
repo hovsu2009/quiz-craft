@@ -657,7 +657,7 @@
 <button class="button button-ghost" data-duration="90" style="min-height:32px;padding:0 10px;font-size:11px" type="button">90 phút</button>
 <button class="button button-ghost" data-duration="0" style="min-height:32px;padding:0 10px;font-size:11px" type="button">Không giới hạn</button>
 </div></div>
-<div><label for="maxScoreInput">Thang điểm</label><input id="maxScoreInput" max="100" min="1" type="number"/></div>
+<div><label for="maxScoreInput">Thang điểm</label><input id="maxScoreInput" max="100" min="1" step="0.01" type="number"/></div>
 </div>
 <p class="field-help" style="margin-top:10px">Để 0 nếu không giới hạn thời gian. Có thể chỉnh sửa điểm tối đa.</p>
 <div class="settings-subtitle">Gán điểm cho từng loại câu hỏi</div>
@@ -1037,11 +1037,14 @@
 <script defer src="./faster_text/keywords_music.txt" onload="qcPushKw()"></script>
 <script defer src="./faster_text/keywords_defense.txt" onload="qcPushKw()"></script>
 <script defer src="./scripts/addon/editor/qc-keywords-finish.js"></script>
-<script defer src="./scripts/addon/editor/qc-vn-ime.js?v=1"></script>
+<script src="./scripts/addon/editor/qc-vn-ime.js" defer></script>
+<script src="./scripts/addon/editor/qc-live-score-controller.js?v=20261216-live1" defer></script>
 <script defer src="./scripts/addon/editor/qc-flashcard-practice.js?v=1"></script>
 <script>
   (function () {
-    const isBlockedInput = (el) => el instanceof Element && Boolean(
+    const liveScoreSelector = '#maxScoreInput, #pointMultiple, #pointTruefalse, #pointShort, #pointEssay, #tfPoint1, #tfPoint2, #tfPoint3, #tfPoint4';
+    const isLiveScoreInput = (el) => el instanceof Element && el.matches(liveScoreSelector);
+    const isBlockedInput = (el) => el instanceof Element && !isLiveScoreInput(el) && Boolean(
       el.matches('[data-qc-autocomplete="off"]') ||
       el.closest('#authModal, #accountSettingsModal, #exportModal, #qcTeacherNavConfirm')
     );
@@ -1050,7 +1053,7 @@
         if (isBlockedInput(e.target)) {
           e.stopImmediatePropagation();
           document.querySelectorAll('[class*="ac-"], [class*="suggest"], [id*="autocomplete"]').forEach((box) => {
-            if (!box.closest('select, option')) box.style.display = 'none';
+            if (!box.closest('select, option, #antiCheatTipsBox, #antiCheatGuideModal')) box.style.display = 'none';
           });
         }
       }, true);
@@ -1079,11 +1082,14 @@
 <script defer src="./scripts/addon/geo/geo-studio-lock.js?v=1"></script>
 <script defer src="./scripts/addon/geo/geo-3d-force-delete.js?v=3"></script>
 <script defer src="./scripts/addon/editor/offline-ai-assistant.js?v=1"></script>
-<script defer src="./scripts/addon/robot/bot-chat-brain.js?v=1"></script>
+<script defer src="./scripts/addon/robot/bot-chat-brain.js?v=2-neko22"></script>
 <script defer src="./scripts/addon/robot/bot-local-kb.js?v=1"></script>
-<script defer src="./scripts/addon/robot/bot-web-search.js?v=1"></script>
+<script defer src="./scripts/addon/robot/bot-web-search.js?v=2-neko22"></script>
 <script defer src="./scripts/addon/robot/bot-fx-actions.js?v=3"></script>
-<script defer src="./scripts/addon/robot/bot-ui.js?v=4"></script>
+<script defer src="./scripts/addon/robot/neko-memory.js?v=22"></script>
+<script defer src="./scripts/addon/robot/neko-adaptive.js?v=22"></script>
+<script defer src="./scripts/addon/robot/neko-webllm.js?v=22"></script>
+<script defer src="./scripts/addon/robot/bot-ui.js?v=22"></script>
 <script defer src="./scripts/addon/system/qc-print-a4.js?v=2"></script>
 <script>
   // Chống rò rỉ mô hình 3D sang câu hỏi khác & thêm nút xóa nhanh khối 3D bị dính nhầm
@@ -1186,10 +1192,19 @@
       }
     };
 
-    if (expModal) {
-      new MutationObserver(() => setEcoMode(!expModal.hidden))
-        .observe(expModal, { attributes: true, attributeFilter: ['hidden'] });
-    }
+    document.addEventListener('click', (e) => {
+      const btn = e.target instanceof Element ? e.target.closest('#saveSettingsBtnExport, #copyDirectPlayLinkBtn, #createQuickQrBtn, #exportProjectJsonBtn, #updateExamAccessBtn') : null;
+      if (!btn) return;
+      setEcoMode(true);
+      const restore = () => setEcoMode(false);
+      setTimeout(restore, 4500);
+      if (expModal) {
+        const obs = new MutationObserver(() => {
+          if (expModal.hidden) { obs.disconnect(); restore(); }
+        });
+        obs.observe(expModal, { attributes: true, attributeFilter: ['hidden'] });
+      }
+    }, true);
 
     const origFetch = window.fetch;
     window.fetch = async function (input, init) {
