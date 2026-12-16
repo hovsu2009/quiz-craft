@@ -244,41 +244,41 @@
   };
 
   const getStepData = () => {
-    const reqEmail = !!(emailInput && emailInput.checked);
     const steps = {
       1: {
         src: 'tips/P1.png',
-        short: tr('antiCheatGuide.short1', 'Lần 1: Cảnh báo và tạm khóa làm bài trong 10 giây. (Bấm vào ảnh để xem chi tiết)'),
-        title: tr('antiCheatGuide.title1', 'Lần vi phạm 1 — Cảnh báo & Khóa 10 giây'),
-        desc: tr('antiCheatGuide.desc1', 'Ngay khi học sinh rời tab hoặc chuyển sang ứng dụng khác quá 1 giây, hệ thống ghi nhận vi phạm lần 1, che toàn bộ nội dung đề và buộc chờ hết 10 giây mới được làm tiếp.')
+        badge: 'Mức 1 · Khóa 10 giây',
+        color: '#facc15',
+        short: 'Cảnh báo vi phạm lần đầu và tạm khóa thao tác làm bài trong 10 giây.',
+        title: 'Lần vi phạm 1 — Cảnh báo & Khóa 10 giây',
+        desc: 'Khi học sinh rời tab hoặc chuyển sang ứng dụng khác quá 1 giây, màn hình đề bị che mờ và buộc chờ hết 10 giây mới được làm tiếp.'
       },
       2: {
         src: 'tips/P2.png',
-        short: tr('antiCheatGuide.short2', 'Lần 2: Tạm khóa làm bài trong 30 giây. (Bấm vào ảnh để xem chi tiết)'),
-        title: tr('antiCheatGuide.title2', 'Lần vi phạm 2 — Tăng thời gian phạt lên 30 giây'),
-        desc: tr('antiCheatGuide.desc2', 'Nếu tiếp tục tái phạm lần thứ 2, thời gian khóa màn hình sẽ tăng gấp 3 lần (30 giây). Nếu học sinh cố tình tải lại trang (F5), bộ đếm phạt vẫn được giữ nguyên không thể lách.')
+        badge: 'Mức 2 · Khóa 30 giây',
+        color: '#fb923c',
+        short: 'Tăng thời gian phạt lên 30 giây; tải lại trang (F5) vẫn không thể lách bộ đếm.',
+        title: 'Lần vi phạm 2 — Tăng thời gian phạt lên 30 giây',
+        desc: 'Nếu tiếp tục tái phạm lần thứ 2, thời gian khóa màn hình tăng gấp 3 lần (30 giây). Nếu tải lại trang (F5), bộ đếm phạt vẫn được giữ nguyên.'
       },
       3: {
         src: 'tips/P3.png',
-        short: tr('antiCheatGuide.short3', 'Lần 3: Tạm khóa làm bài trong 60 giây. (Bấm vào ảnh để xem chi tiết)'),
-        title: tr('antiCheatGuide.title3', 'Lần vi phạm 3 — Cảnh cáo cuối cùng & Khóa 60 giây'),
-        desc: tr('antiCheatGuide.desc3', 'Đây là mức cảnh báo nghiêm trọng nhất trước khi bị hủy bài. Học sinh bị khóa thao tác trong trọn vẹn 1 phút (60 giây) và được nhắc nhở rằng lần tiếp theo sẽ bị đăng xuất khỏi bài thi.')
+        badge: 'Mức 3 · Khóa 60 giây',
+        color: '#f87171',
+        short: 'Cảnh cáo cuối cùng & khóa thao tác trọn vẹn 60 giây trước khi hủy bài.',
+        title: 'Lần vi phạm 3 — Cảnh cáo cuối cùng & Khóa 60 giây',
+        desc: 'Học sinh bị khóa thao tác trong trọn vẹn 1 phút (60 giây) kèm thông báo lần vi phạm tiếp theo sẽ hủy toàn bộ bài làm.'
       },
-      4: reqEmail
-        ? {
-            src: 'tips/P5.png',
-            short: tr('antiCheatGuide.short4Email', 'Lần 4 (Có bắt buộc Email): Buộc đăng xuất và đăng nhập lại. (Bấm vào ảnh để xem chi tiết)'),
-            title: tr('antiCheatGuide.title4Email', 'Lần vi phạm 4 (Chế độ bắt buộc Email) — Đăng xuất & Thi lại từ đầu'),
-            desc: tr('antiCheatGuide.desc4Email', 'Vì bạn đang BẬT "Bắt buộc học sinh đăng nhập bằng Email", hệ thống sẽ lập tức đăng xuất tài khoản học sinh, xóa sạch toàn bộ đáp án đã chọn và buộc đăng nhập lại bằng Email + mật khẩu để làm lại từ đầu.')
-          }
-        : {
-            src: 'tips/P4.png',
-            short: tr('antiCheatGuide.short4Free', 'Lần 4 (Không bắt buộc Email): Buộc nhập lại Họ tên & Lớp. (Bấm vào ảnh để xem chi tiết)'),
-            title: tr('antiCheatGuide.title4Free', 'Lần vi phạm 4 (Chế độ tự do) — Hủy bài & Nhập lại thông tin'),
-            desc: tr('antiCheatGuide.desc4Free', 'Vì bạn đang TẮT "Bắt buộc đăng nhập bằng Email", hệ thống sẽ xóa toàn bộ bài làm hiện tại, đưa học sinh về màn hình cổng vào và yêu cầu nhập lại Họ tên + Lớp để thi lại từ đầu.')
-          }
+      4: {
+        src: 'tips/P4.png',
+        badge: 'Mức 4 · Hủy bài làm',
+        color: '#ef4444',
+        short: 'Xóa sạch đáp án đã chọn, đưa về màn hình vào thi và buộc nhập lại Họ tên & Lớp.',
+        title: 'Lần vi phạm 4 — Hủy bài & Thi lại từ đầu',
+        desc: 'Hệ thống lập tức xóa toàn bộ bài làm hiện tại, đưa học sinh về màn hình cổng vào và yêu cầu nhập lại Họ tên + Lớp để làm lại từ đầu.'
+      }
     };
-    return steps[currentStep] || steps;
+    return steps[currentStep] || steps[1];
   };
 
   const origParent = box.parentElement;
@@ -344,12 +344,17 @@
   };
 
   const syncAll = () => {
+    const strict4 = !!document.getElementById('strictBan4Input')?.checked;
     const info = getStepData();
-    inlineImg.src = info.src;
+    const isStrict4 = currentStep === 4 && strict4;
+    const finalSrc = isStrict4 ? 'tips/P7.png' : info.src;
+    inlineImg.src = finalSrc;
     if (inlineCap) inlineCap.textContent = info.short;
-    modalImg.src = info.src;
-    heading.textContent = info.title;
-    caption.textContent = info.desc;
+    modalImg.src = finalSrc;
+    heading.textContent = isStrict4 ? 'Lần vi phạm 4 — Cấm thi & Chờ giáo viên mở khóa' : info.title;
+    caption.textContent = isStrict4
+      ? 'Thay vì hủy bài để học sinh tự làm lại, ở lần vi phạm thứ 4 màn hình sẽ khóa cứng với thông báo CẤM THI và gửi cảnh báo về máy giáo viên cho tới khi được mở khóa trên Sổ điểm Excel.'
+      : info.desc;
     indicator.textContent = tr('antiCheatGuide.stepIndicator', `Bước ${currentStep} / 4`, { current: currentStep });
     prevBtn.disabled = currentStep <= 1;
     prevBtn.textContent = tr('actions.prevArrow', '← Trước');
@@ -571,21 +576,50 @@
     );
   };
 
-  const openAcSideDrawer = (keepIfOpen = false) => {
+  const openAcSideDrawer = (keepIfOpen = true) => {
+    const paintAcDrawer = (body) => {
+      if (!body) return;
+      const strict4 = !!document.getElementById('strictBan4Input')?.checked;
+      const info = getStepData();
+      const isStrictStep4 = currentStep === 4 && strict4;
+      const imgSrc = isStrictStep4 ? 'tips/P7.png' : info.src;
+      const badgeText = isStrictStep4 ? 'Mức 4 · Cấm thi & Chờ GV mở khóa' : info.badge;
+      const accent = isStrictStep4 ? '#f43f5e' : info.color;
+      const capText = isStrictStep4
+        ? 'Khóa cứng bài thi ngay lập tức với thông báo CẤM THI. Học sinh không thể tự làm lại cho tới khi giáo viên bấm mở khóa trên Sổ điểm Excel.'
+        : info.short;
+      body.innerHTML = `
+        <div style="display:grid;gap:8px;padding:2px">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:4px;border-radius:11px;background:var(--paper);border:1px solid var(--line)">
+            ${[1, 2, 3, 4].map(s => `<button type="button" data-ac-drawer-step="${s}" class="button ${s === currentStep ? 'button-primary' : 'button-ghost'}" style="min-height:29px;padding:0 6px;border-radius:8px;font-size:11.5px;font-weight:800;border:${s === currentStep ? '' : '0'}">Lần ${s}</button>`).join('')}
+          </div>
+          <div id="qcAcDrawerImgCard" style="border-radius:12px;border:1px solid color-mix(in srgb,${accent} 38%,var(--line));background:#090d16;padding:8px;text-align:center;cursor:pointer">
+            <img id="qcAcDrawerPreviewImg" src="${imgSrc}" alt="Minh họa chống gian lận" style="display:block;width:100%;max-height:170px;object-fit:contain;border-radius:8px;cursor:zoom-in">
+            <span style="display:inline-block;margin-top:5px;font-size:10.5px;color:var(--muted)">🔍 Bấm vào ảnh để xem phóng to &amp; mô tả chi tiết</span>
+          </div>
+          <div style="padding:9px 11px;border-radius:11px;background:color-mix(in srgb,${accent} 10%,var(--paper));border:1px solid color-mix(in srgb,${accent} 35%,var(--line));display:grid;gap:4px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <span style="font-size:11.5px;font-weight:850;color:${accent}">● ${escapeHtml(badgeText)}</span>
+              <span style="font-size:11px;font-weight:700;color:var(--muted)">Bước ${currentStep} / 4</span>
+            </div>
+            <p style="margin:0;color:var(--ink);font-size:12px;line-height:1.45">${escapeHtml(capText)}</p>
+          </div>
+        </div>`;
+      body.querySelector('#qcAcDrawerImgCard')?.addEventListener('click', () => {
+        syncAll();
+        modal.style.zIndex = '290000';
+        modal.hidden = false;
+      });
+      body.querySelectorAll('[data-ac-drawer-step]').forEach(btn => {
+        btn.onclick = () => { currentStep = Number(btn.dataset.acDrawerStep) || 1; syncAll(); paintAcDrawer(body); };
+      });
+    };
     const currentDrawer = document.getElementById('qcExportSideDrawerHost');
-    if (keepIfOpen && currentDrawer?.dataset.sourceId === 'antiCheatGuide') return;
+    if (keepIfOpen && currentDrawer?.dataset.sourceId === 'antiCheatGuide') {
+      syncAll(); paintAcDrawer(currentDrawer.querySelector('.qc-drawer-body')); return;
+    }
     syncAll();
-    window.__qcOpenExportSideDrawer?.(
-      'antiCheatGuide',
-      'Minh họa chống gian lận',
-      'Màn hình cảnh báo hiển thị phía học sinh qua từng lần vi phạm.',
-      (body, drawer) => {
-        if (origParent) drawer.dataset.returnParentId = origParent.id;
-        box.hidden = false;
-        box.style.marginTop = '0';
-        body.append(box);
-      }
-    );
+    window.__qcOpenExportSideDrawer?.('antiCheatGuide', 'Minh họa chống gian lận', 'Màn hình cảnh báo hiển thị phía học sinh qua từng lần vi phạm.', (body) => paintAcDrawer(body));
   };
   window.__qcOpenAcSideDrawer = openAcSideDrawer;
 
@@ -727,7 +761,12 @@
   const openDrawerForCheckboxId = (id) => {
     const inp = document.getElementById(id);
     if (!inp) return false;
-    if (id === 'antiCheatInput') { openAcSideDrawer(false); return true; }
+    if (id === 'antiCheatInput') { openAcSideDrawer(true); return true; }
+    if (id === 'strictBan4Input') {
+      currentStep = 4;
+      openAcSideDrawer(true);
+      return true;
+    }
     if (id === 'perQuestionTimerEnableInput') { openExpandableWithPreview('perQTimerDrawer', inp, 'perQuestionTimerEnableInput', 'perQuestionTimerBox'); return true; }
     if (id === 'afkWarnEnableInput') { openExpandableWithPreview('afkWarnDrawer', inp, 'afkWarnEnableInput', 'afkWarnBox'); return true; }
     if (FEATURE_PREVIEWS[id]) { openFeaturePreview(id); return true; }
@@ -804,9 +843,10 @@
 })();
 (function bindTeacherImageZoom(){
   const st=document.createElement('style');
-  st.textContent='.media-preview,.option-upload-preview,.media-editor-preview,.quiz-media,.option-media,#qcExportSideDrawerHost img{cursor:zoom-in}#qcTeacherImgZoom{position:fixed;inset:0;z-index:9999999;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.88);backdrop-filter:blur(8px);cursor:zoom-out}#qcTeacherImgZoom img{max-width:95vw;max-height:92vh;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.75);object-fit:contain;cursor:default}#qcTeacherImgZoom button{position:fixed;top:16px;right:20px;width:42px;height:42px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(15,23,42,.85);color:#fff;font-size:24px;cursor:pointer;display:grid;place-items:center}';
+  st.textContent='.export-unified-shell{box-shadow:0 22px 54px rgba(0,0,0,.62)!important;overflow:hidden!important}.export-unified-shell .export-tabbed-card,.export-unified-shell .export-side-drawer{box-shadow:none!important}.media-preview,.option-upload-preview,.media-editor-preview,.quiz-media,.option-media,#qcExportSideDrawerHost img{cursor:zoom-in}#qcTeacherImgZoom{position:fixed;inset:0;z-index:9999999;display:grid;place-items:center;padding:18px;background:rgba(3,7,18,.88);backdrop-filter:blur(8px);cursor:zoom-out}#qcTeacherImgZoom img{max-width:95vw;max-height:92vh;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.75);object-fit:contain;cursor:default}#qcTeacherImgZoom button{position:fixed;top:16px;right:20px;width:42px;height:42px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(15,23,42,.85);color:#fff;font-size:24px;cursor:pointer;display:grid;place-items:center}';
   document.head.append(st);
   document.addEventListener('click',e=>{
+    if(e.target.closest('#qcAcDrawerImgCard'))return;
     const img=e.target.closest('.media-preview,.option-upload-preview,.media-editor-preview,.quiz-media,.option-media,#qcExportSideDrawerHost img');
     if(!img||!img.src)return;
     e.preventDefault();e.stopPropagation();

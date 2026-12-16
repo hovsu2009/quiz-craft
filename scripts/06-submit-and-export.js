@@ -344,7 +344,7 @@ async function awaitExportMultiple(packTitle,exportOptions={},selectedProjects=[
       tfBreakdown:{...(settings.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1})}};
     const packExams=[];
     const registrationNotes=[];
-    el.saveSettingsBtnExport.disabled=true;
+    window.__qcSetAllExportBtnsBusy?.(true,el.saveSettingsBtnExport);
     el.saveSettingsBtnExport.textContent='Đang đóng gói 0/'+chosen.length+' đề...';
     for(let index=0;index<chosen.length;index++){
       const {project,items:projectItems}=chosen[index];
@@ -393,7 +393,7 @@ async function awaitExportMultiple(packTitle,exportOptions={},selectedProjects=[
     el.exportModal.hidden=true;renderProjects();showExportSuccessModal((packTitle||'Bộ đề Quiz Craft')+' · gồm '+packExams.length+' đề');
     if(registrationNotes.length)setTimeout(()=>toast('Một số đề chưa đồng bộ được thống kê trực tuyến. File vẫn đã xuất.'),900);
   }catch(error){toast('Không xuất được bộ đề: '+(error&&error.message||'lỗi không xác định'));}
-  finally{if(el.saveSettingsBtnExport){el.saveSettingsBtnExport.disabled=false;updateMultiExportCount();if(!el.multiExportModeInput?.checked)el.saveSettingsBtnExport.textContent=settings.assignmentId?'Cập nhật đề và tải file học sinh':'Tải file học sinh';}}
+  finally{window.__qcSetAllExportBtnsBusy?.(false);if(el.saveSettingsBtnExport){updateMultiExportCount();if(!el.multiExportModeInput?.checked)el.saveSettingsBtnExport.textContent=settings.assignmentId?'Cập nhật đề và tải file học sinh':'Tải file học sinh';}}
 }
 
 async function downscaleDataImage(dataUrl, maxW = 460, quality = 0.55) {

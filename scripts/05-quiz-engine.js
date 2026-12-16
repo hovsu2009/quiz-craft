@@ -1480,6 +1480,7 @@ function tone(good){
 })();
 function soundLabel(){el.settingsSoundBtn.textContent=t(soundOn?'actions.soundOn':'actions.soundOff');}
 function questionCounts(){return TYPES.reduce((o,type)=>(o[type]=questions.filter(q=>q.type===type).length,o),{});}
+window.questionCounts=questionCounts;
 function pointField(type){return el['point'+(type==='truefalse'?'Truefalse':type[0].toUpperCase()+type.slice(1))];}
 function createProjectId(){
   const random=window.crypto&&typeof crypto.randomUUID==='function'?crypto.randomUUID().replace(/-/g,''):Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
@@ -1490,11 +1491,15 @@ function createUniqueAssignmentId(){
   return 'QC-'+random;
 }
 function isDuplicateExamIdError(message){return /trùng|duplicate|already\s+(?:exists|in\s+use|used)|\bexists\b|đã tồn tại|đã được sử dụng|mã đề.*tồn tại/i.test(String(message||''));}
+function qcParseNum(v,fb=0){
+  const n=Number(String(v??'').replace(',','.').trim());
+  return Number.isFinite(n)?n:fb;
+}
 function readExportPoints(){
-  return Object.fromEntries(TYPES.map(type=>[type,Math.max(0,Number(pointField(type).value)||0)]));
+  return Object.fromEntries(TYPES.map(type=>[type,Math.max(0,qcParseNum(pointField(type).value,0))]));
 }
 function allocatedExportPoints(values,counts=questionCounts()){
-  return TYPES.reduce((sum,type)=>sum+(counts[type]||0)*(Number(values[type])||0),0);
+  return TYPES.reduce((sum,type)=>sum+(counts[type]||0)*qcParseNum(values[type],0),0);
 }
 function writePointValue(type,value){
   const safe=Math.max(0,Number.isFinite(value)?value:0);
@@ -1526,32 +1531,6 @@ function syncTfBreakdownWithMain(newTfPoint){
   });
 }
 
-function rebalanceTfDetail(editedStep){
-  const vals=[1,2,3,4].map(k=>Math.max(0,Number(document.getElementById('tfPoint'+k)?.value)||0));
-
-  if(editedStep===4){
-    writePointValue('truefalse',vals[3]);
-    rebalance('truefalse',true);
-    return;
-  }
-
-  const startVal=vals[editedStep-1];
-  const endVal=Math.max(startVal,vals[3]);
-  if(vals[3]<startVal){
-    const dInp=document.getElementById('tfPoint4');
-    if(dInp)dInp.value=String(Number(endVal.toFixed(4)));
-    writePointValue('truefalse',endVal);
-    rebalance('truefalse',true);
-  }
-  const span=4-editedStep;
-  for(let step=editedStep+1;step<4;step++){
-    const ratio=(step-editedStep)/span;
-    const interpolated=startVal+(endVal-startVal)*ratio;
-    const inp=document.getElementById('tfPoint'+step);
-    if(inp)inp.value=String(Number(interpolated.toFixed(4)));
-  }
-}
-
 let exportDraftSaveTimer=0,qcHydratingExportModal=false;
 function persistExportModalDraft(){
   if(qcHydratingExportModal||!el.exportModal||el.exportModal.hidden)return;
@@ -1575,8 +1554,8 @@ function persistExportModalDraft(){
     accessMode:el.examAccessModeInput?.value==='PRIVATE'?'PRIVATE':'PUBLIC',
     lockMode:lockMode,
     lockAt:lockMode==='LOCKED'?String(el.examLockUntilInput?.value||''):'',
-    duration:Math.max(0,Math.min(600,Number(el.durationInput?.value)||0)),
-    maxScore:Math.max(0.1,Number(el.maxScoreInput?.value)||10),
+    duration:Math.max(0,Math.min(600,qcParseNum(el.durationInput?.value,0))),
+    maxScore:Math.max(0.1,qcParseNum(el.maxScoreInput?.value,10)),
     answerReveal:['per-question','none'].includes(el.answerRevealMode?.value)?el.answerRevealMode.value:'submit',
     allowRetake:!$('disallowRetakeInput')?.checked,
     retakeTargetEnabled:false,
@@ -1618,77 +1597,40 @@ function rebalance(editedType,skipTfBreakdownSync=false){
   if(!counts[editedType])return;
   const values=readExportPoints();
   if(editedType==='truefalse'&&!skipTfBreakdownSync)syncTfBreakdownWithMain(values.truefalse);
-  const maxScore=Math.max(0.1,Number(el.maxScoreInput.value)||10);
+  const maxScore=Math.max(0.1,qcParseNum(el.maxScoreInput.value,10));
   const fixedBefore=TYPES.slice(0,index).reduce((sum,type)=>sum+(counts[type]||0)*values[type],0);
   const editedCount=counts[editedType];
   const downstream=TYPES.slice(index+1).filter(type=>counts[type]>0);
+  const fixedThroughEdited=fixedBefore+editedCount*values[editedType];
   if(!downstream.length){
     updateMaxScoreFromPoints();
     return;
   }
-  const maxAllowed=Math.max(0,(maxScore-fixedBefore)/editedCount);
-  if(values[editedType]>maxAllowed){
-    values[editedType]=maxAllowed;
-    writePointValue(editedType,maxAllowed);
-    if(editedType==='truefalse')syncTfBreakdownWithMain(maxAllowed);
+  if(fixedThroughEdited>maxScore){
+    downstream.forEach(type=>{
+      writePointValue(type,0);
+      if(type==='truefalse')syncTfBreakdownWithMain(0);
+    });
+    updateMaxScoreFromPoints();
+    return;
   }
-
-  const fixedThroughEdited=fixedBefore+editedCount*values[editedType];
   const remaining=Math.max(0,maxScore-fixedThroughEdited);
   const totalDownstreamQuestions=downstream.reduce((sum,type)=>sum+counts[type],0);
   const equalPointPerQuestion=totalDownstreamQuestions>0?(remaining/totalDownstreamQuestions):0;
-
   downstream.forEach(type=>{
     writePointValue(type,equalPointPerQuestion);
     if(type==='truefalse')syncTfBreakdownWithMain(equalPointPerQuestion);
   });
 }
 
-function syncTfBreakdownFromMaxEdit(newTfPoint){
-  const p=Math.max(0,Number(newTfPoint)||0);
-  const ratio=[0.1,0.25,0.5,1];
-  [4,3,2,1].forEach(k=>{
-    const inp=document.getElementById('tfPoint'+k);
-    if(inp)inp.value=String(Number((p*ratio[k-1]).toFixed(4)));
-  });
-}
-
-function rebalanceEssayForMaxScore(){
-  const counts=questionCounts();
-  const values=readExportPoints();
-  const activeTypes=TYPES.filter(type=>counts[type]>0);
-  if(!activeTypes.length)return;
-
-  const targetType=activeTypes[activeTypes.length-1];
-  const otherTotal=activeTypes
-    .filter(type=>type!==targetType)
-    .reduce((sum,type)=>sum+counts[type]*values[type],0);
-  const requestedMax=Math.max(0,Number(el.maxScoreInput.value)||0);
-  const newPoint=Math.max(0,(requestedMax-otherTotal)/counts[targetType]);
-
-  writePointValue(targetType,newPoint);
-  if(targetType==='truefalse')syncTfBreakdownFromMaxEdit(newPoint);
-}
-
-function finalizeMaxScoreEdit(){
-  const counts=questionCounts();
-  const values=readExportPoints();
-  const activeTypes=TYPES.filter(type=>counts[type]>0);
-  if(!activeTypes.length)return;
-
-  const targetType=activeTypes[activeTypes.length-1];
-  const otherTotal=activeTypes
-    .filter(type=>type!==targetType)
-    .reduce((sum,type)=>sum+counts[type]*values[type],0);
-  const requested=Math.max(0.1,Number(el.maxScoreInput.value)||10);
-  if(requested<otherTotal){
-    el.maxScoreInput.value=String(Number(otherTotal.toFixed(4)));
-  }
-  rebalanceEssayForMaxScore();
-}
-
 function updateMaxScoreFromPoints(){
-  const total=allocatedExportPoints(readExportPoints());
+  const counts=questionCounts();
+  const vals=readExportPoints();
+  const total=TYPES.reduce((sum,t)=>{
+    const inp=pointField(t);
+    const cnt=counts[t]||(inp&&!inp.disabled?1:0);
+    return sum+cnt*vals[t];
+  },0);
   el.maxScoreInput.value=String(Number(Math.max(0.1,total).toFixed(4)));
 }
 function syncLockScheduleUI(){
@@ -1878,12 +1820,36 @@ function qcBuildQuestionDetailHtml(q){
   return blocks.join('');
 }
 function renderMultiProjectSidePreview(projectId){
-  const targetId=String(projectId||qcLastFocusedMultiProjectId||'');
-  const proj=projects.find(p=>String(p.id)===targetId);
-  if(!proj){qcDockExportButtons(false);window.__qcRenderDefaultExportSidePanel?.();return;}
+  let targetId=String(projectId||qcLastFocusedMultiProjectId||'');
+  const selectedList=selectedMultiExportProjects();
+  const hideTab3ActionGrp=()=>{const g=document.getElementById('qcTab3ExportActionGroup');if(g)g.hidden=true;};
+  if(!selectedList.length){
+    hideTab3ActionGrp();
+    const shell=window.__qcEnsureExportShell?.();
+    if(!shell)return;
+    ['qcExpandExcelRosterModal','qcMultiScoreModal'].forEach(id=>document.getElementById(id)?.remove());
+    let drawer=document.getElementById('qcExportSideDrawerHost');
+    if(!drawer){drawer=document.createElement('section');drawer.id='qcExportSideDrawerHost';drawer.className='settings-card export-side-drawer';shell.append(drawer);}
+    drawer.style.cssText='display:flex !important;flex-direction:column !important;max-height:84vh !important;overflow:hidden !important';
+    drawer.dataset.sourceId='multiEmptyNotice';
+    drawer.innerHTML=`
+      <div style="flex:1;display:grid;place-items:center;text-align:center;padding:24px 16px">
+        <div style="max-width:290px;display:grid;gap:12px;justify-items:center">
+          <div style="width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:28px;background:color-mix(in srgb,var(--primary) 15%,var(--surface));border:1.5px solid color-mix(in srgb,var(--primary) 40%,var(--line))">📦</div>
+          <h3 style="margin:0;font-size:17px;font-weight:800;color:var(--ink)">Vui lòng chọn ít nhất 1 đề</h3>
+          <p style="margin:0;font-size:12.5px;line-height:1.55;color:var(--muted)">Tích vào ô chọn ở danh sách đề bên trái để xem chi tiết câu hỏi và mở khóa các tùy chọn xuất bài.</p>
+          <button type="button" id="qcPickAllFromEmptyBtn" class="button button-primary" style="min-height:40px;padding:0 18px;font-size:12.5px">☑️ Chọn tất cả đề</button>
+        </div>
+      </div>`;
+    drawer.querySelector('#qcPickAllFromEmptyBtn')?.addEventListener('click',()=>{
+      if(el.multiExportSelectAll){el.multiExportSelectAll.checked=true;el.multiExportSelectAll.dispatchEvent(new Event('change'));}
+    });
+    return;
+  }
+  const proj=selectedList.find(p=>String(p.id)===targetId)||selectedList[0];
+  targetId=String(proj.id);
   qcLastFocusedMultiProjectId=targetId;
   const items=exportableQuestionList(proj.questions);
-  const selectedList=selectedMultiExportProjects();
   const totalSelectedQ=selectedList.reduce((s,p)=>s+exportableQuestionList(p.questions).length,0);
   const counts=TYPES.reduce((o,tp)=>(o[tp]=items.filter(q=>typeOf(q)===tp).length,o),{});
   const title=String(proj.meta?.title||proj.name||'Dự án không tên').trim();
@@ -1906,7 +1872,6 @@ function renderMultiProjectSidePreview(projectId){
 
   const shell=window.__qcEnsureExportShell?.();
   if(!shell)return;
-  qcDockExportButtons(false);
   ['qcExpandExcelRosterModal','qcMultiScoreModal'].forEach(id=>document.getElementById(id)?.remove());
   let drawer=document.getElementById('qcExportSideDrawerHost');
   if(!drawer){
@@ -1954,19 +1919,8 @@ function renderMultiProjectSidePreview(projectId){
       <div style="font-size:11px;font-weight:800;color:var(--muted)">Danh sách câu hỏi (${items.length} câu · bấm vào từng câu để xem chi tiết):</div>
       <div style="display:grid;gap:6px">${sampleHtml}</div>
     </div>
-    <div id="qcSideDrawerExportSlot" ${selectedList.length?'':'hidden'} style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"></div>
-    ${selectedList.length?'':`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:7px">
-      <p class="field-help" style="margin:0;text-align:center;font-size:11.5px">Tích chọn ít nhất 1 đề ở cột trái để mở khóa các tùy chọn xuất bài.</p>
-      <button type="button" id="qcQuickPickCurrentSideBtn" class="button button-primary button-wide" style="min-height:40px;font-size:12.5px">✓ Chọn đề này để xuất</button>
-    </div>`}`;
+    <div id="qcSideDrawerExportSlot" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"></div>`;
   qcDockExportButtons(true);
-  document.getElementById('qcQuickPickCurrentSideBtn')?.addEventListener('click',()=>{
-    const targetBox=el.multiExportList?.querySelector(`.multi-export-project-check[value="${CSS.escape(targetId)}"]`);
-    if(targetBox){
-      targetBox.checked=true;
-      targetBox.dispatchEvent(new Event('change',{bubbles:true}));
-    }
-  });
   drawer.querySelectorAll('.qc-side-q-card').forEach(card=>{
     const toggle=()=>{
       const detail=card.querySelector('.qc-side-q-detail');
@@ -1983,6 +1937,7 @@ function renderMultiProjectSidePreview(projectId){
   });
 }
 let qcMultiPointOverrides={};
+window.__qcResetMultiPointOverrides=()=>{qcMultiPointOverrides={};};
 const REVERSE_PRIORITY=['essay','short','truefalse','multiple'];
 
 function qcProjectTypeCounts(project){
@@ -2001,7 +1956,7 @@ function qcCalcProjectTotal(project,basePoints,targetMax){
 function getMultiScoreMismatches(){
   if(!el.multiExportModeInput?.checked)return [];
   const selected=selectedMultiExportProjects();
-  if(selected.length<1)return [];
+  if(selected.length<2)return [];
   const targetMax=Math.max(0.1,Number(el.maxScoreInput?.value)||10);
   const basePoints=readExportPoints();
   return selected.map(proj=>{
@@ -2083,8 +2038,9 @@ function openMultiScoreEditorModal(){
     4:Math.max(0,Number(document.getElementById('tfPoint4')?.value)||0)
   };
 
-  if(window.__qcCloseExportSideDrawer?.('multiScore'))return;
   const shell=window.__qcEnsureExportShell?.()||el.exportModal||document.body;
+  document.getElementById('qcExportSideDrawerHost')?.remove();
+  document.getElementById('qcMultiScoreModal')?.remove();
   const ov=document.createElement('section');
   ov.id='qcMultiScoreModal';
   ov.dataset.sourceId='multiScore';
@@ -2881,7 +2837,7 @@ async function openExportModal(){
   const firstActive=TYPES.find(type=>counts[type]>0);
   if(firstActive){
     const currentTotal=allocatedExportPoints(readExportPoints(),counts);
-    const maxScore=Math.max(0.1,Number(el.maxScoreInput.value)||10);
+    const maxScore=Math.max(0.1,qcParseNum(el.maxScoreInput.value,10));
     if(Math.abs(currentTotal-maxScore)>0.001){
       const downstream=TYPES.slice(TYPES.indexOf(firstActive)+1).filter(type=>counts[type]>0);
       if(!downstream.length)writePointValue(firstActive,maxScore/counts[firstActive]);
@@ -2894,6 +2850,7 @@ async function openExportModal(){
   }else{
     [1,2,3,4].forEach(k=>{const inp=document.getElementById('tfPoint'+k);if(inp)inp.value=tfB[k]??0;});
   }
+  window.QCLiveScoreController?.onModalReady();
   renderMultiExportProjects();
   checkMultiScoreMismatches();
   if(el.saveSettingsBtnExport)el.saveSettingsBtnExport.textContent=forceMultiExport?'Xuất bộ nhiều đề':(settings.assignmentId?'Cập nhật đề và tải file học sinh':'Tải file học sinh');

@@ -148,14 +148,6 @@ function events(){
     }
     persistExportModalDraft();
   });
-  ['Multiple','Truefalse','Short','Essay'].forEach(name=>{
-    const type=name==='Truefalse'?'truefalse':name.toLowerCase();
-    pointField(type).addEventListener('input',()=>{
-      rebalance(type);
-    });
-  });
-  el.maxScoreInput.addEventListener('input',()=>{qcMultiPointOverrides={};rebalanceEssayForMaxScore();});
-  el.maxScoreInput.addEventListener('change',()=>{qcMultiPointOverrides={};finalizeMaxScoreEdit();});
   window.__qcAnimateExportShellShift=(fn)=>{if(typeof fn==='function')fn();};
   window.__qcRenderDefaultExportSidePanel=()=>{
     if(typeof qcDockExportButtons==='function')qcDockExportButtons(false);
@@ -321,57 +313,9 @@ function events(){
             <button type="button" class="button button-ghost" id="qcTfBgdBigBtn" style="min-height:44px;font-size:13px;font-weight:800">🎓 Chia theo BGD</button>
           `;
         }
-        const eqBtn=presetBar.querySelector('#qcTfEqualBigBtn');
-        const bgdBtn=presetBar.querySelector('#qcTfBgdBigBtn');
-        const syncPresetActive=()=>{
-          const totalTf=Math.max(0,Number(pointField('truefalse').value)||0);
-          const v=[1,2,3,4].map(k=>Number(document.getElementById('tfPoint'+k)?.value)||0);
-          const isEqual=totalTf>0&&[0.25,0.5,0.75,1].every((r,i)=>Math.abs(v[i]-totalTf*r)<0.0005);
-          const isBgd=totalTf>0&&[0.1,0.25,0.5,1].every((r,i)=>Math.abs(v[i]-totalTf*r)<0.0005);
-          eqBtn.className='button '+(isEqual?'button-primary':'button-ghost');
-          bgdBtn.className='button '+(isBgd&&!isEqual?'button-primary':'button-ghost');
-        };
-        eqBtn.onclick=()=>{
-          const totalTf=Math.max(0,Number(pointField('truefalse').value)||0);
-          [1,2,3,4].forEach(k=>{
-            const inp=document.getElementById('tfPoint'+k);
-            if(inp)inp.value=String(Number(((totalTf*k)/4).toFixed(4)));
-          });
-          syncPresetActive();
-          persistExportModalDraft();
-          toast('Đã chia đều điểm cho 4 ý Đúng / Sai.');
-        };
-        bgdBtn.onclick=()=>{
-          const totalTf=Math.max(0,Number(pointField('truefalse').value)||0);
-          syncTfBreakdownWithMain(totalTf);
-          syncPresetActive();
-          persistExportModalDraft();
-          toast('Đã chia theo chuẩn Bộ GD&ĐT (tỉ lệ 0,1 — 0,25 — 0,5 — 1,0).');
-        };
-        [1,2,3,4].forEach(k=>{
-          const inp=document.getElementById('tfPoint'+k);
-          if(inp&&!inp.dataset.presetSyncBound){
-            inp.dataset.presetSyncBound='1';
-            inp.addEventListener('input',syncPresetActive);
-          }
-        });
-        syncPresetActive();
         body.append(presetBar);
       }
     );
-  });
-  document.getElementById('splitTfEqualBtn')?.addEventListener('click',()=>{
-    const totalTf=Math.max(0,Number(pointField('truefalse').value)||0);
-    [1,2,3,4].forEach(k=>{
-      const inp=document.getElementById('tfPoint'+k);
-      if(inp)inp.value=String(Number(((totalTf*k)/4).toFixed(4)));
-    });
-    toast('Đã chia đều điểm cho 4 ý Đúng / Sai.');
-  });
-  [1,2,3,4].forEach(step=>{
-    document.getElementById('tfPoint'+step)?.addEventListener('input',()=>{
-      rebalanceTfDetail(step);
-    });
   });
   el.loadExamStatsBtn.addEventListener('click',loadTeacherStats);
   const statsLayoutSel=document.getElementById('statsLayoutSelect');
@@ -878,6 +822,17 @@ function events(){
     }finally{URL.revokeObjectURL(imgUrl);}
   };
 
+  const qcSetAllExportBtnsBusy=(busy,activeBtn=null)=>{
+    ['saveSettingsBtnExport','copyDirectPlayLinkBtn','createQuickQrBtn','exportProjectJsonBtn','switchDriveAccountBtn','updateExamAccessBtn'].forEach(id=>{
+      const b=document.getElementById(id);
+      if(!b)return;
+      b.disabled=busy;
+      b.style.opacity=busy?(b===activeBtn?'0.9':'0.38'):'';
+      b.style.cursor=busy?'not-allowed':'';
+      b.style.pointerEvents=busy?'none':'';
+    });
+  };
+  window.__qcSetAllExportBtnsBusy=qcSetAllExportBtnsBusy;
   document.getElementById('createQuickQrBtn')?.addEventListener('click',async()=>{
     const teacher=currentTeacherSession();
     if(!teacher)return toast('Hãy đăng nhập giáo viên trước khi tạo mã QR.');
@@ -890,7 +845,7 @@ function events(){
     if(!targets.some(x=>exportableQuestionList(x.questions).length>0))return toast('Chưa có câu hỏi hợp lệ để tạo mã QR.');
 
     const btn=document.getElementById('createQuickQrBtn'),orig=btn.textContent;
-    btn.disabled=true;btn.textContent='⏳ Đang đồng bộ & tạo QR...';
+    qcSetAllExportBtnsBusy(true,btn);btn.textContent='⏳ Đang đồng bộ & tạo QR...';
     try{
       persistExportModalDraft();
       const qrItems=[];
@@ -948,7 +903,7 @@ const syncedQr=await exportStudentFile(its,item.title,{...settings,...item.setti
         finally{b.disabled=false;b.textContent=oldLbl;}
       });
     }catch(err){toast(err.message||'Không tạo được mã QR.');}
-    finally{btn.disabled=false;btn.textContent=orig;}
+    finally{qcSetAllExportBtnsBusy(false);btn.textContent=orig;}
   });
   document.getElementById('copyDirectPlayLinkBtn')?.addEventListener('click',async()=>{
     const teacher=currentTeacherSession();
@@ -962,7 +917,7 @@ const syncedQr=await exportStudentFile(its,item.title,{...settings,...item.setti
     if(!targets.some(x=>exportableQuestionList(x.questions).length>0))return toast('Chưa có câu hỏi hợp lệ để tạo liên kết.');
 
     const btn=document.getElementById('copyDirectPlayLinkBtn'),origText=btn.textContent;
-    btn.disabled=true;btn.textContent='⏳ Đang cập nhật link...';
+    qcSetAllExportBtnsBusy(true,btn);btn.textContent='⏳ Đang cập nhật link...';
     try{
       persistExportModalDraft();
       const packItems=[];
@@ -999,7 +954,7 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
       if(el.exportModal)el.exportModal.hidden=true;
       showExportSuccessModal(packTitle+' · '+packItems.length+' đề · '+(saved.updated?'Đã cập nhật link cũ':'Link mới 56 ký tự'));
     }catch(err){toast(err.message||'Không thể tạo liên kết.');}
-    finally{btn.disabled=false;btn.textContent=origText;}
+    finally{qcSetAllExportBtnsBusy(false);btn.textContent=origText;}
   });
   window.__qcOpenCloudSyncModal=(teacher,cloudExams)=>{
     const driveLinked=!!qcGetDriveState().linked;
@@ -1588,4 +1543,3 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
     }
   });
 }
-

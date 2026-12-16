@@ -144,7 +144,7 @@
         const topicLinks = Array.from(new Set([...(primary.related || []), ...properNouns]));
 
         lastTopic = primary.pageid ? { apiBase: primary.apiBase, pageid: primary.pageid, title: primary.title, introLen: primary.text.length, related: primary.related || [], topicLinks } : null;
-        return { title: primary.title, text: primary.text, related: primary.related || [], topicLinks };
+        return { title: primary.title, text: primary.text, url: primary.url || '', source: primary.source || '', related: primary.related || [], topicLinks };
       } catch (_) { return null; }
     }
   };
