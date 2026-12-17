@@ -21,9 +21,30 @@
     if (mediaInp) {
       try {
         const list = JSON.parse(mediaInp.dataset.mediaList || '[]');
-        const found = Array.isArray(list) ? list.find(it => String(it?.url || '').startsWith('data:image/png;base64,')) : null;
+        const found = Array.isArray(list) ? list.find(it => it?.qcAutoGeo === true && /^data:image\//i.test(String(it.url || ''))) : null;
         if (found) autoUrl = found.url;
       } catch (_) {}
+      if (!autoUrl && global.__qcLastAutoGeoUrl) autoUrl = String(global.__qcLastAutoGeoUrl);
+    }
+
+    // Compatibility for diagrams created before qcAutoGeo metadata existed:
+    // only match the geometry canvas export sizes, never every uploaded PNG.
+    if (!autoUrl && previewList) {
+      const legacy = Array.from(previewList.children).map(item => ({ item, img: item.querySelector('img') }))
+        .find(entry => {
+          const img = entry.img;
+          return img && /^data:image\/png;base64,/i.test(img.getAttribute('src') || '') &&
+            ((img.naturalWidth === 340 && img.naturalHeight === 210) || (img.naturalWidth === 400 && img.naturalHeight === 250));
+        });
+      if (legacy) {
+        autoUrl = legacy.img.getAttribute('src') || '';
+        legacy.item.dataset.qcAutoGeo = '1';
+        try {
+          const list = JSON.parse(mediaInp?.dataset.mediaList || '[]');
+          const match = Array.isArray(list) ? list.find(item => item?.url === autoUrl) : null;
+          if (match) { match.qcAutoGeo = true; mediaInp.dataset.mediaList = JSON.stringify(list); }
+        } catch (_) {}
+      }
     }
 
     if (previewList) {
@@ -31,7 +52,7 @@
         if (item.id === 'qcStandaloneGeoCard' || item.dataset.qcUserManual === '1') return;
         const im = item.querySelector('img');
         const src = im ? (im.getAttribute('src') || '') : '';
-        if (item.dataset.qcAutoGeo === '1' || (autoUrl && src === autoUrl) || src.startsWith('data:image/png;base64,')) {
+        if (item.dataset.qcAutoGeo === '1' || (autoUrl && src === autoUrl)) {
           if (item.style.display !== 'none') {
             item.dataset.qcAutoGeo = '1';
             item.style.setProperty('display', 'none', 'important');
@@ -49,6 +70,7 @@
       standalone.id = 'qcStandaloneGeoCard';
       standalone.className = 'qc-standalone-geo-card';
       standalone.dataset.qcAutoGeo = '1';
+      standalone.dataset.qcGeoSource = String(document.getElementById('questionText')?.value || '').trim();
       standalone.style.cssText = 'position:relative;display:inline-flex;align-items:center;justify-content:center;width:210px;height:132px;min-width:210px;min-height:132px;margin:8px 0;border-radius:12px;border:2px solid #38bdf8;background:#fff;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.22)';
       const im = document.createElement('img');
       im.alt = 'Hình vẽ tự động';
@@ -77,11 +99,17 @@
   function triggerLiveRedraw() {
     if (global.__qcGeoLocked) return;
     const standalone = document.getElementById('qcStandaloneGeoCard');
-    if (!standalone || !global.__qcAutoGeoLive) return;
+    if (!standalone || standalone.dataset.qcAutoGeo !== '1') return;
+    const text = String(document.getElementById('questionText')?.value || '').trim();
+    if (!text || text === String(standalone.dataset.qcGeoSource || '')) return;
     standalone.style.setProperty('display', '', 'important');
 
     const btn = document.querySelector(AUTO_BTN_SELECTOR);
-    if (btn && btn.offsetParent !== null) {
+    if (btn && !btn.disabled && !btn.hidden) {
+      const image = standalone.querySelector('img');
+      global.__qcReplaceCurrentFigure = true;
+      global.__qcReplacingAutoGeoOldUrl = image?.getAttribute('src') || '';
+      global.__qcAutoGeoLive = true;
       btn.click();
     }
   }
@@ -89,15 +117,18 @@
   function bootGuard() {
     const previewList = document.getElementById('questionMediaListPreview');
     if (previewList) {
+      let previewSyncTimer = 0;
       const observer = new MutationObserver(() => {
-        deduplicateMediaPreview();
-        // Bắt thêm sự kiện onload của thẻ img mới chèn vào
-        previewList.querySelectorAll('img').forEach(img => {
-          if (!img.dataset.qcGuardBound) {
+        global.clearTimeout(previewSyncTimer);
+        previewSyncTimer = global.setTimeout(() => {
+          previewSyncTimer = 0;
+          deduplicateMediaPreview();
+          // Bind only images newly present in the media preview.
+          previewList.querySelectorAll('img:not([data-qc-guard-bound])').forEach(img => {
             img.dataset.qcGuardBound = '1';
-            img.addEventListener('load', deduplicateMediaPreview);
-          }
-        });
+            img.addEventListener('load', deduplicateMediaPreview, { once: true });
+          });
+        }, 55);
       });
       observer.observe(previewList, { childList: true, subtree: true });
     }
@@ -148,9 +179,26 @@
     // Theo dõi vùng chứa editor để phát hiện ngay khi #qcStandaloneGeoCard xuất hiện
     const editorPanel = document.getElementById('questionForm') || document.getElementById('manualQuestionEditor');
     if (editorPanel) {
-      new MutationObserver(() => {
-        deduplicateMediaPreview();
-        attachZoomControl();
+      let editorMediaSyncTimer = 0;
+      const scheduleEditorMediaSync = () => {
+        global.clearTimeout(editorMediaSyncTimer);
+        editorMediaSyncTimer = global.setTimeout(() => {
+          editorMediaSyncTimer = 0;
+          deduplicateMediaPreview();
+          attachZoomControl();
+        }, 55);
+      };
+      new MutationObserver(records => {
+        const relevant = records.some(record => {
+          if (record.target?.id === 'questionMediaListPreview' || record.target?.id === 'qcStandaloneGeoCard') return true;
+          return [...record.addedNodes, ...record.removedNodes].some(node => {
+            if (!(node instanceof Element)) return false;
+            return node.id === 'qcStandaloneGeoCard' || node.id === 'questionMediaListPreview'
+              || node.classList?.contains('qc-geo-row-wrap')
+              || !!node.querySelector?.('#qcStandaloneGeoCard, #questionMediaListPreview');
+          });
+        });
+        if (relevant) scheduleEditorMediaSync();
       }).observe(editorPanel, { childList: true, subtree: true });
     }
 
@@ -186,15 +234,6 @@
         if (!target.closest('#qcAddGraphBtn')) {
           global.__qcCurGraphSamples = null;
           global.__qcActiveGraphParsed = null;
-          const mi = document.getElementById('questionMediaFile');
-          if (mi) {
-            try {
-              const cur = JSON.parse(mi.dataset.mediaList || '[]');
-              const kept = Array.isArray(cur) ? cur.filter(it => !String(it?.url || '').startsWith('data:image/png;base64,')) : [];
-              mi.dataset.mediaList = JSON.stringify(kept);
-              mi.dataset.mediaUrl = kept[0]?.url || '';
-            } catch (_) {}
-          }
         }
         [20, 80, 200, 450].forEach(ms => global.setTimeout(() => {
           deduplicateMediaPreview();
@@ -206,21 +245,11 @@
           }
         }, ms));
         global.setTimeout(() => {
-          const mi = document.getElementById('questionMediaFile');
-          if (mi) {
-            try {
-              const cur = JSON.parse(mi.dataset.mediaList || '[]');
-              const pngs = Array.isArray(cur) ? cur.filter(it => String(it?.url || '').startsWith('data:image/png;base64,')) : [];
-              const others = Array.isArray(cur) ? cur.filter(it => !String(it?.url || '').startsWith('data:image/png;base64,')) : [];
-              const latest = pngs.length ? [pngs[pngs.length - 1]] : [];
-              const next = [...latest, ...others];
-              mi.dataset.mediaList = JSON.stringify(next);
-              mi.dataset.mediaUrl = next[0]?.url || '';
-            } catch (_) {}
-          }
           if (typeof global.renderQuestionMediaPreview === 'function') global.renderQuestionMediaPreview();
           const form = document.getElementById('questionForm');
           if (form) form.dispatchEvent(new Event('change', { bubbles: true }));
+          global.__qcRefreshSingleFigureUI?.();
+          global.__qcRefreshEditorLiveMirror?.();
           global.setTimeout(() => {
             if (typeof global.flushEditorAutosave === 'function') global.flushEditorAutosave();
             else if (typeof global.autosaveEditorQuestion === 'function') global.autosaveEditorQuestion();
@@ -972,7 +1001,34 @@
     };
   }
 
-  global.setInterval(mountGeoSideTools, 350);
+  let sideToolsTimer = 0;
+  function scheduleMountGeoSideTools() {
+    global.clearTimeout(sideToolsTimer);
+    sideToolsTimer = global.setTimeout(() => {
+      sideToolsTimer = 0;
+      if (document.visibilityState !== 'hidden') mountGeoSideTools();
+    }, 35);
+  }
+  global.addEventListener('qc:editor-question-changed', scheduleMountGeoSideTools);
+  document.addEventListener('click', event => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest('#qcAdd2dBtn, #qcAddGraphBtn, #qcAddIntervalBtn, #qcAddOxyBtn, #qcAddPolyRegBtn, #qcMountFrustumBtn')) {
+      global.setTimeout(scheduleMountGeoSideTools, 80);
+      global.setTimeout(scheduleMountGeoSideTools, 360);
+    }
+  }, true);
+  const sideToolsEditor = document.getElementById('questionForm') || document.getElementById('manualQuestionEditor');
+  if (sideToolsEditor && 'MutationObserver' in global) {
+    const sideToolsObserver = new MutationObserver(records => {
+      const relevant = records.some(record => [...record.addedNodes, ...record.removedNodes].some(node => {
+        if (!(node instanceof Element)) return false;
+        return node.id === 'qcStandaloneGeoCard' || node.classList?.contains('qc-geo-row-wrap') || !!node.querySelector?.('#qcStandaloneGeoCard');
+      }));
+      if (relevant) scheduleMountGeoSideTools();
+    });
+    sideToolsObserver.observe(sideToolsEditor, { childList: true, subtree: true });
+  }
+  scheduleMountGeoSideTools();
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bootAll, { once: true });

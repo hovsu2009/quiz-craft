@@ -1786,8 +1786,8 @@
     row.append(titleSpan, btn);
     lbl.append(row);
   }
+  // The editor controls are mounted once; avoid a permanent DOM polling timer.
   mountKbdToggleBtn();
-  setInterval(mountKbdToggleBtn, 400);
 
   document.addEventListener('focusin', e => {
     const inp = e.target?._targetInput || e.target;

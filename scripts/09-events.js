@@ -86,11 +86,13 @@ function events(){
       return;
     }
     const editButton=event.target.closest('[data-edit-id]'),deleteButton=event.target.closest('[data-delete-id]');
-    if(editButton){fill(questions.find(q=>q.id===editButton.dataset.editId));return;}
+    const itemIndex=Number(item?.dataset.qIndex);
+    const itemQuestion=Number.isInteger(itemIndex)&&itemIndex>=0?questions[itemIndex]:null;
+    if(editButton){const editItem=editButton.closest('.question-item');const idx=Number(editItem?.dataset.qIndex);const q=Number.isInteger(idx)&&idx>=0?questions[idx]:null;if(q&&q.id===editButton.dataset.editId)fill(q);return;}
     if(deleteButton){const id=deleteButton.dataset.deleteId;questions=questions.filter(q=>q.id!==id);if(editingId===id)resetForm();save();renderBank();toast(t('messages.deleted'));return;}
-    if(item){const q=questions.find(x=>x.id===item.dataset.questionId);if(q){fill(q);el.questionForm.scrollIntoView({behavior:'smooth',block:'start'});el.questionText.focus({preventScroll:true});}}
+    if(item&&itemQuestion&&itemQuestion.id===item.dataset.questionId){fill(itemQuestion);el.questionForm.scrollIntoView({behavior:'auto',block:'nearest'});el.questionText.focus({preventScroll:true});}
   });
-  el.questionList.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.classList.contains('question-item')){event.preventDefault();const q=questions.find(x=>x.id===event.target.dataset.questionId);if(q){fill(q);el.questionForm.scrollIntoView({behavior:'smooth',block:'start'});el.questionText.focus({preventScroll:true});}}});
+  el.questionList.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.classList.contains('question-item')){event.preventDefault();const idx=Number(event.target.dataset.qIndex);const q=Number.isInteger(idx)&&idx>=0?questions[idx]:null;if(q&&q.id===event.target.dataset.questionId){fill(q);el.questionForm.scrollIntoView({behavior:'auto',block:'nearest'});el.questionText.focus({preventScroll:true});}}});
   el.quizCard.addEventListener('click',quizClick);
   el.startQuizBtnEmpty?.addEventListener('click',()=>view('quiz'));
   el.newProjectBtn.addEventListener('click',createProject);

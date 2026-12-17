@@ -1,186 +1,289 @@
-/* Quiz Craft – Bộ não trò chuyện cảm xúc & ngữ cảnh thuần JS (0 API, 0 Server) */
+/* Quiz Craft – Neko local conversation brain.
+ * Rule-based context and account-local preferences; deliberately no LLM or paid API.
+ */
 (function (global) {
   'use strict';
 
-  const memory = { lastIntent: '', turnCount: 0, userMood: 'normal' };
+  const state = {
+    lastIntent: '',
+    lastTopic: '',
+    lastUserText: '',
+    lastBotText: '',
+    turnCount: 0,
+    recentTurns: [],
+    memory: null
+  };
 
-  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const pick = items => items[Math.floor(Math.random() * items.length)];
+  const clean = value => String(value ?? '').normalize('NFC').trim().replace(/\s+/g, ' ');
+  const lower = value => clean(value).toLocaleLowerCase('vi-VN');
+  const stripPunctuation = value => lower(value).replace(/^[\s,.;:!?…]+|[\s,.;:!?…🐱✨🗿]+$/gu, '').trim();
+  const isCasual = value => /(?:\btui\b|\bmầy\b|\bmày\b|\btao\b|\bbro\b|\bê\b|🗿)/iu.test(String(value || ''));
 
-  function getTimeGreeting() {
-    const h = new Date().getHours();
-    if (h >= 5 && h < 11) return 'Chào buổi sáng tràn đầy năng lượng nha! ☀️';
-    if (h >= 11 && h < 14) return 'Trưa rồi đó, soạn đề xong nhớ nghỉ ngơi ăn trưa nha! 🍱';
-    if (h >= 14 && h < 18) return 'Chào buổi chiều! Cần Neko phụ một tay soạn đề không nè? 🌤️';
-    if (h >= 18 && h < 23) return 'Buổi tối vui vẻ nha! Neko vẫn đang thức canh đồng hồ cùng bạn nè! 🌙';
-    return 'Khuya lắm rồi đó! Cú đêm soạn đề nhớ giữ sức khỏe nha, Neko thức cùng bạn! 🦉✨';
+  function normalizeForMatch(value) {
+    return lower(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd')
+      .replace(/[“”"'`]/g, '').replace(/[^\p{L}\p{N}\s+*/=.,%-]/gu, ' ').replace(/\s+/g, ' ').trim();
   }
 
-  function tryMathChat(raw) {
-    const low = String(raw || '').toLowerCase();
-
-    // 1. Toán đố chia hết của tích N số tự nhiên/nguyên liên tiếp
-    const mDiv = low.match(/tích\s*(?:của\s*)?(\d+)\s*số\s*(?:tự\s*nhiên|nguyên)\s*liên\s*tiếp\s*(?:có\s*)?chia\s*hết\s*cho\s*(\d+)/i);
-    if (mDiv) {
-      const n = parseInt(mDiv[1], 10), k = parseInt(mDiv[2], 10);
-      if (k > 0 && n >= k) {
-        return `Meow~ **Có** nha! Trong **${n} số tự nhiên liên tiếp** chắc chắn có ít nhất một số chia hết cho **${k}** (thậm chí chia hết cho ${k}!), nên tích của chúng luôn chia hết cho **${k}**! 🧮✨`;
-      }
-      if (k > 0) return `Meow~ Chưa chắc chắn đâu nha, vì **${n} số liên tiếp** có thể không chứa bội nào của **${k}**! 🐱📐`;
-    }
-
-    // 2. Tổng từ 1 đến N hoặc tổng N số tự nhiên liên tiếp đầu tiên
-    const mSum1N = low.match(/tổng\s*(?:các\s*số\s*)?từ\s*1\s*đến\s*(\d+)/i);
-    if (mSum1N) {
-      const n = parseInt(mSum1N[1], 10);
-      const sum = (n * (n + 1)) / 2;
-      return `Meow~ Áp dụng công thức Gauss $n(n+1)/2$, tổng từ 1 đến ${n} bằng **${sum.toLocaleString('vi-VN')}** nha! 🧮⚡`;
-    }
-
-    // 3. Giải phương trình bậc nhất: ax + b = c
-    const mEq = low.match(/(-?\d+(?:[.,]\d+)?)?\s*x\s*([+-]\s*\d+(?:[.,]\d+)?)?\s*=\s*(-?\d+(?:[.,]\d+)?)/i);
-    if (mEq && !/x\s*\^|x²/.test(low)) {
-      const a = mEq[1] ? parseFloat(mEq[1].replace(',', '.')) : 1;
-      const b = mEq[2] ? parseFloat(mEq[2].replace(/\s+/g, '').replace(',', '.')) : 0;
-      const c = parseFloat(mEq[3].replace(',', '.'));
-      if (a !== 0) {
-        const x = String(Math.round(((c - b) / a) * 10000) / 10000).replace('.', ',');
-        return `Meow~ Giải nhanh phương trình này ta được **x = ${x}** nha! 🐱🎯`;
-      }
-    }
-
-    // 4. Biểu thức tính toán nhiều phép tính (cộng, trừ, nhân, chia, lũy thừa, căn, ngoặc)
-    let expr = low.replace(/(\d)\s*[xX]\s*(\d)/g, '$1*$2').replace(/nhân|×|·/g, '*').replace(/chia|÷|:/g, '/').replace(/cộng/g, '+').replace(/trừ/g, '-').replace(/mũ/g, '^').replace(/,/g, '.');
-    expr = expr.replace(/^(?:tính|cho\s*hỏi|kết\s*quả|giá\s*trị\s*của)\s*/i, '').replace(/(?:bằng\s*(?:mấy|bao\s*nhiêu)|là\s*(?:mấy|bao\s*nhiêu))?[?.!\s]*$/i, '').trim();
-    if (/[+\-*/^]/.test(expr) && /^[0-9+\-*/^().\s]+$/.test(expr)) {
-      try {
-        const val = new Function(`return (${expr.replace(/\^/g, '**')});`)();
-        if (typeof val === 'number' && Number.isFinite(val)) {
-          const ans = String(Math.round(val * 10000) / 10000).replace('.', ',');
-          return pick([
-            `Meow~ Tính nhẩm trong 0.001 giây: kết quả là **${ans}** nha! 🧮✨`,
-            `Dễ ợt với bộ não mèo máy! Đáp án chính xác là **${ans}** đó! 🐱💡`,
-            `Ting ting! Neko tính ra **${ans}** rồi nè, chuẩn không cần chỉnh! 🎯`
-          ]);
-        }
-      } catch (_) {}
-    }
-    return null;
+  function pronouns(userText) {
+    const allPrefs = (state.memory?.memories || []).map(m => String(m.text || '')).join(' ').toLocaleLowerCase('vi-VN');
+    if (/xưng hô.*(?:tôi|bạn)|gọi tôi là bạn|trang trọng/i.test(allPrefs)) return { self: 'mình', user: 'bạn' };
+    if (/xưng hô.*(?:tui|ông|mầy|mày)|nói chuyện.*thân mật/i.test(allPrefs) || isCasual(userText)) return { self: 'tui', user: 'ông' };
+    return { self: 'mình', user: 'bạn' };
   }
 
+  function rememberTurn(user, assistant, intent) {
+    state.lastIntent = intent || state.lastIntent;
+    if (user) state.lastUserText = clean(user).slice(0, 500);
+    if (assistant) state.lastBotText = String(assistant).slice(0, 1600);
+    if (user || assistant) {
+      state.recentTurns.push({
+        user: clean(user).slice(0, 300),
+        assistant: String(assistant || '').slice(0, 800),
+        intent: intent || state.lastIntent,
+        at: Date.now()
+      });
+      state.recentTurns = state.recentTurns.slice(-10);
+    }
+  }
 
   function auditExam() {
     let bank = [];
-    // `questions` may be a global lexical binding (`let questions`), not a window property.
     try { if (typeof questions !== 'undefined' && Array.isArray(questions)) bank = questions; } catch (_) {}
     if (!bank.length && Array.isArray(global.questions)) bank = global.questions;
-
-    const markedQuestions = [];
-    const missingAnswers = [];
-    bank.forEach((q, index) => {
-      if (!q || typeof q !== 'object') return;
-      const missing = Boolean(q.missingAnswer);
-      const suspect = Boolean(q.suspect || q.isSuspect || q.is_suspect || q.classList?.contains?.('is-suspect'));
-      if (missing) missingAnswers.push(index + 1);
-      if (missing || suspect) markedQuestions.push(index + 1);
+    const flagged = [], missing = [];
+    bank.forEach((question, index) => {
+      if (!question || typeof question !== 'object') return;
+      const hasMissing = Boolean(question.missingAnswer);
+      const hasFlag = Boolean(question.suspect || question.isSuspect || question.is_suspect || question.classList?.contains?.('is-suspect'));
+      if (hasMissing) missing.push(index + 1);
+      if (hasMissing || hasFlag) flagged.push(index + 1);
     });
-
-    const markedCards = document.querySelectorAll('.is-suspect');
-    const uiCount = markedCards.length;
-    const total = Math.max(markedQuestions.length, uiCount);
-    if (!bank.length && !uiCount) {
-      return 'Neko chưa đọc được ngân hàng câu hỏi hiện tại. Hãy mở trang soạn đề và thử lại nhé. 🐾';
-    }
-    if (!total) {
-      return `🩺 **Neko đã kiểm tra ${bank.length || uiCount} câu:** chưa phát hiện câu nào đang được gắn cờ lỗi (.is-suspect / suspect / missingAnswer).
-
-Lưu ý: đây là kiểm tra các cờ lỗi hiện có, không thay thế việc giáo viên rà soát nội dung và đáp án.`;
-    }
+    const uiCount = document.querySelectorAll('.is-suspect').length;
+    const total = Math.max(flagged.length, uiCount);
+    if (!bank.length && !uiCount) return 'Tui chưa đọc được ngân hàng câu hỏi hiện tại. Ông mở trang soạn đề rồi thử lại nhé.';
+    if (!total) return `Tui đã kiểm tra ${bank.length || uiCount} câu và chưa thấy câu nào đang được gắn cờ lỗi. Đây chỉ là kiểm tra cờ cảnh báo; ông vẫn nên rà soát nội dung và đáp án trước khi xuất đề.`;
     const details = [];
-    if (markedQuestions.length) details.push(`Vị trí câu được đánh dấu trong dữ liệu: ${markedQuestions.slice(0, 12).join(', ')}${markedQuestions.length > 12 ? '…' : ''}.`);
-    if (missingAnswers.length) details.push(`Câu có cờ thiếu đáp án (missingAnswer): ${missingAnswers.slice(0, 12).join(', ')}${missingAnswers.length > 12 ? '…' : ''}.`);
-    if (uiCount) details.push(`Thẻ câu hỏi đang gắn class .is-suspect trên giao diện: ${uiCount}.`);
-    return `🩺 **Neko phát hiện ${total} câu cần xem lại** trong ${bank.length || '—'} câu.
-
-${details.join('\n')}
-
-Bạn nên mở các câu được đánh dấu và kiểm tra lại nội dung, đáp án cùng lời giải trước khi xuất đề.`;
+    if (flagged.length) details.push(`Câu được đánh dấu: ${flagged.slice(0, 20).join(', ')}${flagged.length > 20 ? '…' : ''}.`);
+    if (missing.length) details.push(`Câu có cờ thiếu đáp án: ${missing.slice(0, 20).join(', ')}${missing.length > 20 ? '…' : ''}.`);
+    if (uiCount) details.push(`Số thẻ đang hiển thị cảnh báo trên giao diện: ${uiCount}.`);
+    return `Tui tìm thấy ${total} câu cần kiểm tra trong ${bank.length || 'ngân hàng hiện tại'} câu.\n\n${details.join('\n')}\n\nÔng mở các câu đó để kiểm tra lại nội dung, đáp án và lời giải nhé.`;
   }
 
-  const DIALOGUE_INTENTS = [
+  function getSavedPreferences() {
+    return (state.memory?.memories || [])
+      .filter(m => m && m.source === 'explicit' && m.text)
+      .map(m => clean(m.text)).filter(Boolean).slice(-12);
+  }
+
+  function memoryReply() {
+    const prefs = getSavedPreferences();
+    if (!prefs.length) return 'Hiện tại tui chưa có sở thích giao tiếp nào được ông xác nhận lưu trên thiết bị này.';
+    return `Những sở thích ông đã yêu cầu tui ghi nhớ:\n${prefs.map((p, i) => `${i + 1}. ${p}`).join('\n')}\n\nCác mục này chỉ nằm trong bộ nhớ cục bộ của hồ sơ hiện tại.`;
+  }
+
+  function followUpReply(text) {
+    const q = normalizeForMatch(text);
+    const last = clean(state.lastBotText);
+    const exampleAsk = /^(vi du|cho vi du|vi du nua|minh hoa|lay vi du)( di| nhe| nha)?$/.test(q);
+    const detailAsk = /^(noi ro hon|giai thich them|noi ky hon|chi tiet hon|tiep tuc|ke them|mo rong|noi ro|giai thich lai)( di| nhe| nha)?$/.test(q);
+    const whyAsk = /^(tai sao|vi sao|sao lai the|sao lai vay|that a|that ha|the a|y la sao|sao co)( vay| nhi| the)?$/.test(q);
+    const repeatAsk = /^(nhac lai|noi lai|nhac lai cau vua roi)( di| nhe| nha)?$/.test(q);
+    if (!exampleAsk && !detailAsk && !whyAsk && !repeatAsk) return null;
+    if (!last) return 'Ông đang muốn hỏi tiếp phần nào nhỉ? Gửi lại chủ đề hoặc câu trả lời trước đó để tui nối đúng mạch nhé.';
+    const contextIsPrompt = ['help_request', 'study_support', 'coding_support', 'open_chat', 'share', 'bored', 'opinion_request', 'problem_report', 'greet', 'thanks', 'praise', 'search_error'].includes(state.lastIntent);
+    if (contextIsPrompt) return 'Tui mới hỏi thêm thông tin để hiểu đúng vấn đề, nên chưa có nội dung cụ thể để giải thích tiếp. Ông gửi đề bài, chủ đề hoặc đoạn code nhé.';
+    if (exampleAsk) {
+      return `Ví dụ nhé: ${last.slice(0, 500)}${last.length > 500 ? '…' : ''}\n\nNếu ông muốn, hãy gửi một trường hợp cụ thể để tui minh họa sát hơn.`;
+    }
+    if (detailAsk) {
+      return `Tui nói rõ hơn từ ý vừa rồi: ${last.slice(0, 750)}${last.length > 750 ? '…' : ''}\n\nÔng muốn đào sâu phần khái niệm, nguyên nhân hay cách thực hiện?`;
+    }
+    if (whyAsk && state.lastIntent === 'web_answer') return null;
+    if (whyAsk) {
+      return `Lý do nằm ở ý chính trong câu trước: ${last.slice(0, 650)}${last.length > 650 ? '…' : ''}\n\nTui chưa có đủ ngữ cảnh để suy ra một nguyên nhân khác ngoài phần đó. Ông chỉ rõ chi tiết đang thắc mắc, tui sẽ phân tích riêng.`;
+    }
+    if (repeatAsk) return `Tui nhắc lại ý vừa rồi nhé: ${last.slice(0, 650)}${last.length > 650 ? '…' : ''}`;
+    return null;
+  }
+
+  const INTENTS = [
     {
       id: 'greet',
-      rx: /^(?:hi|hello|hé lô|chào|xin chào|neko ơi|mèo ơi|alo)\b/i,
-      reply: () => `${pick(['Meowww! 🐱', 'Chào bạn nha! ✨', 'Neko nghe đây! 🐾'])} ${getTimeGreeting()}`
+      test: /^(?:(?:hi+|hello+|hey+|h[eé]l[oô]+|alo+(?:\s+alo+)?|ch[aà]o|xin ch[aà]o)(?:\s+(?:bạn|bro|neko|m[eè]o))?(?:\s+(?:buổi\s+)?(?:s[aá]ng|trưa|chiều|tối))?|(?:[eê]\s*)?(?:neko|m[eè]o)\s*[ơơ]i|[eê](?:\s+(?:bro|mầy|mày|neko))?|c[oó]\s+ai\s+kh[oô]ng|test ne[kc]o)[\s!,.?…🐱✨🗿]*$/iu,
+      reply: q => {
+        const p = pronouns(q);
+        return pick([
+          `${p.self === 'tui' ? 'Tui' : 'Mình'} đây! 🐱 ${p.user} cần giải bài, tra cứu kiến thức, làm gì trong Quiz Craft hay chỉ muốn trò chuyện?`,
+          `Có mặt! ${p.user} đang cần gì nào?`,
+          'Neko nghe đây. Cứ hỏi tự nhiên, tui sẽ xử lý từng phần và nói rõ nếu có chỗ chưa chắc.'
+        ]);
+      }
     },
     {
       id: 'identity',
-      rx: /(?:bạn|mày|cậu|em|neko)\s*(?:là ai|tên gì|từ đâu|làm gì)|giới thiệu bản thân/i,
-      reply: () => pick([
-        'Mình là **Neko-Orb** — linh vật mèo máy của **Quiz Craft**, chạy 100% bằng năng lượng sáng tạo và ngồi canh đồng hồ giúp bạn soạn đề siêu tốc! 🐱🚀',
-        'Meow~ Gọi mình là **Neko**! Mình phụ trách chỉ nút trên màn hình, giải đáp về Quiz Craft và chạy đi tìm kiến thức trên mạng cho bạn đó! ✨'
-      ])
+      test: /(?:bạn|mày|cậu|em|neko|tui)\s*(?:là ai|tên gì|từ đâu|làm gì)|giới thiệu bản thân|bạn có phải (?:là )?(?:ai|trí tuệ nhân tạo)/iu,
+      reply: () => 'Tui là **Neko-Orb**, trợ lý tích hợp trong Quiz Craft. Tui có thể trò chuyện theo ngữ cảnh, tra cứu một số nguồn công khai, giải các dạng toán đã hỗ trợ và hướng dẫn thao tác trên Quiz Craft. Tui không phải mô hình AI tổng quát nên sẽ nói rõ khi gặp câu hỏi vượt quá khả năng.'
     },
     {
-      id: 'tired',
-      rx: /mệt|buồn ngủ|chán|áp lực|stress|oải|khó quá/i,
-      reply: () => pick([
-        'Meow... Thương quá à! 🫂 Bạn hít thở sâu, uống một ngụm nước rồi từ từ làm tiếp nha, có Neko ở đây cổ vũ nè! 💖',
-        'Đừng căng thẳng quá nha! Cứ làm từng câu một, chỗ nào bí cứ bấm Neko chỉ cho! 🐾✨'
-      ])
+      id: 'capabilities',
+      test: /(?:bạn|mày|cậu|neko|tui)\s*(?:có thể|làm được|biết)\s*(?:những gì|gì|được gì)|(?:làm được gì|giúp được gì|hỗ trợ được gì|có chức năng gì|biết làm gì)/iu,
+      reply: () => 'Tui hỗ trợ Quiz Craft, soi các cờ cảnh báo câu hỏi, tính toán, giải một số phương trình và bài toán phổ biến, tra cứu kiến thức từ nguồn công khai và trò chuyện thông thường. Với câu hỏi cần dữ liệu mới, tui sẽ thử tra cứu; nếu kết quả không đủ đáng tin, tui sẽ nói rõ.'
+    },
+    {
+      id: 'memory',
+      test: /(?:bạn|mày|neko|tui)\s*(?:còn\s*)?(?:nhớ gì|nhớ những gì|đã nhớ gì|biết gì về tôi|biết gì về tui)|(?:sở thích|ghi nhớ)\s+của\s+(?:tôi|tui|mình)/iu,
+      reply: memoryReply
+    },
+    {
+      id: 'date_time',
+      test: /(?:hôm nay|bây giờ|hiện tại)\s+(?:là\s+)?(?:ngày|thứ|mấy giờ|bao nhiêu giờ)|(?:mấy giờ rồi|hôm nay thứ mấy|hôm nay ngày mấy)/iu,
+      reply: () => {
+        const now = new Date();
+        return `Theo đồng hồ của thiết bị, hiện là ${new Intl.DateTimeFormat('vi-VN', { dateStyle: 'full', timeStyle: 'short' }).format(now)}. Nếu giờ trên máy chưa chính xác thì kết quả cũng có thể lệch nhé.`;
+      }
+    },
+    {
+      id: 'open_chat',
+      test: /^(?:n[oó]i\s*chuy[eệ]n(?:\s+(?:đi|với\s+(?:tôi|mình|tui)))?|k[eể]\s*g[iì]\s*nghe\s*đi|t[aá]m\s*chuy[eệ]n|n[oó]i\s*g[iì]\s*đi)(?:\s+(?:nha|nh[eé]))?[!. ]*$/iu,
+      reply: q => `Được chứ. Dạo này ${pronouns(q).user} đang quan tâm chuyện gì nhất — học tập, công nghệ, game hay một chuyện linh tinh nào đó? Tui bắt chuyện theo chủ đề ông thích.`
+    },
+    {
+      id: 'wellbeing',
+      test: /^(?:(?:bạn|mày|neko)\s*)?(?:khỏe không|ổn không|thế nào rồi|đang làm gì|ăn cơm chưa|ngủ chưa)\??$/iu,
+      reply: q => { const p = pronouns(q); return `${p.self === 'tui' ? 'Tui' : 'Mình'} không ăn hay ngủ như con người, nhưng vẫn sẵn sàng hỗ trợ đây. Còn ${p.user} hôm nay thế nào?`; }
+    },
+    {
+      id: 'thanks',
+      test: /^(?:cảm\s*ơn(?:\s+(?:nha|nhé|nhiều|bạn|bro|mầy))?|thanks|thank\s*you|tks|ty)(?:\s*[!.❤💖🐱]*)?$/iu,
+      reply: () => pick(['Không có gì đâu, giúp được là tốt rồi!', 'Ừa, có gì cứ hỏi tiếp nha.', 'Rất vui vì giúp được ông.'])
     },
     {
       id: 'praise',
-      rx: /giỏi|thông minh|xịn|đỉnh|ngầu|tuyệt|hay quá|cảm ơn|thanks|tks/i,
-      reply: () => pick([
-        'Hehe nghe khen mà ăng-ten tai mèo của Neko rung bần bật luôn nè! (⁄ ⁄>⁄ ▽ ⁄<⁄ ⁄) 💖',
-        'Không có gì đâu nè! Giúp được bạn là Neko vui cả ngày rồi! 🐱🎉',
-        'Meow~ Bạn cũng đỉnh không kém đâu nha, soạn đề chuyên nghiệp cực! 🌟'
-      ])
+      test: /^(?:(?:neko|bạn|mày|tui)\s+)?(?:giỏi|thông minh|xịn|đỉnh|ngầu|tuyệt|hay quá|được đó)(?:\s+(?:đấy|đó|nha|á))?[!. ]*$/iu,
+      reply: () => pick(['Hehe, cảm ơn nha! Tui vẫn còn phải cải thiện nhiều.', 'Cảm ơn ông. Có việc gì tiếp theo cứ giao tui.', 'Được khen rồi, tiếp tục nhiệm vụ thôi!'])
+    },
+    {
+      id: 'criticism',
+      test: /(?:ng[aá]o|ngu|sai bét|trả lời sai|chả hiểu gì|không hiểu ý|vô dụng|tệ quá)/iu,
+      reply: () => 'Ừ, có vẻ câu trước tui xử lý chưa đúng ý ông. Xin lỗi nha. Ông chỉ giúp tui phần sai hoặc gửi lại yêu cầu rõ hơn một chút; tui sẽ sửa đúng trọng tâm, không cãi cố.'
+    },
+    {
+      id: 'sorry',
+      test: /^(?:xin lỗi|sorry|mình xin lỗi|tui xin lỗi)(?:\s+neko)?[!. ]*$/iu,
+      reply: () => 'Không sao đâu, mình tiếp tục nhé.'
+    },
+    {
+      id: 'agreement',
+      test: /^(?:ok|oke|okay|ừ|ừa|được rồi|rồi|hiểu rồi|chuẩn|đúng rồi|tốt rồi|hợp lý|chính xác)(?:\s+(?:nha|nhé|đó|á))?[!. ]*$/iu,
+      reply: () => 'Ừ, vậy mình tiếp tục nhé. Ông cứ nói phần tiếp theo cần làm.'
+    },
+    {
+      id: 'disagreement',
+      test: /^(?:không phải|sai rồi|không đúng|ý tôi là|ý tui là|ý mình là|không,? ý là)(?:\s+.*)?$/iu,
+      reply: () => 'À, tui hiểu lệch ý ông rồi. Ông nói lại phần muốn nhấn mạnh hoặc cho một ví dụ ngắn nhé; tui sẽ theo đúng ý đó.'
+    },
+    {
+      id: 'goodbye',
+      test: /^(?:tạm biệt|bye|goodbye|ngủ ngon|hẹn gặp lại)(?:\s+neko)?[!. ]*$/iu,
+      reply: () => pick(['Tạm biệt nha. Chúc ông một ngày tốt lành!', 'Hẹn gặp lại! Khi cần thì mở Neko lên nhé.', 'Ngủ ngon nha, hẹn gặp lại.'])
     },
     {
       id: 'joke',
-      rx: /kể chuyện cười|chọc cười|vui vẻ|hát đi|kêu đi|meo/i,
+      test: /(?:kể\s*(?:một\s*)?chuyện\s*cười|chọc\s*cười|nói\s*gì\s*vui|kể\s*truyện\s*vui|có\s*gì\s*hài)/iu,
       reply: () => pick([
-        'Meow meowww~ 🎵 Con mèo nào không biết bắt chuột? Là con mèo máy Neko chỉ biết bắt lỗi đề thi thôi nè! 😹',
-        'Chuyện cười IT: Tại sao lập trình viên thích bóng tối? Vì ánh sáng thu hút... Bug (bọ)! 🐛💡'
+        'Vì sao lập trình viên hay nhầm Halloween với Giáng sinh? Vì OCT 31 = DEC 25. 😄',
+        'Một con bug bước vào quán cà phê. Chủ quán hỏi: “Bạn dùng gì?” Nó đáp: “Cho tôi một cốc Java, ít lỗi thôi!”',
+        'Máy tính bảo với lập trình viên: “Tôi cần nghỉ ngơi”. Lập trình viên đáp: “Được, để tôi cho bạn sleep(1000)”.'
       ])
     },
     {
-      id: 'followup_why',
-      rx: /^(?:tại sao|vì sao|thật à|thật hả|thế à|ủa vậy hả|kể tiếp đi)\??$/i,
-      reply: () => {
-        if (memory.lastIntent === 'joke') return 'Haha tại vì code chạy ban đêm ít bị phân tâm nhất đó mà! 😹';
-        if (memory.lastIntent === 'tired') return 'Vì sức khỏe của bạn quan trọng nhất mà, nghỉ 5 phút rồi quay lại năng suất gấp đôi luôn! 💪🐱';
-        return 'Meow~ Bạn muốn Neko giải thích rõ hơn về phần nào thì gõ tên chủ đề đó ra cho Neko biết nha! 🐾';
+      id: 'story',
+      test: /^(?:kể\s*(?:tui|tôi|mình)?\s*(?:một\s*)?(?:câu\s*)?chuyện|kể chuyện đi|kể gì nghe đi)$/iu,
+      reply: () => 'Có một bạn học sinh cứ sợ làm sai nên mãi không dám bắt đầu. Một hôm, bạn ấy viết thử dòng đầu tiên, rồi sửa, rồi viết tiếp. Cuối cùng bài làm hoàn thành. Bạn ấy nhận ra: đôi khi bước tiến lớn nhất chỉ là chịu bắt đầu từ một bước nhỏ. ✨'
+    },
+    {
+      id: 'bored',
+      test: /(?:chán quá|buồn chán|buồn quá|không biết làm gì|rảnh quá|hơi nản|khó quá|mệt quá)/iu,
+      reply: q => { const p = pronouns(q); return `Nghe có vẻ hôm nay ${p.user} hơi bí ý tưởng hoặc đuối sức rồi. ${p.self === 'tui' ? 'Tui' : 'Mình'} có thể đổi không khí một chút, làm một câu đố vui, hoặc chia việc đang khó thành vài bước nhỏ. ${p.user === 'ông' ? 'Ông' : 'Bạn'} muốn bắt đầu từ chuyện nào?`; }
+    },
+    {
+      id: 'help_request',
+      test: /^(?:giúp (?:tui|tôi|mình)(?: với)?|cứu (?:tui|tôi|mình)|help(?: me)?|neko giúp (?:tui|tôi|mình))(?: nha| với| đi)?[!. ]*$/iu,
+      reply: q => `Có tui đây. ${pronouns(q).user} đang cần giúp chuyện gì? Gửi đề bài, đoạn code, ảnh hoặc mô tả lỗi; tui sẽ xem từng phần.`
+    },
+    {
+      id: 'study_support',
+      test: /(?:không hiểu bài|chưa hiểu bài|khó hiểu quá|mất gốc|ôn thi|học bài|học không vào|không biết học từ đâu)/iu,
+      reply: q => { const p = pronouns(q); return `${p.self === 'tui' ? 'Tui' : 'Mình'} chia nhỏ ra xử lý nhé. ${p.user} đang học môn hoặc chủ đề nào? Gửi một câu cụ thể trước, tui sẽ giải thích từ ý cơ bản rồi làm ví dụ.`; }
+    },
+    {
+      id: 'coding_support',
+      test: /(?:code bị lỗi|lỗi code|javascript bị lỗi|html bị lỗi|css bị lỗi|trang web bị lỗi|không chạy được|console báo lỗi)/iu,
+      reply: q => `Để tui kiểm tra đúng lỗi, ${pronouns(q).user} gửi đoạn code liên quan cùng thông báo trong Console nhé. Tui sẽ tìm nguyên nhân trước rồi mới đề xuất sửa, tránh thay đổi lan man.`
+    },
+    {
+      id: 'opinion_request',
+      test: /^(?:theo (?:bạn|mày|ông|tui)|bạn nghĩ sao|mày nghĩ sao|ông nghĩ sao|ý kiến của bạn)(?: về .+)?[?!. ]*$/iu,
+      reply: q => state.lastTopic
+        ? `Về ${state.lastTopic}, tui có thể phân tích ưu/nhược điểm dựa trên thông tin vừa tìm được. ${pronouns(q).user} muốn nghe góc độ thực tế, kỹ thuật hay học tập?`
+        : 'Tui sẵn sàng nêu nhận xét, nhưng ông cho tui biết đang hỏi về vấn đề nào nhé. Tui sẽ phân biệt rõ dữ kiện với ý kiến.'
+    },
+    {
+      id: 'celebrate',
+      test: /(?:được điểm cao|đạt điểm tốt|đỗ rồi|thi tốt|hoàn thành rồi|làm xong rồi|được khen)/iu,
+      reply: () => 'Ê, vậy là có tin vui rồi đó! 🎉 Chúc mừng nha. Phần nào khiến ông vui nhất — kết quả hay cảm giác hoàn thành được việc?'
+    },
+    {
+      id: 'problem_report',
+      test: /^(?:nó|cái đó|vẫn|vẫn bị|vẫn lỗi|không hoạt động|không được|chưa được)(?: .+)?$/iu,
+      reply: q => `Tui chưa biết chính xác phần nào đang bị. ${pronouns(q).user} nói giúp tên nút/chức năng, thao tác vừa làm và kết quả nhận được nhé. Nếu là lỗi code thì gửi luôn Console để tui khoanh vùng.`
+    },
+    {
+      id: 'share',
+      test: /^(?:(?:tui|tôi|mình|hôm nay tôi|hôm nay tui|hôm nay mình)\s+)(?:đang|vừa|mới|thấy|cảm thấy|nghĩ|làm|học|chơi|ngồi|ở nhà|đi học|đi làm)\b(?!.*(?:muốn biết|hỏi|tìm hiểu|giải thích|tính|giải bài)).{0,220}$/iu,
+      reply: q => {
+        const p = pronouns(q);
+        return pick([
+          `Ừ, tui nghe đây. ${p.user} kể thêm một chút đi — chuyện đó diễn ra thế nào?`,
+          `Ra vậy. ${p.user} muốn kể tiếp hay muốn tui góp ý một chút?`,
+          `Tui hiểu sơ sơ rồi. Phần nào đang khiến ${p.user} chú ý nhất?`
+        ]);
       }
     }
   ];
 
+  function talk(rawText) {
+    const text = clean(rawText);
+    if (!text) return null;
+    state.turnCount++;
+    state.lastUserText = text;
+    const normalized = stripPunctuation(text);
+
+    // Short follow-ups refer to the previous answer instead of becoming unrelated searches.
+    const followUp = followUpReply(normalized);
+    if (followUp) {
+      rememberTurn(text, followUp, 'followup');
+      return followUp;
+    }
+
+    for (const item of INTENTS) {
+      if (item.test.test(normalized)) {
+        const reply = item.reply(text);
+        rememberTurn(text, reply, item.id);
+        return reply;
+      }
+    }
+    return null;
+  }
+
   global.QCRobotBrain = {
     auditExam,
-    talk(rawText) {
-      const clean = String(rawText || '').trim();
-      if (!clean) return null;
-      memory.turnCount++;
-
-      const mathAns = tryMathChat(clean);
-      if (mathAns) { memory.lastIntent = 'math'; return mathAns; }
-
-      for (const item of DIALOGUE_INTENTS) {
-        if (item.rx.test(clean)) {
-          memory.lastIntent = item.id;
-          return item.reply();
-        }
-      }
-      return null;
-    },
-    wrapWebAnswer(title, text) {
-      const openers = [
-        `À há! Neko vừa tìm được về **${title}** nè:`,
-        `Meow~ Theo thông tin Neko tra được về **${title}**:`,
-        `Ting ting! Đây là những gì Neko biết về **${title}**:`
-      ];
-      return { opener: pick(openers), text };
-    }
+    talk,
+    setMemory(data) { state.memory = data && typeof data === 'object' ? data : null; },
+    setLastTopic(topic) { state.lastTopic = clean(topic).slice(0, 160); },
+    setLastReply(text, intent = 'external_answer') { state.lastBotText = String(text || '').slice(0, 1600); state.lastIntent = intent || 'external_answer'; },
+    getConversationState() { return { ...state, recentTurns: state.recentTurns.slice() }; },
+    wrapWebAnswer(title, text) { return { opener: `Tui tìm được thông tin về **${title}**:`, text }; }
   };
 })(window);

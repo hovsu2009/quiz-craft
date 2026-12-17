@@ -134,19 +134,21 @@ function resetForm(){
   if(el.questionMediaFile)el.questionMediaFile._qcChangeToken=(el.questionMediaFile._qcChangeToken||0)+1;
   window.QCGeo?.Media?.clearStandaloneCard?.({removeFile:true});
   window.__qcResetAutoSubject?.();
-  editingId=null;editorIndex=-1;el.questionForm.reset();
+  editingId=null;editorIndex=-1;window.__qcLiveEditorDraftId=null;el.questionForm.reset();
   window.__qcPendingGeo3D=null;
   try{localStorage.removeItem('qc_pending_geo3d');}catch(e){}
   document.getElementById('qcStandaloneGeoCard')?.remove();
   document.getElementById('qcEditor3dPreview')?.remove();
   const geoBar=document.getElementById('qcAutoGeoBar');if(geoBar)geoBar.style.display='none';
   editorDirty=false;
+  window.__qcRefreshEditorLiveMirror?.();
   el.formTitle.textContent=t('editor.title');el.cancelEditBtn.hidden=true;
   el.questionType.value='multiple';el.questionLevel.value='';el.questionLevelCustom.value='';
   writeMediaList(el.explanationMediaFiles,[]);el.explanationMediaFiles.value='';el.explanationMediaPreview.replaceChildren();
   updateLevel();syncBankCurrentItem();el.questionMediaFile.value='';el.questionMediaFile.dataset.mediaUrl='';writeMediaList(el.questionMediaFile,[]);el.questionMediaListPreview.replaceChildren();
   preview(el.questionMediaPreview,'',el.clearQuestionMediaBtn);
   renderOptions();renderTFStatements();updateType();syncNavigator();
+  window.dispatchEvent(new CustomEvent('qc:editor-question-changed',{detail:{source:'reset'}}));
 }
 function touchRecentQuestion(id){
   if(!id)return;
@@ -156,19 +158,21 @@ function fill(q){
   if(!q)return;
   const targetId=q.id;
   flushEditorAutosave();
-  q=questions.find(item=>item.id===targetId)||q;
+  const cachedIndex=navigatorIndexById.get(String(targetId));
+  q=(Number.isInteger(cachedIndex)&&questions[cachedIndex]?.id===targetId?questions[cachedIndex]:questions.find(item=>item.id===targetId))||q;
+  window.QCGeo?.Media?.clearStandaloneCard?.();
   touchRecentQuestion(q.id);
   const bank=document.querySelector('.bank-panel'),collapseButton=document.getElementById('bankCollapseBtn');
-  if(bank&&bank.classList.contains('is-collapsed')){
+  const bankWasCollapsed=!!(bank&&bank.classList.contains('is-collapsed'));
+  if(bankWasCollapsed){
     bank.classList.remove('is-collapsed');
     if(collapseButton){collapseButton.textContent='Thu gọn';collapseButton.setAttribute('aria-expanded','true');}
   }
-  editingId=q.id;el.formTitle.textContent=t('editor.editTitle');
+  editingId=q.id;window.__qcLiveEditorDraftId=null;el.formTitle.textContent=t('editor.editTitle');
   // Never carry a pending model from the previously edited question into this one.
   window.__qcPendingGeo3D=window.QCGeo?.Persistence?.getGeo3DForQuestion?.(q)||null;
   el.questionText.value=q.prompt;
   window.__qcSetAutoSubjectFromQuestion?.(q.prompt);
-  window.QCGeo?.Persistence?.mountSavedModels?.();
   el.questionType.value=q.type;
   const known=levelKey(q.level);el.questionLevel.value=known||(q.level?'custom':'');
   el.questionLevelCustom.value=known?'':String(q.level||'');updateLevel();
@@ -183,16 +187,26 @@ function fill(q){
     el.correctAnswer.value=String(q.answer);
   }
   if(q.type==='truefalse')renderTFStatements(q.statements);
-  syncNavigator();syncBankCurrentItem();
-  // Refresh the collapsed bank immediately so the question just opened moves to the top.
-  renderBank();
+  syncNavigator();
+  // Rebuild the bank only when expanding its collapsed mode; otherwise update the selected row in place.
+  if(bankWasCollapsed) renderBank(); else syncBankCurrentItem();
   el.questionText.focus();
-  // Restore a saved 3D model immediately when editing, before the recognition debounce runs.
-  window.QCGeo?.Persistence?.mountSavedModels?.();
-  window.QCGeo?.UI?.refresh?.();
-  window.QCGeo?.Persistence?.mountSavedModels?.();
+  window.dispatchEvent(new CustomEvent('qc:editor-question-changed',{detail:{source:'fill',questionId:q.id}}));
 }
-function syncBankCurrentItem(){const bank=document.querySelector('.bank-panel');if(!bank)return;bank.querySelectorAll('.question-item').forEach(node=>node.classList.toggle('is-current-edit',node.dataset.questionId===editingId));const note=bank.querySelector('.bank-collapsed-note');if(note)note.textContent=editingId?'Đang hiển thị câu hỏi bạn đang chỉnh sửa.':'Đang thu gọn danh sách. Nhấn “Mở rộng” để xem toàn bộ câu hỏi.';}
+const bankNodeByQuestionId=new Map();
+let currentBankEditingNode=null;
+function syncBankCurrentItem(){
+  const bank=document.querySelector('.bank-panel');
+  if(!bank)return;
+  if(currentBankEditingNode?.isConnected&&currentBankEditingNode.dataset.questionId!==String(editingId||''))currentBankEditingNode.classList.remove('is-current-edit');
+  currentBankEditingNode=null;
+  if(editingId){
+    const next=bankNodeByQuestionId.get(String(editingId));
+    if(next?.isConnected){next.classList.add('is-current-edit');currentBankEditingNode=next;}
+  }
+  const note=bank.querySelector('.bank-collapsed-note');
+  if(note)note.textContent=editingId?'Đang hiển thị câu hỏi bạn đang chỉnh sửa.':'Đang thu gọn danh sách. Nhấn “Mở rộng” để xem toàn bộ câu hỏi.';
+}
 function label(type){return t({multiple:'form.typeMultiple',truefalse:'form.typeTrueFalse',short:'form.typeShort',essay:'form.typeEssay'}[type]);}
 function levelKey(v){
   const key=String(v??'').trim().toLowerCase();
@@ -201,14 +215,33 @@ function levelKey(v){
 }
 function levelMark(q){const v=String(q?.level||'').trim();return v?levelKey(v)?t('levels.short'+v.toUpperCase()):v:'';}
 function levelName(v){const k=levelKey(v);return k?t('levels.'+k):String(v||'');}
+let navigatorQuestionIdsKey='',navigatorQuestionIdsDirty=true;
+const navigatorIndexById=new Map();
 function syncNavigator(){
-  if(!el.questionJump)return;const keep=editingId||'';el.questionJump.replaceChildren();
-  const fresh=document.createElement('option');fresh.value='';fresh.textContent=t('navigator.newQuestion');el.questionJump.append(fresh);
-  questions.forEach((q,i)=>{const o=document.createElement('option');o.value=q.id;
-    const pNum=questions.slice(0,i).filter(item=>typeOf(item)===typeOf(q)).length+1;o.textContent=t('bank.questionNumber',{number:pNum})+' ('+label(q.type)+')'+(levelMark(q)?' ['+levelMark(q)+']':'')+': '+(q.prompt||'Câu hỏi bằng hình ảnh').slice(0,35);
-    el.questionJump.append(o);});
+  if(!el.questionJump)return;
+  const keep=editingId||'';
+  // Do not scan the entire question array on every selection. Collection-changing
+  // paths invalidate this cache through renderBank() or the insertion path.
+  if(navigatorQuestionIdsDirty||el.questionJump.options.length!==questions.length+1){
+    const fragment=document.createDocumentFragment();
+    const fresh=document.createElement('option');fresh.value='';fresh.textContent=t('navigator.newQuestion');fragment.append(fresh);
+    const counts=Object.create(null);
+    navigatorIndexById.clear();
+    questions.forEach((q,index)=>{
+      const type=typeOf(q);const pNum=counts[type]=(counts[type]||0)+1;
+      const o=document.createElement('option');o.value=q.id;
+      o.textContent=t('bank.questionNumber',{number:pNum})+' ('+label(q.type)+')'+(levelMark(q)?' ['+levelMark(q)+']':'')+': '+(q.prompt||'Câu hỏi bằng hình ảnh').slice(0,35);
+      fragment.append(o);
+      navigatorIndexById.set(String(q.id),index);
+    });
+    el.questionJump.replaceChildren(fragment);
+    navigatorQuestionIdsKey=String(questions.length);
+    navigatorQuestionIdsDirty=false;
+  }
   el.questionJump.value=keep;
-  const index=questions.findIndex(q=>q.id===editingId);editorIndex=index;
+  const cachedIndex=navigatorIndexById.get(String(editingId||''));
+  const index=Number.isInteger(cachedIndex)&&questions[cachedIndex]?.id===editingId?cachedIndex:-1;
+  editorIndex=index;
   el.editorPosition.textContent=(index>=0?index+1:0)+' / '+questions.length;
   if(el.prevQuestionBtn)el.prevQuestionBtn.disabled=index<=0;
   if(el.nextQuestionBtn)el.nextQuestionBtn.disabled=index>=questions.length-1&&index>=0;
@@ -989,6 +1022,9 @@ function qcSyncBulkSelectionUI(cachedVisList){
 }
 
 function renderBank(){
+  navigatorQuestionIdsKey='';
+  navigatorQuestionIdsDirty=true;
+  bankNodeByQuestionId.clear();
   if(!window.__qcBankAdvState)window.__qcBankAdvState={selectMode:false,selectedIds:new Set(),lastClickedIdx:-1};
   const adv=window.__qcBankAdvState;
   const qIdSet=new Set(questions.map(q=>q.id));
@@ -1014,11 +1050,19 @@ function renderBank(){
     visible=visible.filter(item=>recentSet.has(item.q.id));
   }
 
+  const partNumberById=new Map();
+  const partCounts=Object.create(null);
+  questions.forEach(question=>{
+    const kind=typeOf(question);
+    partCounts[kind]=(partCounts[kind]||0)+1;
+    partNumberById.set(question.id,partCounts[kind]);
+  });
   visible.forEach(({q,index})=>{
     const promptPlain=cleanQuestionPrompt(q.prompt)||'';
     const isLongInCollapsed=isCollapsedMode&&(promptPlain.length>150||promptPlain.split('\n').length>3);
     const isMultiChecked=adv.selectMode&&adv.selectedIds.has(q.id);
     const item=document.createElement('article');item.className='question-item'+(editingId===q.id?' is-current-edit':'')+(isMultiChecked?' is-multi-selected':'')+(isLongInCollapsed?' is-long-collapsed':'');item.dataset.questionId=q.id;item.dataset.qIndex=String(index);item.tabIndex=0;item.setAttribute('role','button');item.setAttribute('aria-label','Mở câu hỏi '+(index+1)+' để chỉnh sửa');
+    bankNodeByQuestionId.set(String(q.id),item);
     const canDragBank=(document.getElementById('bankGroupMode')?.value||'none')==='none'&&(document.getElementById('bankSort')?.value||'original')==='original'&&!adv.selectMode;
     if(canDragBank){
       item.draggable=true;
@@ -1058,7 +1102,7 @@ function renderBank(){
       });
       n.append(chk);
     }
-    const partNum=questions.slice(0,index).filter(item=>typeOf(item)===typeOf(q)).length+1;
+    const partNum=partNumberById.get(q.id)||1;
     n.append(document.createTextNode(t('bank.questionNumber',{number:partNum})+(levelMark(q)?' ['+levelMark(q)+']':'')));
     const actions=document.createElement('div');actions.className='item-actions';
     const edit=document.createElement('button');edit.className='text-button';edit.type='button';edit.dataset.editId=q.id;edit.textContent=t('actions.edit');
@@ -1114,4 +1158,7 @@ function renderBank(){
     [...el.questionList.children].forEach(node=>node.classList.remove('is-recent-visible'));
   }
   renderAnalytics();
+  currentBankEditingNode=bankNodeByQuestionId.get(String(editingId||''))||null;
+  window.__qcRefreshEditorLiveMirror?.();
+  window.__qcRefreshSingleFigureUI?.();
 }

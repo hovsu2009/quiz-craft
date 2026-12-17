@@ -24,14 +24,12 @@
     const reportedMemory = Number(global.navigator.deviceMemory);
     const hasMemory = Number.isFinite(reportedMemory) && reportedMemory > 0;
     const memory = hasMemory ? reportedMemory : 0;
-    const mobile = !!global.matchMedia?.('(max-width: 760px)').matches
-      || /Android|iPhone|iPad|iPod|Mobile/i.test(global.navigator.userAgent || '');
     const reducedMotion = !!global.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    // Respect accessibility preferences and reserve reduced modes for genuinely weak devices.
     if (reducedMotion || cores <= 1 || (hasMemory && memory <= 1)) return 'low';
-    if (cores <= 4 || (hasMemory && memory <= 4)) return 'medium';
-    if (mobile) return 'high';  
-    // deviceMemory is absent in some browsers; use a higher CPU threshold there.
-    if (cores >= (hasMemory ? 8 : 12) && (!hasMemory || memory >= 8)) return 'ultra';
+    if (cores <= 2 || (hasMemory && memory <= 2)) return 'medium';
+    // High is the normal default. Ultra remains an explicit user choice to avoid
+    // enabling the heaviest background effects automatically on every machine.
     return 'high';
   }
 
@@ -130,7 +128,7 @@
         recentStalls = [];
         return;
       }
-      if (gap > 480) {
+      if (gap > 850) {
         recentStalls.push(now);
         recentStalls = recentStalls.filter(t => now - t < 20000);
         if (recentStalls.length >= 2) {
@@ -138,21 +136,23 @@
           lowerOneLevel(`main thread stalled ${Math.round(gap)}ms`);
         }
       }
-    }, 180);
+    }, 500);
   }
 
   function init() {
     if (initialized) return;
     initialized = true;
     const selects = [document.getElementById('graphicsSelect'), document.getElementById('graphicsSelectMobile')].filter(Boolean);
-    let saved = readSavedMode();
-    const automatic = !saved;
-    if (!saved) saved = detectBestMode();
-    applyMode(saved, { persist: !automatic });
+    const manual = isManualGraphics();
+    // Re-evaluate old auto-selected values after this update; preserve only choices
+    // the user explicitly made in the graphics selector.
+    let saved = manual ? readSavedMode() : detectBestMode();
+    const automatic = !manual;
+    if (!saved) saved = 'high';
+    applyMode(saved, { persist: true });
     if (automatic) {
-      saveMode(saved);
       global.setTimeout(() => {
-        if (typeof global.toast === 'function') global.toast(`Đã tự chọn đồ họa: ${LABELS[saved]}. Bạn có thể đổi ở thanh công cụ.`);
+        if (typeof global.toast === 'function') global.toast(`Đã tự chọn đồ họa: ${LABELS[saved]}. Máy yếu sẽ tự dùng mức nhẹ hơn; ông có thể đổi ở thanh công cụ.`);
       }, 900);
     }
     selects.forEach(select => select.addEventListener('change', () => {

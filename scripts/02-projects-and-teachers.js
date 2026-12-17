@@ -5,6 +5,8 @@
 
 /* ---- Draft + automatic question saving ---- */
 let draftTimer=0,editorDirty=false,draftRevision=0,saveRevision=0,saveWriteQueue=Promise.resolve(),qcSaveInFlight=0;
+let editorBankRefreshTimer=0,editorAutoSaveTimer=0,editorAutoSaveIdleId=0,editorAutoSaveGeneration=0;
+const editorPendingDraftClears=[];
 function draftSnapshot(){
   return{projectId:activeProjectId,editingId,prompt:el.questionText.value,type:el.questionType.value,
     level:el.questionLevel.value,custom:el.questionLevelCustom.value,answer:el.textAnswer.value,
@@ -49,13 +51,43 @@ function buildEditorQuestion(id){
   }
   return normalize(data);
 }
+function scheduleEditorBankRefresh(delay=280){
+  clearTimeout(editorBankRefreshTimer);
+  editorBankRefreshTimer=setTimeout(()=>{
+    editorBankRefreshTimer=0;
+    // Rebuild the bank once after rapid question switching settles, not inside each click.
+    renderBank();
+    syncNavigator();
+    window.__qcRefreshEditorLiveMirror?.();
+  },delay);
+}
+function scheduleEditorProjectSave(){
+  editorAutoSaveGeneration++;
+  const generation=editorAutoSaveGeneration;
+  if(editorAutoSaveTimer){clearTimeout(editorAutoSaveTimer);editorAutoSaveTimer=0;}
+  if(editorAutoSaveIdleId&&typeof window.cancelIdleCallback==='function'){
+    window.cancelIdleCallback(editorAutoSaveIdleId);editorAutoSaveIdleId=0;
+  }
+  const run=()=>{
+    editorAutoSaveTimer=0;editorAutoSaveIdleId=0;
+    if(generation!==editorAutoSaveGeneration)return;
+    const clears=editorPendingDraftClears.splice(0,editorPendingDraftClears.length);
+    void save().then(async saved=>{
+      if(saved){for(const item of clears)await clearDraftFor(item.id,item.revision);}
+      else editorPendingDraftClears.unshift(...clears);
+    });
+  };
+  if(typeof window.requestIdleCallback==='function') editorAutoSaveIdleId=window.requestIdleCallback(run,{timeout:1600});
+  else editorAutoSaveTimer=setTimeout(run,220);
+}
 function autosaveEditorQuestion(){
   if(!editorDirty)return true;
   const previousId=editingId;
-  const id=previousId||('q-'+Date.now()+'-'+Math.random().toString(36).slice(2,7));
+  const id=previousId||(window.__qcLiveEditorDraftId||('q-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)));
+  window.__qcLiveEditorDraftId=id;
   let question;
   try{question=buildEditorQuestion(id);}catch(error){editorDirty=false;persistDraft();return false;}
-  if(!valid(question)){editorDirty=false;persistDraft();if(el.saveStatus)el.saveStatus.textContent=t('status.saved');return false;}
+  if(!valid(question)){editorDirty=false;persistDraft();window.__qcRefreshEditorLiveMirror?.();if(el.saveStatus)el.saveStatus.textContent=t('status.saved');return false;}
   const activeField=document.activeElement;
   const selStart=activeField&&typeof activeField.selectionStart==='number'?activeField.selectionStart:null;
   const selEnd=activeField&&typeof activeField.selectionEnd==='number'?activeField.selectionEnd:null;
@@ -63,6 +95,7 @@ function autosaveEditorQuestion(){
   if(index>=0)questions[index]=question;
   else{
     questions.push(question);
+    navigatorQuestionIdsDirty=true;
     editingId=id;
     el.formTitle.textContent=t('editor.editTitle');
     el.cancelEditBtn.hidden=false;
@@ -72,8 +105,11 @@ function autosaveEditorQuestion(){
   }
   touchRecentQuestion(id);
   editorDirty=false;
-  syncNavigator();
-  renderBank();
+  // Keep the editor responsive: reflect the draft immediately, then refresh the
+  // full bank and serialize the project during the next idle window.
+  editorPendingDraftClears.push({id:previousId,revision:draftRevision});
+  scheduleEditorBankRefresh(320);
+  window.__qcRefreshEditorLiveMirror?.();
   if(activeField&&activeField.isConnected&&document.activeElement!==activeField){
     activeField.focus({preventScroll:true});
     if(selStart!==null&&typeof activeField.setSelectionRange==='function'){
@@ -81,8 +117,7 @@ function autosaveEditorQuestion(){
     }
   }
   // Chỉ xóa bản nháp sau khi dự án đã ghi thành công; nếu lỗi thì giữ bản phục hồi.
-  const revisionAtSave=draftRevision;
-  void save().then(saved=>saved?clearDraftFor(previousId,revisionAtSave):persistDraft());
+  scheduleEditorProjectSave();
   return true;
 }
 function flushEditorAutosave(){
@@ -115,6 +150,8 @@ function scheduleDraftSave(){
   if(qcImeComposing)return;
   persistDraftSync();
   if(el.saveStatus)el.saveStatus.textContent='Đang tự lưu…';
+  window.__qcRefreshEditorLiveMirror?.();
+  window.__qcRefreshSingleFigureUI?.();
   clearTimeout(draftTimer);
   draftTimer=setTimeout(()=>{if(!qcImeComposing){draftTimer=0;autosaveEditorQuestion();}},650);
 }

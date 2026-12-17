@@ -63,11 +63,11 @@ scripts/addon/
 ### `robot/`
 
 - `bot-chat-brain.js` — Hội thoại dự phòng, tính toán đơn giản và rà soát các cờ lỗi câu hỏi.
-- `bot-fx-actions.js`, `bot-ui.js` — Hành động giao diện, khung chat kéo thả, luồng hội thoại và nút Passport.
+- `bot-fx-actions.js`, `bot-ui.js` — Hành động giao diện, khung chat kéo thả, luồng hội thoại và lưu vị trí khung chat.
 - `bot-local-kb.js`, `bot-kb.json`, `bot-web-search.js` — Tri thức Quiz Craft và tra cứu web dự phòng.
-- `neko-memory.js` — Hồ sơ/sở thích riêng theo tài khoản trên IndexedDB và nhập/xuất Passport `.neko` được mã hóa AES-GCM.
-- `neko-adaptive.js` — Prompt cá nhân hóa theo ngữ cảnh hiện tại và sở thích người dùng chủ động yêu cầu ghi nhớ.
-- `neko-webllm.js` — Mô hình ngôn ngữ chạy tại trình duyệt bằng WebLLM/WebGPU; chỉ tải khi người dùng bấm bật AI.
+- `neko-memory.js` — Hồ sơ/sở thích riêng theo tài khoản trên IndexedDB; không đồng bộ máy chủ và không còn giao diện nhập/xuất.
+- `neko-adaptive.js` — Nhận diện yêu cầu ghi nhớ sở thích người dùng chủ động xác nhận và điều chỉnh phong cách theo ngữ cảnh.
+- `neko-math.js` — Bộ giải toán JavaScript nhẹ, không dùng WebGPU, eval hoặc tải mô hình; hỗ trợ biểu thức, phương trình một ẩn bậc nhất/bậc hai và một số bài toán mẫu.
 
 `sw.js` ở thư mục gốc quản lý danh sách tài nguyên PWA. Khi di chuyển hoặc tạo file runtime, phải cập nhật cả đường dẫn trong HTML lẫn `ASSETS` và tăng `CACHE_NAME`.
 

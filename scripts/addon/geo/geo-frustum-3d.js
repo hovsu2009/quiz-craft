@@ -216,6 +216,7 @@
         let pv = document.getElementById('qcEditor3dPreview');
         if (!pv) { pv = document.createElement('div'); pv.id = 'qcEditor3dPreview'; bar.insertAdjacentElement('afterend', pv); }
         mountSolid3D(pv, cfg, false);
+        global.setTimeout(ensure3dCloseBtn, 0);
       };
     }
   }
@@ -261,5 +262,28 @@
     });
   }
 
-  global.setInterval(() => { refreshFrustumBar(); ensure3dCloseBtn(); }, 220);
+  // Event-driven instead of polling the whole editor five times per second.
+  let frustumUiTimer = 0;
+  function scheduleFrustumRefresh(delay = 140) {
+    global.clearTimeout(frustumUiTimer);
+    frustumUiTimer = global.setTimeout(() => {
+      frustumUiTimer = 0;
+      if (document.visibilityState === 'hidden') return;
+      refreshFrustumBar();
+      ensure3dCloseBtn();
+    }, delay);
+  }
+  document.addEventListener('input', event => {
+    if (event.target?.id === 'questionText') scheduleFrustumRefresh(160);
+  }, true);
+  document.addEventListener('change', event => {
+    if (event.target?.id === 'questionText') scheduleFrustumRefresh(50);
+  }, true);
+  document.addEventListener('click', event => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest('#newQuestionBtn, #cancelEditBtn, #prevQuestionBtn, #nextQuestionBtn')) scheduleFrustumRefresh(80);
+    if (target?.closest('#qcMountFrustumBtn')) scheduleFrustumRefresh(0);
+  }, true);
+  global.addEventListener('qc:editor-question-changed', () => scheduleFrustumRefresh(50));
+  scheduleFrustumRefresh(180);
 })(window);

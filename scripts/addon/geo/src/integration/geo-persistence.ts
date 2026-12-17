@@ -3,8 +3,9 @@
   'use strict';
   const QCGeo = global.QCGeo = global.QCGeo || {};
   const STORAGE_KEY = 'qc_saved_geo3d_v1';
-  let debounceTimer = 0;
-  let mountTimer = 0;
+  let cachedMapRaw: string | null = null;
+  let cachedMap: Record<string, any> | null = null;
+
 
   function getQuestionArray() {
     try {
@@ -23,16 +24,25 @@
 
   function loadMap() {
     try {
-      const value = JSON.parse(global.localStorage.getItem(STORAGE_KEY) || '{}');
-      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+      const raw = global.localStorage.getItem(STORAGE_KEY) || '{}';
+      if (raw === cachedMapRaw && cachedMap) return cachedMap;
+      const value = JSON.parse(raw);
+      cachedMapRaw = raw;
+      cachedMap = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+      return cachedMap;
     } catch (_) {
-      return {};
+      cachedMapRaw = null;
+      cachedMap = {};
+      return cachedMap;
     }
   }
 
   function saveMap(map) {
     try {
-      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+      const raw = JSON.stringify(map);
+      global.localStorage.setItem(STORAGE_KEY, raw);
+      cachedMapRaw = raw;
+      cachedMap = map;
       return true;
     } catch (error) {
       console.warn('[QCGeo] Không thể lưu cấu hình hình học 3D:', error);
@@ -160,35 +170,78 @@
     try { return JSON.stringify(geo || null); } catch (_) { return String(geo?.type || geo?.kind || '3d'); }
   }
 
-  function mountList(selector, questionList, map, kind) {
+  type ModelMeta = { question: any; geo: any; kind: string };
+  let modelObserver: IntersectionObserver | null = null;
+  const observedModelCards = new Set<Element>();
+  const modelCardMeta = new WeakMap<Element, ModelMeta>();
+
+  function mountOneListCard(card: Element, meta?: ModelMeta) {
+    if (!card.isConnected || !meta || typeof global.__qcMount3DViewer !== 'function') return;
+    const { question, geo, kind } = meta;
+    const existing = card.querySelector('.qc-3d-mounted');
+    if (!question || !geo) { existing?.remove(); return; }
+    const signature = `${geo.type || ''}|${geo.title || ''}|${(geo.labels || []).join(',')}`;
+    if (existing && (existing as HTMLElement).dataset.questionId === String(question.id || '')
+        && (existing as HTMLElement).dataset.geoSignature === signature && existing.querySelector('canvas')) return;
+    existing?.remove();
+    const slot = document.createElement('div');
+    slot.className = 'qc-3d-mounted';
+    slot.dataset.questionId = String(question.id || '');
+    slot.dataset.geoSignature = signature;
+    if (kind === 'list') slot.style.marginTop = '6px';
+    const anchor = kind === 'quiz'
+      ? card.querySelector('.quiz-prompt')
+      : (card.querySelector('.question-item-prompt, .saved-question-prompt, .question-prompt, p, strong') || card.firstElementChild);
+    if (!anchor) return;
+    anchor.insertAdjacentElement('afterend', slot);
+    global.__qcMount3DViewer(slot, geo);
+  }
+
+  function ensureModelObserver() {
+    if (modelObserver || !('IntersectionObserver' in global)) return modelObserver;
+    modelObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const card = entry.target;
+        modelObserver?.unobserve(card);
+        observedModelCards.delete(card);
+        mountOneListCard(card, modelCardMeta.get(card));
+      }
+    }, { root: null, rootMargin: '140px 0px', threshold: 0.05 });
+    return modelObserver;
+  }
+
+  function mountList(selector, questionList, questionById, map, kind) {
     if (typeof global.__qcMount3DViewer !== 'function') return;
+    const observer = ensureModelObserver();
     document.querySelectorAll(selector).forEach((card, index) => {
       const questionId = card.getAttribute('data-question-id') || card.getAttribute('data-id') || '';
+      const qIndex = Number(card.getAttribute('data-q-index'));
       const question = questionId
-        ? questionList.find(item => item && String(item.id) === String(questionId))
-        : questionList[Number(card.getAttribute('data-q-index')) || index];
+        ? questionById.get(String(questionId))
+        : questionList[(Number.isFinite(qIndex) && qIndex >= 0) ? qIndex : index];
       const geo = resolveGeo(question, map);
       const existing = card.querySelector('.qc-3d-mounted');
-      if (!question || !geo) {
-        existing?.remove();
-        return;
+      if (!question || !geo) { existing?.remove(); return; }
+      const signature = `${geo.type || ''}|${geo.title || ''}|${(geo.labels || []).join(',')}`;
+      if (existing && (existing as HTMLElement).dataset.questionId === String(question.id || '')
+          && (existing as HTMLElement).dataset.geoSignature === signature && existing.querySelector('canvas')) return;
+      const meta: ModelMeta = { question, geo, kind };
+      modelCardMeta.set(card, meta);
+      if (observer) {
+        observedModelCards.add(card);
+        observer.observe(card);
+      } else {
+        const rect = card.getBoundingClientRect();
+        if (rect.bottom >= -140 && rect.top <= (global.innerHeight || 800) + 140) mountOneListCard(card, meta);
       }
-      const signature = geoSignature(geo);
-      if (existing && existing.dataset.questionId === String(question.id)
-          && existing.dataset.geoSignature === signature && existing.querySelector('canvas')) return;
-      existing?.remove();
-      const slot = document.createElement('div');
-      slot.className = 'qc-3d-mounted';
-      slot.dataset.questionId = String(question.id || '');
-      slot.dataset.geoSignature = signature;
-      if (kind === 'list') slot.style.marginTop = '6px';
-      const anchor = kind === 'quiz'
-        ? card.querySelector('.quiz-prompt')
-        : (card.querySelector('.question-item-prompt, .saved-question-prompt, p, strong') || card.firstElementChild);
-      if (!anchor) return;
-      anchor.insertAdjacentElement('afterend', slot);
-      global.__qcMount3DViewer(slot, geo);
     });
+  }
+
+  function resetObservedModelCards() {
+    if (!modelObserver) return;
+    observedModelCards.forEach(card => modelObserver?.unobserve(card));
+    observedModelCards.clear();
   }
 
   function mountEditorPreview(list = getQuestionArray(), map = loadMap()) {
@@ -227,39 +280,51 @@
 
   function mountSavedModels() {
     if (!document.body) return;
+    resetObservedModelCards();
     const list = getQuestionArray();
+    const questionById = new Map(list.filter(Boolean).map(item => [String(item.id), item]));
     const map = loadMap();
-    mountList('#quizCards .quiz-card', list, map, 'quiz');
-    mountList('#questionList .question-item, #questionList .saved-question-card, #questionList > div', list, map, 'list');
+    mountList('#quizCards .quiz-card', list, questionById, map, 'quiz');
+    mountList('#questionList > .question-item, #questionList > .saved-question-card, #questionList > div', list, questionById, map, 'list');
     mountEditorPreview(list, map);
   }
 
+  let editorPreviewTimer = 0;
+  function mountCurrentEditorPreview() {
+    mountEditorPreview(getQuestionArray(), loadMap());
+  }
+  function scheduleMountEditorPreview(delay = 60) {
+    global.clearTimeout(editorPreviewTimer);
+    editorPreviewTimer = global.setTimeout(() => {
+      editorPreviewTimer = 0;
+      if (document.visibilityState !== 'hidden') mountCurrentEditorPreview();
+    }, delay);
+  }
   function init() {
     if (global.__qcGeoPersistenceInitialized) return;
     global.__qcGeoPersistenceInitialized = true;
 
-    document.addEventListener('click', event => {
-      const target = event.target instanceof Element ? event.target : null;
-      if (!target) return;
-      // Pending model metadata is attached synchronously by submitQuestion to the
-      // exact question object. Click-time persistence could target the previous item.
-      if (target.closest('#newQuestionBtn, #prevQuestionBtn, #nextQuestionBtn')) {
-        global.setTimeout(mountSavedModels, 220);
-      }
-      if (target.closest('[data-action="edit"], .edit-question-btn, #questionList button, .question-item')) {
-        global.setTimeout(() => {
-          if (QCGeo.UI) QCGeo.UI.refresh();
-          mountSavedModels();
-        }, 180);
-      }
-    }, true);
-
-    if (!mountTimer) mountTimer = global.setInterval(mountSavedModels, 650);
-    global.setTimeout(mountSavedModels, 350);
+    // Selecting a question only updates the current editor preview; the bank is
+    // mounted separately when renderBank actually rebuilds it.
+    if (typeof global.renderBank === 'function' && !global.renderBank.__qcGeo3dHooked) {
+      const originalRenderBank = global.renderBank;
+      const hookedRenderBank = function () {
+        const result = originalRenderBank.apply(this, arguments as any);
+        global.setTimeout(mountSavedModels, 40);
+        return result;
+      } as typeof global.renderBank;
+      hookedRenderBank.__qcGeo3dHooked = true;
+      global.renderBank = hookedRenderBank;
+    }
+    global.addEventListener('qc:editor-question-changed', () => scheduleMountEditorPreview(60));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') global.setTimeout(mountSavedModels, 80);
+    });
+    global.setTimeout(mountSavedModels, 300);
   }
 
   QCGeo.Persistence = Object.freeze({
-    init, loadMap, saveMap, persistCurrent3D, mountSavedModels,
+    init, loadMap, saveMap, persistCurrent3D, mountSavedModels, scheduleMountEditorPreview,
     saveQuestionGeo3D: saveGeo3DItem, getGeo3DForQuestion, removeGeo3DItem
   });
 })(window);

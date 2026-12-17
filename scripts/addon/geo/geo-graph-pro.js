@@ -530,6 +530,30 @@
     }
   }
 
+  // Event-driven refresh: do not poll the DOM every 220ms while the editor is idle.
+  let graphUiTimer = 0;
+  function scheduleGraphUiRefresh(delay = 130) {
+    global.clearTimeout(graphUiTimer);
+    graphUiTimer = global.setTimeout(() => {
+      graphUiTimer = 0;
+      if (document.visibilityState === 'hidden') return;
+      refreshGraphBar();
+      keepGraphCardAtTop();
+    }, delay);
+  }
+  document.addEventListener('input', event => {
+    if (event.target?.id === 'questionText') scheduleGraphUiRefresh(150);
+  }, true);
+  document.addEventListener('change', event => {
+    if (event.target?.id === 'questionText' || event.target?.id === 'questionMediaFile') scheduleGraphUiRefresh(40);
+  }, true);
+  document.addEventListener('click', event => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    if (target.closest('#resetFormBtn, #cancelEditBtn, #prevQuestionBtn, #nextQuestionBtn, #newQuestionBtn')) scheduleGraphUiRefresh(80);
+    if (target.closest('#qcAddGraphBtn')) scheduleGraphUiRefresh(1700);
+  }, true);
+  global.addEventListener('qc:editor-question-changed', () => scheduleGraphUiRefresh(50));
   installInputUnlockAndHelpers();
-  global.setInterval(() => { refreshGraphBar(); keepGraphCardAtTop(); }, 220);
+  scheduleGraphUiRefresh(180);
 })(window);

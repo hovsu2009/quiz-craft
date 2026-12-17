@@ -73,7 +73,7 @@
         const panel = document.createElement('details');
         panel.id = 'qcManualGeo3dTools';
         panel.className = 'qc-manual-geo3d-tools';
-        panel.open = true;
+        panel.open = false;
         const summary = document.createElement('summary');
         summary.style.cssText = 'display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;list-style:none';
         const sumTitle = document.createElement('span');
@@ -230,11 +230,10 @@
                 // Keep the generated data URL available until submitQuestion has built the q object.
                 global.__qcAutoGeoLive = false;
             }
-            if (target.closest('[data-action="edit"], .edit-question-btn, #questionList button')) {
-                scheduleRefresh(140);
-            }
         });
-        // Restore recognition after initial form hydration and after the app opens an edited draft.
+        // The editor dispatches one signal after a question is hydrated; avoid duplicate
+        // recognition passes from both the row click and the form-fill routine.
+        global.addEventListener('qc:editor-question-changed', () => scheduleRefresh(60));
         [300, 900].forEach(delay => global.setTimeout(refresh, delay));
     }
     QCGeo.UI = Object.freeze({ init, refresh, scheduleRefresh, clearSuggestion });

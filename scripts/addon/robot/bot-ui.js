@@ -132,30 +132,14 @@
       }
       .qc-neko-head-actions button:hover { opacity:1;background:rgba(56,189,248,.18);transform:translateY(-1px); }
       .qc-neko-head-actions #qcNekoClose { color:#cbd5e1;font-size:17px; }
-      .qc-neko-ai-strip { display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px;background:rgba(2,6,23,.55);border-bottom:1px solid rgba(148,163,184,.12); }
-      .qc-neko-ai-state { min-width:0;color:#94a3b8;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
-      .qc-neko-ai-state::before { content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;background:#64748b;vertical-align:1px; }
-      .qc-neko-ai-state.is-ready { color:#86efac; }
-      .qc-neko-ai-state.is-ready::before { background:#22c55e;box-shadow:0 0 7px #22c55e; }
-      .qc-neko-ai-state.is-loading { color:#fde68a; }
-      .qc-neko-ai-state.is-loading::before { background:#f59e0b; }
-      .qc-neko-ai-toggle { flex:0 0 auto;border:1px solid rgba(56,189,248,.25);border-radius:7px;background:rgba(56,189,248,.08);color:#bae6fd;padding:4px 7px;font:600 10px system-ui;cursor:pointer; }
-      .qc-neko-ai-toggle:disabled { opacity:.55;cursor:wait; }
+      .qc-neko-status { padding:5px 10px;background:rgba(2,6,23,.55);border-bottom:1px solid rgba(148,163,184,.12);color:#94a3b8;font-size:10px; }
+      .qc-neko-status::before { content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;background:#22c55e;box-shadow:0 0 7px rgba(34,197,94,.55);vertical-align:1px; }
+      .qc-neko-source-link { display:inline-flex;align-items:center;gap:5px;margin:8px 6px 0 0;padding:5px 9px;border:1px solid rgba(148,163,184,.28);border-radius:8px;background:rgba(148,163,184,.08);color:#cbd5e1;text-decoration:none;font-size:11px;font-weight:700; }
+      .qc-neko-source-link:hover { background:rgba(148,163,184,.16);text-decoration:underline; }
       .qc-neko-msg { white-space:pre-wrap; line-height:1.55; }
       .qc-neko-msg pre { margin:7px 0;padding:9px;overflow:auto;background:#020617;border:1px solid #334155;border-radius:8px;white-space:pre; }
       .qc-neko-msg code { padding:1px 4px;border-radius:4px;background:rgba(148,163,184,.16);font: .92em ui-monospace,monospace; }
       .qc-neko-msg pre code { padding:0;background:transparent; }
-      .qc-neko-passport-shade { position:fixed;inset:0;z-index:1000000;display:grid;place-items:center;padding:16px;background:rgba(2,6,23,.68);backdrop-filter:blur(5px); }
-      .qc-neko-passport-shade[hidden] { display:none!important; }
-      .qc-neko-passport-card { width:min(340px,calc(100vw - 30px));padding:16px;border:1px solid rgba(56,189,248,.28);border-radius:16px;background:#0f172a;color:#f8fafc;box-shadow:0 20px 60px rgba(0,0,0,.45);font:13px/1.5 Inter,system-ui,sans-serif; }
-      .qc-neko-passport-card h3 { margin:0 0 5px;color:#bae6fd;font-size:15px; }
-      .qc-neko-passport-card p { margin:0 0 12px;color:#94a3b8;font-size:11px; }
-      .qc-neko-passport-card label { display:block;margin:7px 0;color:#cbd5e1;font-size:11px; }
-      .qc-neko-passport-card input { box-sizing:border-box;width:100%;height:36px;margin-top:5px;padding:0 10px;border:1px solid #334155;border-radius:8px;background:#111827;color:white;font:inherit; }
-      .qc-neko-passport-actions { display:flex;justify-content:flex-end;gap:7px;margin-top:12px; }
-      .qc-neko-passport-actions button { padding:7px 10px;border:1px solid #334155;border-radius:8px;background:#1e293b;color:#e2e8f0;font:700 11px system-ui;cursor:pointer; }
-      .qc-neko-passport-actions button.primary { border-color:#38bdf8;background:#38bdf8;color:#082f49; }
-      .qc-neko-passport-error { min-height:15px;color:#fca5a5;font-size:10px;margin-top:6px; }
       @media(max-width:480px) { #qcNekoChatBox { width:min(350px,calc(100vw - 20px)); } .qc-neko-msgs { height:min(42vh,230px); } }
     `;
     document.head.appendChild(st);
@@ -223,18 +207,15 @@
     host.innerHTML = [
       '<div id="qcNekoChatBox" hidden>',
       '  <div class="qc-neko-head">',
-      '    <span class="qc-neko-head-title">🐱 Neko-Orb <small>AI assistant</small></span>',
+      '    <span class="qc-neko-head-title">🐱 Neko-Orb <small>Trợ lý cá nhân</small></span>',
       '    <div class="qc-neko-head-actions">',
-      '      <button type="button" id="qcNekoExport" title="Xuất Neko Passport" aria-label="Xuất bộ nhớ">⇩</button>',
-      '      <button type="button" id="qcNekoImport" title="Nhập Neko Passport" aria-label="Nhập bộ nhớ">⇧</button>',
       '      <button type="button" id="qcNekoClose" title="Đóng" aria-label="Đóng trò chuyện">✕</button>',
       '    </div>',
       '  </div>',
-      '  <div class="qc-neko-ai-strip"><span class="qc-neko-ai-state" id="qcNekoAIState">AI cục bộ chưa tải · chế độ dự phòng</span><button class="qc-neko-ai-toggle" id="qcNekoAIButton" type="button" title="Qwen3 1.7B chạy cục bộ bằng WebGPU; cần khoảng 2 GB VRAM và tải mô hình ở lần đầu.">Tải AI</button></div>',
-      '  <div class="qc-neko-msgs" id="qcNekoMsgs"><div class="qc-neko-msg bot">Chào bạn! Mình là Neko-Orb. Bạn có thể hỏi mình về Quiz Craft hoặc bất kỳ chủ đề nào. Bật AI cục bộ để trò chuyện tự nhiên hơn nhé. ✨</div></div>',
+      '  <div class="qc-neko-status">Sẵn sàng · Hội thoại · Giải toán · Tra cứu · Hỗ trợ Quiz Craft</div>',
+      '  <div class="qc-neko-msgs" id="qcNekoMsgs"><div class="qc-neko-msg bot">Chào ông! Tui là Neko. Cứ hỏi tự nhiên nhé — tui có thể trò chuyện, hỗ trợ Quiz Craft, giải một số dạng toán và tra cứu kiến thức khi cần. ✨</div></div>',
       '  <div class="qc-neko-chips"></div>',
-      '  <form class="qc-neko-form" id="qcNekoForm"><input type="text" id="qcNekoInput" placeholder="Nhắn tin cho Neko..." autocomplete="off"/><button type="submit">Gửi</button></form>',
-      '  <input type="file" id="qcNekoPassportFile" accept=".neko,application/json" hidden/>',
+      '  <form class="qc-neko-form" id="qcNekoForm"><input type="text" id="qcNekoInput" placeholder="Hỏi bài toán, kiến thức hoặc Quiz Craft..." autocomplete="off"/><button type="submit">Gửi</button></form>',
       '</div>',
       `<button type="button" id="qcNekoBotBtn" title="Trợ lý Neko-Orb">${getNekoOrbSvg()}</button>`
     ].join('');
@@ -245,18 +226,15 @@
     const btn = host.querySelector('#qcNekoBotBtn');
     const msgs = box.querySelector('#qcNekoMsgs');
     const inp = box.querySelector('#qcNekoInput');
-    const aiButton = box.querySelector('#qcNekoAIButton');
-    const aiState = box.querySelector('#qcNekoAIState');
-    const passportFileInput = box.querySelector('#qcNekoPassportFile');
-    const conversationHistory = [];
     let activeMemoryScope = null;
-    let pendingPassportFile = null;
 
     const chipWrap = box.querySelector('.qc-neko-chips');
     const DEFAULT_CHIPS = [
       { label: '📤 Xuất bài tập', q: 'Mở xuất bài tập' },
       { label: '🩺 Soi lỗi đề', q: 'audit_exam' },
-      { label: '🌐 Tra cứu mạng', q: 'Tìm kiếm trên mạng' }
+      { label: '🧮 Giải phương trình', q: 'Giải phương trình x² - 5x + 6 = 0' },
+      { label: '➗ Tính toán', q: 'Tính 125 × 8' },
+      { label: '🔎 Tra cứu kiến thức', q: 'Tra cứu kiến thức' }
     ];
 
     const renderChips = (items) => {
@@ -311,6 +289,19 @@
     };
 
     const escapeHTML = (value) => String(value || '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+    const appendExternalLink = (node, url, label, className) => {
+      try {
+        const safeUrl = new URL(String(url || ''), location.href);
+        if (!['https:', 'http:'].includes(safeUrl.protocol)) return;
+        const link = document.createElement('a');
+        link.className = className;
+        link.href = safeUrl.href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = label;
+        node.appendChild(link);
+      } catch (_) {}
+    };
     const renderAIText = (value) => {
       let safe = escapeHTML(value);
       const codeBlocks = [];
@@ -328,106 +319,6 @@
       return safe;
     };
 
-    const updateAIStatus = (message, mode) => {
-      if (!aiState) return;
-      aiState.textContent = message;
-      aiState.classList.toggle('is-ready', mode === 'ready');
-      aiState.classList.toggle('is-loading', mode === 'loading');
-      if (aiButton) {
-        aiButton.textContent = mode === 'ready' ? 'AI sẵn sàng' : mode === 'loading' ? 'Đang tải…' : 'Tải AI';
-        aiButton.disabled = mode === 'loading' || mode === 'ready';
-      }
-    };
-
-    const showPassportDialog = (mode, file) => {
-      pendingPassportFile = file || null;
-      const isImport = mode === 'import';
-      const shade = document.createElement('div');
-      shade.className = 'qc-neko-passport-shade';
-      shade.innerHTML = `
-        <div class="qc-neko-passport-card" role="dialog" aria-modal="true" aria-label="Neko Passport">
-          <h3>${isImport ? 'Nhập Neko Passport' : 'Xuất Neko Passport'}</h3>
-          <p>${isImport ? 'Tệp sẽ được giải mã và gộp với hồ sơ đang hoạt động trên thiết bị này. Hãy đăng nhập đúng tài khoản trước khi nhập. Lịch sử trò chuyện không nằm trong tệp.' : 'Tạo bản sao lưu đã mã hóa của sở thích và ký ức được xác nhận trong hồ sơ hiện tại. Không xuất lịch sử trò chuyện.'}</p>
-          <label>Mật khẩu mã hóa (ít nhất 8 ký tự)
-            <input id="qcNekoPassportPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Nhập mật khẩu riêng…"/>
-          </label>
-          <div class="qc-neko-passport-error" id="qcNekoPassportError"></div>
-          <div class="qc-neko-passport-actions">
-            <button type="button" id="qcNekoPassportCancel">Hủy</button>
-            <button type="button" class="primary" id="qcNekoPassportConfirm">${isImport ? 'Giải mã & nhập' : 'Mã hóa & tải xuống'}</button>
-          </div>
-        </div>`;
-      document.body.appendChild(shade);
-      const password = shade.querySelector('#qcNekoPassportPassword');
-      const error = shade.querySelector('#qcNekoPassportError');
-      const close = () => { shade.remove(); pendingPassportFile = null; };
-      shade.querySelector('#qcNekoPassportCancel').onclick = close;
-      shade.addEventListener('click', ev => { if (ev.target === shade) close(); });
-      shade.querySelector('#qcNekoPassportConfirm').onclick = async () => {
-        try {
-          error.textContent = '';
-          const pass = password.value;
-          if (pass.length < 8) throw new Error('Mật khẩu cần ít nhất 8 ký tự.');
-          const memory = global.QCNekoMemory;
-          if (!memory) throw new Error('Bộ nhớ Neko chưa sẵn sàng.');
-          if (isImport) {
-            const result = await memory.importPassport(pendingPassportFile, pass);
-            appendMsg(`Đã nhập Neko Passport thành công. Tổng cộng ${result.count} sở thích/ghi nhớ đang có trên thiết bị này. 🐾`, 'bot');
-          } else {
-            const blob = await memory.exportPassport(pass);
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url; a.download = `Neko-Passport-${new Date().toISOString().slice(0,10)}.neko`;
-            document.body.appendChild(a); a.click(); a.remove();
-            global.setTimeout(() => URL.revokeObjectURL(url), 1500);
-            appendMsg('Neko Passport đã được mã hóa và tải xuống. Hãy giữ mật khẩu riêng; Neko không thể khôi phục tệp nếu bạn quên mật khẩu. ✨', 'bot');
-          }
-          close();
-        } catch (err) { error.textContent = err?.message || 'Có lỗi khi xử lý Neko Passport.'; }
-      };
-      password.focus();
-    };
-
-    const runLocalAI = async (question, typingNode) => {
-      if (!global.QCRobotAI?.isReady?.()) return false;
-      let profileData = null;
-      try { profileData = await global.QCNekoMemory?.getData?.(); } catch (_) {}
-      const contextParts = [];
-      const localKnowledge = global.QCRobotLocal?.ask(question);
-      if (localKnowledge) contextParts.push(`Kiến thức nội bộ Quiz Craft:\n${localKnowledge}`);
-
-      const needsFreshInfo = /hôm nay|hiện nay|mới nhất|gần đây|tin tức|năm nay|giá (?:hiện tại|hôm nay)|thời tiết|lịch thi đấu|kết quả (?:hôm nay|mới nhất)|phiên bản mới|cập nhật mới/i.test(question);
-      const asksForKnowledge = /^(?:ai|cái gì|là gì|vì sao|tại sao|ở đâu|khi nào|bao nhiêu|như thế nào|giải thích|what|who|why|where|when|how)\b/i.test(question.trim()) || /\b(?:định nghĩa|khái niệm|nguyên nhân|hậu quả|công thức|lịch sử|tiểu sử)\b/i.test(question);
-      if ((needsFreshInfo || asksForKnowledge) && navigator.onLine) {
-        try {
-          const result = await global.QCRobotSearch?.search(question);
-          if (result && !result.error && result.text) {
-            contextParts.push(`Thông tin tra cứu tham khảo từ ${result.source || 'nguồn trực tuyến'}: ${result.title || 'Nguồn tham khảo'}\n${result.text}\nURL: ${result.url || 'Không có URL trực tiếp'}\nChỉ sử dụng khi phù hợp với câu hỏi; không suy diễn thông tin không có trong nguồn.`);
-          } else {
-            contextParts.push('Không lấy được nguồn cập nhật trực tiếp cho câu hỏi này. Hãy nói rõ chưa xác minh được dữ liệu mới nhất.');
-          }
-        } catch (_) {
-          contextParts.push('Tra cứu trực tuyến thất bại. Không được khẳng định đây là thông tin mới nhất.');
-        }
-      }
-
-      const system = global.QCNekoAdaptive?.buildSystemPrompt(profileData, question, contextParts.join('\n\n'))
-        || 'Bạn là Neko-Orb, trợ lý AI đa dụng. Trả lời tự nhiên bằng ngôn ngữ người dùng.';
-      const messages = [
-        { role: 'system', content: system },
-        ...conversationHistory.slice(-10),
-        { role: 'user', content: question }
-      ];
-      const answer = await global.QCRobotAI.complete(messages, {
-        onToken: full => { typingNode.innerHTML = renderAIText(full); msgs.scrollTop = msgs.scrollHeight; }
-      });
-      if (!answer) return false;
-      typingNode.innerHTML = renderAIText(answer);
-      conversationHistory.push({ role: 'user', content: question }, { role: 'assistant', content: answer });
-      if (conversationHistory.length > 20) conversationHistory.splice(0, conversationHistory.length - 20);
-      global.QCRobotFX?.setMood('happy', 1500);
-      return true;
-    };
 
     const askBot = async (text) => {
       const rawQ = String(text || '').trim();
@@ -436,11 +327,12 @@
       try {
         const scope = await global.QCNekoMemory?.getScope?.();
         if (scope && activeMemoryScope && scope !== activeMemoryScope) {
-          conversationHistory.length = 0;
           msgs.replaceChildren();
-          appendMsg('Đã chuyển sang hồ sơ Neko riêng của tài khoản/khách hiện tại. Hội thoại cũ không được dùng chung. 🐾', 'bot');
+          appendMsg('Đã chuyển sang bộ nhớ cục bộ riêng của tài khoản/khách hiện tại. Hội thoại cũ không được dùng chung. 🐾', 'bot');
         }
         if (scope) activeMemoryScope = scope;
+        const memoryData = await global.QCNekoMemory?.getData?.();
+        global.QCRobotBrain?.setMemory?.(memoryData);
       } catch (_) {}
       appendMsg(rawQ.replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])), 'usr');
 
@@ -448,14 +340,15 @@
       if (explicitPreference) {
         try {
           await global.QCNekoMemory?.rememberPreference?.(explicitPreference);
-          appendMsg('Neko đã lưu sở thích này trên thiết bị hiện tại. Bạn có thể chuyển sang máy khác bằng nút xuất Neko Passport. 🐱✨', 'bot');
+          global.QCRobotBrain?.setMemory?.(await global.QCNekoMemory?.getData?.());
+          appendMsg('Neko đã ghi nhớ sở thích này trên thiết bị hiện tại. 🐱✨', 'bot');
         } catch (err) { appendMsg(escapeHTML(err?.message || 'Neko chưa lưu được sở thích này.'), 'bot'); }
         return;
       }
 
-      if (q === 'Tìm kiếm trên mạng') {
+      if (/^(?:tìm kiếm trên mạng|google|tìm kiếm(?: trên)? google|tra cứu(?: trên)? google|tra cứu kiến thức|tìm kiếm kiến thức)$/i.test(q)) {
         global.QCRobotFX?.setMood('happy', 1200);
-        appendMsg('Meow~ Bạn muốn hỏi Neko điều gì nè? Cứ nhập câu hỏi vào ô bên dưới, Neko chạy đi tìm trên mạng cho bạn liền! 🔍✨', 'bot');
+        appendMsg('Bạn muốn tìm hiểu chủ đề nào? Nhập câu hỏi hoặc khái niệm cụ thể, mình sẽ thử tra cứu và tóm tắt ngay tại đây.', 'bot');
         inp.focus();
         return;
       }
@@ -489,13 +382,17 @@
         return;
       }
 
-      if (global.QCRobotAI?.isReady?.()) {
-        try {
-          const handled = await runLocalAI(q, typingNode);
-          if (handled) return;
-        } catch (err) {
-          typingNode.textContent = `AI cục bộ gặp lỗi: ${err?.message || 'Không thể tạo câu trả lời.'} Neko sẽ thử chế độ dự phòng.`;
-        }
+      const mathResult = global.QCRobotMath?.solve?.(q);
+      if (mathResult) {
+        typingNode.innerHTML = renderAIText(mathResult.text);
+        global.QCRobotBrain?.setLastReply?.(mathResult.text, 'math_answer');
+        global.QCRobotFX?.setMood('happy', 1500);
+        renderChips([
+          { label: '🧮 Tính câu khác', q: 'Tính 125 × 8' },
+          { label: '📐 Giải phương trình', q: 'Giải phương trình 2x + 3 = 7' },
+          { label: '📖 Hỏi thêm cách giải', q: 'Giải thích kỹ hơn cách giải vừa rồi' }
+        ]);
+        return;
       }
 
       const isFollowUpMore = /chi tiết|nói rõ|kể thêm|tiếp tục|mở rộng/i.test(q) && global.QCRobotSearch?.getLastTopic();
@@ -510,16 +407,12 @@
         }
       }
 
-      const chatAns = global.QCRobotBrain?.talk(q);
-      if (chatAns) {
-        typingNode.innerHTML = chatAns.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-        global.QCRobotFX?.setMood('happy', 1400);
-        return;
-      }
-
+      // Ưu tiên kho kiến thức có căn cứ của chính Quiz Craft trước hội thoại mẫu.
       const localAns = global.QCRobotLocal?.ask(q);
       if (localAns) {
         typingNode.textContent = localAns;
+        global.QCRobotBrain?.setLastReply?.(localAns, 'local_kb');
+        global.QCRobotBrain?.setLastTopic?.('Quiz Craft');
         global.QCRobotFX?.setMood('happy', 1400);
         renderChips([
           { label: '📄 Tách đề Word', q: 'Cách tách đề Word PDF?' },
@@ -529,9 +422,17 @@
         return;
       }
 
+      const chatAns = global.QCRobotBrain?.talk(q);
+      if (chatAns) {
+        typingNode.innerHTML = renderAIText(chatAns);
+        global.QCRobotFX?.setMood('happy', 1400);
+        return;
+      }
+
       const webRes = await global.QCRobotSearch?.search(q);
       if (webRes?.error) {
         typingNode.textContent = webRes.error;
+        global.QCRobotBrain?.setLastReply?.(webRes.error, 'search_error');
         global.QCRobotFX?.setMood('', 0);
       } else if (webRes) {
         if (webRes.isWitty) {
@@ -541,18 +442,19 @@
           return;
         }
         const linkedBody = linkifyTopics(webRes.text, webRes.topicLinks || []);
-        typingNode.innerHTML = `<b>🌐 ${webRes.title}:</b><br>${linkedBody}`;
+        typingNode.innerHTML = `<b>${escapeHTML(webRes.title)}:</b><br>${linkedBody}`;
+        global.QCRobotBrain?.setLastReply?.(`${webRes.title}: ${webRes.text}`, 'web_answer');
+        if (!webRes.isSearchFallback) global.QCRobotBrain?.setLastTopic?.(webRes.title);
+        if (webRes.url) appendExternalLink(typingNode, webRes.url, `🔗 Nguồn: ${webRes.source || 'Bài viết tham khảo'}`, 'qc-neko-source-link');
         global.QCRobotFX?.setMood('happy', 1500);
-        const nextChips = [{ label: '📖 Chi tiết hơn', q: 'Tôi muốn biết thêm chi tiết' }];
+        const nextChips = webRes.isSearchFallback
+          ? [{ label: '🔎 Thử từ khóa khác', q: `Tra cứu kiến thức về ${q}` }, { label: '🏠 Menu chính', q: 'Về menu' }]
+          : [{ label: '📖 Chi tiết hơn', q: 'Tôi muốn biết thêm chi tiết' }];
         (webRes.related || []).slice(0, 1).forEach(rel => nextChips.push({ label: '🔗 ' + rel, q: rel }));
         nextChips.push({ label: '🏠 Menu chính', q: 'Về menu' });
         renderChips(nextChips);
       } else {
-        const confusedLines = [
-          'Meow~ Neko chưa hiểu rõ ý bạn nói gì nè, bạn thử diễn đạt ngắn gọn hoặc nêu rõ tên chủ đề cho Neko nha! 🐱❓',
-          'Ủa ủa, câu này hơi khó đoán với bộ não mèo máy của Neko rồi! Bạn thử hỏi cụ thể hơn một chút nhé! 🐾💭'
-        ];
-        typingNode.textContent = confusedLines[Math.floor(Math.random() * confusedLines.length)];
+        typingNode.textContent = 'Tui chưa tìm được cách trả lời đủ chắc cho câu này. Ông thử nói lại theo cách khác, thêm một ví dụ hoặc nêu rõ phần muốn biết nhé. Tui sẽ không đoán bừa.';
         global.QCRobotFX?.setMood('thinking', 1200);
       }
     };
@@ -631,34 +533,6 @@
       global.setTimeout(() => { box.hidden = true; box.classList.remove('is-closing'); }, 220);
     };
     renderChips(DEFAULT_CHIPS);
-
-    aiButton?.addEventListener('click', async () => {
-      if (!global.QCRobotAI) { updateAIStatus('Không tìm thấy mô-đun AI cục bộ.', ''); return; }
-      updateAIStatus('Đang chuẩn bị WebGPU…', 'loading');
-      try {
-        await global.QCRobotAI.load(({ progress, text }) => {
-          const pct = Number.isFinite(progress) && progress > 0 ? ` ${Math.round(progress * 100)}%` : '';
-          updateAIStatus(`${text || 'Đang tải mô hình'}${pct}`, 'loading');
-        });
-        updateAIStatus('AI cục bộ sẵn sàng · chạy trên thiết bị', 'ready');
-        appendMsg('Neko đã sẵn sàng trò chuyện bằng AI cục bộ! Mô hình chạy trên thiết bị này; lần đầu tải có thể mất thời gian và cần WebGPU. 🧠✨', 'bot');
-      } catch (err) {
-        updateAIStatus('AI chưa khả dụng · đang dùng chế độ dự phòng', '');
-        appendMsg(escapeHTML(err?.message || 'Không tải được AI cục bộ.') + ' Bạn vẫn có thể trò chuyện với Neko ở chế độ dự phòng.', 'bot');
-      }
-    });
-
-    box.querySelector('#qcNekoExport')?.addEventListener('click', () => showPassportDialog('export'));
-    box.querySelector('#qcNekoImport')?.addEventListener('click', () => passportFileInput?.click());
-    passportFileInput?.addEventListener('change', () => {
-      const file = passportFileInput.files?.[0];
-      passportFileInput.value = '';
-      if (file) showPassportDialog('import', file);
-    });
-    if (global.QCRobotAI?.getStatus?.().supported === false) {
-      updateAIStatus('Thiết bị chưa hỗ trợ WebGPU · chế độ dự phòng', '');
-      aiButton.title = 'AI cục bộ cần trình duyệt và thiết bị hỗ trợ WebGPU.';
-    }
 
     btn.onclick = () => {
       if (box.hidden) {

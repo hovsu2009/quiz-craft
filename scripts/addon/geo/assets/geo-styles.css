@@ -42,7 +42,7 @@
   display: flex !important;
   align-items: center !important;
   gap: 8px !important;
-  flex-wrap: nowrap !important;
+  flex-wrap: wrap !important;
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
@@ -60,6 +60,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 6px !important;
   width: 152px;
+  max-width: 100%;
   flex: 0 0 auto;
   z-index: 5;
 }
@@ -144,8 +145,14 @@
 
 /* Manual 3D insertion controls: always available even when text recognition has no match. */
 .qc-manual-geo3d-tools{margin:7px 0 12px;padding:8px 10px;border:1px solid rgba(56,189,248,.24);border-radius:11px;background:rgba(15,23,42,.42);color:var(--ink,#e2e8f0)}
-.qc-manual-geo3d-tools>summary{cursor:pointer;font-size:12px;font-weight:750;color:#7dd3fc;list-style:none}
+.qc-manual-geo3d-tools>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;line-height:1.4;cursor:pointer;font-size:12px;font-weight:750;color:#7dd3fc;list-style:none}
 .qc-manual-geo3d-tools>summary::-webkit-details-marker{display:none}
 .qc-manual-geo3d-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:9px}
 .qc-manual-geo3d-controls select,.qc-manual-geo3d-controls input{box-sizing:border-box;width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid rgba(148,163,184,.3);border-radius:8px;background:var(--paper,#0b1220);color:var(--ink,#f8fafc);font:inherit;font-size:12px}
 .qc-manual-geo3d-controls button{justify-self:start;min-height:36px;padding:0 12px;font-size:12px}
+
+@media(max-width:560px){
+  .qc-geo-row-wrap{flex-wrap:wrap!important;align-items:flex-start!important}
+  .qc-geo-row-wrap>#qcStandaloneGeoCard{max-width:100%!important;flex:1 1 100%!important}
+  .qc-geo-side-tools{width:100%!important;flex:1 1 100%!important}
+}

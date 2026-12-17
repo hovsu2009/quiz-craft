@@ -121,10 +121,19 @@
       const parsed = JSON.parse(input.dataset.mediaList || '[]');
       if (Array.isArray(parsed)) items = parsed;
     } catch (_) { items = []; }
-    // Keep only the newest generated diagram, but never remove images uploaded by the user.
-    items = items.filter(item => !autoDataUrls.has(String(item?.url || '')) || String(item?.url || '') === dataUrl);
+    // Replace only the add-on's current standalone figure when explicitly requested.
+    const card = document.getElementById('qcStandaloneGeoCard');
+    const replaceAuto = global.__qcReplaceCurrentFigure === true && card?.dataset.qcAutoGeo === '1';
+    const oldUrl = String(global.__qcReplacingAutoGeoOldUrl || '');
+    const isOldAuto = (url: string) => replaceAuto && !!url && (url === oldUrl || autoDataUrls.has(url));
+    const existingOther = items.find(item => item?.type === 'image' && item?.url && String(item.url) !== dataUrl && !isOldAuto(String(item.url)));
+    if (existingOther) {
+      if (typeof global.toast === 'function') global.toast('Câu hỏi đã có hình do bạn tải lên. Hãy xóa hình đó trước khi thay hình tự động.');
+      return false;
+    }
+    items = items.filter(item => !(item?.type === 'image' && (String(item?.url || '') === dataUrl || isOldAuto(String(item?.url || '')))));
     if (!items.some(item => String(item?.url || '') === dataUrl)) {
-      items.push({ type: 'image', url: dataUrl });
+      items.push({ type: 'image', url: dataUrl, qcAutoGeo: true });
     }
     input.dataset.mediaList = JSON.stringify(items);
     input.dataset.mediaUrl = items[0]?.url || dataUrl;
@@ -205,9 +214,29 @@
 
   function attachGeneratedImageToQuestion(dataUrl, labelName, drawOps) {
     if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) return;
+    const existingCard = document.getElementById('qcStandaloneGeoCard');
+    const replaceAuto = global.__qcReplaceCurrentFigure === true && existingCard?.dataset.qcAutoGeo === '1';
+    const previousUrl = String(global.__qcReplacingAutoGeoOldUrl || existingCard?.querySelector('img')?.getAttribute('src') || '');
+    if (replaceAuto && previousUrl) autoDataUrls.add(previousUrl);
+    const mediaInput = document.getElementById('questionMediaFile') as HTMLInputElement | null;
+    let currentImages: any[] = [];
+    try { currentImages = JSON.parse(mediaInput?.dataset.mediaList || '[]').filter(item => item?.type === 'image' && item?.url); } catch (_) {}
+    const existingUserImage = currentImages.find(item => String(item.url) !== String(dataUrl) && !(replaceAuto && (String(item.url) === previousUrl || autoDataUrls.has(String(item.url)))));
+    if (existingUserImage) {
+      if (typeof global.toast === 'function') global.toast('Câu hỏi đã có hình do bạn tải lên. Hãy xóa hình đó trước khi tạo hình tự động.');
+      return;
+    }
     const standaloneCard = ensureStandaloneCard();
     if (!standaloneCard) return;
-    if (global.__qcLastAutoGeoUrl === dataUrl) return;
+    if (global.__qcLastAutoGeoUrl === dataUrl) {
+      standaloneCard.dataset.qcGeoSource = String(document.getElementById('questionText')?.value || '').trim();
+      syncFileToInput(dataUrl);
+      global.__qcReplaceCurrentFigure = false;
+      global.__qcReplacingAutoGeoOldUrl = '';
+      global.__qcRefreshSingleFigureUI?.();
+      global.__qcRefreshEditorLiveMirror?.();
+      return;
+    }
 
     const mySequence = ++sequence;
     autoDataUrls.add(dataUrl);
@@ -221,7 +250,18 @@
     // Capture the final image immediately. The visual stroke animation is decorative
     // and must never determine whether the image is included in the saved question.
     image.src = dataUrl;
-    syncFileToInput(dataUrl);
+    standaloneCard.dataset.qcGeoSource = String(document.getElementById('questionText')?.value || '').trim();
+    const synced = syncFileToInput(dataUrl);
+    if (replaceAuto && !synced) {
+      image.src = previousUrl;
+      global.__qcReplaceCurrentFigure = false;
+      global.__qcReplacingAutoGeoOldUrl = '';
+      return;
+    }
+    global.__qcReplaceCurrentFigure = false;
+    global.__qcReplacingAutoGeoOldUrl = '';
+    global.__qcRefreshSingleFigureUI?.();
+    global.__qcRefreshEditorLiveMirror?.();
     if (isFirstDraw) {
       if (drawOps && QCGeo.Animator) QCGeo.Animator.playStrokeAnimation(standaloneCard, drawOps, dataUrl);
       return;

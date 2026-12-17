@@ -51,7 +51,7 @@
             if (savedGeo) {
                 // An empty/short prompt is valid for image-led questions; keep its saved model.
                 global.__qcPendingGeo3D = savedGeo;
-                QCGeo.Persistence?.mountSavedModels?.();
+                QCGeo.Persistence?.scheduleMountEditorPreview?.(90);
                 return;
             }
             document.getElementById('qcEditor3dPreview')?.remove();
@@ -75,7 +75,7 @@
             if (savedGeo) {
                 // Do not detach a persisted model just because an edited prompt no longer matches rules.
                 global.__qcPendingGeo3D = savedGeo;
-                QCGeo.Persistence?.mountSavedModels?.();
+                QCGeo.Persistence?.scheduleMountEditorPreview?.(90);
             }
             else {
                 const oldPv = document.getElementById('qcEditor3dPreview');
@@ -1589,11 +1589,8 @@
                 }
                 attachGeneratedImageToQuestion(cvs.toDataURL('image/png'), label2D, ctx.__ops);
             };
-            const autoBtn = bar.querySelector('#qcAdd2dBtn');
-            const existingAutoCards = __qcGetAutoCards();
-            if (autoBtn && existingAutoCards.length > 0 && window.__qcAutoGeoLive) {
-                autoBtn.click();
-            }
+            // The single-figure guard keeps one image and exposes an in-place refresh
+            // action only when the current description differs from the saved drawing.
             return;
         }
         bar.style.display = 'none';

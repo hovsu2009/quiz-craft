@@ -382,5 +382,6 @@
     syncQuickBtn();
   }
 
-  global.setInterval(mountOfflineAiBar, 400);
+  // Editor is a stable form: mount once instead of polling the DOM every 400ms.
+  mountOfflineAiBar();
 })(window);

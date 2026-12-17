@@ -49,7 +49,7 @@ async function boot(){
   // Không ép đăng nhập khi vừa mở web; chỉ yêu cầu khi người dùng chọn Xuất bài tập.
   el.authModal.hidden=true;el.closeAuthBtn.hidden=false;
   window.addEventListener('beforeunload',()=>{flushEditorAutosave();if(!el.quizView.hidden)saveProgress();});
-  window.addEventListener('pagehide',()=>{flushEditorAutosave();});
+  window.addEventListener('pagehide',()=>{flushEditorAutosave();if(editorAutoSaveTimer){clearTimeout(editorAutoSaveTimer);editorAutoSaveTimer=0;}if(editorAutoSaveIdleId&&typeof cancelIdleCallback==='function'){cancelIdleCallback(editorAutoSaveIdleId);editorAutoSaveIdleId=0;}editorAutoSaveGeneration++;void save().then(async saved=>{if(saved){const clears=editorPendingDraftClears.splice(0,editorPendingDraftClears.length);for(const item of clears)await clearDraftFor(item.id,item.revision);}});});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flushEditorAutosave();void save();if(!el.quizView.hidden)saveProgress();}});
 }
 window.__qcSkipCountdownKey='qc-skip-confirm-countdown-v1';
