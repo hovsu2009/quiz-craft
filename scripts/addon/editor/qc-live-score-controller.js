@@ -1,4 +1,9 @@
-/* Quiz Craft: bộ điều khiển điểm trực tiếp duy nhất cho hộp Xuất bài tập. */
+/* Quiz Craft: bộ điều khiển điểm trực tiếp cho hộp Xuất bài tập.
+ * Quy tắc Đúng/Sai:
+ * - Chỉnh mốc 1/2/3 ý: giữ nguyên các mốc phía trước, tính lại các mốc phía sau theo profile đang chọn.
+ * - Chỉnh mốc 4 ý: cập nhật điểm tối đa của loại Đúng/Sai và cân lại các phần phía sau.
+ * - Chia đều: mỗi ý đúng đóng góp cùng một phần (25% mỗi ý).
+ */
 (() => {
   if (window.__qcLiveScoreControllerInstalled) return;
   window.__qcLiveScoreControllerInstalled = true;
@@ -6,7 +11,10 @@
   const ORDER = ['multiple', 'truefalse', 'short', 'essay'];
   const IDS = { multiple: 'pointMultiple', truefalse: 'pointTruefalse', short: 'pointShort', essay: 'pointEssay' };
   const TF = ['tfPoint1', 'tfPoint2', 'tfPoint3', 'tfPoint4'];
-  const BGD = [0.1, 0.25, 0.5, 1], EQUAL = [0.25, 0.5, 0.75, 1];
+  const PROFILES = {
+    bgd: [0.1, 0.25, 0.5, 1],
+    equal: [0.25, 0.5, 0.75, 1]
+  };
   const WATCH = new Set(['maxScoreInput', ...Object.values(IDS), ...TF]);
   const $ = (id) => document.getElementById(id);
   const num = (v, fallback = NaN) => {
@@ -24,24 +32,61 @@
   const values = () => Object.fromEntries(ORDER.map(t => [t, Math.max(0, num(point(t)?.value, 0))]));
   const total = (c, v) => ORDER.reduce((s, t) => s + c[t] * v[t], 0);
   const write = (t, v) => { if (point(t)) point(t).value = fmt(v); };
-  let tfMode = 'bgd', lastTfMax = NaN;
 
-  function setTfProfile(max, oldMax = lastTfMax, keep = -1) {
-    let ratios = tfMode === 'equal' ? EQUAL : BGD;
-    if (tfMode === 'custom' && Number.isFinite(oldMax) && oldMax > 0.00005) {
-      ratios = [0, 1, 2].map(i => Math.max(0, num($(TF[i])?.value, 0)) / oldMax).concat(1);
+  let tfMode = 'bgd';
+  let customRatios = null;
+
+  function monotonicRatios(input) {
+    const source = Array.isArray(input) ? input : PROFILES.bgd;
+    const result = [];
+    let previous = 0;
+    for (let i = 0; i < 4; i++) {
+      const raw = num(source[i], i === 3 ? 1 : PROFILES.bgd[i]);
+      const safe = Math.max(previous, Math.max(0, raw));
+      result.push(safe);
+      previous = safe;
     }
-    ratios.forEach((r, i) => { if (i !== keep && $(TF[i])) $(TF[i]).value = fmt(max * r); });
-    lastTfMax = max;
+    const last = result[3];
+    if (last <= 0.000001) return PROFILES.bgd.slice();
+    return result.map(v => v / last);
+  }
+
+  function getTfRatios() {
+    if (tfMode === 'equal') return PROFILES.equal;
+    if (tfMode === 'custom' && customRatios) return customRatios;
+    return PROFILES.bgd;
+  }
+
+  function setTfProfile(max) {
+    const safeMax = Math.max(0, num(max, 0));
+    const ratios = getTfRatios();
+    ratios.forEach((ratio, i) => {
+      if ($(TF[i])) $(TF[i]).value = fmt(safeMax * ratio);
+    });
     updateTfButtons();
   }
 
   function detectTfProfile() {
-    const end = Math.max(0, num($(TF[3])?.value, 0));
     const vals = TF.map(id => Math.max(0, num($(id)?.value, 0)));
-    lastTfMax = end;
-    const matches = ratios => end > 0.00005 && ratios.every((r, i) => Math.abs(vals[i] / end - r) < 0.001);
-    tfMode = matches(EQUAL) ? 'equal' : matches(BGD) || end <= 0.00005 ? 'bgd' : 'custom';
+    const end = vals[3];
+    if (end <= 0.00005) {
+      tfMode = 'bgd';
+      customRatios = null;
+      updateTfButtons();
+      return;
+    }
+    const normalized = monotonicRatios(vals.map(v => v / end));
+    const matches = ratios => ratios.every((r, i) => Math.abs(normalized[i] - r) < 0.001);
+    if (matches(PROFILES.equal)) {
+      tfMode = 'equal';
+      customRatios = null;
+    } else if (matches(PROFILES.bgd)) {
+      tfMode = 'bgd';
+      customRatios = null;
+    } else {
+      tfMode = 'custom';
+      customRatios = normalized;
+    }
     updateTfButtons();
   }
 
@@ -66,14 +111,14 @@
 
   function setTotal(value) {
     const input = $('maxScoreInput');
-    if (input) input.value = fmt(Math.max(1, value));
+    if (input) input.value = fmt(Math.max(0.1, value));
   }
 
-  // Sửa một loại: giữ các loại trước đó, chia phần còn lại cho các loại phía sau.
+  // Giữ các phần trước và phần vừa sửa; cân lại các loại câu hỏi phía sau.
   function rebalanceFrom(type, tfAlreadySynced = false) {
     const index = ORDER.indexOf(type), c = counts(), maxInput = $('maxScoreInput');
     if (index < 0 || !maxInput || !c[type]) return commit();
-    if (type === 'truefalse' && !tfAlreadySynced) setTfProfile(Math.max(0, num(point(type).value, 0)));
+    if (type === 'truefalse' && !tfAlreadySynced) setTfProfile(Math.max(0, num(point(type)?.value, 0)));
 
     const v = values();
     const fixed = ORDER.slice(0, index + 1).reduce((s, t) => s + c[t] * v[t], 0);
@@ -90,7 +135,7 @@
     commit();
   }
 
-  // Tăng tổng theo thứ tự ưu tiên; giảm tổng thì trừ ngược từ Tự luận về Trắc nghiệm.
+  // Tổng tăng: ưu tiên phần đầu tiên đang có câu hỏi. Tổng giảm: trừ từ cuối về đầu.
   function changeTotal() {
     const input = $('maxScoreInput'), requested = num(input?.value);
     if (!input || !Number.isFinite(requested)) return;
@@ -101,64 +146,75 @@
 
     const v = values(), current = total(c, v), diff = target - current;
     if (diff > 0.00005) {
-      const n = active.reduce((s, t) => s + c[t], 0);
-      if (current <= 0.00005) {
-        const each = target / n;
-        active.forEach(t => { write(t, each); if (t === 'truefalse') setTfProfile(each); });
-      } else {
-        const t = active[0], next = v[t] + diff / c[t];
-        write(t, next); if (t === 'truefalse') setTfProfile(next);
-      }
+      const t = active[0];
+      const next = current <= 0.00005 ? target / c[t] : v[t] + diff / c[t];
+      write(t, next);
+      if (t === 'truefalse') setTfProfile(next);
     } else if (diff < -0.00005) {
       let remove = -diff;
       for (let i = active.length - 1; i >= 0 && remove > 0.00005; i--) {
         const t = active[i], take = Math.min(v[t] * c[t], remove);
         const next = Math.max(0, v[t] - take / c[t]);
-        write(t, next); if (t === 'truefalse') setTfProfile(next);
+        write(t, next);
+        if (t === 'truefalse') setTfProfile(next);
         remove -= take;
       }
     }
     commit();
   }
 
-  // a–d: mặc định BGD; nút Chia đều đổi sang profile đều; sửa tay thì giữ profile tùy chỉnh.
+  function writeTfValues(valuesToWrite, editedIndex) {
+    valuesToWrite.forEach((value, i) => {
+      if (i !== editedIndex && $(TF[i])) $(TF[i]).value = fmt(value);
+    });
+  }
+
+  /* Khi sửa mốc i:
+   * - Không đụng đến các mốc 0..i-1.
+   * - Dùng tỷ lệ profile đã chọn để tính lại các mốc i+1..3.
+   * - Mốc 4 là điểm tối đa của câu Đúng/Sai nên đồng bộ với pointTruefalse.
+   */
   function changeTfDetail(index) {
-    if (!counts().truefalse) return;
+    const c = counts();
+    if (!c.truefalse) return;
     const input = $(TF[index]), typed = num(input?.value);
     if (!input || !Number.isFinite(typed)) return;
-    if (index === 3) {
-      const old = lastTfMax, next = Math.max(0, typed);
-      write('truefalse', next);
-      setTfProfile(next, old, 3);
-      return rebalanceFrom('truefalse', true);
+
+    const current = TF.map(id => Math.max(0, num($(id)?.value, 0)));
+    const next = current.slice();
+    const previousFloor = index > 0 ? current[index - 1] : 0;
+    next[index] = Math.max(previousFloor, Math.max(0, typed));
+    input.value = fmt(next[index]);
+
+    if (index < 3) {
+      const ratios = getTfRatios();
+      const anchorRatio = Math.max(0.000001, ratios[index]);
+      for (let j = index + 1; j < 4; j++) {
+        const relative = Math.max(1, ratios[j] / anchorRatio);
+        next[j] = next[index] * relative;
+      }
+      // Hạn chế sai số số thực và bảo đảm thứ tự không giảm.
+      for (let j = index + 1; j < 4; j++) next[j] = Math.max(next[j], next[j - 1]);
+      writeTfValues(next, index);
+    } else {
+      // Mốc 4 không được thấp hơn mốc 3, để 4 ý đúng luôn là mức điểm tối đa.
+      next[3] = Math.max(next[3], next[2]);
+      input.value = fmt(next[3]);
     }
 
-    tfMode = 'custom';
-    const v = TF.map(id => Math.max(0, num($(id)?.value, 0)));
-    const old = Number.isFinite(lastTfMax) ? lastTfMax : v[3], next = Math.max(0, typed);
-    v[index] = next;
-    for (let i = 0; i < index; i++) v[i] = Math.min(v[i], next);
-    const end = Math.max(old, v[3], next), span = 3 - index;
-    v[3] = end;
-    for (let i = index + 1; i < 3; i++) v[i] = next + (end - next) * ((i - index) / span);
-    v.forEach((n, i) => { if (i !== index && $(TF[i])) $(TF[i]).value = fmt(n); });
-    const oldMain = Math.max(0, num(point('truefalse')?.value, 0));
-    lastTfMax = end;
-    if (Math.abs(end - oldMain) > 0.00005) {
-      write('truefalse', end);
-      rebalanceFrom('truefalse', true);
-    } else {
-      updateTfButtons();
-      commit();
-    }
+    const newTfMax = next[3];
+    write('truefalse', newTfMax);
+    updateTfButtons();
+    rebalanceFrom('truefalse', true);
   }
 
   function changeField(input) {
     if (!input || input.disabled) return;
     let n = num(input.value);
-    if (!Number.isFinite(n)) return; // Cho phép ô đang được xóa/gõ dở.
+    if (!Number.isFinite(n)) return; // Cho phép đang xóa/gõ dở.
     if (input.id === 'maxScoreInput') return changeTotal();
     if (n < 0) { n = 0; input.value = '0'; }
+
     const type = ORDER.find(t => IDS[t] === input.id);
     if (type && counts()[type] > 0) {
       if (type === 'truefalse') setTfProfile(n);
@@ -199,16 +255,31 @@
     if (!button) return;
     event.preventDefault(); event.stopImmediatePropagation();
     tfMode = button.id === 'qcTfBgdBigBtn' ? 'bgd' : 'equal';
+    customRatios = null;
     setTfProfile(Math.max(0, num(point('truefalse')?.value, 0)));
     commit();
   }, true);
 
   function onModalReady() {
-    detectTfProfile();
+    const savedMode = typeof settings !== 'undefined' ? settings.tfBreakdownMode : null;
+    if (savedMode === 'bgd' || savedMode === 'equal') {
+      tfMode = savedMode;
+      customRatios = null;
+      updateTfButtons();
+    } else {
+      detectTfProfile();
+    }
+    const c = counts();
     const main = Math.max(0, num(point('truefalse')?.value, 0));
-    if (counts().truefalse > 0 && Math.abs(main - num($(TF[3])?.value, 0)) > 0.001) setTfProfile(main);
+    const last = Math.max(0, num($(TF[3])?.value, 0));
+    // Tương thích dữ liệu cũ: nếu mốc 4 chưa khớp điểm Đ/S chính,
+    // lấy điểm chính làm chuẩn một lần khi mở modal.
+    if (c.truefalse > 0 && Math.abs(main - last) > 0.001) {
+      setTfProfile(main);
+    }
   }
-  window.QCLiveScoreController = { onModalReady };
+
+  window.QCLiveScoreController = { onModalReady, getMode: () => tfMode };
   if (document.readyState !== 'loading') onModalReady();
   else document.addEventListener('DOMContentLoaded', onModalReady, { once: true });
 })();

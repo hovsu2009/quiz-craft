@@ -410,7 +410,7 @@ function events(){
     if(!event.isTrusted)return;
     const target=event.target instanceof Element?event.target:null;
     if(!target)return;
-    const control=target.closest('#switchDriveAccountBtn,#syncCloudProjectsBtn,#pullRosterFromDriveBtn,#qcDriveSaveCurrentBtn,#qcDriveSaveBackupBtn,#exportBtn,#exportProjectJsonBtn,#publishExamBtn,[data-qc-drive-action],[id*="Drive"],[id*="drive"],[id*="Drv"],[id*="drv"]');
+    const control=target.closest('#switchDriveAccountBtn,#syncCloudProjectsBtn,#pullRosterFromDriveBtn,#qcDriveSaveCurrentBtn,#qcDriveSaveBackupBtn,#exportBtn,#exportProjectJsonBtn,#publishExamBtn,#qcPublicShareGenerateBtn,#qcInlinePublicShareGenerateBtn,#qcDriveConnectConfirmBtn,[data-qc-drive-action],[id*="Drive"],[id*="drive"],[id*="Drv"],[id*="drv"]');
     const textControl=target.closest('button,a,[role="button"]');
     if(control||(textControl&&/google\s*drive|drive|lưu mây|sao lưu mây|kết nối mây/i.test(textControl.textContent||''))) qcDriveGestureUntil=Date.now()+20000;
   },true);
@@ -452,6 +452,10 @@ function events(){
       client.requestAccessToken({prompt:forceSelect?'select_account':''});
     });
   }
+  // Share-flow integration: called synchronously from the user's public-share button.
+  // The auth popup is only requested after a trusted click, never during page startup.
+  window.__qcEnsureDriveToken = (interactive=true, forceSelect=false) => qcEnsureDriveToken(interactive, forceSelect);
+  window.__qcHasDriveToken = () => !!(qcDriveToken && qcDriveTokenExp && Date.now() < qcDriveTokenExp - 30000);
   document.getElementById('switchDriveAccountBtn')?.addEventListener('click',async()=>{
     const btn=document.getElementById('switchDriveAccountBtn'),orig=btn.textContent;
     btn.disabled=true;btn.textContent='⏳ Đang mở chọn tài khoản Drive...';
@@ -484,7 +488,7 @@ function events(){
   }
   async function qcUploadExamToDrive(projectKey,payloadObj,interactive=true){
     const token=await qcEnsureDriveToken(interactive);
-    const st=qcGetDriveState(),fileMap=st.files||{},permSet=st.sharedIds||{};
+    const st=qcGetDriveState(),fileMap=st.files||{};
     let fileId=fileMap[projectKey]||'';
     const sendMultipart=async(targetId,folderId)=>{
       const meta={name:'qc_'+String(projectKey).replace(/[^a-zA-Z0-9_-]/g,'_')+'.json',mimeType:'application/json'};
@@ -510,17 +514,10 @@ function events(){
     if(!upRes.ok)throw new Error('Lỗi tải đề lên Google Drive ('+upRes.status+').');
     const savedFile=await upRes.json();
     fileId=savedFile.id;
-    if(!permSet[fileId]){
-      await fetch(GD_API+'/drive/v3/files/'+encodeURIComponent(fileId)+'/permissions',{
-        method:'POST',
-        headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-        body:JSON.stringify({role:'reader',type:'anyone',allowFileDiscovery:false})
-      });
-      permSet[fileId]=1;
-    }
+    // Đây là bản nháp riêng của giáo viên: không cấp quyền anyone/public ở đây.
     fileMap[projectKey]=fileId;
     const modTimes={...(st.modTimes||{}),[fileId]:savedFile.modifiedTime||''};
-    qcSetDriveState({linked:true,files:fileMap,sharedIds:permSet,modTimes});
+    qcSetDriveState({linked:true,files:fileMap,modTimes});
     return fileId;
   }
   window.__qcUploadExamToDrive=(pk,obj)=>qcGetDriveState().linked?qcUploadExamToDrive(pk,obj,Date.now()<qcDriveGestureUntil):Promise.resolve('');
@@ -734,9 +731,9 @@ function events(){
   const qcUpsertToSb2=async(examId,projectKey,payloadObj)=>{
     const sb2=window.__QC_SB2||{},teacher=currentTeacherSession();
     const tid=String(teacher?.teacherId||TEACHER_CODE);
-    let gdFileId='';
-    try{gdFileId=await qcUploadExamToDrive(String(projectKey||examId),payloadObj,false);}catch(e){gdFileId='';}
-    const finalPayload=gdFileId?{gd:gdFileId,n:payloadObj.n||payloadObj.title||'Đề thi Google Drive',id:examId,pk:String(projectKey||''),tid:tid}:payloadObj;
+    // Lưu bản đề đầy đủ trong Supabase để học sinh/khách ở tab ẩn danh tải trực tiếp.
+    // Không chờ Drive ở bước phát hành link: tránh phụ thuộc OAuth và giảm thời gian tải.
+    const finalPayload=payloadObj;
     const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
     for(let retry=0;retry<5;retry++){
       let sid='';for(let k=0;k<5;k++)sid+=chars[Math.floor(Math.random()*chars.length)];
@@ -748,13 +745,6 @@ function events(){
       if(!res.ok)throw new Error('Lỗi lưu đề lên kho QR ('+res.status+').');
       const data=await res.json();
       if(data&&data.ok&&data.short_id){
-        if(gdFileId){
-          const st=qcGetDriveState();
-          qcSetDriveState({
-            sharedPkMap:{...(st.sharedPkMap||{}),[String(projectKey||examId)]:data.short_id},
-            sharedFileMap:{...(st.sharedFileMap||{}),[gdFileId]:data.short_id}
-          });
-        }
         return {sid:data.short_id,updated:!!data.updated,qrUrl:'https://hovsu2009.'+'github.io/quiz-craft/play.html?id='+data.short_id};
       }
       if(!data?.conflict)throw new Error(data?.error||'Không lưu được đề lên kho QR.');

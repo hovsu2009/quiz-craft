@@ -165,34 +165,13 @@
       const sbKey = 'sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC';
       const endpoint = sbUrl + '/rest/v1/qc_shared_catalog' + query;
       const headers = { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey, 'Content-Type': 'application/json' };
-      if (method === 'POST') headers['Prefer'] = 'return=representation';
+      if (method === 'POST' || method === 'PATCH') headers['Prefer'] = 'return=representation';
       const res = await fetch(endpoint, { method, headers, body: payload ? JSON.stringify(payload) : undefined });
       if (!res.ok) {
         console.warn('QC Catalog sync error:', res.status, await res.text());
         return null;
       }
       return method === 'DELETE' ? true : await res.json();
-    },
-
-    async _purgeDeadSharedExam(fileId) {
-      const cleanId = String(fileId || '').trim();
-      if (!cleanId) return;
-      try {
-        const deadSet = new Set(JSON.parse(localStorage.getItem('qc_dead_shared_ids') || '[]'));
-        deadSet.add(cleanId);
-        localStorage.setItem('qc_dead_shared_ids', JSON.stringify([...deadSet]));
-        const cur = JSON.parse(localStorage.getItem('qc_shared_catalog_cache') || '[]').filter((x) => String(x.fileId) !== cleanId);
-        localStorage.setItem('qc_shared_catalog_cache', JSON.stringify(cur));
-      } catch (e) {}
-      try {
-        const u = new URL(location.href);
-        if (u.searchParams.get('sharedDrive') === cleanId) {
-          u.searchParams.delete('sharedDrive');
-          window.history.replaceState({}, '', u.toString());
-        }
-      } catch (e) {}
-      if (typeof this._refreshActiveCatalog === 'function') this._refreshActiveCatalog();
-      await this._syncRemoteCatalog('DELETE', null, '?file_id=eq.' + encodeURIComponent(cleanId)).catch(() => {});
     },
 
     _normalizeType(rawType) {
@@ -555,9 +534,153 @@
     },
 
     async _ensurePublicDriveToken() {
-      // Do not open an OAuth popup from a secondary sharing flow.
-      // Connect Google Drive explicitly from the dedicated Drive controls first.
-      return this._getDriveToken();
+      // A valid cached Drive token can be reused without interrupting the user.
+      if (typeof global.__qcHasDriveToken === 'function' && global.__qcHasDriveToken()) {
+        return global.__qcEnsureDriveToken(false, false);
+      }
+      if (typeof global.__qcEnsureDriveToken !== 'function') {
+        const fallback = this._getDriveToken();
+        if (fallback) return fallback;
+        throw new Error('Chức năng đăng nhập Google Drive chưa sẵn sàng. Hãy tải lại trang rồi thử lại.');
+      }
+      if (this._driveLoginPromise) return this._driveLoginPromise;
+
+      // Show a clear in-app login panel first. The OAuth popup is launched directly
+      // from the panel button click so browsers do not block it as an unsolicited popup.
+      this._driveLoginPromise = new Promise((resolve, reject) => {
+        const old = document.getElementById('qcDriveShareLoginOverlay');
+        old?.remove();
+        const overlay = document.createElement('div');
+        overlay.id = 'qcDriveShareLoginOverlay';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:18px;background:rgba(2,6,18,.76);backdrop-filter:blur(8px);font:14px/1.5 Inter,system-ui,sans-serif';
+        const card = document.createElement('section');
+        card.setAttribute('role', 'dialog');
+        card.setAttribute('aria-modal', 'true');
+        card.style.cssText = 'width:min(100%,420px);padding:24px;border:1px solid rgba(56,189,248,.48);border-radius:20px;background:#111827;color:#f8fafc;box-shadow:0 24px 80px rgba(0,0,0,.55);text-align:center';
+        card.innerHTML = '<div style="width:52px;height:52px;margin:0 auto 12px;border-radius:16px;display:grid;place-items:center;background:rgba(56,189,248,.14);font-size:27px">☁️</div><h3 style="margin:0 0 8px;color:#7dd3fc;font-size:19px">Kết nối Google Drive</h3><p style="margin:0 0 14px;color:#cbd5e1;font-size:13px">Bạn chưa kết nối Google Drive. Hãy đăng nhập để lưu bản sao riêng vào Drive và tiếp tục tạo liên kết chia sẻ công khai.</p>';
+        const status = document.createElement('p');
+        status.setAttribute('role', 'status');
+        status.style.cssText = 'min-height:18px;margin:0 0 14px;color:#fbbf24;font-size:12px;overflow-wrap:anywhere';
+        status.textContent = 'Quiz Craft chỉ dùng quyền Drive để lưu bản sao vào tài khoản của bạn.';
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;justify-content:center;gap:9px;flex-wrap:wrap';
+        const cancel = document.createElement('button');
+        cancel.type = 'button'; cancel.textContent = 'Để sau';
+        cancel.style.cssText = 'min-height:42px;padding:0 18px;border:1px solid #475569;border-radius:11px;background:transparent;color:#cbd5e1;font-weight:750;cursor:pointer';
+        const connect = document.createElement('button');
+        connect.type = 'button'; connect.id = 'qcDriveConnectConfirmBtn'; connect.textContent = 'Đăng nhập Google Drive';
+        connect.style.cssText = 'min-height:42px;padding:0 18px;border:0;border-radius:11px;background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#082f49;font-weight:850;cursor:pointer';
+        actions.append(cancel, connect);
+        card.append(status, actions);
+        overlay.append(card);
+        document.body.append(overlay);
+
+        let settled = false;
+        const cleanup = () => {
+          overlay.remove();
+          document.removeEventListener('keydown', onKey);
+          this._driveLoginPromise = null;
+        };
+        const finishReject = (error) => {
+          if (settled) return;
+          settled = true; cleanup(); reject(error instanceof Error ? error : new Error(String(error || 'Đã hủy đăng nhập Google Drive.')));
+        };
+        const onKey = (event) => { if (event.key === 'Escape') finishReject(new Error('Đã hủy kết nối Google Drive.')); };
+        cancel.addEventListener('click', () => finishReject(new Error('Bạn đã hủy đăng nhập Google Drive.')));
+        overlay.addEventListener('click', (event) => { if (event.target === overlay) finishReject(new Error('Bạn đã đóng bảng đăng nhập Google Drive.')); });
+        document.addEventListener('keydown', onKey);
+        connect.addEventListener('click', () => {
+          if (settled || connect.disabled) return;
+          connect.disabled = true;
+          cancel.disabled = true;
+          connect.textContent = 'Đang mở Google...';
+          status.textContent = 'Hãy chọn tài khoản Google và cấp quyền Drive nếu được hỏi.';
+          let authTask;
+          try {
+            // Call immediately inside the trusted click handler to preserve popup activation.
+            authTask = global.__qcEnsureDriveToken(true, false);
+          } catch (error) { authTask = Promise.reject(error); }
+          Promise.resolve(authTask).then((token) => {
+            if (!token) throw new Error('Google chưa cấp quyền truy cập Drive.');
+            if (settled) return;
+            settled = true; cleanup(); resolve(token);
+          }).catch((error) => {
+            if (settled) return;
+            connect.disabled = false;
+            cancel.disabled = false;
+            connect.textContent = 'Thử đăng nhập lại';
+            status.style.color = '#fca5a5';
+            status.textContent = error?.message || 'Đăng nhập Google Drive thất bại.';
+          });
+        });
+        connect.focus();
+      });
+      return this._driveLoginPromise;
+    },
+
+    async _storePublicSharePackage(pkg, projectKey) {
+      const sb = global.__QC_SB2 || {};
+      if (!sb.url || !sb.key) throw new Error('Quiz Craft chưa kết nối được kho chia sẻ công khai.');
+      const session = (typeof currentTeacherSession === 'function' ? currentTeacherSession() : null) || global.quizCraftSession || {};
+      const teacherId = String(session.teacherId || global.TEACHER_CODE || 'PUBLIC');
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+      for (let attempt = 0; attempt < 6; attempt++) {
+        let shortId = '';
+        for (let i = 0; i < 5; i++) shortId += chars[Math.floor(Math.random() * chars.length)];
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+        let response;
+        try {
+          response = await fetch(sb.url + '/rest/v1/rpc/qc_upsert_stored_exam', {
+            method: 'POST',
+            headers: { apikey: sb.key, Authorization: 'Bearer ' + sb.key, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              p_short_id: shortId,
+              p_exam_id: 'PUBLIC-' + String(projectKey || 'project').slice(0, 48) + '-' + shortId,
+              p_teacher_id: teacherId,
+              p_project_key: 'PUBLIC-SHARE:' + String(projectKey || 'project').slice(0, 80),
+              p_payload: pkg
+            }),
+            signal: controller.signal
+          });
+        } catch (error) {
+          if (error?.name === 'AbortError') throw new Error('Lưu bản chia sẻ lên máy chủ quá thời gian. Hãy thử lại khi mạng ổn định.');
+          throw error;
+        } finally { clearTimeout(timer); }
+        if (!response.ok) {
+          const detail = (await response.text()).slice(0, 240);
+          throw new Error('Không lưu được bản chia sẻ công khai (' + response.status + '). ' + detail);
+        }
+        const result = await response.json();
+        if (result?.ok && result.short_id) return String(result.short_id);
+        if (!result?.conflict) throw new Error(result?.error || 'Máy chủ không xác nhận bản chia sẻ.');
+      }
+      throw new Error('Không tạo được mã chia sẻ sau nhiều lần thử.');
+    },
+
+    async _fetchPublicSharePackage(shortId) {
+      const sb = global.__QC_SB2 || {};
+      if (!sb.url || !sb.key) throw new Error('Không kết nối được kho chia sẻ Quiz Craft.');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 9000);
+      try {
+        const response = await fetch(sb.url + '/rest/v1/rpc/qc_get_stored_exam', {
+          method: 'POST',
+          headers: { apikey: sb.key, Authorization: 'Bearer ' + sb.key, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_short_id: String(shortId || '') }),
+          signal: controller.signal
+        });
+        if (!response.ok) throw new Error('Máy chủ chia sẻ phản hồi ' + response.status + '.');
+        let payload = await response.json();
+        if (Array.isArray(payload)) payload = payload[0] || null;
+        if (payload?.payload && typeof payload.payload === 'object') payload = payload.payload;
+        if (payload?.data && typeof payload.data === 'object' && !Array.isArray(payload.questions)) payload = payload.data;
+        if (!payload || !Array.isArray(payload.questions)) throw new Error('Không tìm thấy dữ liệu đề chia sẻ này.');
+        return payload;
+      } catch (error) {
+        if (error?.name === 'AbortError') throw new Error('Máy chủ phản hồi quá chậm. Hãy thử tải lại sau.');
+        throw error;
+      } finally { clearTimeout(timer); }
     },
 
     async publishExamToGoogleDrive(authorInfo = {}) {
@@ -567,58 +690,91 @@
       const pkg = this.buildPublicSharePackage(authorInfo);
       pkg.projectKey = projKey;
       const safeKey = projKey.replace(/[^a-zA-Z0-9_-]/g, '_');
-      const fileName = 'QC_Public_' + safeKey + '.json';
+      const fileName = 'QC_PrivateBackup_' + safeKey + '.json';
 
-      let pubMap = {};
-      try { pubMap = JSON.parse(localStorage.getItem('qc_public_share_map_v1') || '{}') || {}; } catch (e) {}
-      let fileId = String(pubMap[projKey] || '');
-      let isUpdated = false;
+      // Keep the private-backup map separate from the old public Drive map.
+      // This avoids PATCH-updating legacy files that may still have an 'anyone' permission.
+      let backupMap = {};
+      try { backupMap = JSON.parse(localStorage.getItem('qc_private_share_backup_map_v1') || '{}') || {}; } catch (e) {}
+      const oldDriveFileId = String(backupMap[projKey] || '');
+
+      // Require an explicit Google Drive connection when the user clicks Share.
       const token = await this._ensurePublicDriveToken();
+      if (!token) throw new Error('Google Drive chưa cấp quyền đăng nhập. Hãy thử lại và chọn tài khoản Google.');
 
-      if (token) {
+      // Start the private Drive backup and the public Quiz Craft copy together.
+      // The student-facing link reads from Supabase; it never needs the teacher's Drive session.
+      const driveSaveTask = (async () => {
         const sendMultipart = async (targetId) => {
-          const meta = targetId ? { name: fileName } : { name: fileName, mimeType: 'application/json' };
-          const boundary = 'qc_share_boundary_' + Date.now();
-          const bodyStr = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + boundary + '\r\nContent-Type: application/json\r\n\r\n' + JSON.stringify(pkg) + '\r\n--' + boundary + '--';
-          const upUrl = targetId
-            ? ['https://www.googleapis', '.com/upload/drive/v3/files/', encodeURIComponent(targetId), '?uploadType=multipart'].join('')
-            : ['https://www.googleapis', '.com/upload/drive/v3/files?uploadType=multipart'].join('');
-          return fetch(upUrl, {
-            method: targetId ? 'PATCH' : 'POST',
-            headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'multipart/related; boundary=' + boundary },
-            body: bodyStr
-          });
+          const meta = { name: fileName, mimeType: 'application/json' };
+          const boundary = 'qc_share_boundary_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+          const bodyStr = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(pkg) + '\r\n--' + boundary + '--';
+          const base = targetId
+            ? ['https://www.googleapis', '.com/upload/drive/v3/files/', encodeURIComponent(targetId)].join('')
+            : ['https://www.googleapis', '.com/upload/drive/v3/files'].join('');
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 18000);
+          try {
+            return await fetch(base + '?uploadType=multipart&supportsAllDrives=true&fields=id,modifiedTime,webViewLink', {
+              method: targetId ? 'PATCH' : 'POST',
+              headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'multipart/related; boundary=' + boundary },
+              body: bodyStr,
+              signal: controller.signal
+            });
+          } catch (error) {
+            if (error?.name === 'AbortError') throw new Error('Lưu bản sao vào Google Drive quá thời gian. Hãy thử lại khi mạng ổn định.');
+            throw error;
+          } finally { clearTimeout(timer); }
         };
 
+        let fileId = oldDriveFileId;
+        let isUpdated = false;
         let upRes = fileId ? await sendMultipart(fileId) : null;
         if (upRes && upRes.ok) {
           isUpdated = true;
         } else {
+          // If an older backup was removed or access revoked, create a fresh private copy.
           fileId = '';
           upRes = await sendMultipart('');
-          if (!upRes.ok) throw new Error('Không thể tải đề lên Drive (Lỗi ' + upRes.status + ').');
-          fileId = (await upRes.json()).id;
-          const permUrl = ['https://www.googleapis', '.com/drive/v3/files/', encodeURIComponent(fileId), '/permissions'].join('');
-          const permRes = await fetch(permUrl, { method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'reader', type: 'anyone' }) });
-          if (!permRes.ok) throw new Error('Đã tải lên Drive nhưng chưa bật được quyền chia sẻ công khai!');
+          if (!upRes.ok) {
+            let reason = '';
+            try { reason = (await upRes.json())?.error?.message || ''; } catch (e) {}
+            throw new Error('Không thể lưu bản sao vào Google Drive (' + upRes.status + ').' + (reason ? ' ' + reason : ''));
+          }
         }
-      } else {
-        throw new Error('Google Drive chưa có phiên kết nối hợp lệ. Hãy chủ động kết nối Drive trong mục Đồng bộ từ đám mây rồi thử lại.');
-      }
+        const saved = await upRes.json();
+        fileId = String(saved.id || fileId || '');
+        if (!fileId) throw new Error('Google Drive không trả về File ID sau khi lưu bản sao.');
+        return { fileId, isUpdated };
+      })();
 
-      if (!fileId) throw new Error('Chưa lấy được File ID từ Google Drive.');
-      pubMap[projKey] = fileId;
-      try { localStorage.setItem('qc_public_share_map_v1', JSON.stringify(pubMap)); } catch (e) {}
-      return { fileId, isUpdated, shareUrl: window.location.origin + window.location.pathname + '?sharedDrive=' + encodeURIComponent(fileId), pkg };
+      const publicSaveTask = this._storePublicSharePackage(pkg, projKey);
+      const [driveResult, shortId] = await Promise.all([driveSaveTask, publicSaveTask]);
+      const catalogKey = 'QCQR_' + shortId;
+      let catalogMap = {};
+      try { catalogMap = JSON.parse(localStorage.getItem('qc_public_share_catalog_map_v1') || '{}') || {}; } catch (e) {}
+      let legacyPublicMap = {};
+      try { legacyPublicMap = JSON.parse(localStorage.getItem('qc_public_share_map_v1') || '{}') || {}; } catch (e) {}
+      const previousCatalogKey = String(catalogMap[projKey] || legacyPublicMap[projKey] || '');
+      catalogMap[projKey] = catalogKey;
+      backupMap[projKey] = driveResult.fileId;
+      try {
+        localStorage.setItem('qc_private_share_backup_map_v1', JSON.stringify(backupMap));
+        localStorage.setItem('qc_public_share_catalog_map_v1', JSON.stringify(catalogMap));
+      } catch (e) {}
+      // Always generate a deployable public URL. When the teacher is testing via
+      // Live Server (127.0.0.1), never leak localhost links to students/other devices.
+      const publicBase = global.QUIZ_CRAFT_CONFIG?.publicBaseUrl || 'https://hovsu2009.github.io/quiz-craft/';
+      const shareUrl = new URL('index.html', publicBase);
+      shareUrl.searchParams.set('sharedId', shortId);
+      return { fileId: driveResult.fileId, catalogKey, previousCatalogKey, shortId, isUpdated: driveResult.isUpdated, shareUrl: shareUrl.toString(), pkg };
     },
 
     _examPkgCache: new Map(),
 
     async fetchPublicExamFromDrive(fileId) {
       const cleanId = String(fileId || '').trim();
-      if (!cleanId) throw new Error('Mã tệp Google Drive không hợp lệ.');
-
-      // 0. Trả ngay lập tức nếu đã có trong Cache (0ms)
+      if (!cleanId) throw new Error('Mã tệp chia sẻ không hợp lệ.');
       if (this._examPkgCache.has(cleanId)) return this._examPkgCache.get(cleanId);
       try {
         const ssRaw = sessionStorage.getItem('qc_pub_pkg_' + cleanId);
@@ -631,67 +787,79 @@
         }
       } catch (e) {}
 
+      // New share IDs are served from Quiz Craft's public storage. One RPC only;
+      // no Google Drive CORS, Apps Script redirect or third-party proxy chain.
+      if (cleanId.startsWith('QCQR_')) {
+        const pkg = await this._fetchPublicSharePackage(cleanId.slice(5));
+        this._examPkgCache.set(cleanId, pkg);
+        try { sessionStorage.setItem('qc_pub_pkg_' + cleanId, JSON.stringify(pkg)); } catch (e) {}
+        return pkg;
+      }
+
       const saveCache = (pkg) => {
         this._examPkgCache.set(cleanId, pkg);
         try { sessionStorage.setItem('qc_pub_pkg_' + cleanId, JSON.stringify(pkg)); } catch (e) {}
         return pkg;
       };
+      const parsePkg = (raw) => {
+        if (raw && Array.isArray(raw.questions)) return raw;
+        if (typeof raw === 'string') {
+          try { const parsed = JSON.parse(raw); if (parsed && Array.isArray(parsed.questions)) return parsed; } catch (e) {}
+        }
+        if (raw && raw.ok && raw.data) {
+          try { const data = typeof raw.data === 'string' ? JSON.parse(raw.data) : raw.data; if (data && Array.isArray(data.questions)) return data; } catch (e) {}
+        }
+        return null;
+      };
+      const timeoutFetch = async (url, options = {}, ms = 4000) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), ms);
+        try { return await fetch(url, { ...options, signal: controller.signal }); }
+        finally { clearTimeout(timer); }
+      };
 
-      // 1. Nếu chính tác giả hoặc người đang kết nối Drive mở, đọc trực tiếp qua Token
+      // Compatibility for old Drive-only links. Keep the legacy path bounded so
+      // one inaccessible link cannot leave the preview spinning for 30–40 seconds.
       const token = this._getDriveToken();
       if (token) {
         try {
-          const authUrl = ['https://www.googleapis', '.com/drive/v3/files/', encodeURIComponent(cleanId), '?alt=media'].join('');
-          const r1 = await fetch(authUrl, { headers: { 'Authorization': 'Bearer ' + token } });
-          if (r1.ok) {
-            const d1 = await r1.json();
-            if (d1 && Array.isArray(d1.questions)) return saveCache(d1);
+          const authUrl = ['https://www.googleapis', '.com/drive/v3/files/', encodeURIComponent(cleanId), '?alt=media&supportsAllDrives=true'].join('');
+          const res = await timeoutFetch(authUrl, { headers: { Authorization: 'Bearer ' + token } }, 4000);
+          if (res.ok) {
+            const pkg = parsePkg(await res.json());
+            if (pkg) return saveCache(pkg);
           }
         } catch (e) {}
       }
 
-      // 2. Gọi trực tiếp Google Drive API (nếu có apiKey) hoặc các cổng tải tốc độ cao
-      const apiKey = (global.QUIZ_CRAFT_CONFIG && (global.QUIZ_CRAFT_CONFIG.googleApiKey || global.QUIZ_CRAFT_CONFIG.apiKey)) || '';
-      const rawDriveUrl = ['https://usercontent.google', '.com/download?id=', encodeURIComponent(cleanId), '&export=download&confirm=t'].join('');
-      const urls = [];
-      if (apiKey) urls.push(['https://www.googleapis', '.com/drive/v3/files/', encodeURIComponent(cleanId), '?alt=media&key=', encodeURIComponent(apiKey)].join(''));
-      urls.push(['https://corsproxy', '.io/?'].join('') + encodeURIComponent(rawDriveUrl));
-      urls.push(['https://api.codetabs', '.com/v1/proxy?quest='].join('') + encodeURIComponent(rawDriveUrl));
-      urls.push(['https://api.allorigins', '.win/raw?url='].join('') + encodeURIComponent(rawDriveUrl));
-
-      let isDefinitelyDead = false;
-      const fetchWithTimeout = async (u) => {
-        const ctrl = new AbortController();
-        const tm = setTimeout(() => ctrl.abort(), 10000);
-        try {
-          const res = await fetch(u, { signal: ctrl.signal });
-          clearTimeout(tm);
-          if (res.status === 404 || res.status === 403) {
-            if (u.includes('googleapis')) isDefinitelyDead = true;
-            throw new Error('HTTP ' + res.status);
-          }
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const txt = await res.text();
-          if (/<html/i.test(txt.slice(0, 200))) {
-            isDefinitelyDead = true;
-            throw new Error('File không công khai hoặc đã xóa');
-          }
-          const data = JSON.parse(txt);
-          if (data && Array.isArray(data.questions)) return data;
-          throw new Error('Invalid JSON');
-        } catch (e) {
-          clearTimeout(tm);
-          throw e;
-        }
-      };
-
       try {
-        return saveCache(await Promise.any(urls.map((u) => fetchWithTimeout(u))));
-      } catch (e) {
-        const err = new Error('Đề thi đã bị tác giả xóa khỏi Google Drive hoặc ngừng chia sẻ công khai.');
-        err.isDead = isDefinitelyDead;
-        throw err;
-      }
+        const directUrl = 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(cleanId) + '&confirm=t';
+        const res = await timeoutFetch(directUrl, { cache: 'force-cache' }, 3500);
+        if (res.ok) {
+          const pkg = parsePkg(await res.text());
+          if (pkg) return saveCache(pkg);
+        }
+      } catch (e) {}
+
+      const gasUrl = global.QUIZ_CRAFT_CONFIG?.clusters?.acc6?.gas || 'https://script.google.com/macros/s/AKfycbxdrAzg3UBfot07RpFghNVxpfPmC7jAtw99txEclZTVAcNT3lPwjpkTdz-FzNLPdQVsjQ/exec';
+      const endpoint = gasUrl + (gasUrl.includes('?') ? '&' : '?') + 'action=getDriveJson&fileId=' + encodeURIComponent(cleanId);
+      try {
+        const raw = await new Promise((resolve, reject) => {
+          const cb = 'qcPublicDrive_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+          const script = document.createElement('script');
+          let finished = false;
+          const cleanup = () => { if (finished) return; finished = true; clearTimeout(timer); delete global[cb]; script.remove(); };
+          const timer = setTimeout(() => { cleanup(); reject(new Error('Drive bridge timeout')); }, 4500);
+          global[cb] = (value) => { cleanup(); resolve(value); };
+          script.onerror = () => { cleanup(); reject(new Error('Drive bridge unavailable')); };
+          script.src = endpoint + '&callback=' + cb;
+          document.head.append(script);
+        });
+        const pkg = parsePkg(raw);
+        if (pkg) return saveCache(pkg);
+      } catch (e) {}
+
+      throw new Error('Đây là liên kết Google Drive cũ và không tải được trong thời gian ngắn. Hãy yêu cầu tác giả tạo lại liên kết bằng chức năng Chia sẻ đề phiên bản mới; link mới dùng kho Quiz Craft nên mở được trong tab ẩn danh mà không cần đăng nhập Drive.');
     },
 
     async importSharedExamToProject(pkg) {
@@ -713,7 +881,7 @@
       const authorSaved = stg.authorContact || {};
       if (typeof global.__qcOpenExportSideDrawer !== 'function') return;
 
-      global.__qcOpenExportSideDrawer('publicDriveShare', '🌐 Chia sẻ đề công khai qua Drive', 'Tạo link xem trước để đồng nghiệp tải bản sao đề về dự án của họ.', (body) => {
+      global.__qcOpenExportSideDrawer('publicDriveShare', '🌐 Chia sẻ đề công khai', 'Lưu bản sao riêng vào Google Drive; liên kết công khai được phục vụ từ kho Quiz Craft để người xem không cần đăng nhập Drive.', (body) => {
         body.replaceChildren();
         const wrap = document.createElement('div'); wrap.style.cssText = 'display:grid;gap:10px';
         const lbl = document.createElement('label'); lbl.className = 'export-check-row'; lbl.style.cssText = 'margin:0;padding:8px 11px;cursor:pointer;border-color:var(--primary)';
@@ -727,7 +895,7 @@
         aBox.append(this._withCharCounter(nameInp, 25), this._withCharCounter(contactInp, 25));
         chk.onchange = () => { aBox.style.display = chk.checked ? 'grid' : 'none'; };
 
-        const genBtn = document.createElement('button'); genBtn.type = 'button'; genBtn.className = 'button button-primary'; genBtn.style.cssText = 'width:100%;min-height:42px;font-weight:850'; genBtn.textContent = '☁️ Xuất link chia sẻ công khai';
+        const genBtn = document.createElement('button'); genBtn.type = 'button'; genBtn.id = 'qcPublicShareGenerateBtn'; genBtn.className = 'button button-primary'; genBtn.style.cssText = 'width:100%;min-height:42px;font-weight:850'; genBtn.textContent = '☁️ Xuất link chia sẻ công khai';
         const resBox = document.createElement('div'); resBox.style.cssText = 'display:none;gap:8px;padding:10px;border-radius:11px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.35)';
         const urlOut = document.createElement('input'); urlOut.type = 'text'; urlOut.readOnly = true; urlOut.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid #34d399;background:var(--paper);color:#7dd3fc;font-size:12px;font-weight:700';
         const copyBtn = document.createElement('button'); copyBtn.type = 'button'; copyBtn.className = 'button button-ghost'; copyBtn.style.cssText = 'width:100%;min-height:36px;border-color:#34d399;color:#6ee7b7;font-size:12px;font-weight:800'; copyBtn.textContent = '📋 Sao chép đường dẫn';
@@ -738,12 +906,12 @@
           const info = { showContact: chk.checked, name: nameInp.value.trim(), contact: contactInp.value.trim() };
           stg.authorContact = { enabled: chk.checked, name: info.name, contact: info.contact };
           this._persist();
-          genBtn.disabled = true; genBtn.textContent = '⏳ Đang đẩy đề lên Google Drive...';
+          genBtn.disabled = true; genBtn.textContent = '⏳ Đang lưu bản sao và tạo liên kết...';
           try {
             const { shareUrl } = await this.publishExamToGoogleDrive(info);
             resBox.style.display = 'grid'; urlOut.value = shareUrl;
             this._notify('Đã tạo link chia sẻ công khai!');
-          } catch (err) { this._notify(err.message || 'Không thể tải lên Google Drive'); }
+          } catch (err) { this._notify(err.message || 'Không thể tạo liên kết chia sẻ.'); }
           finally { genBtn.disabled = false; genBtn.textContent = '☁️ Xuất link chia sẻ công khai'; }
         };
 
@@ -759,7 +927,7 @@
       ov.style.cssText = 'position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:16px;background:rgba(3,7,18,.84);backdrop-filter:blur(7px);font:14px/1.5 Inter,system-ui,sans-serif';
       const box = document.createElement('section');
       box.style.cssText = 'width:min(100%,600px);max-height:88vh;display:flex;flex-direction:column;background:#151a27;color:#f8fafc;border:1px solid #38bdf8;border-radius:20px;overflow:hidden;padding:20px';
-      box.innerHTML = '<h3 style="margin:0;color:#7dd3fc;text-align:center">⏳ Đang tải đề chia sẻ từ Drive...<\/h3>';
+      box.innerHTML = '<h3 style="margin:0;color:#7dd3fc;text-align:center">⏳ Đang tải đề chia sẻ...<\/h3>';
       ov.append(box); document.body.append(ov);
 
       try {
@@ -792,24 +960,22 @@
           try {
             await this.importSharedExamToProject(pkg);
             ov.remove();
-            const u = new URL(location.href); u.searchParams.delete('sharedDrive'); window.history.replaceState({}, '', u.toString());
+            const u = new URL(location.href); u.searchParams.delete('sharedDrive'); u.searchParams.delete('sharedId'); window.history.replaceState({}, '', u.toString());
             this._notify('Đã nhập bản sao đề thi vào dự án của bạn!');
           } catch (e) { this._notify(e.message || 'Lỗi nhập đề.'); }
         };
         foot.append(impBtn); box.append(foot);
       } catch (err) {
-        if (navigator.onLine) {
-          await this._purgeDeadSharedExam(fileId);
-        }
+        // A temporary CORS/network failure is not proof that the author deleted the file.
         box.style.cssText = 'width:min(100%,440px);padding:26px 22px;background:#151a27;color:#f8fafc;border:1.5px solid #f43f5e;border-radius:20px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.78),0 0 28px rgba(244,63,94,.22)';
         box.innerHTML = `
           <div style="width:52px;height:52px;margin:0 auto 12px;border-radius:16px;background:rgba(244,63,94,.14);border:1px solid rgba(244,63,94,.35);display:grid;place-items:center;font-size:26px">📭</div>
-          <h3 style="margin:0 0 8px;font-size:18.5px;font-weight:850;color:#fda4af">Đề thi không còn khả dụng</h3>
+          <h3 style="margin:0 0 8px;font-size:18.5px;font-weight:850;color:#fda4af">Chưa tải được đề chia sẻ</h3>
           <p style="margin:0 0 18px;color:#cbd5e1;font-size:13.5px;line-height:1.55">
-            Đề này đã bị tác giả xóa khỏi Google Drive hoặc ngừng chia sẻ công khai.<br>
-            <span style="color:#94a3b8;font-size:12.5px">Hệ thống đã tự động dọn dẹp mục này khỏi danh sách. Bạn vui lòng chọn một đề khác nhé!</span>
+            Có thể kết nối đang chậm hoặc đây là liên kết Drive cũ chưa được cấp quyền xem công khai.<br>
+            <span style="color:#94a3b8;font-size:12.5px">Hệ thống không tự xóa đề khi gặp lỗi tải tạm thời. Hãy thử lại hoặc yêu cầu tác giả tạo liên kết mới.</span>
           </p>
-          <button type="button" id="qcDeadExamCloseBtn" class="button button-primary" style="width:100%;min-height:42px;font-weight:850">📚 Chọn đề khác</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="qcRetrySharedExamBtn" class="button button-ghost" style="flex:1;min-height:42px;font-weight:800">↻ Thử lại</button><button type="button" id="qcDeadExamCloseBtn" class="button button-primary" style="flex:1;min-height:42px;font-weight:850">📚 Chọn đề khác</button></div>
         `;
         const closeDeadModal = () => {
           ov.remove();
@@ -817,6 +983,7 @@
             this.openSampleLibraryModal();
           }
         };
+        box.querySelector('#qcRetrySharedExamBtn')?.addEventListener('click', () => this.openSharedPreviewModal(fileId));
         box.querySelector('#qcDeadExamCloseBtn')?.addEventListener('click', closeDeadModal);
         ov.addEventListener('click', (e) => { if (e.target === ov) closeDeadModal(); });
       }
@@ -910,6 +1077,12 @@
 
       searchInp.oninput = () => {
         const val = searchInp.value.trim();
+        if (val.includes('sharedId=')) {
+          try {
+            const sid = new URL(val, location.href).searchParams.get('sharedId');
+            if (sid) { searchInp.value = ''; return this.openSharedPreviewModal('QCQR_' + sid); }
+          } catch (e) {}
+        }
         if (val.includes('sharedDrive=') || val.includes('drive.google' + '.com')) {
           const fid = this._extractDriveId(val);
           if (fid) { searchInp.value = ''; return this.openSharedPreviewModal(fid); }
@@ -957,7 +1130,6 @@
           viewBtn.type = 'button'; viewBtn.className = 'button button-ghost';
           viewBtn.style.cssText = 'flex:1;min-height:34px;padding:0 8px;font-size:12px;border-color:#38bdf8;color:#7dd3fc';
           viewBtn.textContent = '👁️ Xem & Tải';
-          viewBtn.onmouseenter = () => { if (!this._examPkgCache.has(item.fileId)) this.fetchPublicExamFromDrive(item.fileId).catch(() => {}); };
           viewBtn.onclick = () => this.openSharedPreviewModal(item.fileId);
           actRow.append(viewBtn);
 
@@ -970,7 +1142,7 @@
             delBtn.onclick = async () => {
               if (!confirm('Bạn có chắc muốn xóa đề "' + item.title + '" khỏi kho chia sẻ và Google Drive không?')) return;
               const tk = this._getDriveToken();
-              if (tk && item.fileId) {
+              if (tk && item.fileId && !String(item.fileId).startsWith('QCQR_')) {
                 try {
                   const delUrl = ['https://www.googleapis', '.com/drive/v3/files/', encodeURIComponent(item.fileId)].join('');
                   await fetch(delUrl, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + tk } });
@@ -1031,7 +1203,7 @@
         localStorage.setItem('qc_shared_catalog_cache', JSON.stringify(mapped));
         renderCatalog();
 
-        this.runScheduledCatalogCleanup(mapped);
+        // Chỉ tải metadata; nội dung chỉ tải khi người dùng mở từng đề.
       }).catch(() => {});
     },
 
@@ -1047,7 +1219,7 @@
 
       const wrap = document.createElement('div');
       wrap.style.cssText = 'max-width:480px;margin:0 auto;padding:16px;border:1px solid #38bdf8;border-radius:14px;background:#0f172a;display:grid;gap:10px';
-      wrap.innerHTML = '<h4 style="margin:0;color:#7dd3fc;font-size:15px">☁️ Xuất bản đề hiện tại lên Google Drive công khai<\/h4>';
+      wrap.innerHTML = '<h4 style="margin:0;color:#7dd3fc;font-size:15px">☁️ Chia sẻ đề qua Quiz Craft<\/h4><p style="margin:0;color:#94a3b8;font-size:12px;line-height:1.5">Liên kết công khai được lưu ở kho Quiz Craft; Google Drive chỉ giữ bản sao riêng của bạn.</p>';
 
       const titleInp = document.createElement('input');
       titleInp.type = 'text'; titleInp.value = defaultTitle; titleInp.placeholder = 'Đặt tên đề chia sẻ (tối đa 50 ký tự)...';
@@ -1079,7 +1251,7 @@
       aBox.append(this._withCharCounter(nameInp, 25), this._withCharCounter(contactInp, 25));
       chk.onchange = () => { aBox.style.display = chk.checked ? 'grid' : 'none'; };
 
-      const genBtn = document.createElement('button'); genBtn.type = 'button'; genBtn.className = 'button button-primary'; genBtn.textContent = '🚀 Tạo link chia sẻ công khai';
+      const genBtn = document.createElement('button'); genBtn.type = 'button'; genBtn.id = 'qcInlinePublicShareGenerateBtn'; genBtn.className = 'button button-primary'; genBtn.textContent = '🚀 Tạo link chia sẻ công khai';
       const outRow = document.createElement('div'); outRow.style.cssText = 'display:none;gap:6px;align-items:center';
       const outInp = document.createElement('input'); outInp.type = 'text'; outInp.readOnly = true; outInp.style.cssText = 'flex:1;min-width:0;height:38px;margin:0;padding:0 10px;border-radius:8px;border:1px solid #34d399;background:#0b0d14;color:#6ee7b7;font-size:12px;font-weight:700';
       const copyBtn = document.createElement('button'); copyBtn.type = 'button'; copyBtn.className = 'button button-ghost'; copyBtn.textContent = '📋 Sao chép'; copyBtn.style.cssText = 'flex:none;height:38px;padding:0 12px;border-color:#34d399;color:#6ee7b7;font-size:12px;font-weight:800;transition:all .2s';
@@ -1097,30 +1269,33 @@
         const info = { customTitle, showContact: chk.checked, name: nameInp.value.trim(), contact: contactInp.value.trim() };
         stg.authorContact = { enabled: chk.checked, name: info.name, contact: info.contact };
         this._persist();
-        genBtn.disabled = true; genBtn.textContent = '⏳ Đang tải lên Google Drive...';
+        genBtn.disabled = true; genBtn.textContent = '⏳ Đang lưu bản sao và tạo liên kết...';
         try {
-          const { fileId, isUpdated, shareUrl, pkg } = await this.publishExamToGoogleDrive(info);
+          const { catalogKey, previousCatalogKey, shareUrl, pkg } = await this.publishExamToGoogleDrive(info);
           outRow.style.display = 'flex'; outInp.value = shareUrl;
           this._copyText(shareUrl, outInp);
           markCopied();
-          const newItem = { fileId, title: pkg.title, subject: subjShareSel.value, grade: gradeSel.value, count: pkg.questions.length, author: info.name || 'Giáo viên Quiz Craft', isOwner: true };
-          const cache = JSON.parse(localStorage.getItem('qc_shared_catalog_cache') || '[]').filter((x) => x.fileId !== fileId);
+          const newItem = { fileId: catalogKey, title: pkg.title, subject: subjShareSel.value, grade: gradeSel.value, count: pkg.questions.length, author: info.name || 'Giáo viên Quiz Craft', isOwner: true };
+          const cache = JSON.parse(localStorage.getItem('qc_shared_catalog_cache') || '[]').filter((x) => x.fileId !== catalogKey && x.fileId !== previousCatalogKey);
           cache.unshift(newItem);
           localStorage.setItem('qc_shared_catalog_cache', JSON.stringify(cache.slice(0, 50)));
           const rowData = {
-            file_id: fileId, title: pkg.title, subject: subjShareSel.value, grade: gradeSel.value,
+            file_id: catalogKey, title: pkg.title, subject: subjShareSel.value, grade: gradeSel.value,
             count: pkg.questions.length, author: newItem.author, owner_key: this._getOwnerDeviceKey()
           };
-          if (isUpdated) {
-            this._syncRemoteCatalog('PATCH', rowData, '?file_id=eq.' + encodeURIComponent(fileId)).then((res) => {
-              if (!Array.isArray(res) || !res.length) return this._syncRemoteCatalog('POST', rowData);
-            }).catch(() => {});
-            this._notify('🔄 Đã cập nhật nội dung mới lên link chia sẻ cũ!');
+          if (previousCatalogKey) {
+            this._syncRemoteCatalog('PATCH', rowData, '?file_id=eq.' + encodeURIComponent(previousCatalogKey)).then(async (res) => {
+              if (!Array.isArray(res) || !res.length) {
+                await this._syncRemoteCatalog('POST', rowData);
+                await this._syncRemoteCatalog('DELETE', null, '?file_id=eq.' + encodeURIComponent(previousCatalogKey));
+              }
+            }).catch(() => this._syncRemoteCatalog('POST', rowData).catch(() => {}));
+            this._notify('🔄 Đã cập nhật liên kết chia sẻ; nội dung được tải từ kho Quiz Craft!');
           } else {
             this._syncRemoteCatalog('POST', rowData).catch(() => {});
-            this._notify('✅ Đã tạo link chia sẻ công khai mới!');
+            this._notify('✅ Đã tạo liên kết chia sẻ công khai mới!');
           }
-        } catch (e) { this._notify(e.message || 'Lỗi tải lên Drive'); }
+        } catch (e) { this._notify(e.message || 'Không thể tạo liên kết chia sẻ.'); }
         finally { genBtn.disabled = false; genBtn.textContent = '🚀 Tạo link chia sẻ công khai'; }
       };
 
@@ -1132,60 +1307,32 @@
       const bind = (id, fn) => { const el = document.getElementById(id); if (el && !el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', fn); } };
       bind('qcOpenVariantConfigBtn', () => this.openConfigSideDrawer());
       bind('qcOpenTeacherDrawBtn', () => this.openTeacherDrawSideDrawer());
-      bind('qcOpenPublicShareBtn', () => this.openPublicShareSideDrawer());
+      bind('qcOpenPublicShareBtn', async () => {
+        if (!this._getQuestions().length) return this._notify('Đề thi chưa có câu hỏi nào để chia sẻ!');
+        try {
+          // Ask for Drive connection as soon as the teacher chooses Share,
+          // then open the share panel only after the connection succeeds.
+          await this._ensurePublicDriveToken();
+          this.openPublicShareSideDrawer();
+        } catch (error) {
+          const message = String(error?.message || '');
+          if (!/đã hủy|đã đóng|hủy đăng nhập/i.test(message)) this._notify(message || 'Không thể kết nối Google Drive.');
+        }
+      });
       bind('qcOpenSampleHubBtn', () => this.openSampleLibraryModal());
-      const sharedId = new URLSearchParams(location.search).get('sharedDrive');
-      if (sharedId && !this._sharedOpened) { this._sharedOpened = true; setTimeout(() => this.openSharedPreviewModal(sharedId), 400); }
-
-      // Tự động chạy dọn dẹp ngầm định kỳ mỗi 6 giờ 1 lần
-      setTimeout(() => this.runScheduledCatalogCleanup(), 8000);
-      setInterval(() => this.runScheduledCatalogCleanup(), 6 * 60 * 60 * 1000);
+      const shareParams = new URLSearchParams(location.search);
+      const sharedId = shareParams.get('sharedId');
+      const legacyDriveId = shareParams.get('sharedDrive');
+      if ((sharedId || legacyDriveId) && !this._sharedOpened) {
+        this._sharedOpened = true;
+        const lookupId = sharedId ? 'QCQR_' + sharedId : legacyDriveId;
+        setTimeout(() => this.openSharedPreviewModal(lookupId), 180);
+      }
+      // Không quét Drive nền trên mỗi lượt mở trang: nội dung tải theo nhu cầu,
+      // tránh chậm và tránh xóa nhầm mục khi CORS/mạng lỗi tạm thời.
     },
 
-    async runScheduledCatalogCleanup(prefetchedList = null) {
-      if (!navigator.onLine || this._isSweepingCatalog) return;
-      const SWEEP_INTERVAL = 6 * 60 * 60 * 1000; // 6 giờ / lần
-      const lastRun = Number(localStorage.getItem('qc_catalog_last_sweep_at') || 0);
-      if (Date.now() - lastRun < SWEEP_INTERVAL) return;
 
-      this._isSweepingCatalog = true;
-      try {
-        localStorage.setItem('qc_catalog_last_sweep_at', String(Date.now()));
-        let list = Array.isArray(prefetchedList) ? prefetchedList : null;
-        if (!list) {
-          const rows = await this._syncRemoteCatalog('GET', null, '?select=file_id,title,subject,grade,count,author,owner_key&order=created_at.desc&limit=100');
-          if (Array.isArray(rows)) {
-            const myKey = this._getOwnerDeviceKey();
-            let deadSet = new Set();
-            try { deadSet = new Set(JSON.parse(localStorage.getItem('qc_dead_shared_ids') || '[]')); } catch (e) {}
-            list = rows
-              .filter((r) => !deadSet.has(String(r.file_id || '')))
-              .map((r) => ({
-                fileId: r.file_id, title: r.title, subject: r.subject || 'Khác', grade: r.grade || 'Khác',
-                count: r.count || 0, author: r.author || 'Giáo viên Quiz Craft', isOwner: r.owner_key === myKey
-              }));
-            localStorage.setItem('qc_shared_catalog_cache', JSON.stringify(list));
-          } else {
-            list = JSON.parse(localStorage.getItem('qc_shared_catalog_cache') || '[]');
-          }
-        }
-
-        for (let i = 0; i < list.length; i += 4) {
-          const batch = list.slice(i, i + 4);
-          await Promise.all(batch.map(async (item) => {
-            if (!item || !item.fileId) return;
-            try {
-              await this.fetchPublicExamFromDrive(item.fileId);
-            } catch (err) {
-              if (navigator.onLine) await this._purgeDeadSharedExam(item.fileId);
-            }
-          }));
-        }
-      } catch (e) {
-      } finally {
-        this._isSweepingCatalog = false;
-      }
-    }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => QCExamVariants.bindTeacherButtons());

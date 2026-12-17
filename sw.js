@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quiz-craft-pwa-v33-cpu-optimization';
+const CACHE_NAME = 'quiz-craft-pwa-v37-drive-login-public-share';
 const ASSETS = [
   './index.html',
   './stats.html',

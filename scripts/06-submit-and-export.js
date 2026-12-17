@@ -422,11 +422,9 @@ async function buildCloudIosLinks(examList){
   const out=[];
   for(const ex of examList){
     try{
-      let finalPayload=ex.payload;
-      if(typeof window.__qcUploadExamToDrive==='function'){
-        const gdId=await window.__qcUploadExamToDrive(ex.pk,ex.payload);
-        if(gdId)finalPayload={gd:gdId,n:ex.title||'Đề thi Google Drive',id:ex.id,pk:ex.pk,tid:tid};
-      }
+      // Public QR links must be self-contained in Supabase so incognito students
+      // never need the teacher's Google Drive session or a third-party proxy.
+      const finalPayload=ex.payload;
       let shortUrl='';
       for(let retry=0;retry<5;retry++){
         let sid='';for(let k=0;k<5;k++)sid+=chars[Math.floor(Math.random()*chars.length)];
@@ -438,14 +436,6 @@ async function buildCloudIosLinks(examList){
         if(res.ok){
           const d=await res.json();
           if(d&&d.ok&&d.short_id){
-            if(finalPayload?.gd){
-              try{
-                const st=JSON.parse(localStorage.getItem('qc-gdrive-state-v1')||'{}')||{};
-                st.sharedPkMap={...(st.sharedPkMap||{}),[String(ex.pk||ex.id)]:d.short_id};
-                st.sharedFileMap={...(st.sharedFileMap||{}),[finalPayload.gd]:d.short_id};
-                localStorage.setItem('qc-gdrive-state-v1',JSON.stringify(st));
-              }catch(e){}
-            }
             shortUrl='https://hovsu2009.'+'github.io/quiz-craft/play.html?id='+d.short_id;break;
           }
           if(!d?.conflict)break;

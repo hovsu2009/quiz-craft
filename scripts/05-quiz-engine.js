@@ -1577,6 +1577,7 @@ function persistExportModalDraft(){
       3:Math.max(0,Number(document.getElementById('tfPoint3')?.value)||0),
       4:Math.max(0,Number(document.getElementById('tfPoint4')?.value)||0)
     },
+    tfBreakdownMode:window.QCLiveScoreController?.getMode?.()||settings.tfBreakdownMode||'bgd',
     points:readExportPoints()
   };
   clearTimeout(exportDraftSaveTimer);
@@ -2894,6 +2895,7 @@ function saveExportSettings(delivery){
       3:Math.max(0,Number(document.getElementById('tfPoint3')?.value)||0),
       4:Math.max(0,Number(document.getElementById('tfPoint4')?.value)||0)
     },
+    tfBreakdownMode:window.QCLiveScoreController?.getMode?.()||settings.tfBreakdownMode||'bgd',
     points:Object.fromEntries(TYPES.map(type=>[type,Math.max(0,Number(pointField(type).value)||0)]))};
   if(examPassword.length>128)return toast('Mật khẩu tối đa 128 ký tự.');
   const exportOptions={teacherDisplayName:settings.teacherDisplayName||'',examPassword:examPassword};

@@ -59,41 +59,84 @@
 
   async function fetchDriveFast(fileId, gasUrl) {
     const cleanId = encodeURIComponent(fileId);
-    // 1. Ưu tiên tải thẳng từ máy chủ Google Drive kèm tham số chống cache CDN
-    try {
-      const directUrl = ['https:/', 'lh3.' + 'googleusercontent.com', 'd', cleanId].join('/') + '?t=' + Date.now();
+    const parseData = (value) => {
+      if (value && typeof value === 'object') {
+        const raw = value.data !== undefined ? value.data : value;
+        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (parsed && (Array.isArray(parsed.q) || Array.isArray(parsed.exams))) return parsed;
+      }
+      if (typeof value === 'string') {
+        const parsed = JSON.parse(value);
+        if (parsed && (Array.isArray(parsed.q) || Array.isArray(parsed.exams))) return parsed;
+      }
+      return null;
+    };
+    const withTimeout = async (url, options = {}, ms = 6500) => {
       const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 30000);
-      const dr = await fetch(directUrl, { cache: 'no-store', signal: ctrl.signal });
-      clearTimeout(tm);
-      if (dr.ok) {
-        const raw = await dr.text();
-        if (raw.trim().startsWith('{')) {
-          const parsed = JSON.parse(raw);
-          if (parsed && (parsed.q || parsed.exams || parsed.id)) return parsed;
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      try { return await fetch(url, { ...options, signal: ctrl.signal }); }
+      finally { clearTimeout(timer); }
+    };
+    // Legacy Drive-only links: try the normal public download endpoint first.
+    const directUrls = [
+      'https://drive.google.com/uc?export=download&id=' + cleanId + '&confirm=t',
+      'https://lh3.googleusercontent.com/d/' + cleanId
+    ];
+    for (const url of directUrls) {
+      try {
+        const response = await withTimeout(url, { cache: 'force-cache' }, 5000);
+        if (!response.ok) continue;
+        const raw = await response.text();
+        if (!/^\s*</.test(raw)) {
+          const parsed = parseData(raw);
+          if (parsed) return parsed;
         }
+      } catch (e) {}
+    }
+    // The current public API deployment is primary; retain the older dedicated
+    // Drive bridge as a compatibility fallback for links created by earlier versions.
+    const gasUrls = [
+      gasUrl,
+      'https://script.google.com/macros/s/AKfycbwvx6fLug_87jVA2sLW2aMJmhuRXXwd69kTptRkXcK9Gi4vXPewBcQjt4Q1OfJNZUiM-A/exec'
+    ].filter(Boolean);
+    for (const base of [...new Set(gasUrls)]) {
+      const apiUrl = base + (base.includes('?') ? '&' : '?') + 'action=getDriveJson&fileId=' + cleanId;
+      try {
+        const response = await withTimeout(apiUrl, { method: 'GET', redirect: 'follow' }, 6500);
+        if (response.ok) {
+          const value = await response.json();
+          const parsed = parseData(value);
+          if (parsed) return parsed;
+        }
+      } catch (e) {}
+      try {
+        const value = await new Promise((resolve, reject) => {
+          const cb = 'qcPlayDriveCb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+          const sc = document.createElement('script');
+          let done = false;
+          const clean = () => { if (done) return; done = true; clearTimeout(timer); delete window[cb]; sc.remove(); };
+          const timer = setTimeout(() => { clean(); reject(new Error('Drive bridge timeout')); }, 9000);
+          window[cb] = (res) => { clean(); resolve(res); };
+          sc.onerror = () => { clean(); reject(new Error('Drive bridge unavailable')); };
+          sc.src = apiUrl + '&callback=' + cb;
+          document.head.appendChild(sc);
+        });
+        const parsed = parseData(value);
+        if (parsed) return parsed;
+      } catch (e) {}
+    }
+    try {
+      const rawUrl = 'https://drive.google.com/uc?export=download&id=' + cleanId + '&confirm=t';
+      const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(rawUrl);
+      const response = await withTimeout(proxyUrl, {}, 6500);
+      if (response.ok) {
+        const parsed = parseData(await response.text());
+        if (parsed) return parsed;
       }
     } catch (e) {}
-
-    // 2. Dự phòng qua Apps Script nếu trình duyệt điện thoại chặn redirect CDN
-    const apiUrl = gasUrl + '?action=getDriveJson&fileId=' + cleanId;
-    try {
-      const r = await fetch(apiUrl, { method: 'GET', redirect: 'follow' });
-      if (r.ok) {
-        const resJson = await r.json();
-        if (resJson && resJson.ok && typeof resJson.data === 'string') {
-          return JSON.parse(resJson.data);
-        }
-      }
-    } catch (fetchErr) {
-      const resJson = await fetchGasJsonp(apiUrl);
-      if (resJson && resJson.ok && typeof resJson.data === 'string') {
-        return JSON.parse(resJson.data);
-      }
-      throw new Error('Đề thi đã bị xóa hoặc không còn tồn tại trên Google Drive.');
-    }
-    throw new Error('Đề thi đã bị xóa hoặc không còn tồn tại trên Google Drive.');
+    throw new Error('Tệp Drive cũ không đọc được. Hãy mở bằng tài khoản có quyền hoặc yêu cầu giáo viên tạo lại liên kết công khai.');
   }
+
 
   try {
     const SB2_URL = ['https:/', 'hxcyjzjzkjxkaodrxlvm.' + 'supabase.co'].join('/');
@@ -102,8 +145,8 @@
 const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() : '');
     if (!hash) throw new Error('Liên kết bài thi bị trống hoặc thiếu dữ liệu.');
 
-    const SHELL_CACHE_KEY = 'qc_exam_shell_v18';
-    const SHELL_URL = 'https://hovsu2009.' + 'github.io/quiz-craft/exam-shell.html?v=18';
+    const SHELL_CACHE_KEY = 'qc_exam_shell_v37';
+    const SHELL_URL = new URL('./exam-shell.html?v=37', location.href).toString();
     const shellPromise = (async () => {
       const cached = await idbGet(SHELL_CACHE_KEY);
       if (navigator.onLine) {
@@ -111,7 +154,7 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
           try {
             const ctrlS = new AbortController();
             const tmS = setTimeout(() => ctrlS.abort(), 12000);
-            const rShell = await fetch(SHELL_URL + '&t=' + Date.now(), { cache: 'no-store', signal: ctrlS.signal });
+            const rShell = await fetch(SHELL_URL, { cache: 'default', signal: ctrlS.signal });
             clearTimeout(tmS);
             if (rShell.ok) {
               const html = await rShell.text();
@@ -144,7 +187,7 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
         try {
           st.textContent = '⏳ Đang tải dữ liệu phòng thi mới nhất...';
           const ctrl = new AbortController();
-          const tm = setTimeout(() => ctrl.abort(), 30000);
+          const tm = setTimeout(() => ctrl.abort(), 15000);
           const res = await fetch(SB2_URL + '/rest/v1/rpc/qc_get_stored_exam', {
             method: 'POST',
             headers: {
@@ -164,8 +207,9 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
               await idbSet('exam_' + shortId, null);
               throw new Error('Đề thi không tồn tại hoặc đã bị giáo viên xóa.');
             }
-            if (payload && payload.gd) {
-              st.textContent = '⏳ Đang tải đề thi tốc độ cao...';
+            const hasInlineExam = payload && (Array.isArray(payload.q) || Array.isArray(payload.exams));
+            if (payload && payload.gd && !hasInlineExam) {
+              st.textContent = '⏳ Đang tải bản Drive cũ...';
               const gasUrl = ['https:/', 'script.' + 'google.com', 'macros', 's', 'AKfycbxdrAzg3UBfot07RpFghNVxpfPmC7jAtw99txEclZTVAcNT3lPwjpkTdz-FzNLPdQVsjQ', 'exec'].join('/');
               payload = await fetchDriveFast(payload.gd, gasUrl);
             }

@@ -222,7 +222,7 @@ let projects=[], activeProjectId='', projectName='Bộ câu hỏi mới', questi
     answers={}, essayScores={}, tfAnswers={}, tfConfirmed={}, toastTimer, authMode='login', pendingExportAfterAuth=false,
     currentStreak=0, bestStreak=0, submitted=false, quizStartTime=0, quizElapsedBeforeResume=0, timeTakenSec=0, resultAnimationStarted=false, resultAnimationFrame=0,
     meta={title:'Biến kiến thức thành một bài quiz thú vị.',description:'Tạo câu hỏi, chèn ảnh, đặt thời gian và thử sức ngay trên cùng một trang.'},
-    settings={duration:0,maxScore:10,studentView:'single',answerReveal:'submit',allowRetake:true,shuffle:false,lockMode:'UNLOCKED',lockAt:'',classCode:'',assignmentId:'',projectKey:'',accessMode:'PUBLIC',antiCheat:false,strictBan4Enabled:false,antiCopy:false,antiScreenshot:false,antiScreenshotWatermark:false,antiScreenshotSpotlight:false,points:{multiple:.25,truefalse:.5,short:1,essay:2}};
+    settings={duration:0,maxScore:10,studentView:'single',answerReveal:'submit',allowRetake:true,shuffle:false,lockMode:'UNLOCKED',lockAt:'',classCode:'',assignmentId:'',projectKey:'',accessMode:'PUBLIC',antiCheat:false,strictBan4Enabled:false,antiCopy:false,antiScreenshot:false,antiScreenshotWatermark:false,antiScreenshotSpotlight:false,tfBreakdownMode:'bgd',points:{multiple:.25,truefalse:.5,short:1,essay:2}};
 
 /* Seed: 1 câu mỗi loại. True/False dùng dạng 4 phát biểu. */
 const seed=[

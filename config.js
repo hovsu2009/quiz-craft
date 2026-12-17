@@ -1,4 +1,5 @@
 window.QUIZ_CRAFT_CONFIG = {
+  publicBaseUrl: "https://hovsu2009.github.io/quiz-craft/",
   googleClientId: "1022743693150-iqbubi61vfgttq40dcna820dc3jtgmlt" + ".apps.googleusercontent.com",
   clusters: {
     acc1: {

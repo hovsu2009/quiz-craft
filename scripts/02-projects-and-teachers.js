@@ -219,14 +219,14 @@ async function createProject(){
   await save();activeProjectId=createProjectId();qcPersistActiveProjectId(activeProjectId);projectName=name.trim();questions=[];editingId=null;editorDirty=false;
   meta={title:projectName,description:'Tạo câu hỏi và tổ chức bài quiz của bạn.'};
   applyMeta();
-  settings={duration:0,maxScore:10,studentView:'single',answerReveal:'submit',allowRetake:true,shuffle:false,lockMode:'UNLOCKED',lockAt:'',classCode:'',assignmentId:'',projectKey:'',accessMode:'PUBLIC',antiCheat:false,strictBan4Enabled:false,antiCopy:false,antiScreenshot:false,antiScreenshotWatermark:false,antiScreenshotSpotlight:false,points:{multiple:.25,truefalse:.5,short:1,essay:2}};
+  settings={duration:0,maxScore:10,studentView:'single',answerReveal:'submit',allowRetake:true,shuffle:false,lockMode:'UNLOCKED',lockAt:'',classCode:'',assignmentId:'',projectKey:'',accessMode:'PUBLIC',antiCheat:false,strictBan4Enabled:false,antiCopy:false,antiScreenshot:false,antiScreenshotWatermark:false,antiScreenshotSpotlight:false,tfBreakdownMode:'bgd',points:{multiple:.25,truefalse:.5,short:1,essay:2}};
   projects.push(projectSnapshot());await save();renderProjects();renderBank();resetForm();await clearDraft();
   await clearProgress();loadTeacherIntegrationState();toast(t('project.created'));
 }
 function resetToBlankProject(name){
   activeProjectId=createProjectId();qcPersistActiveProjectId(activeProjectId);projectName=name||'Bộ câu hỏi mới';questions=[];editingId=null;editorIndex=-1;
   meta={title:projectName,description:'Tạo câu hỏi và tổ chức bài quiz của bạn.'};
-  settings={duration:0,maxScore:10,studentView:'single',answerReveal:'submit',allowRetake:true,shuffle:false,lockMode:'UNLOCKED',lockAt:'',classCode:'',assignmentId:'',projectKey:'',accessMode:'PUBLIC',antiCheat:false,strictBan4Enabled:false,antiCopy:false,antiScreenshot:false,antiScreenshotWatermark:false,antiScreenshotSpotlight:false,points:{multiple:.25,truefalse:.5,short:1,essay:2}};
+  settings={duration:0,maxScore:10,studentView:'single',answerReveal:'submit',allowRetake:true,shuffle:false,lockMode:'UNLOCKED',lockAt:'',classCode:'',assignmentId:'',projectKey:'',accessMode:'PUBLIC',antiCheat:false,strictBan4Enabled:false,antiCopy:false,antiScreenshot:false,antiScreenshotWatermark:false,antiScreenshotSpotlight:false,tfBreakdownMode:'bgd',points:{multiple:.25,truefalse:.5,short:1,essay:2}};
 }
 
 async function removeProjectsLocally(removedIds){
