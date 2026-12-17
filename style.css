@@ -3894,7 +3894,14 @@ body:not(.qc-ultra-night) .qc-ultra-twinkle{display:none!important}
 body.qc-ultra-mode.qc-ultra-night .qc-ambient-astronaut{animation:qcUltraAstroFloat 8s ease-in-out infinite alternate!important}
 body.qc-ultra-mode.qc-ultra-night .qc-ambient-saturn{animation:qcUltraSaturnGlide 10s ease-in-out infinite alternate!important}
 body.qc-ultra-mode.qc-ultra-night .qc-ambient-moon{opacity:1!important;filter:brightness(1.2) contrast(1.12) drop-shadow(0 0 22px rgba(254,240,138,.85)) drop-shadow(0 0 46px rgba(250,204,21,.4))!important}
-#qcAutoGeoBar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-height:46px!important;max-height:46px!important;margin:8px 0!important;padding:6px 12px!important;border-radius:12px!important;border:1px dashed rgba(56,189,248,.35)!important;background:rgba(15,23,42,.55)!important;overflow:hidden!important;box-sizing:border-box!important}
+#qcAutoGeoBar{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:8px 10px!important;min-height:44px!important;height:auto!important;max-height:none!important;margin:10px 0!important;padding:9px 11px!important;border-radius:12px!important;border:1px dashed rgba(56,189,248,.35)!important;background:rgba(15,23,42,.55)!important;overflow:visible!important;box-sizing:border-box!important}
+#qcAutoGeoBar>span{flex:1 1 210px!important;min-width:0!important;white-space:normal!important;line-height:1.45!important;overflow-wrap:anywhere!important}
+#qcAutoGeoBar>button{flex:0 1 auto!important;max-width:100%!important;min-height:34px!important;white-space:normal!important;line-height:1.25!important}
+#qcStandaloneGeoCard{margin:10px 0 14px!important}
+#qcManualGeo3dTools{margin:14px 0 18px!important}
+#qcManualGeo3dTools>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;line-height:1.4}
+#qcManualGeo3dTools[open] .qc-manual-geo3d-controls{padding-top:12px!important;gap:10px!important}
+@media(max-width:560px){#qcAutoGeoBar{align-items:stretch!important}#qcAutoGeoBar>button{width:100%!important} .qc-geo-row-wrap{flex-wrap:wrap!important;align-items:flex-start!important}.qc-geo-row-wrap>.qc-standalone-geo-card{max-width:100%!important}.qc-geo-side-tools{width:100%!important;flex:1 1 100%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 #qcAutoGeoBar:empty::before{content:"✨ Khu vực gợi ý vẽ hình & đồ thị tự động";font-size:12px;color:var(--muted,#94a3b8);font-weight:600}
 body.qc-ultra-mode .topbar{backdrop-filter:blur(18px) saturate(1.35)}
 body.qc-ultra-mode .panel,body.qc-ultra-mode .stat-card{backdrop-filter:blur(14px) saturate(1.2)}

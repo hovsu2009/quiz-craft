@@ -1455,4 +1455,24 @@ Khi cập nhật tài nguyên runtime, cần kiểm tra đường dẫn `<script
 
 ## Neko-Orb 2.0
 
-Neko có thể bật mô hình Qwen3 1.7B cục bộ bằng WebLLM/WebGPU, giữ hồ sơ và sở thích theo tài khoản trên IndexedDB, di chuyển ký ức bằng tệp Neko Passport `.neko` được mã hóa, và kéo khung trò chuyện đến vị trí mong muốn. Mô hình cục bộ không tương đương ChatGPT; xem `NEKO-ORB-2.0.md` để biết yêu cầu và giới hạn.
+Neko dùng bộ xử lý hội thoại JavaScript có ngữ cảnh, bộ giải toán an toàn, kho kiến thức Quiz Craft và tra cứu Wikipedia/DuckDuckGo; không tải mô hình AI dung lượng lớn, không cần WebGPU hay API key. Bộ nhớ sở thích được lưu cục bộ bằng IndexedDB; khung trò chuyện có thể kéo thả và ghi nhớ vị trí trên thiết bị. Các nút nhập/xuất Neko Passport đã được gỡ khỏi giao diện. Neko không phải mô hình ngôn ngữ tổng quát như ChatGPT: những dạng toán đã hỗ trợ được giải trực tiếp, câu hỏi kiến thức sẽ được thử tra cứu, còn câu hỏi mở hoặc suy luận phức tạp có thể vượt quá khả năng. Xem `NEKO-ORB-2.0.md` để biết chi tiết.
+
+## Cập nhật v28 — Tự xem trước câu hỏi và giới hạn một hình
+
+- Thêm `scripts/addon/geo/qc-editor-live-sync.js`: hiển thị bản xem trước của câu hỏi đang soạn ở đầu danh sách bên phải. Bản xem trước cập nhật theo nội dung nhập; câu hỏi chưa đạt điều kiện hợp lệ được đánh dấu là bản nháp và chưa tính vào đề.
+- Thêm `scripts/addon/geo/qc-single-figure-guard.js`: khi câu hỏi đã có hình minh họa, ẩn các nút tạo/chèn hình khác. Muốn thay hình, hãy xóa hình hiện tại trước.
+- Đồng bộ hình hình học được tạo vào mô hình câu hỏi ngay sau khi sinh; khi câu hỏi đủ điều kiện, nội dung và hình được lưu vào danh sách bên phải.
+- Giữ animation vẽ nét theo đường đi của bút trong bộ dựng hình hình học hiện có. Nhận diện lời mô tả phụ thuộc các mẫu hình học đã hỗ trợ; đây không phải AI tổng quát và không cam kết hiểu mọi mô tả bất kỳ.
+- Cache Service Worker được nâng lên `v28`.
+
+## Admin Hub — chỉ dùng cục bộ
+
+`admin.html` không nằm trong gói công khai. Bản Admin Hub riêng cần được chép vào thư mục dự án cục bộ, cùng cấp với `config.js`; trang đọc danh sách cụm Supabase từ cấu hình đó. Trang chặn hostname không phải `localhost`/`127.0.0.1`/`::1`. Không commit hoặc triển khai `admin.html` lên GitHub Pages.
+
+## Bản sửa v29 — hình học và bản xem trước
+
+- Hình tự động có thể được cập nhật tại chỗ khi người dùng sửa mô tả; vẫn chỉ giữ một hình cho mỗi câu hỏi.
+- Ảnh tải lên thủ công không bị hệ thống tự ghi đè.
+- Bản xem trước bên phải được làm mới khi media thay đổi và sau khi tự lưu câu hỏi.
+- Khu vực gợi ý hình tự giãn theo nội dung; phần chèn mô hình 3D thủ công thu gọn mặc định.
+- Service Worker cache đã nâng lên `v29`.

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quiz-craft-pwa-v22-neko-adaptive-memory';
+const CACHE_NAME = 'quiz-craft-pwa-v33-cpu-optimization';
 const ASSETS = [
   './index.html',
   './stats.html',
@@ -20,6 +20,7 @@ const ASSETS = [
   './scripts/02-projects-and-teachers.js',
   './scripts/03-theme-and-ambience.js',
   './scripts/04-question-editor.js',
+  './scripts/addon/geo/qc-editor-live-sync.js',
   './scripts/05-quiz-engine.js',
   './scripts/06-submit-and-export.js',
   './scripts/07-auth.js',
@@ -50,6 +51,7 @@ const ASSETS = [
   './scripts/addon/geo/geo-graph-pro.js',
   './scripts/addon/geo/geo-studio-lock.js',
   './scripts/addon/geo/geo-sync-guard.js',
+  './scripts/addon/geo/qc-single-figure-guard.js',
   './scripts/addon/geo/assets/geo-styles.css',
   './scripts/addon/geo/dist/core/geo-math-utils.js',
   './scripts/addon/geo/dist/core/geo-models.js',
@@ -69,8 +71,8 @@ const ASSETS = [
   './scripts/addon/robot/bot-web-search.js',
   './scripts/addon/robot/bot-fx-actions.js',
   './scripts/addon/robot/neko-memory.js',
+  './scripts/addon/robot/neko-math.js',
   './scripts/addon/robot/neko-adaptive.js',
-  './scripts/addon/robot/neko-webllm.js',
   './scripts/addon/robot/bot-ui.js',
   './lang/languages.json',
   './lang/vi_VN.lang',
