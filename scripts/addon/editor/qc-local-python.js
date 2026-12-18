@@ -314,7 +314,7 @@
 
     for (let pNo = 1; pNo <= pdf.numPages; pNo++) {
       const page = await pdf.getPage(pNo);
-      const vp = page.getViewport({ scale: 1.8 });
+      const vp = page.getViewport({ scale: 1.4 }); // Giảm chi phí raster/cắt vùng ảnh trên tài liệu nhiều trang.
       const pw = vp.width, ph = vp.height;
       const items = []; // { y, x, width, fontSize, val, styleTag }
 
@@ -548,6 +548,8 @@
       };
       rows.forEach(r => flushRow(r.items));
       if (pageLines.length) pagesText.push(pageLines.join('\n'));
+      page.cleanup?.();
+      if (pNo % 2 === 0) await new Promise(resolve => setTimeout(resolve, 0));
     }
 
     return { text: pagesText.join('\n'), inlineImages, title: file.name.replace(/\.[^.]+$/, '') };
@@ -879,7 +881,7 @@
         const stParts = rest.slice(tfM.index).split(tfRegexSplit).map(s => s.trim()).filter(Boolean).slice(0, 4);
         if (stParts.length >= 2) {
           const hasTfAns = Array.isArray(tfKey[qNum]);
-          const kArr = hasTfAns ? tfKey[qNum] : [true, false, true, false];
+          const kArr = hasTfAns ? tfKey[qNum] : [false, false, false, false]; // Tuyệt đối không tự bịa đáp án khi thiếu khóa.
           const statements = stParts.map((sp, j) => {
             const st = cleanAndMedia(sp, inlineImages, subj, true);
             return { text: st.text, correct: Boolean(kArr[j]), media: st.media };
@@ -891,7 +893,7 @@
         }
       }
 
-      const optionHeaderRegex = /(?:^|\n|\s+)([*★☆✱✦✓✔☑]\s*)?([A-D])\s*([*★☆✱✦✓✔☑]?)\s*[.)]\s*([*★☆✱✦✓✔☑]?)\s+/g;
+      const optionHeaderRegex = /(?:^|\n|\s+)([*★☆✱✦✓✔☑]\s*)?([A-D])\s*([*★☆✱✦✓✔☑]?)\s*[.)]\s*([*★☆✱✦✓✔☑]?)(?=\S)/g;
       const optionHeaders = [...rest.matchAll(optionHeaderRegex)];
       if (optionHeaders.length >= 2 && optionHeaders[0][2].toUpperCase() === 'A' && optionHeaders.some(m => m[2].toUpperCase() === 'B')) {
         const firstHeader = optionHeaders[0];
@@ -1092,54 +1094,99 @@
 
     syncVisibility('offline');
 
+    let pendingExamRaw = null;
+    const getAnswerStats = (exam) => {
+      const objective = (exam?.questions || []).filter(q => ['multiple', 'truefalse', 'short'].includes(q.type));
+      const answered = objective.filter(q => !q.missingAnswer && (q.type !== 'short' || String(q.answer || '').trim()));
+      return { total: objective.length, answered: answered.length, missing: Math.max(0, objective.length - answered.length) };
+    };
+    const showNoAnswerDialog = () => {
+      let modal = document.getElementById('qcNoAnswerModal');
+      if (!modal) {
+        modal = document.createElement('div'); modal.id = 'qcNoAnswerModal';
+        modal.style.cssText = 'position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:18px;background:rgba(2,8,20,.78);backdrop-filter:blur(7px)';
+        modal.innerHTML = `<section role="dialog" aria-modal="true" aria-labelledby="qcNoAnswerTitle" style="width:min(480px,100%);padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 24px 80px #0009;display:grid;gap:13px">
+          <div style="font-size:30px;text-align:center">📄</div><h3 id="qcNoAnswerTitle" style="margin:0;text-align:center">File chưa có đáp án</h3>
+          <p style="margin:0;color:var(--muted);text-align:center;font-size:13px;line-height:1.6">Quiz Craft chưa tìm thấy khóa đáp án đáng tin cậy. Ông có muốn nhập file đáp án riêng không? Hệ thống sẽ không tự đoán đáp án.</p>
+          <label id="qcAnswerDrop" style="display:grid;gap:6px;place-items:center;padding:18px;border:2px dashed #38bdf8;border-radius:13px;background:rgba(56,189,248,.07);cursor:pointer;text-align:center"><b>📂 Tải file đáp án lên</b><small style="color:var(--muted)">Kéo thả hoặc bấm để chọn Word / PDF / TXT</small><input id="qcAnswerFile" type="file" accept=".docx,.pdf,.txt" hidden></label>
+          <button id="qcContinueNoAnswer" type="button" class="button button-ghost">Tiếp tục không có đáp án</button>
+        </section>`;
+        document.body.append(modal);
+        const drop = modal.querySelector('#qcAnswerDrop');
+        ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.style.background='rgba(56,189,248,.18)'; }));
+        ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.style.background='rgba(56,189,248,.07)'; if(ev==='drop' && e.dataTransfer?.files?.[0]) handleAnswerFile(e.dataTransfer.files[0]); }));
+        modal.querySelector('#qcAnswerFile').addEventListener('change', e => { const f=e.target.files?.[0]; e.target.value=''; if(f) handleAnswerFile(f); });
+        modal.querySelector('#qcContinueNoAnswer').addEventListener('click', () => { modal.remove(); if(pendingExamRaw) renderOfflineExam(pendingExamRaw, true); });
+      }
+      modal.hidden = false;
+    };
+    const renderOfflineExam = (exam, allowMissing = false) => {
+      parsedExamCache = exam;
+      const qs = parsedExamCache.questions;
+      const listEl = document.getElementById('qcOfflineQList');
+      document.getElementById('qcOfflineSummary').textContent = `Tìm thấy ${qs.length} câu (tích chọn câu muốn lấy):`;
+      document.getElementById('qcOfflineSelectAll').checked = true;
+      const detectSuspect = (q) => {
+        const reasons = [];
+        if (q.missingAnswer) reasons.push('chưa có đáp án');
+        const full = [q.prompt || '', ...(q.options || []), ...(q.statements || []).map(s => s.text || '')].join(' ');
+        if (/\blog\s*\(|∫|lim\s*\(|^\s*[;,]|\(\d+\)\/(\d+)\s*$/.test(full)) reasons.push('công thức/ký hiệu');
+        if (q.type === 'multiple' && ((q.options || []).length !== 4 || (q.options || []).some(o => !o || /^[;.,\]]/.test(o.trim())))) reasons.push('phương án cần kiểm tra');
+        if (q.type === 'truefalse' && (q.statements || []).filter(x => String(x?.text || '').trim()).length !== 4) reasons.push('thiếu ý Đúng/Sai');
+        return reasons;
+      };
+      let warnCount = 0;
+      const fragment = document.createDocumentFragment();
+      qs.forEach((q, i) => {
+        const hasImg = q.media || (q.optionMedia && q.optionMedia.some(m => m.type === 'image'));
+        const warns = detectSuspect(q); if (warns.length) warnCount++;
+        const label = document.createElement('label');
+        label.style.cssText = `display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border:1px solid ${warns.length?'rgba(245,158,11,.5)':'var(--line)'};border-radius:9px;background:var(--paper);font-size:12px;cursor:pointer;margin:0`;
+        const cb=document.createElement('input'); cb.type='checkbox'; cb.className='qc-off-qchk'; cb.dataset.idx=String(i); cb.dataset.warn=warns.length?'1':'0'; cb.checked=true; cb.style.cssText='width:16px;height:16px;margin-top:2px;flex:none';
+        const span=document.createElement('span'); span.style.cssText='flex:1;min-width:0';
+        const b=document.createElement('b'); b.textContent=`Câu ${i+1}`; span.append(b, document.createTextNode(`${hasImg?' 🖼️':''}${warns.length?' ⚠️ '+warns.join(', '):''}: ${(q.prompt||'(Câu hỏi hình ảnh)').slice(0,110)}`));
+        label.append(cb,span); fragment.append(label);
+      });
+      listEl.replaceChildren(fragment);
+      const sumEl=document.getElementById('qcOfflineSummary');
+      sumEl.textContent = `${qs.length} câu · ${warnCount ? `${warnCount} câu cần kiểm tra` : 'Đã tách xong'}`;
+      if(warnCount){ const btn=document.createElement('button'); btn.type='button'; btn.textContent=`Bỏ chọn ${warnCount} câu cần kiểm tra`; btn.style.cssText='margin-left:8px;padding:2px 7px;border-radius:6px;border:1px solid #f59e0b;background:rgba(245,158,11,.14);color:#fbbf24;font-size:11px;font-weight:750;cursor:pointer'; btn.addEventListener('click',()=>listEl.querySelectorAll('.qc-off-qchk[data-warn="1"]').forEach(cb=>cb.checked=false)); sumEl.append(btn); }
+      document.getElementById('qcOfflinePickerBox').hidden = false;
+      if (typeof toast === 'function') toast(`✅ Đã tách ${qs.length} câu. ${warnCount ? `Có ${warnCount} câu cần kiểm tra.` : ''}`);
+    };
+    const handleAnswerFile = async (file) => {
+      if (!pendingExamRaw) return;
+      try {
+        const ext=file.name.split('.').pop().toLowerCase();
+        const answerRaw=ext==='docx'?await readDocxOffline(file):(ext==='pdf'?await readPdfOffline(file):{text:await file.text(),inlineImages:{}});
+        const combined=`${pendingExamRaw.text}\n\nĐÁP ÁN\n${answerRaw.text}`;
+        const reparsed=splitExamOffline(combined,{...(pendingExamRaw.inlineImages||{}),...(answerRaw.inlineImages||{})},pendingExamRaw.title);
+        const stats=getAnswerStats(reparsed);
+        if(!stats.answered){ if(typeof toast==='function') toast('Chưa nhận diện được đáp án trong file này. Ông có thể tiếp tục không có đáp án hoặc thử file khác.'); return; }
+        document.getElementById('qcNoAnswerModal')?.remove();
+        pendingExamRaw=null; renderOfflineExam(reparsed);
+      } catch(err){ if(typeof toast==='function') toast('Không đọc được file đáp án: '+(err.message||'Lỗi không xác định')); }
+    };
     const dropLabel = pane.querySelector('label.file-button');
+    let offlineImportBusy = false;
     const handleOfflineFile = async (file) => {
-      if (!file) return;
+      if (!file || offlineImportBusy) return;
+      offlineImportBusy = true;
       if (typeof toast === 'function') toast(`⚡ Đang quét & cắt ảnh "${file.name}"...`);
       try {
+        await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
         await ensureFasterTextLoaded();
         const ext = file.name.split('.').pop().toLowerCase();
         const raw = ext === 'docx' ? await readDocxOffline(file) : (ext === 'pdf' ? await readPdfOffline(file) : { text: await file.text(), inlineImages: {}, title: file.name.replace(/\.[^.]+$/, '') });
-        parsedExamCache = splitExamOffline(raw.text, raw.inlineImages, raw.title);
-        const qs = parsedExamCache.questions;
-        if (!qs.length) throw new Error('Không tìm thấy câu hỏi dạng "Câu 1...", "Câu 2..." trong file.');
-        const listEl = document.getElementById('qcOfflineQList');
-        document.getElementById('qcOfflineSummary').textContent = `Tìm thấy ${qs.length} câu (tích chọn câu muốn lấy):`;
-        document.getElementById('qcOfflineSelectAll').checked = true;
-        const detectSuspect = (q) => {
-          const reasons = [];
-          if (q.missingAnswer) reasons.push('chưa có đáp án');
-          const full = [q.prompt || '', ...(q.options || []), ...(q.statements || []).map(s => s.text || '')].join(' ');
-          if (/\blog\s*\(|∫|lim\s*\(|^\s*[;,]|\(\d+\)\/\(\d+\)\s*$/.test(full)) reasons.push('công thức/ký hiệu');
-          if (q.type === 'multiple' && ((q.options || []).length < 2 || (q.options || []).some(o => !o || /^[;.,\]]/.test(o.trim()) || /\b\d+\s*;\s*\d+\b/.test(o)))) reasons.push('phương án khuyết');
-          if (q.type === 'truefalse' && (q.statements || []).filter(s => String(s?.text || '').trim()).length < 4) reasons.push('thiếu ý Đúng/Sai');
-          if (q.type === 'short' && (!q.answer || String(q.answer).trim() === '0' || String(q.answer).length > 20)) reasons.push('thiếu/lệch đáp án ngắn');
-          return reasons;
-        };
-        let warnCount = 0;
-        listEl.innerHTML = qs.map((q, i) => {
-          const hasImg = q.media || (q.optionMedia && q.optionMedia.some(m => m.type === 'image'));
-          const warns = detectSuspect(q);
-          if (warns.length) warnCount++;
-          const badge = warns.length ? ` <span title="Nghi ngờ lỗi: ${warns.join(', ')}" style="padding:1px 5px;border-radius:5px;background:rgba(245,158,11,0.2);color:#fbbf24;font-size:10.5px;font-weight:800">⚠️ Lỗi?</span>` : '';
-          const borderCol = warns.length ? 'rgba(245,158,11,0.5)' : 'var(--line)';
-          const preview = (q.prompt || '(Câu hỏi hình ảnh)').slice(0, 68);
-          return `<label style="display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border:1px solid ${borderCol};border-radius:9px;background:var(--paper);font-size:12px;cursor:pointer;margin:0"><input type="checkbox" class="qc-off-qchk" data-idx="${i}" data-warn="${warns.length ? 1 : 0}" checked style="width:16px;height:16px;margin-top:2px;flex:none" /><span style="flex:1;min-width:0"><b>Câu ${i + 1}</b>${hasImg ? ' 🖼️' : ''}${badge}: ${preview}${preview.length >= 68 ? '...' : ''}</span></label>`;
-        }).join('');
-        const sumEl = document.getElementById('qcOfflineSummary');
-        if (warnCount > 0) {
-          sumEl.innerHTML = `${qs.length} câu · <button type="button" id="qcUncheckWarnBtn" style="padding:1px 7px;border-radius:6px;border:1px solid #f59e0b;background:rgba(245,158,11,0.14);color:#fbbf24;font-size:11px;font-weight:750;cursor:pointer">Bỏ ${warnCount} câu nghi lỗi</button>`;
-          document.getElementById('qcUncheckWarnBtn')?.addEventListener('click', () => {
-            document.querySelectorAll('.qc-off-qchk[data-warn="1"]').forEach(cb => { cb.checked = false; });
-          });
-        } else {
-          sumEl.textContent = `Tìm thấy ${qs.length} câu (sạch 100%)`;
-        }
-        document.getElementById('qcOfflinePickerBox').hidden = false;
-        if (typeof toast === 'function') toast(`✅ Đã bóc xong ${qs.length} câu hỏi!`);
+        pendingExamRaw = raw;
+        const parsed = splitExamOffline(raw.text, raw.inlineImages, raw.title);
+        if (!parsed.questions.length) throw new Error('Không tìm thấy câu hỏi có số thứ tự rõ ràng. Hãy kiểm tra file hoặc dùng file Word/PDF có thể chọn văn bản.');
+        const answerStats = getAnswerStats(parsed);
+        if (answerStats.total > 0 && answerStats.answered === 0) { showNoAnswerDialog(); return; }
+        renderOfflineExam(parsed);
       } catch (err) {
         if (typeof toast === 'function') toast('❌ ' + (err.message || 'Lỗi đọc file.'));
-      }
+      } finally { offlineImportBusy = false; }
     };
     ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(ev => {
       panel.addEventListener(ev, (e) => {
