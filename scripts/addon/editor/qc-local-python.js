@@ -55,12 +55,9 @@
     const r = parseInt(clean.slice(0, 2), 16);
     const g = parseInt(clean.slice(2, 4), 16);
     const b = parseInt(clean.slice(4, 6), 16);
-    if (r < 45 && g < 45 && b < 45) return false; // Bỏ qua màu đen / xám đậm
-    if (r > 215 && g > 215 && b > 215) return false; // Bỏ qua màu trắng
-    const isRed = r >= 135 && r > g * 1.45 && r > b * 1.45;
-    const isGreen = g >= 115 && g > r * 1.35 && g > b * 1.35;
-    const isBlue = b >= 140 && b > r * 1.4 && b > g * 1.25;
-    return isRed || isGreen || isBlue;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    if (max < 72 || min > 245) return false; // Bỏ qua đen/xám/trắng gần trung tính
+    return (max - min) / Math.max(max, 1) >= 0.24; // Nhận cả cam, vàng, tím...
   }
 
   function isMarkedRun(rNode) {
@@ -73,6 +70,9 @@
     if (u && (u.getAttribute('w:val') || u.getAttribute('val') || 'single') !== 'none') return true;
     const hl = rPr.getElementsByTagNameNS('*', 'highlight')[0];
     if (hl && (hl.getAttribute('w:val') || hl.getAttribute('val') || 'none') !== 'none') return true;
+    const shd = rPr.getElementsByTagNameNS('*', 'shd')[0];
+    const fill = String(shd?.getAttribute('w:fill') || shd?.getAttribute('fill') || '').toUpperCase();
+    if (fill && !['AUTO', 'FFFFFF', 'FFFFFF00', '000000'].includes(fill)) return true;
     return false;
   }
 
@@ -107,6 +107,70 @@
 
     const docXml = await zip.file('word/document.xml')?.async('text');
     const doc = new DOMParser().parseFromString(docXml, 'application/xml');
+
+    // Khôi phục nhãn danh sách tự động của Word (A., B., C., D.) vốn không nằm trong w:t.
+    const abstractNumDefs = new Map();
+    const numIdToAbstract = new Map();
+    const listCounters = new Map();
+    try {
+      const numberingXml = await zip.file('word/numbering.xml')?.async('text');
+      if (numberingXml) {
+        const numDoc = new DOMParser().parseFromString(numberingXml, 'application/xml');
+        for (const abs of numDoc.getElementsByTagNameNS('*', 'abstractNum')) {
+          const absId = abs.getAttribute('w:abstractNumId') || abs.getAttribute('abstractNumId');
+          const levels = new Map();
+          for (const lvl of abs.getElementsByTagNameNS('*', 'lvl')) {
+            const ilvl = Number(lvl.getAttribute('w:ilvl') || lvl.getAttribute('ilvl') || 0);
+            const fmtNode = lvl.getElementsByTagNameNS('*', 'numFmt')[0];
+            const textNode = lvl.getElementsByTagNameNS('*', 'lvlText')[0];
+            const startNode = lvl.getElementsByTagNameNS('*', 'start')[0];
+            levels.set(ilvl, {
+              format: fmtNode?.getAttribute('w:val') || fmtNode?.getAttribute('val') || 'decimal',
+              template: textNode?.getAttribute('w:val') || textNode?.getAttribute('val') || '%1.',
+              start: Number(startNode?.getAttribute('w:val') || startNode?.getAttribute('val') || 1)
+            });
+          }
+          if (absId != null) abstractNumDefs.set(String(absId), levels);
+        }
+        for (const num of numDoc.getElementsByTagNameNS('*', 'num')) {
+          const numId = num.getAttribute('w:numId') || num.getAttribute('numId');
+          const absNode = num.getElementsByTagNameNS('*', 'abstractNumId')[0];
+          const absId = absNode?.getAttribute('w:val') || absNode?.getAttribute('val');
+          if (numId != null && absId != null) numIdToAbstract.set(String(numId), String(absId));
+        }
+      }
+    } catch (e) { console.warn('[QC Offline] Không đọc được numbering.xml:', e); }
+
+    const toAlphaLabel = (n, upper) => {
+      let value = Math.max(1, Number(n) || 1), out = '';
+      while (value > 0) { value--; out = String.fromCharCode((upper ? 65 : 97) + (value % 26)) + out; value = Math.floor(value / 26); }
+      return out;
+    };
+    const getParagraphListPrefix = (paragraph) => {
+      const pPr = paragraph.getElementsByTagNameNS('*', 'pPr')[0];
+      const numPr = pPr?.getElementsByTagNameNS('*', 'numPr')[0];
+      if (!numPr) return '';
+      const numIdNode = numPr.getElementsByTagNameNS('*', 'numId')[0];
+      const ilvlNode = numPr.getElementsByTagNameNS('*', 'ilvl')[0];
+      const numId = numIdNode?.getAttribute('w:val') || numIdNode?.getAttribute('val');
+      const ilvl = Number(ilvlNode?.getAttribute('w:val') || ilvlNode?.getAttribute('val') || 0);
+      if (numId == null) return '';
+      const absId = numIdToAbstract.get(String(numId));
+      const lvl = absId != null ? abstractNumDefs.get(absId)?.get(ilvl) : null;
+      if (!lvl || !lvl.template) return '';
+      const key = `${numId}:${ilvl}`;
+      const current = (listCounters.get(key) || (lvl.start - 1)) + 1;
+      listCounters.set(key, current);
+      // Khi quay lại cấp danh sách cha, đặt lại bộ đếm của các cấp con.
+      for (const counterKey of [...listCounters.keys()]) {
+        const [counterNum, counterLvl] = counterKey.split(':');
+        if (counterNum === String(numId) && Number(counterLvl) > ilvl) listCounters.delete(counterKey);
+      }
+      let label = lvl.template.replace(/%1/g, lvl.format === 'upperLetter' ? toAlphaLabel(current, true) : lvl.format === 'lowerLetter' ? toAlphaLabel(current, false) : String(current));
+      if (lvl.format === 'bullet') return '';
+      return label ? `${label} ` : '';
+    };
+
     const getRunStyleSig = (rNode) => {
       const rPr = rNode.getElementsByTagNameNS('*', 'rPr')[0];
       if (!rPr) return { marked: false, sig: 'DEFAULT|u:0|h:0', hasU: false, hasHl: false };
@@ -117,8 +181,10 @@
       const hasU = !!(u && (u.getAttribute('w:val') || u.getAttribute('val') || 'single') !== 'none');
       const hl = rPr.getElementsByTagNameNS('*', 'highlight')[0];
       const hlVal = hl ? (hl.getAttribute('w:val') || hl.getAttribute('val') || 'none') : 'none';
-      const hasHl = hlVal !== 'none';
-      return { marked: isMarkedRun(rNode), sig: `${normCol}|u:${hasU ? 1 : 0}|h:${hasHl ? hlVal : 0}`, hasU, hasHl };
+      const shd = rPr.getElementsByTagNameNS('*', 'shd')[0];
+      const fill = String(shd?.getAttribute('w:fill') || shd?.getAttribute('fill') || '').toUpperCase();
+      const hasHl = hlVal !== 'none' || (!!fill && !['AUTO', 'FFFFFF', '000000'].includes(fill));
+      return { marked: isMarkedRun(rNode), sig: `${normCol}|u:${hasU ? 1 : 0}|h:${hasHl ? (hlVal !== 'none' ? hlVal : fill) : 0}`, hasU, hasHl };
     };
 
     const readP = async (p) => {
@@ -127,6 +193,8 @@
       const appendSegment = (str, meta) => {
         for (const ch of str) { buf += ch; charMeta.push(meta); }
       };
+      const listPrefix = getParagraphListPrefix(p);
+      if (listPrefix) appendSegment(listPrefix, { marked: false, sig: 'DEFAULT|u:0|h:0', hasU: false, hasHl: false });
       for (const node of p.childNodes) {
         if (node.localName === 'oMath' || node.localName === 'oMathPara') {
           appendSegment(ommlToText(node), { marked: false, sig: 'DEFAULT|u:0|h:0' });
@@ -147,13 +215,17 @@
         }
       }
       const tags = [];
-      for (const m of buf.matchAll(/(?:^|\s)([A-D])\s*[.)]/g)) {
-        const off = m.index + m[0].indexOf(m[1]);
-        const meta = charMeta[off] || { marked: false, sig: 'DEFAULT|u:0|h:0', hasU: false, hasHl: false };
-        tags.push(`[[OPTSTYLE:${m[1].toUpperCase()}:${meta.hasU ? 1 : 0}:${meta.hasHl ? 1 : 0}:${meta.marked ? 1 : 0}:${meta.sig}]]`);
-      }
-      const domMeta = charMeta.find(m => m && (m.hasU || m.hasHl || m.marked || m.sig !== 'DEFAULT|u:0|h:0')) || charMeta[0];
-      if (!tags.length && domMeta && domMeta.sig !== 'DEFAULT|u:0|h:0') {
+      const optMatches = [...buf.matchAll(/(?:^|\s)([*★☆✱✦✓✔☑]\s*)?([A-D])\s*([*★☆✱✦✓✔☑]?)\s*[.)]/g)];
+      optMatches.forEach((m, i) => {
+        const labelOffset = m.index + m[0].lastIndexOf(m[2]);
+        const contentStart = m.index + m[0].length;
+        const contentEnd = i + 1 < optMatches.length ? optMatches[i + 1].index : buf.length;
+        const meta = summarizeRunMeta(charMeta.slice(labelOffset, contentEnd));
+        const hasStar = Boolean(m[1] || m[3]);
+        tags.push(`[[OPTSTYLE:${m[2].toUpperCase()}:${meta.hasU ? 1 : 0}:${meta.hasHl ? 1 : 0}:${(meta.marked || hasStar) ? 1 : 0}:${meta.sig}]]`);
+      });
+      const domMeta = summarizeRunMeta(charMeta);
+      if (!optMatches.length && (domMeta.hasU || domMeta.hasHl || domMeta.marked || domMeta.sig !== 'DEFAULT|u:0|h:0')) {
         tags.push(`[[RUNSTYLE:${domMeta.hasU ? 1 : 0}:${domMeta.hasHl ? 1 : 0}:${domMeta.marked ? 1 : 0}:${domMeta.sig}]]`);
       }
       const line = buf.trim();
@@ -178,6 +250,31 @@
             cells.push(ps.join('\n'));
           }
           if (cells.some(Boolean)) rowsData.push(cells);
+        }
+        const plainRows = rowsData.map(r => r.map(c => String(c || '')
+          .replace(/\[\[IMG_\d+\]\]/g, '')
+          .replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR):[^\]]+\]\]/g, '')
+          .replace(/\s+/g, ' ').trim()));
+        const recentDocText = lines.slice(-6).join(' ');
+        const answerKeyContext = /(?:bảng\s+đáp\s+án|đáp\s*án(?:\s+(?:trắc\s+nghiệm|phần\s*[i1-3]|tham\s+khảo|tóm\s+tắt))?|answer\s*key)/i.test(recentDocText);
+        const numCell = v => /^(?:câu\s*)?\d{1,3}[.)]?$/.test(String(v || '').trim());
+        const letterCell = v => /^[A-D][.)]?$/.test(String(v || '').trim());
+        let answerTableText = '';
+        for (let ri = 0; ri + 1 < plainRows.length; ri++) {
+          const top = plainRows[ri], bottom = plainRows[ri + 1];
+          if (top.length >= 2 && top.length === bottom.length && top.every(numCell) && bottom.every(letterCell)) {
+            answerTableText = top.map((n, j) => `${String(n).replace(/^câu\s*/i, '').replace(/[.)]$/, '')}. ${bottom[j].charAt(0).toUpperCase()}`).join(' | ');
+            break;
+          }
+        }
+        if (!answerTableText && plainRows.length >= 2 && plainRows.every(r => r.length >= 2 && numCell(r[0]) && letterCell(r[1]))) {
+          answerTableText = plainRows.map(r => `${String(r[0]).replace(/^câu\s*/i, '').replace(/[.)]$/, '')}. ${r[1].charAt(0).toUpperCase()}`).join(' | ');
+        }
+        const isAnswerKeyTable = Boolean(answerTableText) || (answerKeyContext && plainRows.some(r => r.some(cell => /(?:^|\s)(?:câu\s*)?\d{1,3}\s*[:.)\-–]\s*[A-D](?:$|\s)/i.test(cell))));
+        if (isAnswerKeyTable) {
+          if (answerTableText) lines.push(answerTableText);
+          else plainRows.forEach(r => { const line = r.filter(Boolean).join(' | '); if (line) lines.push(line); });
+          continue;
         }
         const isLayoutBox = rowsData.length === 1 && rowsData[0].length <= 2 && rowsData[0].some(c => /(?:^|\n)\s*[A-Da-d]\s*[.)]/.test(c));
         if (!isLayoutBox && hasTextInTbl && rowsData.length >= 2) {
@@ -219,7 +316,7 @@
       const page = await pdf.getPage(pNo);
       const vp = page.getViewport({ scale: 1.8 });
       const pw = vp.width, ph = vp.height;
-      const items = []; // { y, x, val }
+      const items = []; // { y, x, width, fontSize, val, styleTag }
 
       // 1. Lấy các dòng chữ theo tọa độ thực trên trang & lọc lỗi font
       const tc = await page.getTextContent();
@@ -228,13 +325,16 @@
         if (!s) continue;
         const [x, y] = vp.convertToViewportPoint(it.transform[4], it.transform[5]);
         if (y < ph * 0.045 || y > ph * 0.955) continue;
-        items.push({ y, x, val: s });
+        const fontSize = Math.max(7, Math.hypot(Number(it.transform?.[0]) || 0, Number(it.transform?.[1]) || 0) * vp.scale, Math.abs(Number(it.height) || 0) * vp.scale);
+        const width = Math.max(0, Math.abs(Number(it.width) || 0) * vp.scale);
+        items.push({ y, x, width, fontSize, val: s, hasEOL: !!it.hasEOL, isText: true, styleTag: '' });
       }
 
       // 2. Quét ma trận biến đổi của PDF để tìm & cắt đúng vùng ảnh gốc nhúng trong trang
       const ops = await page.getOperatorList();
       const OPS = window.pdfjsLib.OPS;
       const imgBoxes = [];
+      const hasOptionText = tc.items.some(it => /(?:^|\s)[A-D]\s*[.)]/i.test(String(it.str || ''))) || tc.items.some(it => /^[A-D][.)]?$/.test(String(it.str || '').trim()));
       let ctm = new Array(1, 0, 0, 1, 0, 0);
       const stack = [];
       const mul = (m1, m2) => [
@@ -294,12 +394,15 @@
         }
       }
 
-      if (imgBoxes.length) {
+      let pageCanvas = null, pageCtx = null;
+      if (imgBoxes.length || hasOptionText) {
         const canvas = document.createElement('canvas');
         canvas.width = Math.ceil(pw);
         canvas.height = Math.ceil(ph);
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        pageCanvas = canvas;
+        pageCtx = ctx;
 
         for (const b of imgBoxes) {
           const cut = document.createElement('canvas');
@@ -311,6 +414,55 @@
             const tok = `[[IMG_${++imgSeq}]]`;
             inlineImages[tok] = url;
             items.push({ y: b.y0 + b.rh * 0.45, x: b.x0, val: ` ${tok} ` });
+          }
+        }
+      }
+
+      // Nhận diện màu/đường gạch chân trong PDF bằng pixel vùng chữ của từng text item.
+      // Chỉ quét các trang có phương án A/B/C/D và tái sử dụng canvas đang dùng để cắt ảnh.
+      if (pageCanvas && pageCtx && hasOptionText) {
+        const hasMarkedPixels = (it) => {
+          const w = Math.max(1, Math.min(pageCanvas.width, Math.ceil(it.width || it.fontSize * Math.max(2, it.val.length * 0.5))));
+          const h = Math.max(5, Math.min(32, Math.ceil(it.fontSize || 12)));
+          const left = Math.max(0, Math.min(pageCanvas.width - 1, Math.floor(it.x)));
+          const top = Math.max(0, Math.min(pageCanvas.height - h, Math.floor(it.y - h * 0.88)));
+          const rw = Math.max(1, Math.min(w, pageCanvas.width - left));
+          if (rw < 2 || h < 4) return { color: false, underline: false };
+          let data;
+          try { data = pageCtx.getImageData(left, top, rw, h).data; } catch (e) { return { color: false, underline: false }; }
+          let vivid = 0, underline = false;
+          const rowDark = new Uint16Array(h);
+          for (let yy = 0; yy < h; yy++) {
+            for (let xx = 0; xx < rw; xx++) {
+              const at = (yy * rw + xx) * 4;
+              const r = data[at], g = data[at + 1], b = data[at + 2], a = data[at + 3];
+              if (a < 110) continue;
+              const max = Math.max(r, g, b), min = Math.min(r, g, b);
+              if (max - min > 52 && max > 105 && max < 250 && min < 205) vivid++;
+              if (r < 82 && g < 82 && b < 82) rowDark[yy]++;
+            }
+          }
+          const lowerStart = Math.max(0, Math.floor(h * 0.72));
+          const lowerEnd = Math.min(h, Math.ceil(h * 0.98));
+          const minLine = Math.max(7, Math.floor(rw * 0.22));
+          for (let yy = lowerStart; yy < lowerEnd && !underline; yy++) {
+            if (rowDark[yy] < minLine) continue;
+            // Xác nhận có một nét ngang liên tục, tránh nhầm chân chữ đơn lẻ.
+            let run = 0, best = 0;
+            for (let xx = 0; xx < rw; xx++) {
+              const at = (yy * rw + xx) * 4;
+              if (data[at] < 82 && data[at + 1] < 82 && data[at + 2] < 82) { run++; best = Math.max(best, run); }
+              else run = 0;
+            }
+            if (best >= minLine) underline = true;
+          }
+          return { color: vivid >= Math.max(3, Math.floor(rw * h * 0.0008)), underline };
+        };
+        for (const item of items) {
+          if (!item.isText || item.width <= 0 || String(item.val || '').length > 240) continue;
+          const mark = hasMarkedPixels(item);
+          if (mark.color || mark.underline) {
+            item.styleTag = `[[RUNSTYLE:${mark.underline ? 1 : 0}:${mark.color ? 1 : 0}:1:PDF_MARK]]`;
           }
         }
       }
@@ -354,9 +506,18 @@
       }
       items.length = 0;
       items.push(...mergedItems);
-      // Sắp xếp theo dòng với ngưỡng 10px để giữ nguyên số mũ / chỉ số dưới cùng dòng nhưng không dính sang dòng dưới
-      items.sort((a, b) => Math.abs(a.y - b.y) <= 10 ? a.x - b.x : a.y - b.y);
-      let curY = null, row = [];
+      // Gom dòng ổn định theo baseline; ghép các mảnh chữ bằng khoảng cách tọa độ thay vì chèn dấu cách sau từng glyph.
+      const sortedItems = items.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+      const rows = [];
+      for (const it of sortedItems) {
+        let row = rows.length ? rows[rows.length - 1] : null;
+        const tol = Math.max(5.5, Math.min(10, (it.fontSize || 12) * 0.48));
+        if (!row || Math.abs(it.y - row.anchorY) > tol) {
+          row = { anchorY: it.y, items: [] };
+          rows.push(row);
+        }
+        row.items.push(it);
+      }
       const pageLines = [];
       const flushRow = (rList) => {
         if (!rList.length) return;
@@ -364,33 +525,28 @@
         let lineStr = '';
         for (let k = 0; k < rList.length; k++) {
           const cur = rList[k];
-          if (k === 0) {
-            lineStr = cur.val;
-            continue;
-          }
+          const value = String(cur.val || '') + (cur.styleTag ? ` ${cur.styleTag}` : '');
+          if (k === 0) { lineStr = value; continue; }
           const prev = rList[k - 1];
           const dy = cur.y - prev.y;
-          // Phát hiện số mũ (nằm cao hơn từ 3.5px đến 9.5px và ngay sát bên phải)
+          // Số mũ / độ: giữ sát ký tự cơ sở.
           if (dy <= -3.5 && dy >= -9.5 && /^[0-9n+\-]+$/.test(cur.val.trim()) && cur.val.trim().length <= 4) {
-            if (cur.val.trim() === '0' || cur.val.trim() === 'o') lineStr += '°';
-            else lineStr += `^(${cur.val.trim()})`;
+            if (cur.val.trim() === '0' || cur.val.trim() === 'o') lineStr += '°' + (cur.styleTag ? ` ${cur.styleTag}` : '');
+            else lineStr += `^(${cur.val.trim()})` + (cur.styleTag ? ` ${cur.styleTag}` : '');
           } else {
-            lineStr += ' ' + cur.val;
+            const prevWidth = prev.width > 0 ? prev.width : Math.max(0, (prev.fontSize || 12) * String(prev.val || '').length * 0.5);
+            const gap = cur.x - (prev.x + prevWidth);
+            const explicitSpace = /\s$/.test(String(prev.val || '')) || /^\s/.test(String(cur.val || ''));
+            const shortFragments = String(prev.val || '').trim().length <= 2 && String(cur.val || '').trim().length <= 2;
+            const threshold = Math.max(1.8, Math.min(6.5, (Math.max(prev.fontSize || 12, cur.fontSize || 12)) * (shortFragments ? 0.34 : 0.20)));
+            const needsSpace = !explicitSpace && gap > threshold;
+            lineStr += (needsSpace ? ' ' : '') + value;
           }
+          if (cur.hasEOL && k < rList.length - 1) lineStr += '\n';
         }
-        pageLines.push(lineStr.replace(/\s{2,}/g, '  ').trim());
+        pageLines.push(lineStr.replace(/[ \t]{2,}/g, ' ').trim());
       };
-      for (const it of items) {
-        if (curY === null || Math.abs(it.y - curY) <= 10) {
-          row.push(it);
-          if (curY === null) curY = it.y;
-        } else {
-          flushRow(row);
-          row = [it];
-          curY = it.y;
-        }
-      }
-      flushRow(row);
+      rows.forEach(r => flushRow(r.items));
       if (pageLines.length) pagesText.push(pageLines.join('\n'));
     }
 
@@ -451,6 +607,60 @@
     });
   }
 
+  // Tiêu đề câu chấp nhận cả nhãn mức độ/loại câu nằm giữa số câu và dấu hai chấm.
+  // Ví dụ: "Câu 9 [NB]:", "Câu 2 (Trắc nghiệm) [VD]:", "Câu 3."
+  const QUESTION_HEAD_LINE_RE = /^\s*Câu\s+(\d{1,3})(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–]\s*/i;
+  const QUESTION_HEAD_SPLIT_RE = /(?=(?:^|\n)\s*Câu\s+\d{1,3}(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–])/i;
+  const QUESTION_ONE_START_RE = /(?:^|\n)\s*Câu\s+1(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–]/i;
+  const ANSWER_MARK_RE = /[*★☆✱✦✓✔☑]/;
+
+  function summarizeRunMeta(metaList) {
+    const list = (metaList || []).filter(Boolean);
+    if (!list.length) return { marked: false, hasU: false, hasHl: false, sig: 'DEFAULT|u:0|h:0' };
+    const counts = new Map();
+    for (const m of list) counts.set(m.sig || 'DEFAULT|u:0|h:0', (counts.get(m.sig || 'DEFAULT|u:0|h:0') || 0) + 1);
+    const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    const nonDefault = ranked.find(([sig]) => sig !== 'DEFAULT|u:0|h:0');
+    return {
+      marked: list.some(m => m.marked),
+      hasU: list.some(m => m.hasU),
+      hasHl: list.some(m => m.hasHl),
+      sig: (nonDefault || ranked[0] || ['DEFAULT|u:0|h:0'])[0]
+    };
+  }
+
+  function chooseUniqueMarkedOption(styles) {
+    if (!Array.isArray(styles) || !styles.length) return null;
+    const explicit = styles.filter(x => x.hasU || x.hasHl);
+    const explicitIndexes = [...new Set(explicit.map(x => x.index))];
+    if (explicitIndexes.length === 1) return explicitIndexes[0];
+    if (explicitIndexes.length > 1) return null;
+    const strong = styles.filter(x => x.marked);
+    const strongIndexes = [...new Set(strong.map(x => x.index))];
+    if (strongIndexes.length === 1) return strongIndexes[0];
+    if (strongIndexes.length > 1) return null;
+    if (styles.length === 1) {
+      const only = styles[0];
+      return only.sig && !String(only.sig).startsWith('DEFAULT') ? only.index : null;
+    }
+    if (styles.length < 2) return null;
+    const freq = new Map();
+    styles.forEach(x => freq.set(x.sig, (freq.get(x.sig) || 0) + 1));
+    const unique = styles.filter(x => x.sig && x.sig !== 'DEFAULT|u:0|h:0' && freq.get(x.sig) === 1);
+    return unique.length === 1 ? unique[0].index : null;
+  }
+
+  function hasStarAnswerMarker(optionText, headerText = '') {
+    const s = String(optionText || '')
+      .replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR):[^\]]+\]\]/g, '')
+      .trim();
+    const h = String(headerText || '');
+    return ANSWER_MARK_RE.test(h) ||
+      /^[*★☆✱✦✓✔☑]\s*/.test(s) ||
+      /[*★☆✱✦✓✔☑]\s*$/.test(s) ||
+      /\[\[STAR:[A-D]\]\]/i.test(s);
+  }
+
   function formatMultiClauseLines(text) {
     let s = String(text || '').trim();
     s = s.replace(/\s+(?=\(\d+\)\s+[A-ZÀ-ỸĐ])/g, '\n');
@@ -467,7 +677,7 @@
         media.push({ type: 'image', url: u });
       }
       return ' ';
-    }).replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE):[^\]]+\]\]/g, '');
+    }).replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR):[^\]]+\]\]/g, '');
     txt = txt.replace(/(?:^|\n|\s+)(?:PHẦN|Phần)\s*(?:I{1,3}|IV|[1-4])\b[\s\S]*$/i, '');
     txt = txt.replace(/(?:^|\n|\s+)Thí\s+sinh\s+trả\s+lời\s+từ\s+câu[\s\S]*$/i, '');
     if (preserveNewlines) {
@@ -500,11 +710,11 @@
     const subj = typeof window.__qcDetectSubjectFromText === 'function' ? window.__qcDetectSubjectFromText(text) : 'auto';
 
     // Tách riêng: (1) Bảng đáp án đầu file trước Câu 1, (2) Phần thân đề, (3) Bảng đáp án/Lời giải cuối file
-    const firstQIdx = text.search(/(?:^|\n)\s*Câu\s+1\s*[:.)\-–]/i);
+    const firstQIdx = text.search(QUESTION_ONE_START_RE);
     const preHeadText = firstQIdx > 0 ? text.slice(0, firstQIdx) : '';
     const mainAndTail = firstQIdx >= 0 ? text.slice(firstQIdx) : text;
 
-    const parts = mainAndTail.split(/(?:-{3,}\s*Hết\s*-{3,}|(?:^|\n)\s*(?:BẢNG\s+ĐÁP\s+ÁN|ĐÁP\s+ÁN\s*(?:CHI\s+TIẾT|THAM\s+KHẢO)?|HƯỚNG\s+DẪN\s+GIẢI|LỜI\s+GIẢI\s+CHI\s+TIẾT)\s*[:\-–]?)/i);
+    const parts = mainAndTail.split(/(-{3,}\s*Hết\s*-{3,}|(?:^|\n)\s*(?:BẢNG\s+(?:ĐÁP\s+ÁN|TRẢ\s+LỜI)(?:\s+(?:TRẮC\s+NGHIỆM|THAM\s+KHẢO))?|ĐÁP\s*ÁN(?:\s+(?:TRẮC\s+NGHIỆM|ĐÚNG\s*\/?\s*SAI|TỰ\s*LUẬN|TRẢ\s+LỜI\s+NGẮN|PHẦN\s*(?:I{1,3}|[1-3])|CHI\s+TIẾT|THAM\s+KHẢO|TÓM\s+TẮT|NHANH|CỦA\s+ĐỀ|TỪ\s+CÂU\s+\d+(?:\s+ĐẾN\s+CÂU\s+\d+)?))?|ĐÁP\s*ÁN\s*(?:VÀ|&)\s*(?:LỜI\s+GIẢI|HƯỚNG\s+DẪN\s+GIẢI)|ANSWER\s*KEY|KEY\s*ANSWERS|HƯỚNG\s+DẪN\s+GIẢI|LỜI\s+GIẢI\s+CHI\s+TIẾT)\s*[:\-–]?)/i);
     const bodyText = (preHeadText ? preHeadText.replace(/(?:^|\n)[^\n]*\b1\s*[:.\-–)]\s*(?:[A-D]|[ĐSTF]{4}|[\-0-9.,\/]+)[\s\S]*$/i, '') + '\n' : '') + (parts[0] || '');
     const keyText = [preHeadText, ...parts.slice(1)].filter(Boolean).join('\n');
 
@@ -522,36 +732,49 @@
     const mcqKey = {}, tfKey = {}, shortKey = {};
     let keyPart = 'multiple';
     for (const kSec of keyText.split(/(?=(?:^|\n|\s{2,})(?:PHẦN|Phần)\s*(?:I{1,3}|[1-3])\b)/i)) {
-      if (/^\s*(?:PHẦN|Phần)\s*(?:III|3)\b/i.test(kSec)) keyPart = 'short';
-      else if (/^\s*(?:PHẦN|Phần)\s*(?:II|2)\b/i.test(kSec)) keyPart = 'truefalse';
-      else if (/^\s*(?:PHẦN|Phần)\s*(?:I|1)\b/i.test(kSec)) keyPart = 'multiple';
+      const keyHeadingContext = kSec.slice(0, 180);
+      if (/(?:^|\b)(?:PHẦN|Phần)\s*(?:III|3)\b/i.test(keyHeadingContext)) keyPart = 'short';
+      else if (/(?:^|\b)(?:PHẦN|Phần)\s*(?:II|2)\b/i.test(keyHeadingContext)) keyPart = 'truefalse';
+      else if (/(?:^|\b)(?:PHẦN|Phần)\s*(?:I|1)\b/i.test(keyHeadingContext)) keyPart = 'multiple';
 
       // Chỉ lấy đáp án dạng bảng tóm tắt ("1) A", "1. A") hoặc dòng kết luận ("Chọn A", "Đáp án: A"), tránh bắt nhầm số thứ tự trong lời giải
-      const summaryZone = kSec.split(/(?:^|\n)\s*Câu\s+1\s*[:.)\-–]/i)[0] || '';
+      const summaryZone = kSec.split(/(?:^|\n)\s*Câu\s+1(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–]/i)[0] || '';
       if (keyPart === 'multiple') {
-        for (const m of summaryZone.matchAll(/(?:^|[\s|;])(?:Câu\s*)?(\d{1,3})\s*[:.\-–)]\s*([A-D])(?![a-zA-ZÀ-ỹ0-9])/g)) {
-          const n = +m[1];
-          if (!(n in mcqKey)) mcqKey[n] = m[2].toUpperCase().charCodeAt(0) - 65;
+        const putMcqKey = (n, letter) => {
+          const idx = String(letter || '').toUpperCase().charCodeAt(0) - 65;
+          if (Number.isInteger(+n) && +n > 0 && idx >= 0 && idx <= 3 && !(+n in mcqKey)) mcqKey[+n] = idx;
+        };
+        // Bảng đáp án hai dòng phải được xử lý trước để không ghép nhầm số ở dòng 1 với chữ ở dòng 2.
+        const keyLines = summaryZone.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+        const isNumberRow = line => /^[\d\s|,;.:()]+$/.test(line) && (line.match(/\d{1,3}/g) || []).length >= 2;
+        const isLetterRow = line => /^[A-Da-d\s|,;.:()]+$/.test(line) && (line.match(/[A-D]/gi) || []).length >= 2;
+        for (let li = 0; li + 1 < keyLines.length; li++) {
+          if (!isNumberRow(keyLines[li]) || !isLetterRow(keyLines[li + 1])) continue;
+          const ns = keyLines[li].match(/\d{1,3}/g) || [];
+          const as = keyLines[li + 1].match(/[A-D]/gi) || [];
+          if (ns.length === as.length) ns.forEach((n, j) => putMcqKey(n, as[j]));
         }
-        for (const qSeg of kSec.split(/(?=(?:^|\n)\s*Câu\s+\d+\s*[:.)\-–])/i)) {
-          const qm = qSeg.match(/^\s*Câu\s+(\d+)\s*[:.)\-–]\s*([\s\S]*)/i);
+        // Dạng phổ biến: "1. A", "Câu 2: B", "3-C" và bảng rút gọn "1A 2B 3C".
+        for (const m of summaryZone.matchAll(/(?:^|[\s|;,])(?:Câu\s*)?(\d{1,3})\s*(?:(?:[:.=\-–)]\s*)|\s*)?([A-D])(?=$|[\s|;,])/gi)) putMcqKey(m[1], m[2]);
+        for (const qSeg of kSec.split(QUESTION_HEAD_SPLIT_RE)) {
+          const qm = qSeg.match(/^\s*Câu\s+(\d+)(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–]\s*([\s\S]*)/i);
           if (!qm) continue;
           const n = +qm[1];
           const ansM = qm[2].match(/(?:Chọn|Đáp\s*án)\s*[:.\-–]?\s*([A-D])\b/i) || qm[2].match(/^([A-D])\b/);
           if (ansM && !(n in mcqKey)) mcqKey[n] = ansM[1].toUpperCase().charCodeAt(0) - 65;
         }
       } else if (keyPart === 'truefalse') {
-        const normDS = (raw) => [...String(raw || '').replace(/\u00D0/g, 'Đ').replace(/\u00F0/g, 'đ').replace(/\s+/g, '')]
+        const normDS = (raw) => [...String(raw || '').replace(/\u00D0/g, 'Đ').replace(/\u00F0/g, 'đ').replace(/[^ĐđÐðSs]/g, '')]
           .map(c => c.toLocaleUpperCase('vi-VN') === 'Đ');
-        for (const m of summaryZone.matchAll(/(?:^|[\s|;])(?:Câu\s*)?(\d{1,3})\s*[:.\-–)]\s*([ĐđÐðSs](?:\s*[ĐđÐðSs]){3})(?![a-zA-ZÀ-ỹ0-9])/g)) {
+        for (const m of summaryZone.matchAll(/(?:^|[\s|;])(?:Câu\s*)?(\d{1,3})\s*[:.\-–)]\s*([ĐđÐðSs](?:[\s,;|/\-]*[ĐđÐðSs]){3})(?![a-zA-ZÀ-ỹ0-9])/g)) {
           const n = +m[1];
           if (!(n in tfKey)) tfKey[n] = normDS(m[2]);
         }
-        for (const qSeg of kSec.split(/(?=(?:^|\n)\s*Câu\s+\d+\s*[:.)\-–])/i)) {
-          const qm = qSeg.match(/^\s*Câu\s+(\d+)\s*[:.)\-–]\s*([\s\S]*)/i);
+        for (const qSeg of kSec.split(QUESTION_HEAD_SPLIT_RE)) {
+          const qm = qSeg.match(/^\s*Câu\s+(\d+)(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–]\s*([\s\S]*)/i);
           if (!qm) continue;
           const n = +qm[1];
-          const tfM = qm[2].match(/(?:^|[\s:.\-–)])([ĐđÐðSs](?:\s*[ĐđÐðSs]){3})(?![a-zA-ZÀ-ỹ0-9])/);
+          const tfM = qm[2].match(/(?:^|[\s:.\-–)])([ĐđÐðSs](?:[\s,;|/\-]*[ĐđÐðSs]){3})(?![a-zA-ZÀ-ỹ0-9])/);
           if (tfM && !(n in tfKey)) {
             tfKey[n] = normDS(tfM[1]);
           } else if (!(n in tfKey)) {
@@ -569,8 +792,8 @@
           const n = +m[1];
           if (!(n in shortKey)) shortKey[n] = m[2].replace('−', '-').trim();
         }
-        for (const qSeg of kSec.split(/(?=(?:^|\n)\s*Câu\s+\d+\s*[:.)\-–])/i)) {
-          const qm = qSeg.match(/^\s*Câu\s+(\d+)\s*[:.)\-–]\s*([\s\S]*)/i);
+        for (const qSeg of kSec.split(QUESTION_HEAD_SPLIT_RE)) {
+          const qm = qSeg.match(/^\s*Câu\s+(\d+)(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–]\s*([\s\S]*)/i);
           if (!qm) continue;
           const n = +qm[1];
           const shM = qm[2].match(/(?:Đáp\s*án|ĐS|KQ)\s*[:.\-–]?\s*([\-−+]?\d+(?:[.,\/]\d+)?)/i) || qm[2].match(/^([\-−+]?\d+(?:[.,\/]\d+)?)\s*(?:\n|$)/);
@@ -580,11 +803,11 @@
     }
     const expByPart = { multiple: {}, truefalse: {}, short: {} };
     let curPart = 'multiple';
-    for (const seg of keyText.split(/(?=(?:^|\n|\s{2,})(?:Phần\s*(?:I{1,3}|[123])\b|Câu\s+\d+\s*[:.)\-–]))/i)) {
+    for (const seg of keyText.split(/(?=(?:^|\n|\s{2,})(?:Phần\s*(?:I{1,3}|[123])\b|Câu\s+\d+(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–]))/i)) {
       if (/Phần\s*III\b|Phần\s*3\b/i.test(seg)) { curPart = 'short'; continue; }
       if (/Phần\s*II\b|Phần\s*2\b/i.test(seg)) { curPart = 'truefalse'; continue; }
       if (/Phần\s*I\b|Phần\s*1\b/i.test(seg)) { curPart = 'multiple'; continue; }
-      const hm = seg.match(/^\s*Câu\s+(\d+)\s*[:.)\-–]\s*([\s\S]*)/i);
+      const hm = seg.match(/^\s*Câu\s+(\d+)(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–]\s*([\s\S]*)/i);
       if (hm) {
         let sol = hm[2].trim();
         const cutSol = sol.search(/(?:Phương\s*pháp|Cách\s*giải|Lời\s*giải|Hướng\s*dẫn\s*giải)\s*[:.]/i);
@@ -602,15 +825,15 @@
       else if (/^\s*(?:PHẦN|Phần)\s*(?:II|2)\b/i.test(sec) || /đúng\s*sai/i.test(sec.slice(0, 80))) currentSectionType = 'truefalse';
       else if (/^\s*(?:PHẦN|Phần)\s*(?:I|1)\b/i.test(sec) || /nhiều\s*phương\s*án/i.test(sec.slice(0, 80))) currentSectionType = 'multiple';
 
-      const fixedSec = sec.replace(/((?:\[\[IMG_\d+\]\]\s*)+)(?=\n?\s*Câu\s+\d+\s*[:.)\-–])/gi, '\n$1\n').replace(/\n((?:\[\[IMG_\d+\]\]\s*)+)\n(\s*Câu\s+\d+\s*[:.)\-–])/gi, ' $1\n$2');
-      const qBlocks = fixedSec.split(/(?=(?:^|\n)\s*Câu\s+\d+\s*[:.)\-–])/i).map(b => b.trim()).filter(b => /^Câu\s+\d+/i.test(b));
+      const fixedSec = sec.replace(/((?:\[\[IMG_\d+\]\]\s*)+)(?=\n?\s*Câu\s+\d+(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–])/gi, '\n$1\n').replace(/\n((?:\[\[IMG_\d+\]\]\s*)+)\n(\s*Câu\s+\d+(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–])/gi, ' $1\n$2');
+      const qBlocks = fixedSec.split(QUESTION_HEAD_SPLIT_RE).map(b => b.trim()).filter(b => QUESTION_HEAD_LINE_RE.test(b));
       for (const qb of qBlocks) taggedBlocks.push({ blk: qb, secHint: currentSectionType });
     }
 
     const questions = [];
 
     taggedBlocks.forEach(({ blk, secHint }, idx) => {
-      const hm = blk.match(/^Câu\s+(\d+)\s*[:.)\-–]\s*/i);
+      const hm = blk.match(QUESTION_HEAD_LINE_RE);
       const qNum = hm ? +hm[1] : idx + 1;
       let rest = hm ? blk.slice(hm[0].length).trim() : blk;
       rest = rest.replace(/(?:^|\n|\s+)(?:PHẦN|Phần)\s*(?:I{1,3}|IV|[1-4])\b[\s\S]*$/i, '').trim();
@@ -618,22 +841,10 @@
       const expM = rest.match(/(?:^|\n)\s*(?:Lời\s+giải|Hướng\s+dẫn|Giải)\s*[:.\-–]\s*/i);
       if (expM) { inlineExp = rest.slice(expM.index + expM[0].length).trim(); rest = rest.slice(0, expM.index).trim(); }
       const optStyles = [...blk.matchAll(/\[\[OPTSTYLE:([A-D]):([01]):([01]):([01]):([^\]]+)\]\]/g)].map(m => ({
-        letter: m[1], hasU: m[2] === '1', hasHl: m[3] === '1', marked: m[4] === '1', sig: m[5]
+        index: m[1].charCodeAt(0) - 65, letter: m[1], hasU: m[2] === '1', hasHl: m[3] === '1', marked: m[4] === '1', sig: m[5]
       }));
-      let markedLetter = null;
-      const uList = optStyles.filter(x => x.hasU || x.hasHl);
-      if (uList.length === 1) {
-        markedLetter = uList[0].letter;
-      } else if (optStyles.length >= 2) {
-        const sigFreq = {};
-        optStyles.forEach(x => { sigFreq[x.sig] = (sigFreq[x.sig] || 0) + 1; });
-        const uniqueOpt = optStyles.find(x => sigFreq[x.sig] === 1 && x.sig !== 'DEFAULT|u:0|h:0');
-        if (uniqueOpt) markedLetter = uniqueOpt.letter;
-        else {
-          const mOpt = optStyles.find(x => x.marked);
-          if (mOpt) markedLetter = mOpt.letter;
-        }
-      }
+      const markedStyleIndex = chooseUniqueMarkedOption(optStyles);
+      let markedLetter = markedStyleIndex === null ? null : String.fromCharCode(65 + markedStyleIndex);
       const markedAns = markedLetter ? markedLetter.charCodeAt(0) - 65 : null;
       const getCleanExp = (qType) => {
         let rawExp = inlineExp || (expByPart[qType] && expByPart[qType][qNum]) || '';
@@ -680,35 +891,50 @@
         }
       }
 
-      const optM = rest.match(/(?:^|\n|\s+)A\s*[.)]\s+/);
-      if (optM && /(?:^|\n|\s+)B\s*[.)]\s+/.test(rest)) {
-        const pr = cleanAndMedia(rest.slice(0, optM.index), inlineImages, subj);
-        const rawOpts = rest.slice(optM.index).split(/(?:^|\n|\s+)[A-D]\s*[.)]\s+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
+      const optionHeaderRegex = /(?:^|\n|\s+)([*★☆✱✦✓✔☑]\s*)?([A-D])\s*([*★☆✱✦✓✔☑]?)\s*[.)]\s*([*★☆✱✦✓✔☑]?)\s+/g;
+      const optionHeaders = [...rest.matchAll(optionHeaderRegex)];
+      if (optionHeaders.length >= 2 && optionHeaders[0][2].toUpperCase() === 'A' && optionHeaders.some(m => m[2].toUpperCase() === 'B')) {
+        const firstHeader = optionHeaders[0];
+        const pr = cleanAndMedia(rest.slice(0, firstHeader.index), inlineImages, subj);
+        const rawOpts = optionHeaders.slice(0, 4).map((m, i, arr) => {
+          const begin = m.index + m[0].length;
+          const finish = i + 1 < arr.length ? arr[i + 1].index : rest.length;
+          return { text: rest.slice(begin, finish).trim(), header: m[0], letter: m[2].toUpperCase(), headerMarked: Boolean(m[1] || m[3] || m[4]) };
+        });
         if (rawOpts.length >= 2) {
           const options = [], optionMedia = [];
-          rawOpts.forEach((ro) => {
-            const o = cleanAndMedia(ro, inlineImages, subj);
+          rawOpts.forEach((entry) => {
+            let cleanRaw = entry.text
+              .replace(/^\s*[*★☆✱✦✓✔☑]\s*/, '')
+              .replace(/[*★☆✱✦✓✔☑]\s*$/, '')
+              .replace(/\[\[STAR:[A-D]\]\]/gi, '');
+            const o = cleanAndMedia(cleanRaw, inlineImages, subj);
             options.push(o.text || (o.media.length ? 'Hình ảnh' : ''));
             optionMedia.push(o.media[0] || { type: 'none', url: '' });
           });
-          // Bổ sung quét trực tiếp từng phương án ro (bắt cả trường hợp Word dùng Auto-List <w:numPr> làm mất chữ A/B/C/D trong <w:t>)
+
           let optDetected = markedAns;
           if (optDetected === null) {
-            const perOptStyles = rawOpts.map(ro => {
-              const m = ro.match(/\[\[OPTSTYLE:[A-D]:([01]):([01]):([01]):([^\]]+)\]\]/) || ro.match(/\[\[RUNSTYLE:([01]):([01]):([01]):([^\]]+)\]\]/);
-              return m ? { hasU: m[1] === '1', hasHl: m[2] === '1', marked: m[3] === '1', sig: m[4] } : { hasU: false, hasHl: false, marked: false, sig: 'DEFAULT|u:0|h:0' };
+            const perOptStyles = rawOpts.map((entry, index) => {
+              const tags = [...entry.text.matchAll(/\[\[(?:OPTSTYLE:[A-D]:|RUNSTYLE:)([01]):([01]):([01]):([^\]]+)\]\]/g)];
+              const styleList = tags.map(m => ({ index, hasU: m[1] === '1', hasHl: m[2] === '1', marked: m[3] === '1', sig: m[4] }));
+              const chosen = styleList.length ? chooseUniqueMarkedOption(styleList) : null;
+              return {
+                index,
+                hasU: styleList.some(x => x.hasU),
+                hasHl: styleList.some(x => x.hasHl),
+                marked: styleList.some(x => x.marked),
+                sig: styleList.find(x => x.sig !== 'DEFAULT|u:0|h:0')?.sig || 'DEFAULT|u:0|h:0',
+                headerMarked: entry.headerMarked,
+                styleChosen: chosen
+              };
             });
-            const uIdx = perOptStyles.findIndex(s => s.hasU || s.hasHl);
-            if (uIdx >= 0 && perOptStyles.filter(s => s.hasU || s.hasHl).length === 1) optDetected = uIdx;
-            else {
-              const freq = {}; perOptStyles.forEach(s => { freq[s.sig] = (freq[s.sig] || 0) + 1; });
-              const uniqIdx = perOptStyles.findIndex(s => freq[s.sig] === 1 && s.sig !== 'DEFAULT|u:0|h:0');
-              if (uniqIdx >= 0) optDetected = uniqIdx;
-              else {
-                const mkIdx = perOptStyles.findIndex(s => s.marked);
-                if (mkIdx >= 0) optDetected = mkIdx;
-              }
-            }
+            const markedFromStyle = chooseUniqueMarkedOption(perOptStyles);
+            if (markedFromStyle !== null) optDetected = markedFromStyle;
+          }
+          if (optDetected === null) {
+            const starIdx = rawOpts.map((entry, i) => hasStarAnswerMarker(entry.text, entry.header) ? i : -1).filter(i => i >= 0);
+            if (starIdx.length === 1) optDetected = starIdx[0];
           }
           const hasMcqAns = (qNum in mcqKey) || (optDetected !== null);
           let ans = qNum in mcqKey ? mcqKey[qNum] : (optDetected !== null ? optDetected : 0);
@@ -722,7 +948,7 @@
       }
 
       let inlineShortAns = '';
-      const restCleanForAns = rest.replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE):[^\]]+\]\]/g, '').trim();
+      const restCleanForAns = rest.replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR):[^\]]+\]\]/g, '').trim();
       const inlineShortM = restCleanForAns.match(/(?:^|\n|\s+)(?:ĐÁP\s*ÁN|ĐS|KQ|KẾT\s*QUẢ)\s*[:.\-–]\s*([\-−+]?\d+(?:[.,\/]\d+)?)\s*$/i)
         || (secHint === 'short' ? restCleanForAns.match(/\n\s*([\-−+]?\d+(?:[.,\/]\d+)?)\s*$/) : null);
       if (inlineShortM) {
@@ -1160,6 +1386,9 @@
     setTimeout(filterCards, 120);
   }
 
+  if (new URLSearchParams(location.search).has('qcImportDiagnostics')) {
+    window.__QC_IMPORT_DIAGNOSTICS__ = Object.freeze({ splitExamOffline, fixPdfFont, summarizeRunMeta, chooseUniqueMarkedOption });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { initOfflineObserver(); setupBankErrorFilter(); });
   else { initOfflineObserver(); setupBankErrorFilter(); }
 })();
