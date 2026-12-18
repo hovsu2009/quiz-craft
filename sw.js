@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quiz-craft-pwa-v38-python-import-answer-detection';
+const CACHE_NAME = 'quiz-craft-pwa-v39-import-split-answer-confirm';
 const ASSETS = [
   './index.html',
   './stats.html',
