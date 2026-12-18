@@ -1476,3 +1476,20 @@ Neko dùng bộ xử lý hội thoại JavaScript có ngữ cảnh, bộ giải 
 - Bản xem trước bên phải được làm mới khi media thay đổi và sau khi tự lưu câu hỏi.
 - Khu vực gợi ý hình tự giãn theo nội dung; phần chèn mô hình 3D thủ công thu gọn mặc định.
 - Service Worker cache đã nâng lên `v29`.
+
+## v34 — Phân bổ điểm Đúng/Sai theo thứ tự ưu tiên
+
+- Chỉnh mốc 1/2/3 ý đúng chỉ cập nhật các mốc ở phía sau; các mốc trước đó được giữ nguyên.
+- Chỉnh mốc 4 ý đúng sẽ đồng bộ điểm tối đa của loại Đúng/Sai và cân lại phần điểm phía sau.
+- Chế độ BGD dùng tỷ lệ 0,1 / 0,25 / 0,5 / 1.
+- Chế độ chia đều chia phần tăng thêm theo mỗi ý đúng như nhau (các mốc tích lũy 0,25 / 0,5 / 0,75 / 1 trên điểm tối đa).
+- Lựa chọn BGD/Chia đều được lưu cùng cấu hình đề.
+
+## v38 — Sửa nhập Word/PDF và nhận diện đáp án
+
+- Sửa ghép chữ PDF có khoảng cách ký tự bất thường; giữ dấu và khoảng cách từ tốt hơn khi PDF tách text thành từng ký tự.
+- Nhận diện đáp án qua màu chữ nổi bật, highlight/shading, gạch chân, dấu sao/dấu kiểm và định dạng riêng trong Word.
+- Đọc bảng đáp án cuối đề, đáp án trắc nghiệm tách riêng, đáp án Đúng/Sai a–d và đáp án số phần Trả lời ngắn.
+- Khi có nhiều lựa chọn cùng được đánh dấu hoặc không đủ dấu hiệu, câu được để ở trạng thái cần rà soát thay vì tự đoán.
+- Thêm Python parser cục bộ tùy chọn (`run_parser.py`, `qc_parser/`, `start_python_parser.bat`). Bộ nhập JavaScript trong trình duyệt vẫn hoạt động độc lập, không cần cài Python. Xem `IMPORT-FIX-v38.md`.
+- Sửa phản hồi CORS preflight của Python parser và nâng cache Service Worker lên `v38`.

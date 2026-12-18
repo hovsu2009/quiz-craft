@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quiz-craft-pwa-v37-drive-login-public-share';
+const CACHE_NAME = 'quiz-craft-pwa-v38-python-import-answer-detection';
 const ASSETS = [
   './index.html',
   './stats.html',

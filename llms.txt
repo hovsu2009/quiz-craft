@@ -68,7 +68,7 @@ Các công nghệ và thành phần được sử dụng trong dự án gồm:
 - HTML, CSS và JavaScript.
 - IndexedDB và localStorage (lưu trữ cục bộ trên thiết bị).
 - Google Drive API (`drive.file`): lưu trữ đề thi trực tiếp trên Google Drive cá nhân của người tạo đề, không phụ thuộc máy chủ trung gian và dễ dàng lấy lại đề từ máy khác.
-- Kiến trúc cân bằng tải **6 cụm Supabase**: 5 cụm thi ngang hàng (`Acc 1`–`Acc 5` phân tải theo `hash % 5`) lưu tài khoản, đề thi, bảng xếp hạng + 1 cụm vệ tinh (`Acc 6`) lưu Link rút gọn/QR, Kho đề mẫu cộng đồng (`qc_shared_catalog`), góp ý (giới hạn 300 ký tự) và tín hiệu cấm thi.
+- Kiến trúc cân bằng tải **6 cụm Supabase**: 5 cụm thi ngang hàng (`Acc 1`–`Acc 5` phân tải theo `hash % 5`) lưu tài khoản, đề thi, bảng xếp hạng + 1 cụm vệ tinh (`Acc 6`) lưu Link rút gọn/QR, Kho đề mẫu cộng đồng (`qc_shared_catalog`), góp ý (giới hạn 300 ký tự) và tín hiệu cấm thi. Nội dung đề chia sẻ công khai được lưu bằng RPC `qc_upsert_stored_exam` / `qc_get_stored_exam` với mã `QCQR_<shortId>`; Google Drive giữ bản sao riêng của giáo viên, không phải nguồn tải công khai cho học sinh.
 - Hệ thống **xoay vòng 6 trạm Google Apps Script**: gửi email xác thực OTP đạt hạn mức 600 OTP/ngày và hỗ trợ đồng bộ Google Drive.
 - JSON và Web Crypto API (`SHA-256`).
 
