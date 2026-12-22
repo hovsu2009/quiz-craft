@@ -65,7 +65,9 @@
     if (!rPr) return false;
     const col = rPr.getElementsByTagNameNS('*', 'color')[0];
     const cVal = col?.getAttribute('w:val') || col?.getAttribute('val') || '';
+    const themeCol = String(col?.getAttribute('w:themeColor') || col?.getAttribute('themeColor') || '').toLowerCase();
     if (isHighlightColorHex(cVal)) return true;
+    if (themeCol && !['text1', 'text2', 'background1', 'background2', 'dark1', 'dark2', 'light1', 'light2'].includes(themeCol)) return true;
     const u = rPr.getElementsByTagNameNS('*', 'u')[0];
     if (u && (u.getAttribute('w:val') || u.getAttribute('val') || 'single') !== 'none') return true;
     const hl = rPr.getElementsByTagNameNS('*', 'highlight')[0];
@@ -176,7 +178,10 @@
       if (!rPr) return { marked: false, sig: 'DEFAULT|u:0|h:0', hasU: false, hasHl: false };
       const col = rPr.getElementsByTagNameNS('*', 'color')[0];
       const rawCol = String(col?.getAttribute('w:val') || col?.getAttribute('val') || 'auto').toUpperCase();
-      const normCol = (rawCol === 'AUTO' || rawCol === '000000') ? 'DEFAULT' : rawCol;
+      const themeCol = String(col?.getAttribute('w:themeColor') || col?.getAttribute('themeColor') || '').toUpperCase();
+      const normCol = (rawCol === 'AUTO' || rawCol === '000000')
+        ? (themeCol && !['TEXT1', 'TEXT2', 'BACKGROUND1', 'BACKGROUND2', 'DARK1', 'DARK2', 'LIGHT1', 'LIGHT2'].includes(themeCol) ? `THEME_${themeCol}` : 'DEFAULT')
+        : rawCol;
       const u = rPr.getElementsByTagNameNS('*', 'u')[0];
       const hasU = !!(u && (u.getAttribute('w:val') || u.getAttribute('val') || 'single') !== 'none');
       const hl = rPr.getElementsByTagNameNS('*', 'highlight')[0];
@@ -218,11 +223,15 @@
       const optMatches = [...buf.matchAll(/(?:^|\s)([*★☆✱✦✓✔☑]\s*)?([A-D])\s*([*★☆✱✦✓✔☑]?)\s*[.)]/g)];
       optMatches.forEach((m, i) => {
         const labelOffset = m.index + m[0].lastIndexOf(m[2]);
-        const contentStart = m.index + m[0].length;
+        const labelEnd = m.index + m[0].length;
         const contentEnd = i + 1 < optMatches.length ? optMatches[i + 1].index : buf.length;
-        const meta = summarizeRunMeta(charMeta.slice(labelOffset, contentEnd));
-        const hasStar = Boolean(m[1] || m[3]);
-        tags.push(`[[OPTSTYLE:${m[2].toUpperCase()}:${meta.hasU ? 1 : 0}:${meta.hasHl ? 1 : 0}:${(meta.marked || hasStar) ? 1 : 0}:${meta.sig}]]`);
+        const labelMeta = summarizeRunMeta(charMeta.slice(labelOffset, labelEnd));
+        const bodyMeta = summarizeRunMeta(charMeta.slice(labelOffset, contentEnd));
+        const hasU = labelMeta.hasU || bodyMeta.hasU;
+        const hasHl = labelMeta.hasHl || bodyMeta.hasHl;
+        const marked = labelMeta.marked || bodyMeta.marked || Boolean(m[1] || m[3]);
+        const sig = labelMeta.sig !== 'DEFAULT|u:0|h:0' ? labelMeta.sig : bodyMeta.sig;
+        tags.push(`[[OPTSTYLE:${m[2].toUpperCase()}:${hasU ? 1 : 0}:${hasHl ? 1 : 0}:${marked ? 1 : 0}:${sig}]]`);
       });
       const domMeta = summarizeRunMeta(charMeta);
       if (!optMatches.length && (domMeta.hasU || domMeta.hasHl || domMeta.marked || domMeta.sig !== 'DEFAULT|u:0|h:0')) {
@@ -600,7 +609,7 @@
     const files = ['all', 'math', 'phys', 'chem', 'bio', 'lit', 'tin', 'hist', 'geo', 'eng', 'civic'];
     for (const sub of files) {
       try {
-        const res = await fetch(`./scripts/addon/editor/keywords/keywords_${sub}.js`);
+        const res = await fetch(`./faster_text/keywords_${sub}.txt`);
         if (!res.ok) continue;
         const raw = await res.text();
         const body = (raw.match(/window\.QC_KEYWORDS\s*=\s*`([\s\S]*?)`/)?.[1] || raw);

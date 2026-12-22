@@ -19,7 +19,6 @@ const document = {
 const context: any = {
   console, document, localStorage, Math, Set, Map, Object, Array, Number, String, RegExp, Error,
   Uint8Array, Date,
-  addEventListener(type: string, callback: (...args: any[]) => void) { (listeners[type] ||= []).push(callback); },
   setTimeout() { return 1; }, clearTimeout() {}, setInterval() { return 1; }, clearInterval() {},
   devicePixelRatio: 1
 };

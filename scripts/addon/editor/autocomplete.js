@@ -613,22 +613,22 @@
   }
 
   const SUBJECT_FILES = {
-    all: './scripts/addon/editor/keywords/keywords_all.js',
-    math: './scripts/addon/editor/keywords/keywords_math.js',
-    phys: './scripts/addon/editor/keywords/keywords_phys.js',
-    chem: './scripts/addon/editor/keywords/keywords_chem.js',
-    bio: './scripts/addon/editor/keywords/keywords_bio.js',
-    lit: './scripts/addon/editor/keywords/keywords_lit.js',
-    eng: './scripts/addon/editor/keywords/keywords_eng.js',
-    hist: './scripts/addon/editor/keywords/keywords_hist.js',
-    geo: './scripts/addon/editor/keywords/keywords_geo.js',
-    civic: './scripts/addon/editor/keywords/keywords_civic.js',
-    tin: './scripts/addon/editor/keywords/keywords_tin.js',
-    tech: './scripts/addon/editor/keywords/keywords_tech.js',
-    defense: './scripts/addon/editor/keywords/keywords_defense.js',
-    music: './scripts/addon/editor/keywords/keywords_music.js',
-    art: './scripts/addon/editor/keywords/keywords_art.js',
-    pe: './scripts/addon/editor/keywords/keywords_pe.js'
+    all: './faster_text/keywords_all.txt',
+    math: './faster_text/keywords_math.txt',
+    phys: './faster_text/keywords_phys.txt',
+    chem: './faster_text/keywords_chem.txt',
+    bio: './faster_text/keywords_bio.txt',
+    lit: './faster_text/keywords_lit.txt',
+    eng: './faster_text/keywords_eng.txt',
+    hist: './faster_text/keywords_hist.txt',
+    geo: './faster_text/keywords_geo.txt',
+    civic: './faster_text/keywords_civic.txt',
+    tin: './faster_text/keywords_tin.txt',
+    tech: './faster_text/keywords_tech.txt',
+    defense: './faster_text/keywords_defense.txt',
+    music: './faster_text/keywords_music.txt',
+    art: './faster_text/keywords_art.txt',
+    pe: './faster_text/keywords_pe.txt'
   };
   const loadedSubjectFiles = new Set();
 

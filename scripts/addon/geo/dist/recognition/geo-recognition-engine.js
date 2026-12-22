@@ -1589,8 +1589,8 @@
                 }
                 attachGeneratedImageToQuestion(cvs.toDataURL('image/png'), label2D, ctx.__ops);
             };
-            // The single-figure guard exposes an in-place refresh action when the
-            // prompt differs from the description used to create the current figure.
+            // The single-figure guard keeps one image and exposes an in-place refresh
+            // action only when the current description differs from the saved drawing.
             return;
         }
         bar.style.display = 'none';

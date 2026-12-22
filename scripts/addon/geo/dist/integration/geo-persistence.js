@@ -3,8 +3,13 @@
     'use strict';
     const QCGeo = global.QCGeo = global.QCGeo || {};
     const STORAGE_KEY = 'qc_saved_geo3d_v1';
+    let debounceTimer = 0;
+    let mountDebounceTimer = 0;
+    let modelObserver = null;
+    let observedModelCards = new Set();
     let cachedMapRaw = null;
     let cachedMap = null;
+    const modelCardMeta = new WeakMap();
     function getQuestionArray() {
         try {
             // The host Quiz Craft page currently keeps these as classic-script globals.
@@ -25,8 +30,7 @@
     function loadMap() {
         try {
             const raw = global.localStorage.getItem(STORAGE_KEY) || '{}';
-            if (raw === cachedMapRaw && cachedMap)
-                return cachedMap;
+            if (raw === cachedMapRaw && cachedMap) return cachedMap;
             const value = JSON.parse(raw);
             cachedMapRaw = raw;
             cachedMap = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -187,11 +191,8 @@
             return String(geo?.type || geo?.kind || '3d');
         }
     }
-    let modelObserver = null;
-    const observedModelCards = new Set();
-    const modelCardMeta = new WeakMap();
     function mountOneListCard(card, meta) {
-        if (!card.isConnected || !meta || typeof global.__qcMount3DViewer !== 'function')
+        if (!card || !card.isConnected || !meta || typeof global.__qcMount3DViewer !== 'function')
             return;
         const { question, geo, kind } = meta;
         const existing = card.querySelector('.qc-3d-mounted');
@@ -208,25 +209,22 @@
         slot.className = 'qc-3d-mounted';
         slot.dataset.questionId = String(question.id || '');
         slot.dataset.geoSignature = signature;
-        if (kind === 'list')
-            slot.style.marginTop = '6px';
+        if (kind === 'list') slot.style.marginTop = '6px';
         const anchor = kind === 'quiz'
             ? card.querySelector('.quiz-prompt')
             : (card.querySelector('.question-item-prompt, .saved-question-prompt, .question-prompt, p, strong') || card.firstElementChild);
-        if (!anchor)
-            return;
+        if (!anchor) return;
         anchor.insertAdjacentElement('afterend', slot);
+        // Mount only when the card is actually visible/nearby to avoid dozens of idle canvases.
         global.__qcMount3DViewer(slot, geo);
     }
     function ensureModelObserver() {
-        if (modelObserver || !('IntersectionObserver' in global))
-            return modelObserver;
+        if (modelObserver || !('IntersectionObserver' in global)) return modelObserver;
         modelObserver = new IntersectionObserver(entries => {
             for (const entry of entries) {
-                if (!entry.isIntersecting)
-                    continue;
+                if (!entry.isIntersecting) continue;
                 const card = entry.target;
-                modelObserver?.unobserve(card);
+                modelObserver.unobserve(card);
                 observedModelCards.delete(card);
                 mountOneListCard(card, modelCardMeta.get(card));
             }
@@ -234,8 +232,7 @@
         return modelObserver;
     }
     function mountList(selector, questionList, questionById, map, kind) {
-        if (typeof global.__qcMount3DViewer !== 'function')
-            return;
+        if (typeof global.__qcMount3DViewer !== 'function') return;
         const observer = ensureModelObserver();
         document.querySelectorAll(selector).forEach((card, index) => {
             const questionId = card.getAttribute('data-question-id') || card.getAttribute('data-id') || '';
@@ -251,25 +248,22 @@
             }
             const signature = `${geo.type || ''}|${geo.title || ''}|${(geo.labels || []).join(',')}`;
             if (existing && existing.dataset.questionId === String(question.id || '')
-                && existing.dataset.geoSignature === signature && existing.querySelector('canvas'))
-                return;
+                && existing.dataset.geoSignature === signature && existing.querySelector('canvas')) return;
             const meta = { question, geo, kind };
             modelCardMeta.set(card, meta);
             if (observer) {
                 observedModelCards.add(card);
                 observer.observe(card);
-            }
-            else {
+            } else {
                 const rect = card.getBoundingClientRect();
-                if (rect.bottom >= -140 && rect.top <= (global.innerHeight || 800) + 140)
+                if (rect.bottom >= -260 && rect.top <= (global.innerHeight || 800) + 260)
                     mountOneListCard(card, meta);
             }
         });
     }
     function resetObservedModelCards() {
-        if (!modelObserver)
-            return;
-        observedModelCards.forEach(card => modelObserver?.unobserve(card));
+        if (!modelObserver) return;
+        observedModelCards.forEach(card => modelObserver.unobserve(card));
         observedModelCards.clear();
     }
     function mountEditorPreview(list = getQuestionArray(), map = loadMap()) {
@@ -312,8 +306,7 @@
             global.__qcMount3DViewer(preview, geo);
     }
     function mountSavedModels() {
-        if (!document.body)
-            return;
+        if (!document.body) return;
         resetObservedModelCards();
         const list = getQuestionArray();
         const questionById = new Map(list.filter(Boolean).map(item => [String(item.id), item]));
@@ -322,43 +315,51 @@
         mountList('#questionList > .question-item, #questionList > .saved-question-card, #questionList > div', list, questionById, map, 'list');
         mountEditorPreview(list, map);
     }
-    let editorPreviewTimer = 0;
+    function scheduleMountSavedModels(delay = 100) {
+        global.clearTimeout(mountDebounceTimer);
+        mountDebounceTimer = global.setTimeout(() => {
+            mountDebounceTimer = 0;
+            if (document.visibilityState !== 'hidden') mountSavedModels();
+        }, delay);
+    }
     function mountCurrentEditorPreview() {
-        mountEditorPreview(getQuestionArray(), loadMap());
+        const list = getQuestionArray();
+        mountEditorPreview(list, loadMap());
     }
     function scheduleMountEditorPreview(delay = 60) {
         global.clearTimeout(editorPreviewTimer);
         editorPreviewTimer = global.setTimeout(() => {
             editorPreviewTimer = 0;
-            if (document.visibilityState !== 'hidden')
-                mountCurrentEditorPreview();
+            if (document.visibilityState !== 'hidden') mountCurrentEditorPreview();
         }, delay);
     }
+    let editorPreviewTimer = 0;
     function init() {
         if (global.__qcGeoPersistenceInitialized)
             return;
         global.__qcGeoPersistenceInitialized = true;
-        // Selecting a question only updates the current editor preview; the bank is
-        // mounted separately when renderBank actually rebuilds it.
         if (typeof global.renderBank === 'function' && !global.renderBank.__qcGeo3dHooked) {
-            const originalRenderBank = global.renderBank;
+            const origRenderBank = global.renderBank;
             const hookedRenderBank = function () {
-                const result = originalRenderBank.apply(this, arguments);
-                global.setTimeout(mountSavedModels, 40);
-                return result;
+                const res = origRenderBank.apply(this, arguments);
+                scheduleMountSavedModels(40);
+                return res;
             };
             hookedRenderBank.__qcGeo3dHooked = true;
             global.renderBank = hookedRenderBank;
         }
-        global.addEventListener('qc:editor-question-changed', () => scheduleMountEditorPreview(60));
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible')
-                global.setTimeout(mountSavedModels, 80);
+        // Changing the selected editor item only needs its own preview. Do not
+        // rescan and re-observe the whole question bank on every click.
+        global.addEventListener('qc:editor-question-changed', () => {
+            scheduleMountEditorPreview(60);
         });
-        global.setTimeout(mountSavedModels, 300);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') scheduleMountSavedModels(80);
+        });
+        scheduleMountSavedModels(300);
     }
     QCGeo.Persistence = Object.freeze({
-        init, loadMap, saveMap, persistCurrent3D, mountSavedModels, scheduleMountEditorPreview,
+        init, loadMap, saveMap, persistCurrent3D, mountSavedModels, scheduleMountSavedModels, scheduleMountEditorPreview,
         saveQuestionGeo3D: saveGeo3DItem, getGeo3DForQuestion, removeGeo3DItem
     });
 })(window);

@@ -55,7 +55,24 @@
     if (!applyBtn || !ta || applyBtn.dataset.qcFlexReady === '1') return;
     applyBtn.dataset.qcFlexReady = '1';
 
-    ta.placeholder = 'Hỗ trợ mọi kiểu: 1A2B3C · 1.A 2.B · ABABAB · 1. Đ-S-Đ-S · 1. 12,5\n(Nếu nhập thừa số câu, hệ thống tự cắt đúng số câu của đề)';
+    let initQs = [];
+    try { if (typeof pendingJsonQuestions !== 'undefined' && Array.isArray(pendingJsonQuestions)) initQs = pendingJsonQuestions; } catch (err) {}
+    const missingNums = initQs
+      .map((q, idx) => (q && (q.missingAnswer || (q.type === 'short' && !String(q.answer || '').trim()))) ? (idx + 1) : 0)
+      .filter(Boolean);
+
+    if (missingNums.length && !document.getElementById('qcMissDetailBadge')) {
+      const badge = document.createElement('div');
+      badge.id = 'qcMissDetailBadge';
+      badge.style.cssText = 'padding:8px 11px;border-radius:10px;border:1px solid rgba(245,158,11,.42);background:rgba(245,158,11,.11);color:#fde68a;font-size:12.5px;line-height:1.5';
+      const labels = missingNums.map((n) => 'Câu ' + n);
+      badge.innerHTML = '<b>Chưa có đáp án ở:</b> ' + labels.join(', ');
+      ta.insertAdjacentElement('beforebegin', badge);
+    }
+
+    ta.placeholder = missingNums.length
+      ? `Nhập theo số câu (${missingNums.slice(0, 3).map((n) => n + 'A').join(' ')}...) hoặc nhập liền ${missingNums.length} chữ cái cho riêng các câu thiếu`
+      : 'Hỗ trợ mọi kiểu: 1A2B3C · 1.A 2.B · ABABAB · 1. Đ-S-Đ-S · 1. 12,5';
 
     applyBtn.addEventListener('click', (e) => {
       const raw = ta.value || '';
@@ -67,7 +84,22 @@
       e.preventDefault();
       e.stopImmediatePropagation();
 
-      const { mcq, tf, sh, extraCount } = parseFlexibleAnswerSheet(raw, qs.length);
+      const curMissing = qs
+        .map((q, idx) => (q && (q.missingAnswer || (q.type === 'short' && !String(q.answer || '').trim()))) ? (idx + 1) : 0)
+        .filter(Boolean);
+
+      // Nếu người dùng nhập chuỗi chữ cái không số (vd: ABCDE) khớp đúng số câu đang thiếu -> gán thẳng cho các câu thiếu
+      const pureLetters = raw.replace(/[\s|,;.\-–/]+/g, '');
+      const hasAnyDigits = /\d/.test(raw);
+      let { mcq, tf, sh, extraCount } = parseFlexibleAnswerSheet(raw, qs.length);
+      if (!hasAnyDigits && /^[A-Da-d]+$/.test(pureLetters) && curMissing.length > 0 && pureLetters.length === curMissing.length) {
+        mcq = {};
+        pureLetters.split('').forEach((ch, i) => {
+          mcq[curMissing[i]] = ch.toUpperCase().charCodeAt(0) - 65;
+        });
+        extraCount = 0;
+      }
+
       let matched = 0;
       qs.forEach((q, idx) => {
         const n = idx + 1;
@@ -90,7 +122,7 @@
       document.getElementById('qcMissSkip')?.click();
       if (typeof toast === 'function') {
         const extraMsg = extraCount > 0 ? ' (đã bỏ qua ' + extraCount + ' đáp án thừa)' : '';
-        toast('Đã ghép đáp án cho ' + matched + '/' + qs.length + ' câu' + extraMsg + '.');
+        toast('Đã ghép đáp án cho ' + matched + ' câu' + extraMsg + '.');
       }
     }, true);
   };
