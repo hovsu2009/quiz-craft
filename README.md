@@ -144,14 +144,20 @@ hoạt động của dịch vụ.
 
 ### 2.2. Tách đề và nhập dữ liệu
 
--   Tách nội dung từ tệp Word `.docx` và PDF ngay trong trình duyệt.
--   Nhận diện một số dấu hiệu đáp án như gạch chân, màu chữ nổi bật hoặc
-    bảng đáp án cuối đề.
--   Cảnh báo những câu mà bộ phân tích chưa xác định được đáp án để
-    người biên soạn kiểm tra.
+-   Kéo thả tệp `.pdf`, `.docx`, `.txt` hoặc `.json` vào bất kỳ đâu trên
+    màn hình để tự động mở đúng khu vực nhập tương ứng.
+-   Tách nội dung từ tệp Word `.docx` và PDF ngay trong trình duyệt hoặc
+    qua Python parser cục bộ tùy chọn.
+-   Nhận diện dấu hiệu đáp án như gạch chân, màu chữ nổi bật, định dạng
+    khác biệt hoặc bảng đáp án cuối đề.
+-   Khi đề chưa có đáp án, hiện hộp thoại cho phép tải tệp đáp án hoặc dán
+    nhanh nhiều định dạng (`1A2B3C`, `1.A 2.B`, `ABABAB`, `Đ-S-Đ-S`), tự
+    động bỏ qua đáp án thừa.
+-   Công cụ cắt & tinh chỉnh ảnh trực quan từ PDF/Word (cắt nhanh 1 chạm
+    theo khung bảng/hình, cộng/trừ vùng chọn kiểu Photoshop bằng `Ctrl`/`Alt`,
+    hỗ trợ xuyên trang và ghi nhớ nguồn tệp theo dự án).
 -   Dùng ChatGPT hoặc Gemini bên ngoài để hỗ trợ chuyển tài liệu thành
     JSON theo cấu trúc Quiz Craft.
--   Nhập JSON bằng cách dán nội dung, chọn tệp hoặc kéo thả tệp `.json`.
 
 ### 2.3. Trợ lý AI tích hợp
 
@@ -1067,20 +1073,18 @@ hoặc cần tiết kiệm tài nguyên thiết bị. Khi đưa nhạc hoặc me
   `feedback.html`                     Khu vực gửi ý tưởng, đánh giá và
                                       phản hồi.
 
-  `style.css`                          CSS dùng chung cho ứng dụng chính.
+  `style.css`, `scripts.js`           Giao diện, bộ nạp thư viện và mã
+                                      bảo vệ giao diện chính.
 
-  `scripts/`                            Mã JavaScript của ứng dụng và các addon.
+  `scripts/`                          Các mô-đun JavaScript được tách
+                                      theo chức năng.
 
-  `scripts/addon/editor/`              Tiện ích soạn đề, nhập dữ liệu, bộ gõ,
-                                      gợi ý từ khóa và trợ lý offline.
+  `qc-*.js`                           Các tiện ích hỗ trợ soạn đề, nhập
+                                      dữ liệu, xuất đề và trải nghiệm ứng
+                                      dụng.
 
-  `scripts/addon/editor/keywords/`    Các gói từ khóa JavaScript theo môn học.
-
-  `scripts/addon/system/`             Tiện ích hiệu năng, PWA, đa ngôn ngữ,
-                                      điều hướng và runtime.
-
-  `scripts/addon/geo/`                Hình học 2D/3D; `src/` là TypeScript,
-                                      `dist/` là bản JavaScript chạy trên web.
+  `geo/`, `geo-*.js`                  Các thành phần tự động tạo hình học
+                                      và đồ thị.
 
   `lang/`                             Các bộ từ điển ngôn ngữ của giao
                                       diện chính.
@@ -1380,18 +1384,9 @@ Quiz Craft.
 
 Các tiện ích JavaScript được nhóm theo trách nhiệm trong `scripts/addon/`:
 
-Các tệp từ khóa trong `scripts/addon/editor/keywords/` là JavaScript vì
-chúng gán dữ liệu vào `window.QC_KEYWORDS` và được nạp bằng thẻ `script`.
-Không đặt chúng dưới đuôi `.txt`. `qc-runtime-enhancements.js` cũng nằm
-trong `scripts/addon/system/`; CSS tương ứng được quản lý trong `style.css`.
-
-`scripts/addon/editor/experimental/qc-smart-import.js` là bản thử nghiệm
-chưa được trang chính nạp và không thuộc luồng nhập đề đang hoạt động.
-Tệp được giữ riêng để tránh xóa mất mã thử nghiệm, không đưa vào cache PWA.
-
 ```text
 scripts/addon/
-├── editor/   # Soạn đề, nhập liệu, từ khóa, bộ gõ và trợ lý offline
+├── editor/   # Soạn đề, kéo thả toàn trang, tách Word/PDF, cắt ảnh vùng chọn, bộ gõ và từ khóa
 ├── system/   # Hiệu năng, đa ngôn ngữ, PWA, Drive, in và điều hướng
 ├── geo/      # Hình học 2D/3D: src TypeScript, dist JavaScript và assets
 └── robot/    # Neko-Orb: brain, UI, hành động, tri thức và tìm kiếm
@@ -1504,3 +1499,10 @@ Neko dùng bộ xử lý hội thoại JavaScript có ngữ cảnh, bộ giải 
 - Khi có nhiều lựa chọn cùng được đánh dấu hoặc không đủ dấu hiệu, câu được để ở trạng thái cần rà soát thay vì tự đoán.
 - Thêm Python parser cục bộ tùy chọn (`run_parser.py`, `qc_parser/`, `start_python_parser.bat`). Bộ nhập JavaScript trong trình duyệt vẫn hoạt động độc lập, không cần cài Python. Xem `IMPORT-FIX-v38.md`.
 - Sửa phản hồi CORS preflight của Python parser và nâng cache Service Worker lên `v38`.
+
+## v40 — Kéo thả toàn trang, bổ sung đáp án linh hoạt & cắt ảnh thông minh
+
+- Thêm kéo thả tệp toàn màn hình (`qc-global-file-drop.js`): thả `.pdf`/`.docx`/`.json` ở bất kỳ vị trí nào để tự động mở đúng khu vực nhập, kèm nút **Xóa** dọn sạch danh sách câu chờ.
+- Hộp thoại bổ sung đáp án khi đề thiếu khóa đáp án (`qc-offline-solver.js`): hỗ trợ nhập dính liền (`1A2B3C`), chuỗi không đánh số (`ABABAB`), Đúng/Sai (`Đ-S-Đ-S`), Trả lời ngắn và tự động bỏ qua đáp án thừa.
+- Trình cắt & tinh chỉnh ảnh từ PDF/Word (`qc-crop-pro-addon.js` + `qc-crop-memory.js`): nhận diện nhanh 1 chạm theo khung bảng/hình khi rê chuột, giữ `Ctrl` để cộng vùng (kể cả xuyên trang), giữ `Alt` để trừ vùng, tự xếp ngang hàng các phương án cùng dòng và ghi nhớ tệp nguồn theo dự án bằng IndexedDB.
+- Tách toàn bộ mã JavaScript nội tuyến khỏi `index.html` sang `scripts.js` và đồng bộ cache Service Worker lên `v40`.
