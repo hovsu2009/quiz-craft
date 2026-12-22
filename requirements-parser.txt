@@ -1,2 +1,1 @@
-# Chỉ cần cho bộ đọc PDF trong Python parser.
 PyMuPDF>=1.24,<2

@@ -1,0 +1,12 @@
+# Python-generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local JavaScript/TypeScript build artifacts
+node_modules/
+scripts/addon/geo/test-dist/
+scripts/addon/geo/test-browser/
+
+# Local parser output files
+*.quizcraft.json

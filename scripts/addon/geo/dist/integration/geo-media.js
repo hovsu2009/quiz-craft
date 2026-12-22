@@ -91,8 +91,6 @@
                 removeGeneratedFileFromInput();
                 purgeAutoCards();
                 card.remove();
-                if (typeof global.syncPromptRequiredByMedia === 'function') global.syncPromptRequiredByMedia();
-                if (typeof global.scheduleDraftSave === 'function') global.scheduleDraftSave();
             });
             card.append(image, removeButton);
             if (preview)
@@ -130,19 +128,21 @@
         catch (_) {
             items = [];
         }
-        // Keep exactly one figure. A generated figure may be replaced in-place only
-        // when the current standalone card is ours and the user explicitly changed its description.
+        // Replace only the add-on's current standalone figure when explicitly requested.
         const card = document.getElementById('qcStandaloneGeoCard');
         const replaceAuto = global.__qcReplaceCurrentFigure === true && card?.dataset.qcAutoGeo === '1';
-        const oldAutoUrl = String(global.__qcReplacingAutoGeoOldUrl || '');
-        const isReplaceableAuto = (url) => replaceAuto && url && (url === oldAutoUrl || autoDataUrls.has(url));
-        const existingOther = items.find(item => item?.type === 'image' && String(item?.url || '') && String(item?.url || '') !== dataUrl && !isReplaceableAuto(String(item.url)));
+        const oldUrl = String(global.__qcReplacingAutoGeoOldUrl || '');
+        const isOldAuto = (url) => replaceAuto && !!url && (url === oldUrl || autoDataUrls.has(url));
+        const existingOther = items.find(item => item?.type === 'image' && item?.url && String(item.url) !== dataUrl && !isOldAuto(String(item.url)));
         if (existingOther) {
-            if (typeof global.toast === 'function') global.toast('Câu hỏi đã có hình minh họa do bạn tải lên. Hãy xóa hình đó trước khi tạo hình tự động.');
+            if (typeof global.toast === 'function')
+                global.toast('Câu hỏi đã có hình do bạn tải lên. Hãy xóa hình đó trước khi thay hình tự động.');
             return false;
         }
-        items = items.filter(item => !(item?.type === 'image' && (String(item?.url || '') === dataUrl || isReplaceableAuto(String(item?.url || '')))));
-        items.push({ type: 'image', url: dataUrl, qcAutoGeo: true });
+        items = items.filter(item => !(item?.type === 'image' && (String(item?.url || '') === dataUrl || isOldAuto(String(item?.url || '')))));
+        if (!items.some(item => String(item?.url || '') === dataUrl)) {
+            items.push({ type: 'image', url: dataUrl, qcAutoGeo: true });
+        }
         input.dataset.mediaList = JSON.stringify(items);
         input.dataset.mediaUrl = items[0]?.url || dataUrl;
         // The media list is the source of truth; do not depend on DataTransfer/FileReader
@@ -150,8 +150,6 @@
         try {
             if (typeof global.renderQuestionMediaPreview === 'function')
                 global.renderQuestionMediaPreview();
-            if (typeof global.scheduleDraftSave === 'function')
-                global.scheduleDraftSave();
         }
         catch (error) {
             console.warn('[QCGeo] Không cập nhật được danh sách xem trước media:', error);
@@ -210,28 +208,10 @@
         if (!input)
             return false;
         try {
-            const cardImg = document.querySelector('#qcStandaloneGeoCard img');
-            if (cardImg && cardImg.src !== dataUrl)
-                cardImg.src = dataUrl;
-            autoDataUrls.add(dataUrl);
-            global.__qcLastAutoGeoUrl = dataUrl;
-            global.__qcDirtyAutoGeoUrl = dataUrl;
-            const ok = appendGeneratedImageToMediaList(input, dataUrl);
-            if (typeof global.scheduleDraftSave === 'function')
-                global.scheduleDraftSave();
-            // Commit the generated figure into the question model immediately.
-            // The live editor mirror shows incomplete drafts; valid questions are
-            // updated in the right-side question bank without waiting for Save.
-            if (ok && global.__qcGeoCommitUrl !== dataUrl) {
-                global.__qcGeoCommitUrl = dataUrl;
-                global.dispatchEvent(new CustomEvent('qc:editor-question-changed', { detail: { source: 'generated-figure' } }));
-                global.setTimeout(() => {
-                    if (global.__qcDirtyAutoGeoUrl !== dataUrl) return;
-                    if (typeof global.flushEditorAutosave === 'function') global.flushEditorAutosave();
-                    global.__qcRefreshEditorLiveMirror?.();
-                }, 0);
-            }
-            return ok;
+            // Do not synthesize a File or dispatch another change event here: Safari/iOS and
+            // some embedded browsers reject DataTransfer.files assignment. Store the data URL
+            // directly in the same mediaList structure used by normal uploads.
+            return appendGeneratedImageToMediaList(input, dataUrl);
         }
         catch (error) {
             console.warn('[QCGeo] Không thể đồng bộ hình vẽ vào danh sách ảnh:', error);
@@ -253,33 +233,35 @@
     }
     function attachGeneratedImageToQuestion(dataUrl, labelName, drawOps) {
         if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/'))
-            return false;
-        const mediaInput = document.getElementById('questionMediaFile');
-        let currentImages = [];
-        try { currentImages = JSON.parse(mediaInput?.dataset.mediaList || '[]').filter(item => item?.type === 'image' && item?.url); } catch (_) {}
+            return;
         const existingCard = document.getElementById('qcStandaloneGeoCard');
         const replaceAuto = global.__qcReplaceCurrentFigure === true && existingCard?.dataset.qcAutoGeo === '1';
-        const previousCardUrl = String(global.__qcReplacingAutoGeoOldUrl || existingCard?.querySelector('img')?.getAttribute('src') || '');
-        if (replaceAuto && previousCardUrl) autoDataUrls.add(previousCardUrl);
-        const existingImage = currentImages.find(item => String(item.url) !== String(dataUrl) && !(replaceAuto && (String(item.url) === previousCardUrl || autoDataUrls.has(String(item.url)))));
-        if (existingImage) {
-            if (typeof global.toast === 'function') global.toast('Câu hỏi đã có một hình minh họa do bạn tải lên. Hãy xóa hình đó trước khi tạo hình khác.');
-            global.__qcReplaceCurrentFigure = false;
-            global.__qcReplacingAutoGeoOldUrl = '';
-            return false;
+        const previousUrl = String(global.__qcReplacingAutoGeoOldUrl || existingCard?.querySelector('img')?.getAttribute('src') || '');
+        if (replaceAuto && previousUrl)
+            autoDataUrls.add(previousUrl);
+        const mediaInput = document.getElementById('questionMediaFile');
+        let currentImages = [];
+        try {
+            currentImages = JSON.parse(mediaInput?.dataset.mediaList || '[]').filter(item => item?.type === 'image' && item?.url);
+        }
+        catch (_) { }
+        const existingUserImage = currentImages.find(item => String(item.url) !== String(dataUrl) && !(replaceAuto && (String(item.url) === previousUrl || autoDataUrls.has(String(item.url)))));
+        if (existingUserImage) {
+            if (typeof global.toast === 'function')
+                global.toast('Câu hỏi đã có hình do bạn tải lên. Hãy xóa hình đó trước khi tạo hình tự động.');
+            return;
         }
         const standaloneCard = ensureStandaloneCard();
         if (!standaloneCard)
-            return false;
+            return;
         if (global.__qcLastAutoGeoUrl === dataUrl) {
             standaloneCard.dataset.qcGeoSource = String(document.getElementById('questionText')?.value || '').trim();
-            const synced = syncFileToInput(dataUrl);
+            syncFileToInput(dataUrl);
             global.__qcReplaceCurrentFigure = false;
             global.__qcReplacingAutoGeoOldUrl = '';
             global.__qcRefreshSingleFigureUI?.();
             global.__qcRefreshEditorLiveMirror?.();
-            if (typeof global.scheduleDraftSave === 'function') global.scheduleDraftSave();
-            return synced;
+            return;
         }
         const mySequence = ++sequence;
         autoDataUrls.add(dataUrl);
@@ -293,12 +275,12 @@
         // and must never determine whether the image is included in the saved question.
         image.src = dataUrl;
         standaloneCard.dataset.qcGeoSource = String(document.getElementById('questionText')?.value || '').trim();
-        const syncResult = syncFileToInput(dataUrl);
-        if (replaceAuto && !syncResult) {
-            image.src = previousCardUrl;
+        const synced = syncFileToInput(dataUrl);
+        if (replaceAuto && !synced) {
+            image.src = previousUrl;
             global.__qcReplaceCurrentFigure = false;
             global.__qcReplacingAutoGeoOldUrl = '';
-            return false;
+            return;
         }
         global.__qcReplaceCurrentFigure = false;
         global.__qcReplacingAutoGeoOldUrl = '';
@@ -332,7 +314,6 @@
             card.remove();
         global.__qcLastAutoGeoUrl = '';
         global.__qcDirtyAutoGeoUrl = '';
-        global.__qcGeoCommitUrl = '';
         global.__qcPrevGeoOps = [];
     }
     function init() {

@@ -212,22 +212,32 @@ def parse_pdf(file_bytes: bytes, filename: str = "") -> dict:
                 rw, rh = float(rect.width), float(rect.height)
                 if rw < 30 or rh < 26 or rw / max(rh, 1) > 8 or rh / max(rw, 1) > 8:
                     continue
-                if rw > pw * 0.82 or rh > ph * 0.62 or rect.y0 < ph * 0.05 or rect.y1 > ph * 0.95:
+                if rw > pw * 0.84 or rh > min(ph * 0.21, 185.0) or rect.y0 < ph * 0.05 or rect.y1 > ph * 0.95:
                     continue
                 img_seq += 1
                 token = f"[[IMG_{img_seq}]]"
                 inline_images[token] = data_url
                 positioned.append(((rect.y0 + rect.y1) * 0.5, float(rect.x0), float(rect.x1), f" {token} ", 12.0))
 
-        positioned.sort(key=lambda it: (it[0], it[1]))
+        mid_x = pw * 0.5
+        left_col = [it for it in positioned if it[2] <= mid_x + 12]
+        right_col = [it for it in positioned if it[1] >= mid_x - 12]
+        two_col = len(left_col) >= 4 and len(right_col) >= 4 and (len(left_col) + len(right_col)) >= int(len(positioned) * 0.82)
+        ordered_groups = (
+            [sorted(left_col, key=lambda it: (it[0], it[1])), sorted(right_col, key=lambda it: (it[0], it[1]))]
+            if two_col
+            else [sorted(positioned, key=lambda it: (it[0], it[1]))]
+        )
         rows: list[dict[str, Any]] = []
-        for y, x0, x1, text, size in positioned:
-            row = rows[-1] if rows else None
-            tolerance = max(2.5, min(6.0, size * 0.32))
-            if row is None or abs(y - row["y"]) > tolerance:
-                row = {"y": y, "items": []}
-                rows.append(row)
-            row["items"].append((x0, x1, text, size))
+        for grp in ordered_groups:
+            for y, x0, x1, text, size in grp:
+                row = rows[-1] if rows else None
+                is_math_frag = len(text.strip()) <= 4
+                tolerance = max(6.5 if is_math_frag else 3.2, min(11.0 if is_math_frag else 7.0, size * (0.72 if is_math_frag else 0.42)))
+                if row is None or abs(y - row["y"]) > tolerance or (two_col and row.get("_grp") is not grp):
+                    row = {"y": y, "items": [], "_grp": grp}
+                    rows.append(row)
+                row["items"].append((x0, x1, text, size))
 
         page_lines = []
         for row in rows:

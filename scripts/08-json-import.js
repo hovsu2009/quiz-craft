@@ -361,6 +361,78 @@ async function applyJsonImport(){
     toast('Đã tự tạo '+importedSets.length+' dự án riêng với '+total+' câu hỏi'+(pendingJsonSkipped?' · Bỏ qua '+pendingJsonSkipped+' câu/dòng lỗi':'')+'.');
   }else{
     const imported=pendingJsonQuestions.slice(),projectPackage=pendingJsonProject;
+    const missingQs=imported.filter(q=>q.missingAnswer===true);
+    if(missingQs.length&&!window.__qcSkipSecondMissingModal){
+      const ansDecision=await new Promise(resolve=>{
+        const m=document.createElement('div');
+        m.className='modal';
+        m.style.zIndex='295000';
+        m.innerHTML=`<div class="modal-backdrop"></div>
+          <section class="settings-card" role="dialog" aria-modal="true" style="width:min(100%,540px);padding:24px;border-radius:20px;border:1px solid color-mix(in srgb,var(--primary) 38%,var(--line));box-shadow:0 24px 60px rgba(0,0,0,.52)">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,#f59e0b 18%,transparent);border:1px solid rgba(245,158,11,.45);font-size:18px;flex:none">⚠️</span>
+              <div>
+                <h3 style="margin:0;font-size:17px;color:var(--ink)">Đề chưa có đáp án (${missingQs.length} câu)</h3>
+                <span style="font-size:12px;color:var(--muted)">Bổ sung bảng đáp án để hệ thống tự chấm chính xác</span>
+              </div>
+            </div>
+            <label for="qcMissAnsFile" style="margin:12px 0 10px;padding:12px 14px;border-radius:13px;border:1.5px dashed color-mix(in srgb,var(--primary) 55%,var(--line));background:color-mix(in srgb,var(--primary) 8%,var(--paper));display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-size:12.5px;font-weight:750;color:var(--primary)">
+              <span id="qcMissAnsFileName">📄 Chọn tệp đáp án (.txt)</span>
+              <span style="padding:4px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:11.5px;color:var(--ink)">Duyệt tệp</span>
+              <input type="file" id="qcMissAnsFile" accept=".txt" hidden>
+            </label>
+            <textarea id="qcMissAnsText" rows="4" placeholder="Dán bảng đáp án tại đây, ví dụ:&#10;1A 2B 3C 4D | 1. Đ-S-Đ-S | 1. 12,5" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:12.5px;line-height:1.5;resize:vertical"></textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap">
+              <button type="button" class="button button-ghost" id="qcMissCancel" style="border-color:rgba(239,68,68,.45);color:#fca5a5">Hủy bỏ</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="button button-ghost" id="qcMissSkip">Tiếp tục không đáp án</button>
+                <button type="button" class="button button-primary" id="qcMissApply">Ghép &amp; tiếp tục</button>
+              </div>
+            </div>
+          </section>`;
+        document.body.append(m);
+        const ta=m.querySelector('#qcMissAnsText');
+        const fname=m.querySelector('#qcMissAnsFileName');
+        m.querySelector('#qcMissAnsFile').onchange=async ev=>{
+          const f=ev.target.files?.[0];
+          if(!f)return;
+          fname.textContent='📄 '+f.name;
+          ta.value=await f.text();
+        };
+        m.querySelector('#qcMissCancel').onclick=()=>{m.remove();resolve({action:'cancel',text:''});};
+        m.querySelector('#qcMissSkip').onclick=()=>{m.remove();resolve({action:'skip',text:''});};
+        m.querySelector('#qcMissApply').onclick=()=>{const v=ta.value;m.remove();resolve({action:'apply',text:v});};
+      });
+      if(ansDecision.action==='cancel'){
+        pendingJsonQuestions=[];pendingJsonProject=null;pendingJsonProjectSets=[];pendingJsonSkipped=0;pendingJsonSkipDetails=[];
+        el.jsonImportText.value='';el.jsonImportFile.value='';el.jsonImportPreview.textContent='';el.jsonImportPreview.hidden=true;
+        el.jsonImportStatus.hidden=true;el.applyJsonImportBtn.disabled=true;
+        document.querySelectorAll('#autoJsonPanel input[type="checkbox"]').forEach(cb=>{cb.checked=false;});
+        const clearBtn=[...document.querySelectorAll('#autoJsonPanel button')].find(b=>/Bỏ chọn|Xóa/i.test(b.textContent||''));
+        if(clearBtn)clearBtn.click();
+        toast('Đã hủy và xóa danh sách câu đang chờ.');
+        return;
+      }
+      const rawAns=ansDecision.action==='apply'?ansDecision.text:'';
+      if(rawAns&&rawAns.trim()){
+        const txt=String(rawAns).replace(/\r/g,'');
+        const mcq={},tf={},sh={};
+        for(const x of txt.matchAll(/(?:^|[\s|;,])(?:Câu\s*)?(\d{1,4})\s*[:.=?\-–)]?\s*([A-D])(?=$|[\s|;,])/gi))mcq[Number(x[1])]=x[2].toUpperCase().charCodeAt(0)-65;
+        for(const x of txt.matchAll(/(?:Câu\s*)?(\d{1,4})\s*[:.\-–)]?\s*([ĐđSsTtFf](?:[\s,;/|+\-–]*[ĐđSsTtFf]){3})(?![a-zA-ZÀ-ỹ0-9])/gi)){
+          const marks=x[2].match(/[ĐđSsTtFf]/g)||[];
+          if(marks.length===4)tf[Number(x[1])]=marks.map(c=>c.toUpperCase()==='Đ'||c.toUpperCase()==='T');
+        }
+        for(const x of txt.matchAll(/(?:^|\n)\s*(?:Câu\s*)?(\d{1,4})\s*[:.\-–]\s*([+\-−]?\d+(?:[.,/]\d+)?)\s*(?=$|\n)/g))sh[Number(x[1])]=x[2].replace('−','-').trim();
+        let matched=0;
+        imported.forEach((q,idx)=>{
+          const n=idx+1;
+          if(q.type==='multiple'&&Number.isInteger(mcq[n])&&mcq[n]<(q.options?.length||0)){q.answer=mcq[n];q.missingAnswer=false;matched++;}
+          else if(q.type==='truefalse'&&Array.isArray(tf[n])&&Array.isArray(q.statements)){q.statements.forEach((st,si)=>{if(si<tf[n].length)st.correct=tf[n][si];});q.missingAnswer=false;matched++;}
+          else if(q.type==='short'&&sh[n]){q.answer=sh[n];q.missingAnswer=false;matched++;}
+        });
+        toast('Đã ghép đáp án cho '+matched+' câu.');
+      }
+    }
     if(questions.length){
       const choice=await new Promise(resolve=>{
         const ov=document.createElement('div');ov.className='modal';ov.style.zIndex='260000';

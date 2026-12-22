@@ -14,9 +14,7 @@
     }
     function clearSuggestion() {
         const bar = document.getElementById('qcAutoGeoBar');
-        const hasProModal = Boolean(document.getElementById('qcGraphProModal') || document.getElementById('qcGeoZoomModal'));
-        const hasGraphBtn = Boolean(bar && bar.querySelector('#qcGraphProBtn') && getQuestionText().trim());
-        if (bar && !hasProModal && !hasGraphBtn)
+        if (bar)
             bar.style.display = 'none';
         if (global.__qcPendingGeo3D?._manual) {
             global.__qcPendingGeo3D.rawText = getQuestionText().trim();
@@ -73,18 +71,7 @@
         const panel = document.createElement('details');
         panel.id = 'qcManualGeo3dTools';
         panel.className = 'qc-manual-geo3d-tools';
-        panel.open = false;
-        const summary = document.createElement('summary');
-        summary.style.cssText = 'display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;list-style:none';
-        const sumTitle = document.createElement('span');
-        sumTitle.textContent = '🧊 Chọn / chèn mô hình 3D thủ công';
-        const sumToggle = document.createElement('span');
-        sumToggle.style.cssText = 'font-size:11px;font-weight:750;color:#7dd3fc;padding:2px 8px;border-radius:6px;border:1px solid rgba(56,189,248,.35);background:rgba(14,165,233,.12)';
-        const syncToggle = () => { sumToggle.textContent = panel.open ? '▲ Ẩn' : '▼ Mở'; };
-        syncToggle();
-        panel.addEventListener('toggle', syncToggle);
-        summary.append(sumTitle, sumToggle);
-        panel.appendChild(summary);
+        panel.innerHTML = '<summary>🧊 Chọn / chèn mô hình 3D thủ công</summary>';
         const controls = document.createElement('div');
         controls.className = 'qc-manual-geo3d-controls';
         const select = document.createElement('select');
@@ -114,71 +101,91 @@
         qBox.insertAdjacentElement('afterend', panel);
         const parseVertexTokens = (raw) => {
             const s = String(raw || '').trim();
-            if (!s) return [];
-            if (/[,\s;]/.test(s)) return s.split(/[,\s;.]+/).map(v => v.trim()).filter(Boolean);
-            return s.replace(/\./g, '').match(/[A-Za-z0-9]['′]?/g) || [];
+            if (!s)
+                return [];
+            if (/[,\s;]/.test(s)) {
+                return s.split(/[,\s;.]+/).map(v => v.trim()).filter(Boolean);
+            }
+            const cleaned = s.replace(/\./g, '');
+            return cleaned.match(/[A-Za-z0-9]['′]?/g) || [];
         };
-        const reqMap = { cube: 8, box_rect: 8, frustum_quad: 8, prism_tri: 6, frustum_tri: 6, octahedron: 6, pyramid_quad: 5, pyramid_tri: 4, frustum_cone: 4, trunc_cyl: 4, cone: 2, cylinder: 2, sphere: 2 };
-        const showErr = (msg) => {
+        const getRequiredCount = (type, model) => {
+            const map = {
+                cube: 8, box_rect: 8, frustum_quad: 8,
+                prism_tri: 6, frustum_tri: 6, octahedron: 6,
+                pyramid_quad: 5, pyramid_tri: 4,
+                frustum_cone: 4, trunc_cyl: 4,
+                cone: 2, cylinder: 2, sphere: 2
+            };
+            return map[type] || (Array.isArray(model?.defaultLabels) ? model.defaultLabels.filter(Boolean).length : 0);
+        };
+        const showManualErr = (msg) => {
             errTip.textContent = msg ? '⚠️ ' + msg : '';
             errTip.style.display = msg ? 'block' : 'none';
             labels.style.borderColor = msg ? '#ef4444' : '';
-            if (msg && typeof global.toast === 'function') global.toast('⚠️ ' + msg);
+            if (msg && typeof global.toast === 'function')
+                global.toast('⚠️ ' + msg);
         };
-        labels.addEventListener('input', () => showErr(''));
-        select.addEventListener('change', () => showErr(''));
-        const normalizeVertexList = (rawTokens, reqCount, fallbackList) => {
-            const used = new Set();
-            const out = [];
-            const pushUnique = (cand) => {
-                let name = String(cand || '').trim();
-                if (!name) return;
-                while (used.has(name.toUpperCase())) name += "'";
-                used.add(name.toUpperCase());
-                out.push(name);
-            };
-            rawTokens.slice(0, reqCount).forEach(pushUnique);
-            const alphaPool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-            const pool = [...fallbackList, ...alphaPool];
-            let pIdx = 0;
-            while (out.length < reqCount) {
-                if (out.length >= 4 && reqCount === 8 && !out[out.length - 4].includes("'")) {
-                    pushUnique(out[out.length - 4] + "'");
-                } else if (out.length >= 3 && reqCount === 6 && !out[out.length - 3].includes("'")) {
-                    pushUnique(out[out.length - 3] + "'");
-                } else {
-                    while (pIdx < pool.length && used.has(pool[pIdx].toUpperCase())) pIdx++;
-                    pushUnique(pool[pIdx++] || 'P' + (out.length + 1));
-                }
-            }
-            return out;
-        };
+        labels.addEventListener('input', () => showManualErr(''));
+        select.addEventListener('change', () => showManualErr(''));
         add.addEventListener('click', () => {
             const type = select.value;
             const model = catalog[type];
-            if (!model || typeof global.__qcMount3DViewer !== 'function') { showErr('Không tải được bộ dựng mô hình 3D.'); return; }
-            showErr('');
-            const rawTokens = parseVertexTokens(labels.value);
-            const reqCount = reqMap[type] || (model.defaultLabels || []).filter(Boolean).length;
-            const fallbackList = (model.defaultLabels || []).filter(Boolean);
-            const tokens = rawTokens.length > 0 ? normalizeVertexList(rawTokens, reqCount, fallbackList) : [];
-            if (tokens.length > 0 && tokens.join(',') !== rawTokens.join(',')) {
-                labels.value = tokens.join(', ');
-                if (typeof global.toast === 'function') global.toast(`✨ Đã tự chuẩn hóa đủ ${reqCount} đỉnh: ${tokens.join(', ')}`);
+            if (!model || typeof global.__qcMount3DViewer !== 'function') {
+                showManualErr('Không tải được bộ dựng mô hình 3D. Hãy tải lại trang.');
+                return;
             }
+            const tokens = parseVertexTokens(labels.value);
+            const reqCount = getRequiredCount(type, model);
+            if (tokens.length > 0 && reqCount > 0 && tokens.length !== reqCount) {
+                const sample = (model.defaultLabels || []).filter(Boolean).join('');
+                showManualErr(`${model.name || type} cần đúng ${reqCount} đỉnh/nhãn (bạn đang nhập ${tokens.length}: ${tokens.join(', ')}). Ví dụ: ${sample}`);
+                labels.focus();
+                return;
+            }
+            if (tokens.length > 1 && new Set(tokens.map(t => t.toUpperCase())).size !== tokens.length) {
+                showManualErr('Tên các đỉnh không được trùng nhau (ví dụ có 2 đỉnh cùng tên).');
+                labels.focus();
+                return;
+            }
+            showManualErr('');
             let finalLabels = model.defaultLabels || [];
             if (tokens.length > 0) {
-                finalLabels = [...(model.defaultLabels || [])];
-                if (type === 'frustum_cone' || type === 'trunc_cyl') { finalLabels[0] = tokens[0]; finalLabels[1] = tokens[1]; finalLabels[2] = tokens[2]; finalLabels[10] = tokens[3]; }
-                else if (type === 'cone') { finalLabels[0] = tokens[0]; finalLabels[9] = tokens[1]; }
-                else if (type === 'cylinder') { finalLabels[16] = tokens[0]; finalLabels[17] = tokens[1]; }
-                else if (type === 'sphere') { finalLabels[0] = tokens[0]; finalLabels[1] = tokens[1]; }
-                else finalLabels = tokens;
+                if (type === 'frustum_cone' || type === 'trunc_cyl') {
+                    finalLabels = [...(model.defaultLabels || [])];
+                    finalLabels[0] = tokens[0];
+                    finalLabels[1] = tokens[1];
+                    finalLabels[2] = tokens[2];
+                    finalLabels[10] = tokens[3];
+                }
+                else if (type === 'cone') {
+                    finalLabels = [...(model.defaultLabels || [])];
+                    finalLabels[0] = tokens[0];
+                    finalLabels[9] = tokens[1];
+                }
+                else if (type === 'cylinder') {
+                    finalLabels = [...(model.defaultLabels || [])];
+                    finalLabels[16] = tokens[0];
+                    finalLabels[17] = tokens[1];
+                }
+                else if (type === 'sphere') {
+                    finalLabels = [...(model.defaultLabels || [])];
+                    finalLabels[0] = tokens[0];
+                    finalLabels[1] = tokens[1];
+                }
+                else {
+                    finalLabels = tokens;
+                }
             }
-            const config = { type, title: model.name || type, labels: finalLabels, rawText: getQuestionText().trim(), _manual: true };
+            const config = {
+                type,
+                title: model.name || type,
+                labels: finalLabels,
+                rawText: getQuestionText().trim(),
+                _manual: true
+            };
             global.__qcPendingGeo3D = config;
             global.__qcAutoGeoLive = true;
-            document.getElementById('qcStandaloneGeoCard')?.remove();
             let preview = document.getElementById('qcEditor3dPreview');
             if (!preview) {
                 preview = document.createElement('div');
@@ -187,8 +194,15 @@
             }
             preview.dataset.geoSignature = '';
             global.__qcMount3DViewer(preview, config);
-            if (typeof global.syncPromptRequiredByMedia === 'function') global.syncPromptRequiredByMedia();
-            if (typeof global.scheduleDraftSave === 'function') global.scheduleDraftSave();
+            const canvas = preview.querySelector('canvas');
+            if (canvas && typeof canvas.toDataURL === 'function') {
+                try {
+                    QCGeo.Media?.attachGeneratedImageToQuestion?.(canvas.toDataURL('image/png'), 'Mô hình 3D: ' + (model.name || type));
+                }
+                catch (error) {
+                    console.warn('[QCGeo] Không thể tạo ảnh xem trước 3D:', error);
+                }
+            }
             if (typeof global.toast === 'function')
                 global.toast('Đã chèn mô hình ' + (model.name || type) + '. Nhấn Lưu để thêm vào câu hỏi.');
         });
@@ -230,10 +244,11 @@
                 // Keep the generated data URL available until submitQuestion has built the q object.
                 global.__qcAutoGeoLive = false;
             }
+            if (target.closest('[data-action="edit"], .edit-question-btn, #questionList button')) {
+                scheduleRefresh(140);
+            }
         });
-        // The editor dispatches one signal after a question is hydrated; avoid duplicate
-        // recognition passes from both the row click and the form-fill routine.
-        global.addEventListener('qc:editor-question-changed', () => scheduleRefresh(60));
+        // Restore recognition after initial form hydration and after the app opens an edited draft.
         [300, 900].forEach(delay => global.setTimeout(refresh, delay));
     }
     QCGeo.UI = Object.freeze({ init, refresh, scheduleRefresh, clearSuggestion });

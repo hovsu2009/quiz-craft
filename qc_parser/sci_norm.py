@@ -65,7 +65,7 @@ def normalize_sci_text(text: str, subject: str = "auto") -> str:
     s = re.sub(r"\^\(([^()]+)\)", _sup_repl, s)
     s = re.sub(r"\^([0-9a-zA-Z+-]+)", _sup_repl, s)
 
-    if subject in ("chem", "auto"):
+    if subject == "chem":
         def _chem_sub(m):
             prefix, nums = m.group(1), m.group(2)
             if prefix.lower().endswith("g") and m.start() >= 2 and s[m.start() - 2:m.start() + 1].lower() == "log":
@@ -73,4 +73,6 @@ def normalize_sci_text(text: str, subject: str = "auto") -> str:
             return prefix + nums.translate(SUB_MAP)
         s = re.sub(r"([A-Za-z\)\]])(\d+)", _chem_sub, s)
 
-    return re.sub(r"[ \t]+", " ", s).strip()
+    from .vn_spell_math import fix_vi_pdf_text_and_math
+
+    return fix_vi_pdf_text_and_math(re.sub(r"[ \t]+", " ", s).strip(), subject)

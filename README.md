@@ -1067,18 +1067,20 @@ hoặc cần tiết kiệm tài nguyên thiết bị. Khi đưa nhạc hoặc me
   `feedback.html`                     Khu vực gửi ý tưởng, đánh giá và
                                       phản hồi.
 
-  `style.css`, `script.js`            Giao diện và mã xử lý chính theo
-                                      cấu trúc triển khai.
+  `style.css`                          CSS dùng chung cho ứng dụng chính.
 
-  `scripts/`                          Các mô-đun JavaScript được tách
-                                      theo chức năng.
+  `scripts/`                            Mã JavaScript của ứng dụng và các addon.
 
-  `qc-*.js`                           Các tiện ích hỗ trợ soạn đề, nhập
-                                      dữ liệu, xuất đề và trải nghiệm ứng
-                                      dụng.
+  `scripts/addon/editor/`              Tiện ích soạn đề, nhập dữ liệu, bộ gõ,
+                                      gợi ý từ khóa và trợ lý offline.
 
-  `geo/`, `geo-*.js`                  Các thành phần tự động tạo hình học
-                                      và đồ thị.
+  `scripts/addon/editor/keywords/`    Các gói từ khóa JavaScript theo môn học.
+
+  `scripts/addon/system/`             Tiện ích hiệu năng, PWA, đa ngôn ngữ,
+                                      điều hướng và runtime.
+
+  `scripts/addon/geo/`                Hình học 2D/3D; `src/` là TypeScript,
+                                      `dist/` là bản JavaScript chạy trên web.
 
   `lang/`                             Các bộ từ điển ngôn ngữ của giao
                                       diện chính.
@@ -1377,6 +1379,15 @@ Quiz Craft.
 ## 22. Tái cấu trúc addon và kiểm tra cập nhật
 
 Các tiện ích JavaScript được nhóm theo trách nhiệm trong `scripts/addon/`:
+
+Các tệp từ khóa trong `scripts/addon/editor/keywords/` là JavaScript vì
+chúng gán dữ liệu vào `window.QC_KEYWORDS` và được nạp bằng thẻ `script`.
+Không đặt chúng dưới đuôi `.txt`. `qc-runtime-enhancements.js` cũng nằm
+trong `scripts/addon/system/`; CSS tương ứng được quản lý trong `style.css`.
+
+`scripts/addon/editor/experimental/qc-smart-import.js` là bản thử nghiệm
+chưa được trang chính nạp và không thuộc luồng nhập đề đang hoạt động.
+Tệp được giữ riêng để tránh xóa mất mã thử nghiệm, không đưa vào cache PWA.
 
 ```text
 scripts/addon/

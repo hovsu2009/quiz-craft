@@ -21,7 +21,7 @@ A_NS = _BASE + "drawingml/2006/main}"
 R_NS = _BASE + "officeDocument/2006/relationships}"
 
 _MARKER_CHARS = "*★☆✱✦✓✔☑"
-_OPTION_RE = re.compile(rf"(?:^|\s)([{re.escape(_MARKER_CHARS)}]\s*)?([A-D])\s*([{re.escape(_MARKER_CHARS)}]?)\s*[.)]\s*([{re.escape(_MARKER_CHARS)}]?)")
+_OPTION_RE = re.compile(rf"(?:^|\n|\t|\s{{2,}})([{re.escape(_MARKER_CHARS)}]\s*)?([A-D])\s*([{re.escape(_MARKER_CHARS)}]?)\s*[.)]\s*([{re.escape(_MARKER_CHARS)}]?)")
 
 
 def _val(node, name: str, default=None):

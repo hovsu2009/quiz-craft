@@ -276,6 +276,15 @@
           else plainRows.forEach(r => { const line = r.filter(Boolean).join(' | '); if (line) lines.push(line); });
           continue;
         }
+        const tfTableRows = plainRows.filter(r => /^[a-d]\s*[.)]$/i.test(String(r[0] || '').trim()) && String(r[1] || '').trim());
+        if (tfTableRows.length >= 2) {
+          tfTableRows.forEach(r => {
+            const lbl = String(r[0] || '').trim().toLowerCase().replace(/\.$/, ')');
+            const stText = String(r[1] || '').trim();
+            lines.push(`${lbl} ${stText}`);
+          });
+          continue;
+        }
         const isLayoutBox = rowsData.length === 1 && rowsData[0].length <= 2 && rowsData[0].some(c => /(?:^|\n)\s*[A-Da-d]\s*[.)]/.test(c));
         if (!isLayoutBox && hasTextInTbl && rowsData.length >= 2) {
           const canvas = document.createElement('canvas');
@@ -309,7 +318,7 @@
   async function readPdfOffline(file) {
     if (!window.pdfjsLib) throw new Error('Thiếu thư viện PDF.js.');
     const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-    const inlineImages = {}, pagesText = [];
+    const inlineImages = {}, pagesText = [], pdfPageUrls = [];
     let imgSeq = 0;
 
     for (let pNo = 1; pNo <= pdf.numPages; pNo++) {
@@ -360,14 +369,17 @@
             const x0 = Math.max(0, Math.min(...xs) - 16), x1 = Math.min(pw, Math.max(...xs) + 16);
             const y0 = Math.max(0, Math.min(...ys) - 16), y1 = Math.min(ph, Math.max(...ys) + 16);
             const rw = x1 - x0, rh = y1 - y0;
-            // Bỏ qua công thức nhỏ (như √V(t), phân số), chỉ cắt hình vẽ / đồ thị / bảng biểu thật
-            if (rw >= 135 && rh >= 68 && rw < pw * 0.85 && rh < ph * 0.58 && y0 > ph * 0.06 && y1 < ph * 0.94) {
-              const near = imgBoxes.find(b => !(x1 + 16 < b.x0 || x0 - 16 > b.x0 + b.rw || y1 + 16 < b.y0 || y0 - 16 > b.y0 + b.rh));
+            // Chỉ cắt từng hình/bảng riêng lẻ, không cho gộp phình quá 24% chiều cao trang
+            const maxSingleH = ph * 0.24;
+            if (rw >= 135 && rh >= 62 && rw < pw * 0.82 && rh <= maxSingleH && y0 > ph * 0.06 && y1 < ph * 0.94) {
+              const near = imgBoxes.find(b => !(x1 + 8 < b.x0 || x0 - 8 > b.x0 + b.rw || y1 + 8 < b.y0 || y0 - 8 > b.y0 + b.rh));
               if (near) {
                 const nx0 = Math.min(near.x0, x0), ny0 = Math.min(near.y0, y0);
-                near.rw = Math.max(near.x0 + near.rw, x1) - nx0;
-                near.rh = Math.max(near.y0 + near.rh, y1) - ny0;
-                near.x0 = nx0; near.y0 = ny0;
+                const nrw = Math.max(near.x0 + near.rw, x1) - nx0;
+                const nrh = Math.max(near.y0 + near.rh, y1) - ny0;
+                if (nrh <= maxSingleH && nrw < pw * 0.84) {
+                  near.x0 = nx0; near.y0 = ny0; near.rw = nrw; near.rh = nrh;
+                }
               } else imgBoxes.push({ x0, y0, rw, rh });
             }
           }
@@ -395,7 +407,7 @@
       }
 
       let pageCanvas = null, pageCtx = null;
-      if (imgBoxes.length || hasOptionText) {
+      {
         const canvas = document.createElement('canvas');
         canvas.width = Math.ceil(pw);
         canvas.height = Math.ceil(ph);
@@ -403,6 +415,7 @@
         await page.render({ canvasContext: ctx, viewport: vp }).promise;
         pageCanvas = canvas;
         pageCtx = ctx;
+        pdfPageUrls.push(canvas.toDataURL('image/jpeg', 0.85));
 
         for (const b of imgBoxes) {
           const cut = document.createElement('canvas');
@@ -538,8 +551,14 @@
             const gap = cur.x - (prev.x + prevWidth);
             const explicitSpace = /\s$/.test(String(prev.val || '')) || /^\s/.test(String(cur.val || ''));
             const shortFragments = String(prev.val || '').trim().length <= 2 && String(cur.val || '').trim().length <= 2;
-            const threshold = Math.max(1.8, Math.min(6.5, (Math.max(prev.fontSize || 12, cur.fontSize || 12)) * (shortFragments ? 0.34 : 0.20)));
-            const needsSpace = !explicitSpace && gap > threshold;
+            const threshold = Math.max(1.1, Math.min(4.2, (Math.max(prev.fontSize || 12, cur.fontSize || 12)) * (shortFragments ? 0.20 : 0.12)));
+            const prevTrim = String(prev.val || '').trim();
+            const curTrim = String(cur.val || '').trim();
+            const brokenDiacritic = (
+              /^(?:ngh|ng|nh|ch|tr|th|ph|kh|gh|gi|qu|[bcdfghklmnpqrstvwxzđ])$/i.test(prevTrim)
+              || /(?:đư|trư|như|thư|chư|khư|lư|mư|nư|sư|tư|vư|xư|bi|di|gi|ki|li|mi|ni|pi|ti|vi|qu)$/i.test(prevTrim)
+            ) && /^[à-ỹ]/i.test(curTrim) && gap < Math.max(9.5, (cur.fontSize || 12) * 0.85);
+            const needsSpace = !explicitSpace && !brokenDiacritic && gap > threshold;
             lineStr += (needsSpace ? ' ' : '') + value;
           }
           if (cur.hasEOL && k < rList.length - 1) lineStr += '\n';
@@ -552,6 +571,7 @@
       if (pNo % 2 === 0) await new Promise(resolve => setTimeout(resolve, 0));
     }
 
+    window.__qcLastPdfPages = pdfPageUrls;
     return { text: pagesText.join('\n'), inlineImages, title: file.name.replace(/\.[^.]+$/, '') };
   }
   // ==================== 3A. TỪ ĐIỂN VIẾT TẮT FASTER_TEXT & TÁCH CÂU ====================
@@ -580,7 +600,7 @@
     const files = ['all', 'math', 'phys', 'chem', 'bio', 'lit', 'tin', 'hist', 'geo', 'eng', 'civic'];
     for (const sub of files) {
       try {
-        const res = await fetch(`./faster_text/keywords_${sub}.txt`);
+        const res = await fetch(`./scripts/addon/editor/keywords/keywords_${sub}.js`);
         if (!res.ok) continue;
         const raw = await res.text();
         const body = (raw.match(/window\.QC_KEYWORDS\s*=\s*`([\s\S]*?)`/)?.[1] || raw);
@@ -611,9 +631,9 @@
 
   // Tiêu đề câu chấp nhận cả nhãn mức độ/loại câu nằm giữa số câu và dấu hai chấm.
   // Ví dụ: "Câu 9 [NB]:", "Câu 2 (Trắc nghiệm) [VD]:", "Câu 3."
-  const QUESTION_HEAD_LINE_RE = /^\s*Câu\s+(\d{1,3})(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–]\s*/i;
-  const QUESTION_HEAD_SPLIT_RE = /(?=(?:^|\n)\s*Câu\s+\d{1,3}(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–])/i;
-  const QUESTION_ONE_START_RE = /(?:^|\n)\s*Câu\s+1(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–]/i;
+  const QUESTION_HEAD_LINE_RE = /^\s*(?:Câu|Bài)\s+(\d{1,4})(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\))|(?:\s*<[^>\r\n]{1,48}>))*\s*[:.)\-–]\s*/i;
+  const QUESTION_HEAD_SPLIT_RE = /(?=(?:^|\n)\s*(?:Câu|Bài)\s+\d{1,4}(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\))|(?:\s*<[^>\r\n]{1,48}>))*\s*[:.)\-–])/i;
+  const QUESTION_ONE_START_RE = /(?:^|\n)\s*(?:Câu|Bài)\s+1(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\))|(?:\s*<[^>\r\n]{1,48}>))*\s*[:.)\-–]/i;
   const ANSWER_MARK_RE = /[*★☆✱✦✓✔☑]/;
 
   function summarizeRunMeta(metaList) {
@@ -673,15 +693,22 @@
   function cleanAndMedia(raw, inlineImages, subj, preserveNewlines = false) {
     const media = [], seenImgUrl = new Set();
     let txt = String(raw || '').replace(/\[\[IMG_\d+\]\]/g, (tok) => {
-      const u = inlineImages[tok];
+      const u = inlineImages[tok];  
       if (u && !seenImgUrl.has(u)) {
         seenImgUrl.add(u);
         media.push({ type: 'image', url: u });
       }
       return ' ';
     }).replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR):[^\]]+\]\]/g, '');
-    txt = txt.replace(/(?:^|\n|\s+)(?:PHẦN|Phần)\s*(?:I{1,3}|IV|[1-4])\b[\s\S]*$/i, '');
-    txt = txt.replace(/(?:^|\n|\s+)Thí\s+sinh\s+trả\s+lời\s+từ\s+câu[\s\S]*$/i, '');
+    txt = txt.replace(/(?:^|\n|\s+)P\s*H\s*[ẦA]\s*N\s*(?:I(?:\s*I){0,2}|I\s*V|[1-4])\b[\s\S]*$/i, '');
+    txt = txt.replace(/(?:^|\n|\s+)T\s*h\s*í\s+s\s*i\s*n\s*h\s+t\s*r\s*ả\s+l\s*ờ\s*i[\s\S]*$/i, '');
+    // Chỉ khôi phục ngoặc [a; b) khi đứng sau từ khóa khoảng/đoạn, tuyệt đối không chèn vào trong tọa độ A(2; -1; 4)
+    txt = txt.replace(/\b(đoạn|trên|∈)\s+(\d+(?:[.,]\d+)?\s*;\s*\d+(?:[.,]\d+)?)\)/gi, '$1 [$2)');
+    // Sửa lỗi PDF đảo dấu chấm phẩy trong tọa độ: (a b c; ; ) -> (a; b; c)
+    txt = txt.replace(/\(\s*([a-zA-Z0-9+\-−]+)\s+([a-zA-Z0-9+\-−]+)\s+([a-zA-Z0-9+\-−]+)\s*;\s*;\s*\)/g, '($1; $2; $3)');
+    // Tách trả lại 2 hàng bảng số liệu bị nhận nhầm thành phân số: (0 6 18 6 0)/(3 6 12 6 3)
+    txt = txt.replace(/\(\s*((?:\d+(?:[.,]\d+)?\s+){2,}\d+(?:[.,]\d+)?)\s*\)\s*\/\s*\(\s*((?:\d+(?:[.,]\d+)?\s+){2,}\d+(?:[.,]\d+)?)\s*\)/g, '\n$1\n$2');
+    txt = txt.replace(/\?\s+(?:\d{1,2}\s+){1,}\d{1,2}\s*$/, '?');
     if (preserveNewlines) {
       txt = txt.split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
     } else {
@@ -827,7 +854,9 @@
       else if (/^\s*(?:PHẦN|Phần)\s*(?:II|2)\b/i.test(sec) || /đúng\s*sai/i.test(sec.slice(0, 80))) currentSectionType = 'truefalse';
       else if (/^\s*(?:PHẦN|Phần)\s*(?:I|1)\b/i.test(sec) || /nhiều\s*phương\s*án/i.test(sec.slice(0, 80))) currentSectionType = 'multiple';
 
-      const fixedSec = sec.replace(/((?:\[\[IMG_\d+\]\]\s*)+)(?=\n?\s*Câu\s+\d+(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–])/gi, '\n$1\n').replace(/\n((?:\[\[IMG_\d+\]\]\s*)+)\n(\s*Câu\s+\d+(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–])/gi, ' $1\n$2');
+      const fixedSec = sec
+        .replace(/((?:\[\[IMG_\d+\]\]\s*)+)(?=\n?\s*(?:Câu|Bài)\s+\d+(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\))|(?:\s*<[^>\r\n]{1,48}>))*\s*[:.)\-–])/gi, '\n$1\n')
+        .replace(/\n((?:\[\[IMG_\d+\]\]\s*)+)\n(\s*(?:Câu|Bài)\s+\d+(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\))|(?:\s*<[^>\r\n]{1,48}>))*\s*[:.)\-–]\s*)/gi, '\n$2$1 ');
       const qBlocks = fixedSec.split(QUESTION_HEAD_SPLIT_RE).map(b => b.trim()).filter(b => QUESTION_HEAD_LINE_RE.test(b));
       for (const qb of qBlocks) taggedBlocks.push({ blk: qb, secHint: currentSectionType });
     }
@@ -943,6 +972,9 @@
           if (ans < 0 || ans >= options.length) ans = 0;
           const qObj = { type: 'multiple', level: detectQuestionLevel(pr.text, options, 'multiple'), prompt: pr.text, options, answer: ans, explanation, missingAnswer: !hasMcqAns };
           if (pr.media.length) { qObj.media = pr.media[0]; qObj.mediaItems = pr.media; }
+          else if (/(?:như\s+hình|hình\s+(?:vẽ|bên|dưới|sau|minh\s+họa)|đồ\s+thị\s+(?:sau|bên|trong\s+hình)|bảng\s+(?:biến\s+thiên|xét\s+dấu|số\s+liệu)|sơ\s+đồ|biểu\s+đồ)/i.test(pr.text)) {
+            qObj.needImage = true;
+          }
           if (optionMedia.some(m => m.type === 'image')) qObj.optionMedia = optionMedia;
           questions.push(qObj);
           return;
@@ -1106,21 +1138,33 @@
         modal = document.createElement('div'); modal.id = 'qcNoAnswerModal';
         modal.style.cssText = 'position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:18px;background:rgba(2,8,20,.78);backdrop-filter:blur(7px)';
         modal.innerHTML = `<section role="dialog" aria-modal="true" aria-labelledby="qcNoAnswerTitle" style="width:min(480px,100%);padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 24px 80px #0009;display:grid;gap:13px">
-          <div style="font-size:30px;text-align:center">📄</div><h3 id="qcNoAnswerTitle" style="margin:0;text-align:center">File chưa có đáp án</h3>
-          <p style="margin:0;color:var(--muted);text-align:center;font-size:13px;line-height:1.6">Quiz Craft chưa tìm thấy khóa đáp án đáng tin cậy. Ông có muốn nhập file đáp án riêng không? Hệ thống sẽ không tự đoán đáp án.</p>
-          <label id="qcAnswerDrop" style="display:grid;gap:6px;place-items:center;padding:18px;border:2px dashed #38bdf8;border-radius:13px;background:rgba(56,189,248,.07);cursor:pointer;text-align:center"><b>📂 Tải file đáp án lên</b><small style="color:var(--muted)">Kéo thả hoặc bấm để chọn Word / PDF / TXT</small><input id="qcAnswerFile" type="file" accept=".docx,.pdf,.txt" hidden></label>
-          <button id="qcContinueNoAnswer" type="button" class="button button-ghost">Tiếp tục không có đáp án</button>
+          <div style="font-size:30px;text-align:center">📄</div><h3 id="qcNoAnswerTitle" style="margin:0;text-align:center">Chưa tìm thấy đáp án</h3>
+          <p style="margin:0;color:var(--muted);text-align:center;font-size:13px;line-height:1.6">Tệp đề này chưa có khóa đáp án. Bạn có thể tải tệp đáp án riêng lên hoặc tiếp tục nhập đề trước.</p>
+          <label id="qcAnswerDrop" style="display:grid;gap:6px;place-items:center;padding:18px;border:2px dashed #38bdf8;border-radius:13px;background:rgba(56,189,248,.07);cursor:pointer;text-align:center"><b>📂 Tải tệp đáp án lên</b><small style="color:var(--muted)">Kéo thả hoặc bấm để chọn Word / PDF / TXT</small><input id="qcAnswerFile" type="file" accept=".docx,.pdf,.txt" hidden></label>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button id="qcCancelNoAnswer" type="button" class="button button-ghost" style="border-color:rgba(239,68,68,.42);color:#fca5a5">Hủy bỏ</button>
+            <button id="qcContinueNoAnswer" type="button" class="button button-primary" style="flex:1">Tiếp tục không có đáp án</button>
+          </div>
         </section>`;
         document.body.append(modal);
         const drop = modal.querySelector('#qcAnswerDrop');
         ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.style.background='rgba(56,189,248,.18)'; }));
         ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.style.background='rgba(56,189,248,.07)'; if(ev==='drop' && e.dataTransfer?.files?.[0]) handleAnswerFile(e.dataTransfer.files[0]); }));
         modal.querySelector('#qcAnswerFile').addEventListener('change', e => { const f=e.target.files?.[0]; e.target.value=''; if(f) handleAnswerFile(f); });
-        modal.querySelector('#qcContinueNoAnswer').addEventListener('click', () => { modal.remove(); if(pendingExamRaw) renderOfflineExam(pendingExamRaw, true); });
+        modal.querySelector('#qcCancelNoAnswer').addEventListener('click', () => { modal.remove(); pendingExamRaw = null; });
+        modal.querySelector('#qcContinueNoAnswer').addEventListener('click', () => {
+          modal.remove();
+          if (pendingExamRaw) {
+            const parsed = splitExamOffline(pendingExamRaw.text, pendingExamRaw.inlineImages, pendingExamRaw.title);
+            pendingExamRaw = null;
+            renderOfflineExam(parsed, true);
+          }
+        });
       }
       modal.hidden = false;
     };
     const renderOfflineExam = (exam, allowMissing = false) => {
+      window.__qcSkipSecondMissingModal = Boolean(allowMissing);
       parsedExamCache = exam;
       const qs = parsedExamCache.questions;
       const listEl = document.getElementById('qcOfflineQList');
@@ -1162,10 +1206,10 @@
         const combined=`${pendingExamRaw.text}\n\nĐÁP ÁN\n${answerRaw.text}`;
         const reparsed=splitExamOffline(combined,{...(pendingExamRaw.inlineImages||{}),...(answerRaw.inlineImages||{})},pendingExamRaw.title);
         const stats=getAnswerStats(reparsed);
-        if(!stats.answered){ if(typeof toast==='function') toast('Chưa nhận diện được đáp án trong file này. Ông có thể tiếp tục không có đáp án hoặc thử file khác.'); return; }
+        if(!stats.answered){ if(typeof toast==='function') toast('Chưa đọc được khóa đáp án trong tệp này. Bạn hãy kiểm tra lại định dạng đáp án hoặc bấm "Tiếp tục không có đáp án".'); return; }
         document.getElementById('qcNoAnswerModal')?.remove();
         pendingExamRaw=null; renderOfflineExam(reparsed);
-      } catch(err){ if(typeof toast==='function') toast('Không đọc được file đáp án: '+(err.message||'Lỗi không xác định')); }
+      } catch(err){ if(typeof toast==='function') toast('Không đọc được tệp đáp án: '+(err.message||'Lỗi không xác định')); }
     };
     const dropLabel = pane.querySelector('label.file-button');
     let offlineImportBusy = false;
@@ -1176,6 +1220,7 @@
       try {
         await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
         await ensureFasterTextLoaded();
+        window.__qcLastPdfPages = [];
         const ext = file.name.split('.').pop().toLowerCase();
         const raw = ext === 'docx' ? await readDocxOffline(file) : (ext === 'pdf' ? await readPdfOffline(file) : { text: await file.text(), inlineImages: {}, title: file.name.replace(/\.[^.]+$/, '') });
         pendingExamRaw = raw;
@@ -1338,9 +1383,275 @@
     });
     filtersBar.append(typeRow);
 
+    const openManualPdfCropModal = (qObj, card) => {
+      const pages = window.__qcLastPdfPages || [];
+      if (!pages.length) return typeof toast === 'function' && toast('Chỉ dùng được sau khi vừa nạp file PDF.');
+      document.getElementById('qcManualCropModal')?.remove();
+      let pageIdx = 0, zoom = 100, rotateDeg = 0, croppedDataUrl = '', magicMode = false;
+      const modal = document.createElement('div');
+      modal.id = 'qcManualCropModal';
+      modal.style.cssText = 'position:fixed;inset:0;z-index:300000;display:grid;place-items:center;padding:16px;background:rgba(2,8,20,.84);backdrop-filter:blur(6px)';
+      modal.innerHTML = [
+        '<section style="width:min(95vw,840px);max-height:92vh;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--surface);box-shadow:0 24px 80px #000b">',
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">',
+        '<strong id="qcCropModeTitle" style="font-size:14px;color:var(--primary)">Kéo chuột khoanh vùng hình trên trang PDF</strong>',
+        '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">',
+        '<button type="button" class="button button-ghost" id="qcCropMagicBtn" style="padding:5px 12px;font-size:12px;font-weight:800;border-color:rgba(56,189,248,.65);background:linear-gradient(135deg,rgba(56,189,248,.22),rgba(168,85,247,.22));color:#e0f2fe;box-shadow:0 0 14px rgba(56,189,248,.28)">✨ Cắt nhanh</button>',
+        '<button type="button" class="button button-ghost" id="qcCropZoomOut" style="padding:4px 9px;font-size:12px">-</button>',
+        '<span id="qcCropZoomLbl" style="font-size:11.5px;font-weight:750;min-width:42px;text-align:center">100%</span>',
+        '<button type="button" class="button button-ghost" id="qcCropZoomIn" style="padding:4px 9px;font-size:12px">+</button>',
+        '<button type="button" class="button button-ghost" id="qcCropRotate" style="padding:4px 9px;font-size:12px">Xoay 90°</button>',
+        '<button type="button" class="button button-ghost" id="qcCropReset" style="padding:4px 9px;font-size:12px">Mặc định</button>',
+        '<button type="button" class="button button-ghost" id="qcCropPrevPg" style="padding:4px 9px;font-size:12px">Trước</button>',
+        '<span id="qcCropPgLbl" style="font-size:12px;font-weight:700">1 / ' + pages.length + '</span>',
+        '<button type="button" class="button button-ghost" id="qcCropNextPg" style="padding:4px 9px;font-size:12px">Sau</button>',
+        '<button type="button" class="button button-ghost" id="qcCropClose" style="padding:4px 9px;font-size:12px">Đóng</button>',
+        '</div></div>',
+        '<div id="qcCropStage" style="position:relative;overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px;background:#0b0f19;user-select:none;cursor:crosshair">',
+        '<div id="qcCropWrap" style="position:relative;width:100%;transform-origin:top left">',
+        '<img id="qcCropImg" src="' + pages[0] + '" draggable="false" style="display:block;width:100%;height:auto">',
+        '<div id="qcCropBox" hidden style="position:absolute;border:2px solid #38bdf8;background:rgba(56,189,248,.18);pointer-events:none"></div>',
+        '</div></div>',
+        '<div id="qcCropConfirmBar" hidden style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);flex-wrap:wrap">',
+        '<div style="display:flex;align-items:center;gap:10px">',
+        '<img id="qcCropPreviewThumb" style="max-height:64px;max-width:180px;border-radius:8px;border:1px solid var(--line);background:#fff">',
+        '<span style="font-size:12px;color:var(--muted)">Xem trước ảnh vừa cắt</span>',
+        '</div>',
+        '<div style="display:flex;gap:8px">',
+        '<button type="button" class="button button-ghost" id="qcCropRetryBtn">Cắt lại</button>',
+        '<button type="button" class="button button-primary" id="qcCropAcceptBtn">Xác nhận</button>',
+        '</div></div></section>'
+      ].join('');
+      document.body.append(modal);
+      const img = modal.querySelector('#qcCropImg');
+      const wrap = modal.querySelector('#qcCropWrap');
+      const box = modal.querySelector('#qcCropBox');
+      const stage = modal.querySelector('#qcCropStage');
+      const pgLbl = modal.querySelector('#qcCropPgLbl');
+      const zoomLbl = modal.querySelector('#qcCropZoomLbl');
+      const confirmBar = modal.querySelector('#qcCropConfirmBar');
+      const thumb = modal.querySelector('#qcCropPreviewThumb');
+
+      const rotateDataUrl = (srcUrl, deg) => new Promise((res) => {
+        if (!deg) return res(srcUrl);
+        const im = new Image();
+        im.onload = () => {
+          const c = document.createElement('canvas');
+          const swap = deg % 180 !== 0;
+          c.width = swap ? im.height : im.width;
+          c.height = swap ? im.width : im.height;
+          const ctx = c.getContext('2d');
+          ctx.translate(c.width / 2, c.height / 2);
+          ctx.rotate((deg * Math.PI) / 180);
+          ctx.drawImage(im, -im.width / 2, -im.height / 2);
+          res(c.toDataURL('image/jpeg', 0.92));
+        };
+        im.src = srcUrl;
+      });
+
+      const applyView = async () => {
+        wrap.style.width = zoom + '%';
+        zoomLbl.textContent = zoom + '%';
+        img.src = await rotateDataUrl(pages[pageIdx], rotateDeg);
+        pgLbl.textContent = (pageIdx + 1) + ' / ' + pages.length;
+        box.hidden = true;
+      };
+
+      let sx = 0, sy = 0, dragging = false;
+      const onMove = (e) => {
+        if (!dragging) return;
+        const rect = img.getBoundingClientRect();
+        const cx = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+        const cy = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+        box.style.left = Math.min(sx, cx) + 'px';
+        box.style.top = Math.min(sy, cy) + 'px';
+        box.style.width = Math.abs(cx - sx) + 'px';
+        box.style.height = Math.abs(cy - sy) + 'px';
+      };
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        const rect = img.getBoundingClientRect();
+        const bx = parseFloat(box.style.left), by = parseFloat(box.style.top);
+        const bw = parseFloat(box.style.width), bh = parseFloat(box.style.height);
+        if (bw < 18 || bh < 18 || !rect.width || !rect.height) return;
+        const scaleX = img.naturalWidth / rect.width, scaleY = img.naturalHeight / rect.height;
+        const c = document.createElement('canvas');
+        c.width = Math.round(bw * scaleX); c.height = Math.round(bh * scaleY);
+        c.getContext('2d').drawImage(img, bx * scaleX, by * scaleY, c.width, c.height, 0, 0, c.width, c.height);
+        croppedDataUrl = c.toDataURL('image/jpeg', 0.9);
+        thumb.src = croppedDataUrl;
+        confirmBar.hidden = false;
+      };
+      const closeModal = () => {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        modal.remove();
+      };
+
+      const magicBtn = modal.querySelector('#qcCropMagicBtn');
+      const modeTitle = modal.querySelector('#qcCropModeTitle');
+      const syncMagicUi = () => {
+        stage.style.cursor = magicMode ? 'cell' : 'crosshair';
+        modeTitle.textContent = magicMode ? '✨ Bấm 1 chạm vào bảng hoặc hình để tự động bao khung' : 'Kéo chuột khoanh vùng hình trên trang PDF';
+        magicBtn.style.background = magicMode
+          ? 'linear-gradient(135deg,#0284c7,#7c3aed)'
+          : 'linear-gradient(135deg,rgba(56,189,248,.22),rgba(168,85,247,.22))';
+        magicBtn.style.color = '#ffffff';
+        magicBtn.style.boxShadow = magicMode ? '0 0 18px rgba(56,189,248,.6)' : '0 0 14px rgba(56,189,248,.28)';
+      };
+      magicBtn.onclick = () => { magicMode = !magicMode; syncMagicUi(); };
+
+      const runMagicDetectAt = (clientX, clientY) => {
+        const rect = img.getBoundingClientRect();
+        if (!rect.width || !rect.height || !img.naturalWidth) return;
+        const scaleX = img.naturalWidth / rect.width, scaleY = img.naturalHeight / rect.height;
+        const seedX = Math.round((clientX - rect.left) * scaleX);
+        const seedY = Math.round((clientY - rect.top) * scaleY);
+
+        const srcCanvas = document.createElement('canvas');
+        srcCanvas.width = img.naturalWidth; srcCanvas.height = img.naturalHeight;
+        const sctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+        sctx.drawImage(img, 0, 0);
+        const w = srcCanvas.width, h = srcCanvas.height;
+        const data = sctx.getImageData(0, 0, w, h).data;
+
+        const isInk = (x, y) => {
+          if (x < 0 || y < 0 || x >= w || y >= h) return false;
+          const i = (y * w + x) * 4;
+          return data[i] < 236 || data[i + 1] < 236 || data[i + 2] < 236;
+        };
+
+        let startX = -1, startY = -1;
+        for (let r = 0; r <= 28 && startX < 0; r += 2) {
+          for (let dy = -r; dy <= r && startX < 0; dy += 2) {
+            for (let dx = -r; dx <= r; dx += 2) {
+              if (isInk(seedX + dx, seedY + dy)) { startX = seedX + dx; startY = seedY + dy; break; }
+            }
+          }
+        }
+        if (startX < 0) {
+          if (typeof toast === 'function') toast('Hãy bấm trúng vào nét vẽ hoặc chữ bên trong bảng/hình.');
+          return;
+        }
+
+        // Quét theo lưới bước 3px với bán kính nối 12px để gom trọn các ô/chữ trong cùng 1 bảng
+        const step = 3, bridge = 12;
+        const gw = Math.ceil(w / step), gh = Math.ceil(h / step);
+        const visited = new Uint8Array(gw * gh);
+        const qx = [Math.floor(startX / step)], qy = [Math.floor(startY / step)];
+        visited[qy[0] * gw + qx[0]] = 1;
+        let minX = startX, maxX = startX, minY = startY, maxY = startY, head = 0;
+
+        while (head < qx.length) {
+          const gx = qx[head], gy = qy[head++];
+          const px = gx * step, py = gy * step;
+          if (px < minX) minX = px;
+          if (px > maxX) maxX = px;
+          if (py < minY) minY = py;
+          if (py > maxY) maxY = py;
+          if (maxY - minY > h * 0.42) break; // Chặn tràn sang câu khác
+
+          const rCells = Math.ceil(bridge / step);
+          for (let ny = gy - rCells; ny <= gy + rCells; ny++) {
+            if (ny < 0 || ny >= gh) continue;
+            for (let nx = gx - rCells; nx <= gx + rCells; nx++) {
+              if (nx < 0 || nx >= gw) continue;
+              const idx = ny * gw + nx;
+              if (visited[idx]) continue;
+              if (isInk(nx * step, ny * step)) {
+                visited[idx] = 1;
+                qx.push(nx); qy.push(ny);
+              }
+            }
+          }
+        }
+
+        const pad = 10;
+        const fx0 = Math.max(0, minX - pad), fy0 = Math.max(0, minY - pad);
+        const fw = Math.min(w - fx0, (maxX - minX) + pad * 2);
+        const fh = Math.min(h - fy0, (maxY - minY) + pad * 2);
+        if (fw < 24 || fh < 24) return;
+
+        box.style.left = (fx0 / scaleX) + 'px';
+        box.style.top = (fy0 / scaleY) + 'px';
+        box.style.width = (fw / scaleX) + 'px';
+        box.style.height = (fh / scaleY) + 'px';
+        box.hidden = false;
+
+        const out = document.createElement('canvas');
+        out.width = Math.round(fw); out.height = Math.round(fh);
+        out.getContext('2d').drawImage(srcCanvas, fx0, fy0, fw, fh, 0, 0, out.width, out.height);
+        croppedDataUrl = out.toDataURL('image/jpeg', 0.9);
+        thumb.src = croppedDataUrl;
+        confirmBar.hidden = false;
+      };
+
+      stage.addEventListener('mousedown', (e) => {
+        if (e.target !== img && e.target !== wrap && e.target !== box) return;
+        if (magicMode) {
+          e.preventDefault();
+          runMagicDetectAt(e.clientX, e.clientY);
+          return;
+        }
+        const rect = img.getBoundingClientRect();
+        sx = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+        sy = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+        dragging = true;
+        box.style.left = sx + 'px'; box.style.top = sy + 'px'; box.style.width = '0px'; box.style.height = '0px';
+        box.hidden = false;
+      });
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+
+      modal.querySelector('#qcCropZoomIn').onclick = () => { zoom = Math.min(240, zoom + 25); wrap.style.width = zoom + '%'; zoomLbl.textContent = zoom + '%'; box.hidden = true; };
+      modal.querySelector('#qcCropZoomOut').onclick = () => { zoom = Math.max(60, zoom - 25); wrap.style.width = zoom + '%'; zoomLbl.textContent = zoom + '%'; box.hidden = true; };
+      modal.querySelector('#qcCropRotate').onclick = async () => {
+        rotateDeg = (rotateDeg + 90) % 360;
+        if (!confirmBar.hidden && croppedDataUrl) {
+          croppedDataUrl = await rotateDataUrl(croppedDataUrl, 90);
+          thumb.src = croppedDataUrl;
+        } else {
+          await applyView();
+        }
+      };
+      modal.querySelector('#qcCropReset').onclick = async () => { zoom = 100; rotateDeg = 0; croppedDataUrl = ''; confirmBar.hidden = true; await applyView(); };
+      modal.querySelector('#qcCropPrevPg').onclick = async () => { if (pageIdx > 0) { pageIdx--; confirmBar.hidden = true; await applyView(); } };
+      modal.querySelector('#qcCropNextPg').onclick = async () => { if (pageIdx + 1 < pages.length) { pageIdx++; confirmBar.hidden = true; await applyView(); } };
+      modal.querySelector('#qcCropClose').onclick = closeModal;
+      modal.querySelector('#qcCropRetryBtn').onclick = () => { croppedDataUrl = ''; confirmBar.hidden = true; box.hidden = true; };
+
+      modal.querySelector('#qcCropAcceptBtn').onclick = () => {
+        if (!croppedDataUrl) return;
+        qObj.media = { type: 'image', url: croppedDataUrl };
+        qObj.mediaItems = [{ type: 'image', url: croppedDataUrl }];
+        qObj.needImage = false;
+        if (typeof questions !== 'undefined' && Array.isArray(questions)) {
+          const hit = questions.find(item => String(item.id) === String(qObj.id));
+          if (hit) { hit.media = qObj.media; hit.mediaItems = qObj.mediaItems; hit.needImage = false; }
+        }
+        if (typeof activeProjectId !== 'undefined' && typeof projects !== 'undefined') {
+          const proj = projects.find(p => String(p.id) === String(activeProjectId));
+          if (proj?.questions) {
+            const pHit = proj.questions.find(item => String(item.id) === String(qObj.id));
+            if (pHit) { pHit.media = qObj.media; pHit.mediaItems = qObj.mediaItems; pHit.needImage = false; }
+          }
+        }
+        closeModal();
+        if (typeof renderBank === 'function') renderBank();
+        else if (typeof renderQuestions === 'function') renderQuestions();
+        else if (typeof renderQuestionList === 'function') renderQuestionList();
+        card.click();
+        if (typeof saveProjects === 'function') saveProjects();
+else if (typeof persistState === 'function') persistState();
+else if (typeof saveState === 'function') saveState();
+if (typeof toast === 'function') toast('Đã cập nhật ảnh cho câu hỏi!');
+};
+};
+
     const isSuspectItem = (q, cardText) => {
       if (q) {
-        if (q.missingAnswer) return true;
+        if (q.missingAnswer || (q.needImage && !q.media)) return true;
         const full = [q.prompt || '', ...(q.options || []), ...(q.statements || []).map(s => s.text || '')].join(' ');
         if (/\blog\s*\(|∫|lim\s*\(|^\s*[;,]|\(\d+\)\/\(\d+\)\s*$/.test(full)) return true;
         if (q.type === 'multiple' && ((q.options || []).length < 2 || (q.options || []).some(o => !o || /^[;.,\]]/.test(o.trim()) || /\b\d+\s*;\s*\d+\b/.test(o)))) return true;
@@ -1383,6 +1694,23 @@
 
         card.classList.toggle('qc-suspect-card', bad);
         card.style.removeProperty('border-color');
+        if (qObj && (window.__qcLastPdfPages?.length) && !card.querySelector('.qc-manual-crop-btn')) {
+          const cropBtn = document.createElement('button');
+          cropBtn.type = 'button';
+          cropBtn.className = 'qc-manual-crop-btn';
+          cropBtn.textContent = qObj.needImage && !qObj.media ? '✂️ Thiếu ảnh · Cắt từ PDF' : '✂️ Cắt ảnh PDF';
+          cropBtn.style.cssText = 'margin-top:8px;padding:4px 10px;border-radius:8px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.12);color:#7dd3fc;font-size:11.5px;font-weight:750;cursor:pointer';
+          cropBtn.onclick = (ev) => { ev.stopPropagation(); openManualPdfCropModal(qObj, card); };
+          card.append(cropBtn);
+        }
+        if (qObj?.missingAnswer) {
+          card.querySelectorAll('div, span, p, small, li').forEach((node) => {
+            if (node.children.length === 0 && /^Đúng:\s*[A-D]\s*—/.test((node.textContent || '').trim())) {
+              node.textContent = 'Chưa xác định đáp án';
+              node.style.color = '#fbbf24';
+            }
+          });
+        }
         if (show) {
           shownCount++;
           card.style.removeProperty('display');

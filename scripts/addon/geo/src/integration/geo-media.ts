@@ -229,7 +229,7 @@
     const standaloneCard = ensureStandaloneCard();
     if (!standaloneCard) return;
     if (global.__qcLastAutoGeoUrl === dataUrl) {
-      standaloneCard.dataset.qcGeoSource = String(document.getElementById('questionText')?.value || '').trim();
+      standaloneCard.dataset.qcGeoSource = String((document.getElementById('questionText') as HTMLTextAreaElement | null)?.value || '').trim();
       syncFileToInput(dataUrl);
       global.__qcReplaceCurrentFigure = false;
       global.__qcReplacingAutoGeoOldUrl = '';
@@ -250,7 +250,7 @@
     // Capture the final image immediately. The visual stroke animation is decorative
     // and must never determine whether the image is included in the saved question.
     image.src = dataUrl;
-    standaloneCard.dataset.qcGeoSource = String(document.getElementById('questionText')?.value || '').trim();
+    standaloneCard.dataset.qcGeoSource = String((document.getElementById('questionText') as HTMLTextAreaElement | null)?.value || '').trim();
     const synced = syncFileToInput(dataUrl);
     if (replaceAuto && !synced) {
       image.src = previousUrl;

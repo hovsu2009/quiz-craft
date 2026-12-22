@@ -6,7 +6,7 @@
 <meta content="Hồ Viết Sử (hovsu2009)" name="creator"/>
 <meta content="Quiz Craft" name="application-name"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Quiz Craft — Tạo Đề Trắc Nghiệm AI & Thi Trực Tuyến Miễn Phí</title>
+<title>Quiz Craft - Tạo Đề Trắc Nghiệm &amp; Thi Trực Tuyến</title>
 <meta name="description" content="Nền tảng tạo đề trắc nghiệm, đúng sai, trả lời ngắn bằng AI và làm bài tập trực tuyến miễn phí. Xuất file bài tập độc lập, chống gian lận và thống kê điểm tự động."/>
 <meta name="keywords" content="Quiz Craft, tạo đề trắc nghiệm, làm bài tập trực tuyến, tạo quiz AI, xuất đề HTML"/>
 <meta name="robots" content="index, follow"/><meta name="google-site-verification" content="ZipYKFCZhoyRjl6PeOo8YM9nocJ9Q4DmyZ03XsoFYpY" />
@@ -23,8 +23,9 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<link rel="icon" type="image/svg+xml" href="./icon.svg" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon.png" />
+<link rel="shortcut icon" type="image/png" href="./icon.png" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
 <link rel="apple-touch-icon" sizes="192x192" href="./icon.png" />
 <meta property="og:site_name" content="Quiz Craft"/>
 <meta property="og:title" content="Quiz Craft — Tạo Đề Trắc Nghiệm AI & Thi Trực Tuyến Miễn Phí"/>
@@ -977,12 +978,7 @@
   <small hidden id="qcBreakBadge"></small>
 </button>
 <div class="toast" hidden="" id="toast"></div>
-<script>
-[
-  ['https:/', 'cdn.jsdelivr' + '.net', 'npm', 'jszip@3.10.1', 'dist', 'jszip.min.js'].join('/'),
-  ['https:/', 'cdn.jsdelivr' + '.net', 'npm', 'pdfjs-dist@3.11.174', 'build', 'pdf.min.js'].join('/')
-].forEach(function(u) { document.write('<scr' + 'ipt src="' + u + '"></scr' + 'ipt>'); });
-</script>
+<script src="./scripts/addon/system/qc-runtime-enhancements.js?v=1"></script>
 <script defer src="./scripts/addon/editor/ai-prompt.js?v=1"></script>
 <script defer src="./scripts/01-core.js?v=20261216-mediatag1"></script>
 <script defer src="./scripts/02-projects-and-teachers.js?v=20261217-cpu33"></script>
@@ -992,9 +988,11 @@
 <script defer src="./scripts/05-quiz-engine.js"></script>
 <script defer src="./scripts/06-submit-and-export.js"></script>
 <script defer src="./scripts/07-auth.js"></script>
-<script defer src="./scripts/08-json-import.js"></script>
-<script defer src="./scripts/addon/editor/qc-local-python.js?v=20261218-v38-import"></script>
-<script defer src="./scripts/09-events.js?v=20261218-driveauth35"></script>
+<script defer src="./scripts/08-json-import.js?v=20261222-missans4"></script>
+<script src="./scripts/addon/editor/qc-global-file-drop.js?v=20261222-10"></script>
+<script defer src="./scripts/addon/editor/qc-local-python.js?v=20261222-v49-import"></script>
+<script defer src="./scripts/addon/editor/qc-pdf-magic-crop.js?v=20261222-6"></script>
+<script defer src="./scripts/09-events.js?v=20261222-driveauth36"></script>
 <script defer src="./scripts/addon/system/qc-perf-boost.js?v=20261217-cpu33"></script>
 <script defer src="./scripts/10-boot-and-utilities.js"></script>
 <script defer src="./scripts/11-ui-enhancements.js"></script>
@@ -1002,7 +1000,7 @@
 <footer class="qc-footer">
 <div class="qc-footer-brand"><strong>QUIZ CRAFT</strong><span>Nền tảng tạo và làm bài tập trực tuyến</span></div>
 <nav aria-label="Liên kết cuối trang">
-<a href="https://github.io">Trang chủ </a>
+<a href="index.html">Trang chủ </a>
 <a href="terms.html" target="_blank" rel="noopener noreferrer">Điều khoản sử dụng</a>
 <a href="guide.html" target="_blank" rel="noopener noreferrer">Hướng dẫn sử dụng</a>
 <a href="about.html" target="_blank" rel="noopener noreferrer">Giới thiệu</a>
@@ -1021,46 +1019,29 @@
 <script defer src="./scripts/addon/system/qc-pwa.js"></script>
 <script defer id="qcI18nEngine" src="./scripts/addon/system/qc-i18n.js"></script>
 <script defer src="./scripts/addon/editor/qc-keyword-loader.js"></script>
-<script defer src="./faster_text/keywords_all.txt" onload="qcPushKw()"></script>
-<script defer src="./faster_text/keywords_math.txt" onload="qcPushKw()"></script>
-<script defer src="./faster_text/keywords_phys.txt" onload="qcPushKw()"></script>
-<script defer src="./faster_text/keywords_chem.txt" onload="qcPushKw()"></script>
-<script defer src="./faster_text/keywords_bio.txt" onload="qcPushKw()"></script>
-<script defer src="./faster_text/keywords_hist.txt" onload="qcPushKw()"></script>
-<script defer src="./faster_text/keywords_geo.txt" onload="qcPushKw()"></script>
-<script defer src="./faster_text/keywords_eng.txt" onload="qcPushKw()"></script>
-<script defer src="./faster_text/keywords_lit.txt" onload="qcPushKw()"></script>
-<script defer src="./faster_text/keywords_tin.txt" onload="qcPushKw()"></script>
-<script defer src="./faster_text/keywords_tech.txt" onload="qcPushKw()"></script>
-<script defer src="./faster_text/keywords_civic.txt" onload="qcPushKw()"></script>
-<script defer src="./faster_text/keywords_pe.txt" onload="qcPushKw()"></script>
-<script defer src="./faster_text/keywords_art.txt" onload="qcPushKw()"></script>
-<script defer src="./faster_text/keywords_music.txt" onload="qcPushKw()"></script>
-<script defer src="./faster_text/keywords_defense.txt" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/editor/keywords/keywords_all.js" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/editor/keywords/keywords_math.js" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/editor/keywords/keywords_phys.js" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/editor/keywords/keywords_chem.js" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/editor/keywords/keywords_bio.js" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/editor/keywords/keywords_hist.js" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/editor/keywords/keywords_geo.js" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/editor/keywords/keywords_eng.js" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/editor/keywords/keywords_lit.js" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/editor/keywords/keywords_tin.js" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/editor/keywords/keywords_tech.js" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/editor/keywords/keywords_civic.js" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/editor/keywords/keywords_pe.js" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/editor/keywords/keywords_art.js" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/editor/keywords/keywords_music.js" onload="qcPushKw()"></script>
+<script defer src="./scripts/addon/editor/keywords/keywords_defense.js" onload="qcPushKw()"></script>
 <script defer src="./scripts/addon/editor/qc-keywords-finish.js"></script>
 <script src="./scripts/addon/editor/qc-vn-ime.js" defer></script>
 <script src="./scripts/addon/editor/qc-live-score-controller.js?v=20261217-tf35" defer></script>
+<script src="./scripts/addon/editor/qc-crop-memory.js?v=1"></script>
+<script src="./scripts/addon/editor/qc-crop-pro-addon.js?v=9"></script>
+<script src="./scripts/addon/editor/qc-offline-solver.js?v=1"></script>
 <script defer src="./scripts/addon/editor/qc-flashcard-practice.js?v=1"></script>
-<script>
-  (function () {
-    const liveScoreSelector = '#maxScoreInput, #pointMultiple, #pointTruefalse, #pointShort, #pointEssay, #tfPoint1, #tfPoint2, #tfPoint3, #tfPoint4';
-    const isLiveScoreInput = (el) => el instanceof Element && el.matches(liveScoreSelector);
-    const isBlockedInput = (el) => el instanceof Element && !isLiveScoreInput(el) && Boolean(
-      el.matches('[data-qc-autocomplete="off"]') ||
-      el.closest('#authModal, #accountSettingsModal, #exportModal, #qcTeacherNavConfirm')
-    );
-    ['focusin', 'input', 'keydown', 'keyup'].forEach((evt) => {
-      document.addEventListener(evt, (e) => {
-        if (isBlockedInput(e.target)) {
-          e.stopImmediatePropagation();
-          document.querySelectorAll('[class*="ac-"], [class*="suggest"], [id*="autocomplete"]').forEach((box) => {
-            if (!box.closest('select, option, #antiCheatTipsBox, #antiCheatGuideModal')) box.style.display = 'none';
-          });
-        }
-      }, true);
-    });
-  })();
-</script>
 <script defer src="./scripts/addon/editor/autocomplete.js?v=20261215-subject3"></script>
 <script defer src="./scripts/addon/editor/qc-exam-variants.js?v=20261217-publicshare37"></script>
 <!-- ==================== Hệ thống Tự động Vẽ Hình & Đồ Thị (Modular TS) ==================== -->
@@ -1093,146 +1074,5 @@
 <script defer src="./scripts/addon/robot/neko-adaptive.js?v=26"></script>
 <script defer src="./scripts/addon/robot/bot-ui.js?v=27"></script>
 <script defer src="./scripts/addon/system/qc-print-a4.js?v=2"></script>
-<script>
-  // Chống rò rỉ mô hình 3D sang câu hỏi khác & thêm nút xóa nhanh khối 3D bị dính nhầm
-  (function () {
-    const clearPending3D = () => {
-      window.__qcPendingGeo3D = null;
-      try { localStorage.removeItem('qc_pending_geo3d'); } catch (_) {}
-    };
-
-    document.addEventListener('click', (e) => {
-      const el = e.target instanceof Element ? e.target : null;
-      if (!el) return;
-
-      // 1. Khi chuyển câu, tạo câu mới, bấm Sửa câu khác, hoặc chuyển sang vẽ 2D/Đồ thị -> xóa ngay 3D cũ trong bộ nhớ
-      if (el.closest('#resetFormBtn, #cancelEditBtn, #prevQuestionBtn, #nextQuestionBtn, #qcAddGraphBtn, #qcAdd2dBtn, #qcAddOxyBtn, #qcAddIntervalBtn, #qcAddPolyRegBtn')) {
-        clearPending3D();
-      }
-
-      // 2. Khi bấm nút xóa (×) trên thẻ ảnh đang soạn -> xóa luôn cả 3D pending
-      const card = el.closest('#qcStandaloneGeoCard');
-      if (card && el.closest('button') && !el.closest('.qc-card-corner-lock')) {
-        clearPending3D();
-      }
-
-      // 3. Ngay sau khi bấm Lưu câu hỏi -> đợi lưu xong (60ms) rồi reset 3D pending để không dính sang câu tiếp theo
-      if (el.closest('#saveBtn')) {
-        setTimeout(clearPending3D, 60);
-      }
-    }, true);
-
-    // 4. Gắn nút xóa 3D theo phần tử mới được thêm; không quét toàn bộ DOM mỗi 500ms.
-    const deleteModelSelector = '.qc-3d-card, [data-qc-3d-box], .qc-3d-mounted canvas';
-    function attach3DDeleteButton(node) {
-      if (!(node instanceof Element)) return;
-      const box = node.matches('.qc-3d-card, [data-qc-3d-box]')
-        ? node
-        : (node.closest('.qc-3d-card, [data-qc-3d-box], .qc-3d-mounted') || node.parentElement);
-      if (!box || box.closest('#manualQuestionEditor') || box.dataset.qc3dDelReady === '1') return;
-      if (!/3D|lập phương|chóp|nón|trụ|tứ diện|bát diện/i.test(box.textContent || '')) return;
-      box.dataset.qc3dDelReady = '1';
-      if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
-      const del = document.createElement('button');
-      del.type = 'button';
-      del.className = 'qc-3d-delete-btn';
-      del.innerHTML = '&#10005;';
-      del.title = 'Gỡ mô hình 3D này khỏi câu hỏi';
-      del.style.cssText = 'position:absolute;top:11px;right:11px;width:24px;height:24px;padding:0;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:linear-gradient(135deg,#f43f5e,#dc2626);color:#fff;font-weight:900;font-size:11px;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px rgba(220,38,38,.45);transition:transform .16s ease;z-index:10;line-height:1';
-      del.onmouseenter = () => { del.style.transform = 'scale(1.12)'; };
-      del.onmouseleave = () => { del.style.transform = 'scale(1)'; };
-      del.onclick = (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        const qItem = box.closest('.question-item, .quiz-card');
-        const qId = qItem?.dataset?.questionId || qItem?.dataset?.id;
-        if (qId && typeof questions !== 'undefined' && Array.isArray(questions)) {
-          const qObj = questions.find(x => String(x.id) === String(qId));
-          if (qObj) {
-            if (window.QCGeo?.Persistence?.removeGeo3DItem) window.QCGeo.Persistence.removeGeo3DItem(qObj, qObj.prompt);
-            else { delete qObj.geo3d; delete qObj.geo3D; }
-            if (typeof editingId !== 'undefined' && String(editingId) === String(qId)) clearPending3D();
-            if (typeof save === 'function') void save();
-          }
-        }
-        box.remove();
-      };
-      box.appendChild(del);
-    }
-    function scanNew3DNode(root) {
-      if (!(root instanceof Element)) return;
-      if (root.matches(deleteModelSelector)) attach3DDeleteButton(root);
-      root.querySelectorAll(deleteModelSelector).forEach(attach3DDeleteButton);
-    }
-    // One initial pass, then only process newly inserted 3D viewers/cards.
-    document.querySelectorAll(deleteModelSelector).forEach(attach3DDeleteButton);
-    const modelRoots = [document.getElementById('questionList'), document.getElementById('quizCards')].filter(Boolean);
-    if ('MutationObserver' in window) {
-      const modelDeleteObserver = new MutationObserver(records => {
-        records.forEach(record => record.addedNodes.forEach(scanNew3DNode));
-      });
-      modelRoots.forEach(root => modelDeleteObserver.observe(root, { childList: true, subtree: true }));
-    }
-  })();
-</script>
-<style>
-  body.qc-export-eco-mode *, body.qc-export-eco-mode *::before, body.qc-export-eco-mode *::after {
-    animation-play-state: paused !important;
-    transition: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-  body.qc-export-eco-mode canvas:not(.qc-live-graph-cvs) {
-    visibility: hidden !important;
-  }
-</style>
-<script>
-  // Tự động hạ đồ họa xuống cực thấp trong lúc Xuất đề / Cập nhật link để giải phóng 100% CPU & GPU
-  (function () {
-    const expModal = document.getElementById('exportModal');
-    const gfxSel = document.getElementById('graphicsSelect');
-    let savedGfx = '';
-
-    const setEcoMode = (active) => {
-      window.__qcSuspendHeavyWatchers = active;
-      document.body.classList.toggle('qc-export-eco-mode', active);
-      document.dispatchEvent(new Event('qc-export-eco-mode-change'));
-      if (!gfxSel) return;
-      if (active) {
-        if (!savedGfx && gfxSel.value !== 'low') {
-          savedGfx = gfxSel.value;
-          gfxSel.value = 'low';
-          gfxSel.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-      } else if (savedGfx) {
-        gfxSel.value = savedGfx;
-        savedGfx = '';
-        gfxSel.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    };
-
-    document.addEventListener('click', (e) => {
-      const btn = e.target instanceof Element ? e.target.closest('#saveSettingsBtnExport, #copyDirectPlayLinkBtn, #createQuickQrBtn, #exportProjectJsonBtn, #updateExamAccessBtn') : null;
-      if (!btn) return;
-      setEcoMode(true);
-      const restore = () => setEcoMode(false);
-      setTimeout(restore, 4500);
-      if (expModal) {
-        const obs = new MutationObserver(() => {
-          if (expModal.hidden) { obs.disconnect(); restore(); }
-        });
-        obs.observe(expModal, { attributes: true, attributeFilter: ['hidden'] });
-      }
-    }, true);
-
-    const origFetch = window.fetch;
-    window.fetch = async function (input, init) {
-      if (init && typeof init.body === 'string' && init.body.length > 350000) {
-        await new Promise(r => setTimeout(r, 0));
-      }
-      return origFetch.apply(this, arguments);
-    };
-  })();
-</script>
 </body>
 </html>

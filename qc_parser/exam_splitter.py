@@ -17,15 +17,15 @@ from .sci_norm import detect_subject, normalize_sci_text
 _MARKS = "*★☆✱✦✓✔☑"
 _MARK_RE = re.compile(rf"[{re.escape(_MARKS)}]")
 _Q_HEAD = re.compile(
-    r"^\s*Câu\s+(\d{1,3})(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–]\s*",
+    r"^\s*(?:Câu|Bài|Question)\s+(\d{1,4})(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–]\s*",
     re.I,
 )
 _Q_SPLIT = re.compile(
-    r"(?=(?:^|\n)\s*Câu\s+\d{1,3}(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–])",
+    r"(?=(?:^|\n)\s*(?:Câu|Bài|Question)\s+\d{1,4}(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–])",
     re.I,
 )
 _Q_ONE = re.compile(
-    r"(?:^|\n)\s*Câu\s+1(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–]",
+    r"(?:^|\n)\s*(?:Câu|Bài|Question)\s+1(?:(?:\s*\[[^\]\r\n]{1,48}\])|(?:\s*\([^()\r\n]{1,48}\)))*\s*[:.)\-–]",
     re.I,
 )
 _ANSWER_HEADING = re.compile(
@@ -56,8 +56,8 @@ def _extract_media(text: str, inline_images: dict, subject: str, preserve_newlin
 
     clean = re.sub(r"\[\[IMG_\d+\]\]", _repl, str(text or ""))
     clean = re.sub(r"\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR):[^\]]+\]\]", "", clean)
-    clean = re.sub(r"(?:^|\n|\s+)(?:PHẦN|Phần)\s*(?:I{1,3}|IV|[1-4])\b[\s\S]*$", "", clean, flags=re.I)
-    clean = re.sub(r"(?:^|\n|\s+)Thí\s+sinh\s+trả\s+lời\s+từ\s+câu[\s\S]*$", "", clean, flags=re.I)
+    clean = re.sub(r"(?:^|\n)\s*(?:PHẦN|Phần)\s*(?:I{1,3}|IV|[1-4])\b[^\n]*$", "", clean, flags=re.I)
+    clean = re.sub(r"(?:^|\n)\s*Thí\s+sinh\s+trả\s+lời\s+từ\s+câu[^\n]*$", "", clean, flags=re.I)
     if preserve_newlines:
         lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in clean.split("\n")]
         clean = "\n".join(ln for ln in lines if ln)
@@ -107,6 +107,16 @@ def _marked_option_index(block: str, options_raw: list[dict]):
         return explicit_letters[0]
     if len(set(explicit_letters)) > 1:
         return None
+
+    opt_sigs = {
+        ord(m.group(1).upper()) - 65: m.group(5)
+        for m in re.finditer(r"\[\[OPTSTYLE:([A-D]):([01]):([01]):([01]):([^\]]+)\]\]", block)
+    }
+    if len(opt_sigs) >= 3:
+        sig_counts = Counter(opt_sigs.values())
+        distinct_opt = [idx for idx, sig in opt_sigs.items() if sig and not sig.startswith("DEFAULT") and sig_counts[sig] == 1]
+        if len(distinct_opt) == 1:
+            return distinct_opt[0]
 
     # Legacy Python DOCX reader emits [[MARKED:A]].
     marked = []
@@ -176,7 +186,7 @@ def _parse_answer_keys(key_text: str):
             tf_key.setdefault(int(m.group(1)), [x.upper() in ("Đ", "T") for x in marks])
 
         if active_part == "short":
-            for m in re.finditer(r"(?:Câu\s*)?(\d{1,3})\s*[:.)\-–]\s*([+\-−]?\d+(?:[.,/]\d+)?)(?=$|[\s|;,])", section, re.I):
+            for m in re.finditer(r"(?:Câu\s*)?(\d{1,4})\s*[:.)\-–]\s*([+\-−]?\d+(?:[.,/]\d+)?)(?=$|[\s|;,a-zA-Z%°])", section, re.I):
                 short_key.setdefault(int(m.group(1)), m.group(2).replace("−", "-"))
 
         if active_part == "multiple":
@@ -247,13 +257,13 @@ def split_exam_to_json(raw_text: str, inline_images: dict | None, fallback_title
         tagged_blocks.extend((b, current_type) for b in blocks)
 
     questions = []
-    option_re = re.compile(rf"(?:^|\s)([{re.escape(_MARKS)}]\s*)?([A-D])\s*([{re.escape(_MARKS)}]?)\s*[.)]\s*([{re.escape(_MARKS)}]?)\s*")
+    option_re = re.compile(rf"(?:^|\n|\t|\s{{2,}})([{re.escape(_MARKS)}]\s*)?([A-D])\s*([{re.escape(_MARKS)}]?)\s*[.)]\s*([{re.escape(_MARKS)}]?)\s*")
 
     for idx, (block, sec_hint) in enumerate(tagged_blocks):
         header = _Q_HEAD.match(block)
         q_num = int(header.group(1)) if header else idx + 1
         rest = block[header.end():].strip() if header else block
-        rest = re.sub(r"(?:^|\n|\s+)(?:PHẦN|Phần)\s*(?:I{1,3}|IV|[1-4])\b[\s\S]*$", "", rest, flags=re.I).strip()
+        rest = re.sub(r"(?:^|\n)\s*(?:PHẦN|Phần)\s*(?:I{1,3}|IV|[1-4])\b[^\n]*$", "", rest, flags=re.I).strip()
 
         inline_exp = ""
         exp_match = re.search(r"(?:^|\n)\s*(?:Lời\s+giải|Hướng\s+dẫn|Giải)\s*[:.\-–]\s*", rest, flags=re.I)

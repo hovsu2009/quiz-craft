@@ -1494,43 +1494,81 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
     e.preventDefault();await attachEditorFiles(files,target);
   },true);
   let activeDragTarget=null;
+  const ensureGlobalDropOverlay=()=>{
+    let ov=document.getElementById('qcGlobalFileDropOverlay');
+    if(!ov){
+      ov=document.createElement('div');
+      ov.id='qcGlobalFileDropOverlay';
+      ov.style.cssText='position:fixed;inset:0;z-index:350000;display:none;place-items:center;background:rgba(7,12,24,.78);backdrop-filter:blur(8px);pointer-events:none';
+      ov.innerHTML='<div style="width:min(86vw,420px);padding:44px 32px;border-radius:28px;border:1.5px solid rgba(56,189,248,.6);background:linear-gradient(160deg,rgba(14,116,144,.28),rgba(9,14,28,.94));text-align:center;box-shadow:0 32px 90px rgba(0,0,0,.65)"><div style="width:68px;height:68px;margin:0 auto 18px;border-radius:20px;display:grid;place-items:center;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.45);color:#38bdf8"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div><h2 style="margin:0;font:800 20px \'Be Vietnam Pro\',sans-serif;color:#f8fafc">Thả tệp đề thi của bạn vào đây</h2></div>';
+      document.body.append(ov);
+    }
+    return ov;
+  };
+  const setGlobalDropOverlay=(show)=>{
+    const ov=ensureGlobalDropOverlay();
+    ov.style.display=show?'grid':'none';
+  };
   const clearAllDragHighlights=()=>{
     document.querySelectorAll('.is-dragging').forEach(n=>n.classList.remove('is-dragging'));
     activeDragTarget=null;
+    setGlobalDropOverlay(false);
   };
   document.addEventListener('dragover',e=>{
-    if(!el.editorView||el.editorView.hidden)return;
     const hasFiles=Array.from(e.dataTransfer?.types||[]).includes('Files');
     if(!hasFiles)return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect='copy';
     const target=resolveEditorImageTarget(e.target);
     if(target){
-      e.preventDefault();
-      e.dataTransfer.dropEffect='copy';
+      setGlobalDropOverlay(false);
       if(activeDragTarget&&activeDragTarget!==target)activeDragTarget.classList.remove('is-dragging');
       activeDragTarget=target;
       target.classList.add('is-dragging');
-    }else if(activeDragTarget){
-      clearAllDragHighlights();
+    }else{
+      if(activeDragTarget){activeDragTarget.classList.remove('is-dragging');activeDragTarget=null;}
+      setGlobalDropOverlay(true);
     }
   });
   document.addEventListener('dragleave',e=>{
     if(!e.relatedTarget||!document.contains(e.relatedTarget))clearAllDragHighlights();
   });
   document.addEventListener('dragend',clearAllDragHighlights);
-  document.addEventListener('drop',e=>{
-    if(!el.editorView||el.editorView.hidden)return;
+  document.addEventListener('drop',async e=>{
+    const allFiles=Array.from(e.dataTransfer?.files||[]);
+    if(!allFiles.length)return;
+    e.preventDefault();
     const target=resolveEditorImageTarget(e.target)||activeDragTarget;
     clearAllDragHighlights();
-    const allFiles=Array.from(e.dataTransfer?.files||[]);
+
     const jsonFile=allFiles.find(f=>/\.json$/i.test(f.name)||f.type==='application/json');
-    if(target&&jsonFile){
-      e.preventDefault();
+    if(jsonFile){
+      const editorTab=document.querySelector('.tab[data-view="editor"]');
+      if(editorTab&&!editorTab.classList.contains('is-active'))editorTab.click();
       handleDroppedJsonFile(jsonFile);
       return;
     }
+
+    const examDocFile=allFiles.find(f=>/\.(pdf|docx|txt)$/i.test(f.name)||f.type==='application/pdf');
+    if(examDocFile){
+      const editorTab=document.querySelector('.tab[data-view="editor"]');
+      if(editorTab&&!editorTab.classList.contains('is-active'))editorTab.click();
+      setCreationMode('auto');
+      await new Promise(r=>setTimeout(r,80));
+      document.getElementById('qcOfflineTabBtn')?.click();
+      await new Promise(r=>setTimeout(r,40));
+      const dt=new DataTransfer();
+      dt.items.add(examDocFile);
+      const offInput=document.getElementById('qcOfflineFileInput');
+      if(offInput){
+        offInput.files=dt.files;
+        offInput.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      return;
+    }
+
     const mediaFiles=allFiles.filter(f=>mediaType(f)!=='none');
     if(target&&mediaFiles.length){
-      e.preventDefault();
       attachEditorFiles(mediaFiles,target);
     }
   });
