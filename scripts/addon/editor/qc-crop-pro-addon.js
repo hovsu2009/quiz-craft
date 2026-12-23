@@ -22,29 +22,56 @@
   }
 
   function applyImageToQuestion(qId, dataUrl, card) {
+    const newMedia = { type: 'image', url: dataUrl };
+    let updated = false;
+
     const patch = (q) => {
       if (!q || String(q.id) !== String(qId)) return false;
-      q.media = { type: 'image', url: dataUrl };
-      q.mediaItems = [{ type: 'image', url: dataUrl }];
+      q.media = newMedia;
+      q.mediaItems = [newMedia];
       q.needImage = false;
+      updated = true;
       return true;
     };
+
     try { if (typeof questions !== 'undefined' && Array.isArray(questions)) questions.forEach(patch); } catch (e) {}
     if (Array.isArray(window.questions)) window.questions.forEach(patch);
     try {
-      if (typeof activeProjectId !== 'undefined' && typeof projects !== 'undefined') {
-        const proj = projects.find((p) => String(p.id) === String(activeProjectId));
-        if (proj && Array.isArray(proj.questions)) proj.questions.forEach(patch);
+      if (typeof projects !== 'undefined' && Array.isArray(projects)) {
+        projects.forEach((p) => { if (Array.isArray(p?.questions)) p.questions.forEach(patch); });
       }
     } catch (e) {}
+
+    // Nếu câu hỏi đang mở sẵn trong khung soạn thảo bên trái, cập nhật luôn biến nháp & preview
+    try {
+      if (typeof editingQuestionId !== 'undefined' && String(editingQuestionId) === String(qId)) {
+        if (typeof currentQuestionMedia !== 'undefined') currentQuestionMedia = newMedia;
+        if (typeof currentQuestionMediaItems !== 'undefined') currentQuestionMediaItems = [newMedia];
+        if (typeof renderQuestionMediaPreview === 'function') renderQuestionMediaPreview();
+      }
+    } catch (e) {}
+
+    if (typeof save === 'function') void save();
+    else if (typeof saveProjects === 'function') saveProjects();
+    else if (typeof persistState === 'function') persistState();
+    else if (typeof saveState === 'function') saveState();
+
     if (typeof renderBank === 'function') renderBank();
     else if (typeof renderQuestions === 'function') renderQuestions();
     else if (typeof renderQuestionList === 'function') renderQuestionList();
-    card?.click();
-    if (typeof saveProjects === 'function') saveProjects();
-    else if (typeof persistState === 'function') persistState();
-    else if (typeof saveState === 'function') saveState();
-    if (typeof toast === 'function') toast('Đã cập nhật ảnh cho câu hỏi!');
+
+    setTimeout(() => {
+      const freshCard = document.querySelector(`.question-item[data-question-id="${CSS.escape(String(qId))}"]`);
+      if (freshCard) {
+        const editBtn = [...freshCard.querySelectorAll('button')].find((b) => /^Sửa$/i.test((b.textContent || '').trim()));
+        if (editBtn) editBtn.click();
+        else freshCard.click();
+      }
+    }, 30);
+
+    if (typeof toast === 'function') {
+      toast(updated ? '✅ Đã lưu ảnh vào câu hỏi!' : '⚠️ Không tìm thấy ID câu hỏi để lưu ảnh.');
+    }
   }
 
   function openProCropModal(qId, card) {
@@ -67,10 +94,10 @@
 
     const modal = document.createElement('div');
     modal.id = 'qcManualCropModal';
-    modal.style.cssText = 'position:fixed;inset:0;z-index:320000;display:flex;align-items:center;justify-content:center;gap:14px;padding:14px;background:rgba(2,6,23,.84);backdrop-filter:blur(12px)';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:320000;display:flex;align-items:center;justify-content:center;gap:14px;padding:14px;background:rgba(2,6,23,.90)';
 
     const section = document.createElement('section');
-    section.style.cssText = 'position:relative;width:min(94vw,980px);height:92vh;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;border:1px solid rgba(148,163,184,.2);background:linear-gradient(180deg,#0f172a,#090e1a);box-shadow:0 32px 100px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.08);transition:width .2s ease';
+    section.style.cssText = 'position:relative;width:min(94vw,980px);height:92vh;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;border:1px solid rgba(148,163,184,.2);background:linear-gradient(180deg,#0f172a,#090e1a);box-shadow:0 32px 100px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.08)';
     section.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid rgba(148,163,184,.14);background:rgba(15,23,42,.88);backdrop-filter:blur(10px);flex:none">' +
         '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
@@ -143,7 +170,7 @@
       maskCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
       const hoverBox = document.createElement('div');
       hoverBox.hidden = true;
-      hoverBox.style.cssText = 'position:absolute;border:1.5px solid #a855f7;background:rgba(168,85,247,.10);box-shadow:0 0 0 2px rgba(168,85,247,.18);border-radius:5px;pointer-events:none;z-index:2;transition:all .06s ease-out';
+      hoverBox.style.cssText = 'position:absolute;border:1.5px solid #a855f7;background:rgba(168,85,247,.10);border-radius:5px;pointer-events:none;z-index:2;will-change:left,top,width,height';
       const dragBox = document.createElement('div');
       dragBox.hidden = true;
       dragBox.style.cssText = 'position:absolute;border:2px solid #38bdf8;background:rgba(56,189,248,.16);pointer-events:none;z-index:3';
@@ -196,8 +223,8 @@
       mctx.putImageData(imgData, 0, 0);
       if (!hasAny) return [];
 
-      // Gom nhóm từng mảnh vùng chọn rời nhau theo lưới bước 4px để loại bỏ khoảng trắng thừa ở giữa
-      const step = 4;
+      // Gom nhóm theo khoảng cách rộng (step = 8, lân cận 4 ô ~ 32px) để giữ trọn sơ đồ & nhãn chú thích thành 1 khối thống nhất
+      const step = 8;
       const gw = Math.ceil(w / step), gh = Math.ceil(h / step);
       const grid = new Uint8Array(gw * gh);
       for (let y = 0; y < h; y += step) {
@@ -223,9 +250,9 @@
             if (cx > maxGx) maxGx = cx;
             if (cy < minGy) minGy = cy;
             if (cy > maxGy) maxGy = cy;
-            for (let ny = cy - 2; ny <= cy + 2; ny++) {
+            for (let ny = cy - 4; ny <= cy + 4; ny++) {
               if (ny < 0 || ny >= gh) continue;
-              for (let nx = cx - 2; nx <= cx + 2; nx++) {
+              for (let nx = cx - 4; nx <= cx + 4; nx++) {
                 if (nx < 0 || nx >= gw) continue;
                 const nIdx = ny * gw + nx;
                 if (!visited[nIdx] && grid[nIdx]) {
@@ -350,18 +377,6 @@
           curX += piece.width + colGap;
         });
 
-        if (rIdx < rows.length - 1) {
-          const lineY = curY + row.height + Math.floor(rowGap / 2);
-          octx.save();
-          octx.strokeStyle = '#cbd5e1';
-          octx.setLineDash([6, 4]);
-          octx.lineWidth = 1;
-          octx.beginPath();
-          octx.moveTo(8, lineY);
-          octx.lineTo(totalW - 8, lineY);
-          octx.stroke();
-          octx.restore();
-        }
         curY += row.height + rowGap;
       });
 
@@ -402,7 +417,7 @@
       for (let i = 0, p = 0; i < ink.length; i++, p += 4) {
         if (data[p] < 238 || data[p + 1] < 238 || data[p + 2] < 238) ink[i] = 1;
       }
-      sh.scanCache = { src: im.src, sw, sh: shH, ratio, ink };
+      sh.scanCache = { src: im.src, sw, sh: shH, ratio, ink, visited: new Uint8Array(sw * shH) };
       return sh.scanCache;
     };
 
@@ -447,7 +462,8 @@
       if (startX < 0) return null;
 
       const bridge = mode === 'sub' ? 2 : 4;
-      const visited = new Uint8Array(sw * shH);
+      const visited = cache.visited;
+      visited.fill(0);
       const qx = [startX], qy = [startY];
       visited[startY * sw + startX] = 1;
       let minX = startX, maxX = startX, minY = startY, maxY = startY, head = 0;
@@ -474,6 +490,54 @@
       const pad = 8;
       return { x0: (minX / ratio) - pad, y0: (minY / ratio) - pad, x1: (maxX / ratio) + pad, y1: (maxY / ratio) + pad };
     };
+
+    const snapBoundsToInk = (sh, x0, y0, x1, y1) => {
+      const cache = getScanCache(sh);
+      if (!cache) return { x0, y0, x1, y1 };
+      const { sw, sh: shH, ratio, ink } = cache;
+      const sx0 = Math.max(0, Math.floor(Math.min(x0, x1) * ratio));
+      const sx1 = Math.min(sw - 1, Math.ceil(Math.max(x0, x1) * ratio));
+      const sy0 = Math.max(0, Math.floor(Math.min(y0, y1) * ratio));
+      const sy1 = Math.min(shH - 1, Math.ceil(Math.max(y0, y1) * ratio));
+
+      const visited = cache.visited;
+      visited.fill(0);
+      const qx = [], qy = [];
+      let minX = sw, maxX = -1, minY = shH, maxY = -1;
+
+      for (let y = sy0; y <= sy1; y++) {
+        const rowOff = y * sw;
+        for (let x = sx0; x <= sx1; x++) {
+          const idx = rowOff + x;
+          if (ink[idx] && !visited[idx]) {
+            visited[idx] = 1;
+            qx.push(x); qy.push(y);
+          }
+        }
+      }
+      if (!qx.length) return null;
+
+      // Gom toàn bộ điểm mực nằm bên trong vùng vừa khoanh để không bao giờ bị loang lỗ hay rớt nhãn hình
+      for (let y = sy0; y <= sy1; y++) {
+        const rowOff = y * sw;
+        for (let x = sx0; x <= sx1; x++) {
+          if (!ink[rowOff + x]) continue;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+
+      const pad = 8;
+      return {
+        x0: Math.max(0, (minX / ratio) - pad),
+        y0: Math.max(0, (minY / ratio) - pad),
+        x1: Math.min(sh.img.naturalWidth, (maxX / ratio) + pad),
+        y1: Math.min(sh.img.naturalHeight, (maxY / ratio) + pad)
+      };
+    };
+
     const resolveEffectiveOp = (e) => {
       if (e.altKey) return 'sub';
       if (e.ctrlKey || e.shiftKey) return 'add';
@@ -499,59 +563,65 @@
     addBtn.onclick = () => { opMode = opMode === 'add' ? 'new' : 'add'; syncToolbarUi(); };
     subBtn.onclick = () => { opMode = opMode === 'sub' ? 'new' : 'sub'; syncToolbarUi(); };
 
-    let dragSheet = null, sx = 0, sy = 0, downX = 0, downY = 0, moved = false, downOp = 'new';
+    let dragSheet = null, dragRect = null, sx = 0, sy = 0, downX = 0, downY = 0, moved = false, downOp = 'new';
+    let hoverRaf = 0, dragRaf = 0;
     const hideAllHoverBoxes = () => sheets.forEach((s) => { s.hoverBox.hidden = true; });
 
     sheets.forEach((sh) => {
       sh.sheet.addEventListener('mousemove', (e) => {
         if (dragSheet || !magicMode) { sh.hoverBox.hidden = true; sh._lastHover = null; return; }
-        const rect = sh.img.getBoundingClientRect();
-        if (!rect.width || !sh.img.naturalWidth) { sh.hoverBox.hidden = true; return; }
-        const effOp = resolveEffectiveOp(e);
-        const natX = ((e.clientX - rect.left) / rect.width) * sh.img.naturalWidth;
-        const natY = ((e.clientY - rect.top) / rect.height) * sh.img.naturalHeight;
+        const clientX = e.clientX, clientY = e.clientY, effOp = resolveEffectiveOp(e);
+        if (hoverRaf) return;
+        hoverRaf = requestAnimationFrame(() => {
+          hoverRaf = 0;
+          if (dragSheet || !magicMode) return;
+          const rect = sh.img.getBoundingClientRect();
+          if (!rect.width || !sh.img.naturalWidth) { sh.hoverBox.hidden = true; return; }
+          const natX = ((clientX - rect.left) / rect.width) * sh.img.naturalWidth;
+          const natY = ((clientY - rect.top) / rect.height) * sh.img.naturalHeight;
 
-        let b = null;
-        if (
-          sh._lastHover &&
-          sh._lastHover.op === effOp &&
-          effOp !== 'sub' &&
-          natX >= sh._lastHover.x0 &&
-          natX <= sh._lastHover.x1 &&
-          natY >= sh._lastHover.y0 &&
-          natY <= sh._lastHover.y1
-        ) {
-          b = sh._lastHover;
-        } else {
-          const detected = detectMagicBounds(sh, e.clientX, e.clientY, effOp);
-          if (detected) b = { ...detected, op: effOp };
-          sh._lastHover = b;
-        }
+          let b = null;
+          if (
+            sh._lastHover &&
+            sh._lastHover.op === effOp &&
+            effOp !== 'sub' &&
+            natX >= sh._lastHover.x0 &&
+            natX <= sh._lastHover.x1 &&
+            natY >= sh._lastHover.y0 &&
+            natY <= sh._lastHover.y1
+          ) {
+            b = sh._lastHover;
+          } else {
+            const detected = detectMagicBounds(sh, clientX, clientY, effOp);
+            if (detected) b = { ...detected, op: effOp };
+            sh._lastHover = b;
+          }
 
-        if (!b) { sh.hoverBox.hidden = true; return; }
-        const scaleX = rect.width / sh.img.naturalWidth;
-        const scaleY = rect.height / sh.img.naturalHeight;
-        sh.hoverBox.style.borderColor = effOp === 'sub' ? '#f87171' : (effOp === 'add' ? '#34d399' : '#a855f7');
-        sh.hoverBox.style.background = effOp === 'sub' ? 'rgba(239,68,68,.14)' : (effOp === 'add' ? 'rgba(16,185,129,.14)' : 'rgba(168,85,247,.12)');
-        sh.hoverBox.style.left = Math.max(0, b.x0 * scaleX) + 'px';
-        sh.hoverBox.style.top = Math.max(0, b.y0 * scaleY) + 'px';
-        sh.hoverBox.style.width = Math.min(rect.width, (b.x1 - b.x0) * scaleX) + 'px';
-        sh.hoverBox.style.height = Math.min(rect.height, (b.y1 - b.y0) * scaleY) + 'px';
-        sh.hoverBox.hidden = false;
+          if (!b) { sh.hoverBox.hidden = true; return; }
+          const scaleX = rect.width / sh.img.naturalWidth;
+          const scaleY = rect.height / sh.img.naturalHeight;
+          sh.hoverBox.style.borderColor = effOp === 'sub' ? '#f87171' : (effOp === 'add' ? '#34d399' : '#a855f7');
+          sh.hoverBox.style.background = effOp === 'sub' ? 'rgba(239,68,68,.14)' : (effOp === 'add' ? 'rgba(16,185,129,.14)' : 'rgba(168,85,247,.12)');
+          sh.hoverBox.style.left = Math.max(0, b.x0 * scaleX) + 'px';
+          sh.hoverBox.style.top = Math.max(0, b.y0 * scaleY) + 'px';
+          sh.hoverBox.style.width = Math.min(rect.width, (b.x1 - b.x0) * scaleX) + 'px';
+          sh.hoverBox.style.height = Math.min(rect.height, (b.y1 - b.y0) * scaleY) + 'px';
+          sh.hoverBox.hidden = false;
+        });
       });
       sh.sheet.addEventListener('mouseleave', () => { sh.hoverBox.hidden = true; sh._lastHover = null; });
       sh.sheet.addEventListener('mousedown', (e) => {
         if (e.button !== 0) return;
         e.preventDefault();
         hideAllHoverBoxes();
-        const rect = sh.img.getBoundingClientRect();
+        dragRect = sh.img.getBoundingClientRect();
         dragSheet = sh;
         downX = e.clientX;
         downY = e.clientY;
         moved = false;
         downOp = resolveEffectiveOp(e);
-        sx = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-        sy = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+        sx = Math.max(0, Math.min(dragRect.width, e.clientX - dragRect.left));
+        sy = Math.max(0, Math.min(dragRect.height, e.clientY - dragRect.top));
         sh.dragBox.style.borderColor = downOp === 'sub' ? '#f87171' : (downOp === 'add' ? '#34d399' : '#38bdf8');
         sh.dragBox.style.background = downOp === 'sub' ? 'rgba(239,68,68,.18)' : (downOp === 'add' ? 'rgba(16,185,129,.18)' : 'rgba(56,189,248,.16)');
         sh.dragBox.style.left = sx + 'px';
@@ -563,19 +633,23 @@
     });
 
     const onMove = (e) => {
-      if (!dragSheet) return;
-      if (!moved && Math.hypot(e.clientX - downX, e.clientY - downY) >= 6) {
+      if (!dragSheet || !dragRect) return;
+      const clientX = e.clientX, clientY = e.clientY;
+      if (!moved && Math.hypot(clientX - downX, clientY - downY) >= 6) {
         moved = true;
         dragSheet.dragBox.hidden = false;
       }
-      if (!moved) return;
-      const rect = dragSheet.img.getBoundingClientRect();
-      const cx = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-      const cy = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
-      dragSheet.dragBox.style.left = Math.min(sx, cx) + 'px';
-      dragSheet.dragBox.style.top = Math.min(sy, cy) + 'px';
-      dragSheet.dragBox.style.width = Math.abs(cx - sx) + 'px';
-      dragSheet.dragBox.style.height = Math.abs(cy - sy) + 'px';
+      if (!moved || dragRaf) return;
+      dragRaf = requestAnimationFrame(() => {
+        dragRaf = 0;
+        if (!dragSheet || !dragRect) return;
+        const cx = Math.max(0, Math.min(dragRect.width, clientX - dragRect.left));
+        const cy = Math.max(0, Math.min(dragRect.height, clientY - dragRect.top));
+        dragSheet.dragBox.style.left = Math.min(sx, cx) + 'px';
+        dragSheet.dragBox.style.top = Math.min(sy, cy) + 'px';
+        dragSheet.dragBox.style.width = Math.abs(cx - sx) + 'px';
+        dragSheet.dragBox.style.height = Math.abs(cy - sy) + 'px';
+      });
     };
 
     const onUp = () => {
@@ -601,7 +675,8 @@
       if (bw < 10 || bh < 10 || !rect.width || !rect.height) return;
       const scaleX = sh.img.naturalWidth / rect.width;
       const scaleY = sh.img.naturalHeight / rect.height;
-      applyRectOp(sh, bx * scaleX, by * scaleY, (bx + bw) * scaleX, (by + bh) * scaleY, downOp);
+      const x0 = bx * scaleX, y0 = by * scaleY, x1 = (bx + bw) * scaleX, y1 = (by + bh) * scaleY;
+      applyRectOp(sh, x0, y0, x1, y1, downOp);
     };
 
     const onKeyDown = (e) => {
@@ -695,6 +770,82 @@
       closeModal();
       applyImageToQuestion(qId, croppedDataUrl, card);
     };
+
+    // Thanh nhắc câu hỏi đang cắt ảnh: to rõ, nổi bật, hiển thị đầy đủ nội dung câu
+    let qListArr = [];
+    try { if (typeof questions !== 'undefined' && Array.isArray(questions)) qListArr = questions; } catch (e) {}
+    if (!qListArr.length && Array.isArray(window.questions)) qListArr = window.questions;
+    const targetQ = qListArr.find((item) => String(item.id) === String(qId)) || null;
+    const rawPrompt = String(targetQ?.prompt || '').replace(/\s+/g, ' ').trim();
+    const labelNum = (card?.querySelector('.question-number')?.textContent || '').trim() || 'Câu hỏi';
+
+    if (rawPrompt) {
+      const isLong = rawPrompt.length > 135;
+      const targetBanner = document.createElement('div');
+      targetBanner.style.cssText = 'padding:9px 16px;background:linear-gradient(90deg,rgba(239,68,68,.22),rgba(153,27,27,.16));border-bottom:1.5px solid rgba(248,113,113,.5);color:#fff;font-size:13.5px;font-weight:650;line-height:1.45;display:flex;align-items:flex-start;gap:10px;flex:none';
+      targetBanner.innerHTML =
+        '<span style="padding:3px 10px;border-radius:7px;background:#ef4444;color:#fff;font-weight:900;font-size:12px;letter-spacing:.03em;flex:none">' + labelNum + '</span>' +
+        '<span id="qcBannerPromptTxt" style="flex:1;min-width:0;color:#fef2f2;word-break:break-word;' + (isLong ? 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;' : '') + '">' + rawPrompt.replace(/</g, '&lt;') + '</span>' +
+        (isLong ? '<button type="button" id="qcBannerToggleBtn" style="flex:none;padding:2px 9px;border-radius:6px;border:1px solid rgba(248,113,113,.55);background:rgba(239,68,68,.25);color:#fecaca;font-size:11px;font-weight:800;cursor:pointer">Xem thêm ▾</button>' : '');
+      section.insertBefore(targetBanner, stage);
+
+      const toggleBtn = targetBanner.querySelector('#qcBannerToggleBtn');
+      const promptSpan = targetBanner.querySelector('#qcBannerPromptTxt');
+      if (toggleBtn && promptSpan) {
+        let expanded = false;
+        toggleBtn.onclick = () => {
+          expanded = !expanded;
+          if (expanded) {
+            promptSpan.style.display = 'block';
+            promptSpan.style.webkitLineClamp = 'unset';
+            promptSpan.style.maxHeight = '140px';
+            promptSpan.style.overflowY = 'auto';
+            toggleBtn.textContent = 'Thu gọn ▴';
+          } else {
+            promptSpan.style.display = '-webkit-box';
+            promptSpan.style.webkitLineClamp = '2';
+            promptSpan.style.maxHeight = '';
+            promptSpan.style.overflowY = 'hidden';
+            toggleBtn.textContent = 'Xem thêm ▾';
+          }
+        };
+      }
+    }
+
+    // Kéo lướt trang mượt bằng chuột phải hoặc chuột giữa
+    stage.addEventListener('contextmenu', (e) => e.preventDefault());
+    stage.addEventListener('mousedown', (e) => {
+      if (e.button !== 1 && e.button !== 2) return;
+      e.preventDefault();
+      const startY = e.clientY, startScroll = stage.scrollTop;
+      stage.style.cursor = 'grabbing';
+      const panMove = (ev) => { stage.scrollTop = startScroll - (ev.clientY - startY); };
+      const panUp = () => {
+        stage.style.cursor = 'crosshair';
+        window.removeEventListener('mousemove', panMove);
+        window.removeEventListener('mouseup', panUp);
+      };
+      window.addEventListener('mousemove', panMove);
+      window.addEventListener('mouseup', panUp);
+    });
+
+    // Ghi nhớ chính xác vị trí trang vừa đứng lần trước (tính theo tỷ lệ % để không bị lệch kể cả khi Zoom)
+    Promise.all(sheets.map((s) => s.img.complete
+      ? Promise.resolve()
+      : new Promise((r) => { s.img.onload = r; s.img.onerror = r; })
+    )).then(() => {
+      if (!stage.isConnected) return;
+      const savedRatio = Number(window.__qcLastCropScrollRatio);
+      if (savedRatio > 0 && stage.scrollHeight > stage.clientHeight) {
+        stage.scrollTop = Math.round(savedRatio * (stage.scrollHeight - stage.clientHeight));
+      }
+      stage.addEventListener('scroll', () => {
+        const maxScroll = stage.scrollHeight - stage.clientHeight;
+        if (maxScroll > 0) {
+          window.__qcLastCropScrollRatio = stage.scrollTop / maxScroll;
+        }
+      }, { passive: true });
+    });
   }
 
   function injectProCropButtons() {
@@ -707,9 +858,21 @@
 
     qList.querySelectorAll('.question-item').forEach((card) => {
       card.querySelectorAll('.qc-manual-crop-btn').forEach((b) => b.remove());
+      const qObj = byId.get(String(card.dataset.questionId || ''));
+      const isMissingImg = Boolean(qObj?.needImage && !qObj?.media?.url && !(qObj?.mediaItems?.length));
+
+      if (isMissingImg) {
+        card.style.borderColor = '#ef4444';
+        card.style.background = 'rgba(239, 68, 68, 0.09)';
+        const numBadge = card.querySelector('.question-number');
+        if (numBadge) numBadge.style.color = '#f87171';
+      } else {
+        card.style.removeProperty('border-color');
+        card.style.removeProperty('background');
+      }
+
       if (card.querySelector('.qc-pro-crop-btn')) return;
 
-      const qObj = byId.get(String(card.dataset.questionId || ''));
       const hasAnyPool = Boolean(
         (window.__qcLastPdfPages?.length) ||
         (window.__qcLastDocxImages?.length) ||
@@ -721,8 +884,10 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'qc-pro-crop-btn';
-      btn.textContent = (qObj?.needImage && !qObj?.media?.url) ? '✂️ Thiếu ảnh · Chọn / Cắt ảnh' : '✂️ Cắt / Sửa ảnh';
-      btn.style.cssText = 'margin-top:8px;padding:4px 10px;border-radius:8px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.12);color:#7dd3fc;font-size:11.5px;font-weight:750;cursor:pointer';
+      btn.textContent = isMissingImg ? '✂️ Thiếu ảnh · Chọn / Cắt ảnh' : '✂️ Cắt / Sửa ảnh';
+      btn.style.cssText = isMissingImg
+        ? 'margin-top:8px;padding:5px 11px;border-radius:8px;border:1px solid #ef4444;background:rgba(239,68,68,.2);color:#fca5a5;font-size:11.5px;font-weight:800;cursor:pointer'
+        : 'margin-top:8px;padding:4px 10px;border-radius:8px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.12);color:#7dd3fc;font-size:11.5px;font-weight:750;cursor:pointer';
       card.append(btn);
     });
   }

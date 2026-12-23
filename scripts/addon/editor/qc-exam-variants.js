@@ -428,7 +428,22 @@
       };
 
       if (typeof global.__qcOpenExportSideDrawer === 'function') {
-        global.__qcOpenExportSideDrawer('variantConfig', '🎲 Rút đề từ kho & Phát mã đề', 'Chọn số câu muốn lấy ở mỗi phần; hệ thống tự rút ngẫu nhiên và cấp mã đề riêng cho từng em.', renderInto);
+        global.__qcOpenExportSideDrawer('variantConfig', '🎲 Rút đề từ kho & Phát mã đề', 'Chọn số câu muốn lấy ở mỗi phần; hệ thống tự rút ngẫu nhiên và cấp mã đề riêng cho từng em.', (body, drawer, closeFn) => {
+          renderInto(body);
+          const doneBtn = drawer?.querySelector('.qc-drawer-done');
+          if (doneBtn) {
+            doneBtn.textContent = '✓ Xác nhận & Áp dụng';
+            doneBtn.onclick = () => {
+              const chkEl = document.getElementById('qc-vc-enabled');
+              if (chkEl && !chkEl.checked) {
+                chkEl.checked = true;
+                chkEl.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+              this._notify('✅ Đã xác nhận cấu hình rút đề & phát mã đề!');
+              closeFn();
+            };
+          }
+        });
       }
     },
     openTeacherDrawSideDrawer() {
@@ -504,6 +519,18 @@
           bar.append(backBtn, codeInp, lookBtn, drawBtn);
           body.append(bar, listEl);
           renderList(currentPreview, listEl);
+
+          const drawerEl = body.closest('.export-side-drawer');
+          const doneBtn = drawerEl?.querySelector('.qc-drawer-done');
+          if (doneBtn) {
+            doneBtn.textContent = '✓ Xác nhận áp dụng rút đề';
+            doneBtn.onclick = () => {
+              stg.variantConfig = { ...(stg.variantConfig || this.defaultConfig), ...activeCfg, enabled: true };
+              this._persist();
+              this._notify('✅ Đã bật & xác nhận rút đề từ kho!');
+              window.__qcRenderDefaultExportSidePanel?.();
+            };
+          }
         });
       }
     },

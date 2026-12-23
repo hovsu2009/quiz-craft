@@ -285,13 +285,22 @@
           else plainRows.forEach(r => { const line = r.filter(Boolean).join(' | '); if (line) lines.push(line); });
           continue;
         }
-        const tfTableRows = plainRows.filter(r => /^[a-d]\s*[.)]$/i.test(String(r[0] || '').trim()) && String(r[1] || '').trim());
+        const tfTableRows = plainRows.filter(r => /^[a-d]\s*[.)]?$/i.test(String(r[0] || '').trim()) && String(r[1] || '').trim());
         if (tfTableRows.length >= 2) {
+          const inlineMarks = [];
           tfTableRows.forEach(r => {
-            const lbl = String(r[0] || '').trim().toLowerCase().replace(/\.$/, ')');
+            const lbl = String(r[0] || '').trim().toLowerCase().replace(/[.)]?$/, ')');
             const stText = String(r[1] || '').trim();
+            const col2 = String(r[2] || '').trim().toUpperCase();
+            const col3 = String(r[3] || '').trim().toUpperCase();
+            if (/^[ĐD✓✔X]$/.test(col2) && !col3) inlineMarks.push('Đ');
+            else if (/^[S✓✔X]$/.test(col3) && !col2) inlineMarks.push('S');
+            else if (/^[ĐDS]$/.test(col2)) inlineMarks.push(col2 === 'S' ? 'S' : 'Đ');
             lines.push(`${lbl} ${stText}`);
           });
+          if (inlineMarks.length === tfTableRows.length) {
+            lines.push(inlineMarks.join(''));
+          }
           continue;
         }
         const isLayoutBox = rowsData.length === 1 && rowsData[0].length <= 2 && rowsData[0].some(c => /(?:^|\n)\s*[A-Da-d]\s*[.)]/.test(c));
@@ -752,7 +761,7 @@
     const preHeadText = firstQIdx > 0 ? text.slice(0, firstQIdx) : '';
     const mainAndTail = firstQIdx >= 0 ? text.slice(firstQIdx) : text;
 
-    const parts = mainAndTail.split(/(-{3,}\s*Hết\s*-{3,}|(?:^|\n)\s*(?:BẢNG\s+(?:ĐÁP\s+ÁN|TRẢ\s+LỜI)(?:\s+(?:TRẮC\s+NGHIỆM|THAM\s+KHẢO))?|ĐÁP\s*ÁN(?:\s+(?:TRẮC\s+NGHIỆM|ĐÚNG\s*\/?\s*SAI|TỰ\s*LUẬN|TRẢ\s+LỜI\s+NGẮN|PHẦN\s*(?:I{1,3}|[1-3])|CHI\s+TIẾT|THAM\s+KHẢO|TÓM\s+TẮT|NHANH|CỦA\s+ĐỀ|TỪ\s+CÂU\s+\d+(?:\s+ĐẾN\s+CÂU\s+\d+)?))?|ĐÁP\s*ÁN\s*(?:VÀ|&)\s*(?:LỜI\s+GIẢI|HƯỚNG\s+DẪN\s+GIẢI)|ANSWER\s*KEY|KEY\s*ANSWERS|HƯỚNG\s+DẪN\s+GIẢI|LỜI\s+GIẢI\s+CHI\s+TIẾT)\s*[:\-–]?)/i);
+    const parts = mainAndTail.split(/(-{3,}\s*Hết\s*-{3,}|(?:^|\n)\s*(?:BẢNG\s+(?:ĐÁP\s+ÁN|TRẢ\s+LỜI)(?:\s+(?:TRẮC\s+NGHIỆM|THAM\s+KHẢO))?|ĐÁP\s*ÁN(?:\s+(?:TRẮC\s+NGHIỆM|ĐÚNG\s*\/?\s*SAI|TỰ\s*LUẬN|TRẢ\s+LỜI\s+NGẮN|PHẦN\s*(?:I{1,3}|[1-3])|CHI\s+TIẾT|THAM\s+KHẢO|TÓM\s+TẮT|NHANH|CỦA\s+ĐỀ|TỪ\s+CÂU\s+\d+(?:\s+ĐẾN\s+CÂU\s+\d+)?))?|ĐÁP\s*ÁN\s*(?:VÀ|&)\s*(?:LỜI\s+GIẢI|HƯỚNG\s+DẪN\s+GIẢI)|ANSWER\s*KEY|KEY\s*ANSWERS|HƯỚNG\s+DẪN\s+GIẢI|LỜI\s+GIẢI\s+CHI\s+TIẾT)\s*[:\-–]?\s*(?=\n|$))/i);
     const bodyText = (preHeadText ? preHeadText.replace(/(?:^|\n)[^\n]*\b1\s*[:.\-–)]\s*(?:[A-D]|[ĐSTF]{4}|[\-0-9.,\/]+)[\s\S]*$/i, '') + '\n' : '') + (parts[0] || '');
     const keyText = [preHeadText, ...parts.slice(1)].filter(Boolean).join('\n');
 
@@ -916,10 +925,18 @@
       const tfM = rest.match(tfRegexStart);
       if (tfM && (hasLowerTf || hasUpperParenTf || /(?:^|\n)\s*b[.)]\s+/.test(rest))) {
         const pr = cleanAndMedia(rest.slice(0, tfM.index), inlineImages, subj, true);
-        const stParts = rest.slice(tfM.index).split(tfRegexSplit).map(s => s.trim()).filter(Boolean).slice(0, 4);
+        let tfBody = rest.slice(tfM.index);
+        let inlineTfArr = null;
+        const inlineTfM = tfBody.match(/(?:^|\n)\s*(?:Đáp\s*án\s*[:.\-–]?\s*)?([ĐđÐðSs](?:[\s,;|/\-]*[ĐđÐðSs]){3})\s*(?:\[\[[^\]]+\]\])*\s*$/);
+        if (inlineTfM) {
+          inlineTfArr = [...inlineTfM[1].replace(/\u00D0/g, 'Đ').replace(/\u00F0/g, 'đ').replace(/[^ĐđSs]/g, '')]
+            .map(c => c.toLocaleUpperCase('vi-VN') === 'Đ');
+          tfBody = tfBody.slice(0, inlineTfM.index).trim();
+        }
+        const stParts = tfBody.split(tfRegexSplit).map(s => s.trim()).filter(Boolean).slice(0, 4);
         if (stParts.length >= 2) {
-          const hasTfAns = Array.isArray(tfKey[qNum]);
-          const kArr = hasTfAns ? tfKey[qNum] : [false, false, false, false]; // Tuyệt đối không tự bịa đáp án khi thiếu khóa.
+          const hasTfAns = Boolean(inlineTfArr) || Array.isArray(tfKey[qNum]);
+          const kArr = inlineTfArr || (Array.isArray(tfKey[qNum]) ? tfKey[qNum] : [false, false, false, false]);
           const statements = stParts.map((sp, j) => {
             const st = cleanAndMedia(sp, inlineImages, subj, true);
             return { text: st.text, correct: Boolean(kArr[j]), media: st.media };
@@ -991,13 +1008,14 @@
       }
 
       let inlineShortAns = '';
-      const restCleanForAns = rest.replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR):[^\]]+\]\]/g, '').trim();
-      const inlineShortM = restCleanForAns.match(/(?:^|\n|\s+)(?:ĐÁP\s*ÁN|ĐS|KQ|KẾT\s*QUẢ)\s*[:.\-–]\s*([\-−+]?\d+(?:[.,\/]\d+)?)\s*$/i)
-        || (secHint === 'short' ? restCleanForAns.match(/\n\s*([\-−+]?\d+(?:[.,\/]\d+)?)\s*$/) : null);
+      const restCleanForAns = rest.replace(/\u00A0/g, ' ').replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR):[^\]]+\]\]/g, '').trim();
+      const inlineShortM = restCleanForAns.match(/(?:^|\n|\s+)(?:ĐÁP\s*ÁN|ĐS|KQ|KẾT\s*QUẢ)\s*[:.\-–]?\s*([\-−+]?\d+(?:[.,\/]\d+)?)\b[^\n]{0,18}$/i)
+        || (secHint === 'short' ? restCleanForAns.match(/\n\s*([\-−+]?\d+(?:[.,\/]\d+)?)\b[^\n]{0,18}$/) : null);
       if (inlineShortM) {
         inlineShortAns = inlineShortM[1].replace('−', '-').trim();
-        rest = rest.replace(/(?:^|\n|\s+)(?:ĐÁP\s*ÁN|ĐS|KQ|KẾT\s*QUẢ)\s*[:.\-–]\s*[\-−+]?\d+(?:[.,\/]\d+)?(?:\s*\[\[[^\]]+\]\])*\s*$/i, '')
-                   .replace(/\n\s*[\-−+]?\d+(?:[.,\/]\d+)?(?:\s*\[\[[^\]]+\]\])*\s*$/, '').trim();
+        rest = rest.replace(/\u00A0/g, ' ')
+                   .replace(/(?:^|\n|\s+)(?:ĐÁP\s*ÁN|ĐS|KQ|KẾT\s*QUẢ)\s*[:.\-–]?\s*[\-−+]?\d+(?:[.,\/]\d+)?\b[^\n]*$/i, '')
+                   .replace(/\n\s*[\-−+]?\d+(?:[.,\/]\d+)?\b[^\n]*$/, '').trim();
       }
       let inlineEssayAns = '';
       const essayAnsM = rest.match(/(?:^|\n)\s*(?:Đáp\s*án|Trả\s*lời|Gợi\s*ý\s*(?:trả\s*lời|chấm)?)\s*[:.\-–]\s*([\s\S]*)$/i);
@@ -1189,15 +1207,19 @@
         return reasons;
       };
       let warnCount = 0;
+      const partCnt = { multiple: 0, truefalse: 0, short: 0, essay: 0 };
+      const partLbl = { multiple: 'Phần I', truefalse: 'Phần II', short: 'Phần III', essay: 'Phần IV' };
       const fragment = document.createDocumentFragment();
       qs.forEach((q, i) => {
+        const t = q.type || 'multiple';
+        partCnt[t] = (partCnt[t] || 0) + 1;
         const hasImg = q.media || (q.optionMedia && q.optionMedia.some(m => m.type === 'image'));
         const warns = detectSuspect(q); if (warns.length) warnCount++;
         const label = document.createElement('label');
         label.style.cssText = `display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border:1px solid ${warns.length?'rgba(245,158,11,.5)':'var(--line)'};border-radius:9px;background:var(--paper);font-size:12px;cursor:pointer;margin:0`;
         const cb=document.createElement('input'); cb.type='checkbox'; cb.className='qc-off-qchk'; cb.dataset.idx=String(i); cb.dataset.warn=warns.length?'1':'0'; cb.checked=true; cb.style.cssText='width:16px;height:16px;margin-top:2px;flex:none';
         const span=document.createElement('span'); span.style.cssText='flex:1;min-width:0';
-        const b=document.createElement('b'); b.textContent=`Câu ${i+1}`; span.append(b, document.createTextNode(`${hasImg?' 🖼️':''}${warns.length?' ⚠️ '+warns.join(', '):''}: ${(q.prompt||'(Câu hỏi hình ảnh)').slice(0,110)}`));
+        const b=document.createElement('b'); b.textContent=`${partLbl[t] || ''} · Câu ${partCnt[t]}`; span.append(b, document.createTextNode(`${hasImg?' 🖼️':''}${warns.length?' ⚠️ '+warns.join(', '):''}: ${(q.prompt||'(Câu hỏi hình ảnh)').slice(0,110)}`));
         label.append(cb,span); fragment.append(label);
       });
       listEl.replaceChildren(fragment);
@@ -1229,8 +1251,8 @@
       try {
         await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
         await ensureFasterTextLoaded();
-        window.__qcLastPdfPages = [];
         const ext = file.name.split('.').pop().toLowerCase();
+        if (ext !== 'docx') window.__qcLastPdfPages = [];
         const raw = ext === 'docx' ? await readDocxOffline(file) : (ext === 'pdf' ? await readPdfOffline(file) : { text: await file.text(), inlineImages: {}, title: file.name.replace(/\.[^.]+$/, '') });
         pendingExamRaw = raw;
         const parsed = splitExamOffline(raw.text, raw.inlineImages, raw.title);
@@ -1703,15 +1725,6 @@ if (typeof toast === 'function') toast('Đã cập nhật ảnh cho câu hỏi!'
 
         card.classList.toggle('qc-suspect-card', bad);
         card.style.removeProperty('border-color');
-        if (qObj && (window.__qcLastPdfPages?.length) && !card.querySelector('.qc-manual-crop-btn')) {
-          const cropBtn = document.createElement('button');
-          cropBtn.type = 'button';
-          cropBtn.className = 'qc-manual-crop-btn';
-          cropBtn.textContent = qObj.needImage && !qObj.media ? '✂️ Thiếu ảnh · Cắt từ PDF' : '✂️ Cắt ảnh PDF';
-          cropBtn.style.cssText = 'margin-top:8px;padding:4px 10px;border-radius:8px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.12);color:#7dd3fc;font-size:11.5px;font-weight:750;cursor:pointer';
-          cropBtn.onclick = (ev) => { ev.stopPropagation(); openManualPdfCropModal(qObj, card); };
-          card.append(cropBtn);
-        }
         if (qObj?.missingAnswer) {
           card.querySelectorAll('div, span, p, small, li').forEach((node) => {
             if (node.children.length === 0 && /^Đúng:\s*[A-D]\s*—/.test((node.textContent || '').trim())) {
@@ -1720,10 +1733,15 @@ if (typeof toast === 'function') toast('Đã cập nhật ảnh cho câu hỏi!'
             }
           });
         }
+        const hasActiveFilter = onlySuspect || Boolean(kw) || pickedTypes.size > 0;
         if (show) {
           shownCount++;
-          card.style.removeProperty('display');
-        } else {
+          if (card.dataset.qcFilteredOut === '1') {
+            card.style.removeProperty('display');
+            delete card.dataset.qcFilteredOut;
+          }
+        } else if (hasActiveFilter) {
+          card.dataset.qcFilteredOut = '1';
           card.style.setProperty('display', 'none', 'important');
         }
       });
@@ -1766,7 +1784,14 @@ if (typeof toast === 'function') toast('Đã cập nhật ảnh cho câu hỏi!'
     searchInp.addEventListener('input', filterCards);
     sel.addEventListener('change', () => setTimeout(filterCards, 40));
     const qList = document.getElementById('questionList');
-    if (qList) new MutationObserver(filterCards).observe(qList, { childList: true });
+    if (qList) {
+      let filterTimer = 0;
+      new MutationObserver((muts) => {
+        if (!muts.some((m) => m.addedNodes.length > 0)) return;
+        clearTimeout(filterTimer);
+        filterTimer = setTimeout(filterCards, 30);
+      }).observe(qList, { childList: true });
+    }
     setTimeout(filterCards, 120);
   }
 

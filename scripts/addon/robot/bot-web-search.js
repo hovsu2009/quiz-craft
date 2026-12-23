@@ -167,30 +167,40 @@
         .trim() || raw;
 
       try {
-        const asksWhoWhenWhere = /^(?:ai|khi\s+nào|năm\s+nào|ở\s+đâu|bao\s+nhiêu)\b/i.test(searchQuery);
-        const searchTerm = asksWhoWhenWhere ? searchQuery : (coreTopic || searchQuery);
-        const keywords = searchQuery.toLowerCase().split(/[\s,?.!]+/).filter(w => w.length >= 2 && !['ai', 'là', 'gì', 'người', 'của', 'và', 'ra', 'lên', 'cho', 'hỏi'].includes(w));
+        const stopTokens = new Set(['ai', 'là', 'gì', 'người', 'của', 'và', 'ra', 'lên', 'cho', 'hỏi', 'nào', 'đâu', 'sao', 'thế', 'nào', 'vì', 'tại', 'khi', 'năm', 'bao', 'nhiêu', 'có', 'được', 'trong', 'về', 'những', 'các', 'một', 'cái', 'con']);
+        const keywords = searchQuery.toLowerCase()
+          .split(/[\s,?.!:"'()]+/)
+          .filter(w => w.length >= 2 && !stopTokens.has(w));
+
+        // Rút gọn câu hỏi thành cụm từ khóa cốt lõi (VD: "đặt chân đầu tiên mặt trăng") để Wikipedia bắt trúng bài viết
+        const distilledQuery = keywords.join(' ') || coreTopic || searchQuery;
+
         const [viRes, ddgRes] = await Promise.allSettled([
-          queryWikiLang(WIKI_VI, 'vi.wikipedia' + '.org', searchTerm, coreTopic, isFactQuestion, keywords),
-          queryDuckDuckGo(searchTerm)
+          queryWikiLang(WIKI_VI, 'vi.wikipedia' + '.org', distilledQuery, coreTopic, isFactQuestion, keywords),
+          queryDuckDuckGo(distilledQuery)
         ]);
 
         let primary = (viRes.status === 'fulfilled' && viRes.value)
           || (ddgRes.status === 'fulfilled' && ddgRes.value);
-        // Chỉ gọi Wikipedia tiếng Anh khi nguồn tiếng Việt/Instant Answer chưa có kết quả.
+
+        // Thử tìm thêm theo 3 từ khóa quan trọng nhất nếu cụm dài chưa ra
+        if (!primary && keywords.length > 3) {
+          const shortKw = keywords.slice(-3).join(' ');
+          primary = await queryWikiLang(WIKI_VI, 'vi.wikipedia' + '.org', shortKw, shortKw, isFactQuestion, keywords).catch(() => null);
+        }
+
+        // Lùi sang Wikipedia tiếng Anh nếu tiếng Việt chưa có
         if (!primary) {
-          try { primary = await queryWikiLang(WIKI_EN, 'en.wikipedia' + '.org', coreTopic || searchTerm, coreTopic, isFactQuestion, keywords); }
+          try { primary = await queryWikiLang(WIKI_EN, 'en.wikipedia' + '.org', distilledQuery, coreTopic, isFactQuestion, keywords); }
           catch (_) { primary = null; }
         }
         if (!primary) return searchFallback();
 
-        // Kiểm tra xem tiêu đề hoặc nội dung có thực sự khớp từ khóa lõi của người hỏi không
-        const coreTokens = coreTopic.toLowerCase().split(/[\s,?.!]+/).filter(w => w.length >= 2 && !['số', 'cái', 'con', 'người', 'là', 'bao', 'nhiêu', 'nhất', 'những', 'các', 'một'].includes(w));
+        // Kiểm tra độ liên quan linh hoạt giữa từ khóa câu hỏi và bài viết tìm được
         const titleLow = primary.title.toLowerCase();
         const bodyLow = primary.text.toLowerCase();
-        const matchedCount = coreTokens.filter(t => titleLow.includes(t) || bodyLow.includes(t)).length;
-        if (coreTokens.length > 1 && matchedCount === 0) return searchFallback();
-        if (isFactQuestion && coreTokens.length > 2 && !coreTokens.some(t => titleLow.includes(t)) && matchedCount < Math.ceil(coreTokens.length * 0.4)) return searchFallback();
+        const matchedCount = keywords.filter(t => titleLow.includes(t) || bodyLow.includes(t)).length;
+        if (keywords.length >= 2 && matchedCount === 0) return searchFallback();
 
         // Chỉ tạo từ khóa gợi ý từ tiêu đề kết quả tìm kiếm; không đoán tên riêng
         // bằng chữ hoa trong đoạn văn vì dễ cắt nhầm từ tiếng Việt.

@@ -51,23 +51,65 @@
     let bank = [];
     try { if (typeof questions !== 'undefined' && Array.isArray(questions)) bank = questions; } catch (_) {}
     if (!bank.length && Array.isArray(global.questions)) bank = global.questions;
-    const flagged = [], missing = [];
-    bank.forEach((question, index) => {
-      if (!question || typeof question !== 'object') return;
-      const hasMissing = Boolean(question.missingAnswer);
-      const hasFlag = Boolean(question.suspect || question.isSuspect || question.is_suspect || question.classList?.contains?.('is-suspect'));
-      if (hasMissing) missing.push(index + 1);
-      if (hasMissing || hasFlag) flagged.push(index + 1);
+
+    const flagged = [], missing = [], reasons = [];
+    const checkSuspectFn = typeof global.isQuestionSuspect === 'function'
+      ? global.isQuestionSuspect
+      : (typeof isQuestionSuspect !== 'undefined' ? isQuestionSuspect : null);
+
+    bank.forEach((q, index) => {
+      if (!q || typeof q !== 'object') return;
+      const num = index + 1;
+      const isMiss = Boolean(
+        q.missingAnswer ||
+        (q.type === 'multiple' && (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= (q.options?.length || 0))) ||
+        (q.type === 'truefalse' && (!Array.isArray(q.statements) || q.statements.length < 4)) ||
+        (q.type === 'short' && !String(q.answer || '').trim())
+      );
+      const isSusp = Boolean(
+        q.suspect || q.isSuspect || q.is_suspect ||
+        (checkSuspectFn && checkSuspectFn(q))
+      );
+
+      if (isMiss) missing.push(num);
+      if (isMiss || isSusp) {
+        flagged.push(num);
+        reasons.push(`Câu ${num}${isMiss ? ' (thiếu/lệch đáp án)' : ' (nghi lỗi nội dung)'}`);
+      }
     });
-    const uiCount = document.querySelectorAll('.is-suspect').length;
-    const total = Math.max(flagged.length, uiCount);
-    if (!bank.length && !uiCount) return 'Tui chưa đọc được ngân hàng câu hỏi hiện tại. Ông mở trang soạn đề rồi thử lại nhé.';
-    if (!total) return `Tui đã kiểm tra ${bank.length || uiCount} câu và chưa thấy câu nào đang được gắn cờ lỗi. Đây chỉ là kiểm tra cờ cảnh báo; ông vẫn nên rà soát nội dung và đáp án trước khi xuất đề.`;
+
+    // Kiểm tra thêm thẻ cảnh báo trên giao diện DOM và nút lọc "⚠️ Nghi lỗi (X)"
+    const uiCards = Array.from(document.querySelectorAll('#questionList .question-item')).filter((el) =>
+      el.classList.contains('is-suspect') ||
+      el.dataset.suspect === '1' ||
+      /nghi lỗi|lỗi\?/i.test(el.textContent || '')
+    );
+    uiCards.forEach((el) => {
+      const m = (el.querySelector('.question-number')?.textContent || '').match(/\d+/);
+      const n = m ? Number(m[0]) : 0;
+      if (n && !flagged.includes(n)) {
+        flagged.push(n);
+        reasons.push(`Câu ${n} (có cảnh báo trên thẻ)`);
+      }
+    });
+
+    const filterBtnText = Array.from(document.querySelectorAll('button, .chip, .pill'))
+      .map((b) => b.textContent || '')
+      .find((t) => /nghi lỗi\s*\(\d+\)/i.test(t)) || '';
+    const badgeNumMatch = filterBtnText.match(/nghi lỗi\s*\((\d+)\)/i);
+    const badgeCount = badgeNumMatch ? Number(badgeNumMatch[1]) : 0;
+
+    const total = Math.max(flagged.length, badgeCount);
+    if (!bank.length && !total) return 'Tui chưa đọc được ngân hàng câu hỏi hiện tại. Ông mở trang soạn đề rồi thử lại nhé.';
+    if (!total) return `Tui đã kiểm tra ${bank.length} câu và chưa thấy câu nào đang được gắn cờ lỗi. Ông vẫn nên rà soát lại nội dung và đáp án trước khi xuất đề nhé.`;
+
     const details = [];
-    if (flagged.length) details.push(`Câu được đánh dấu: ${flagged.slice(0, 20).join(', ')}${flagged.length > 20 ? '…' : ''}.`);
-    if (missing.length) details.push(`Câu có cờ thiếu đáp án: ${missing.slice(0, 20).join(', ')}${missing.length > 20 ? '…' : ''}.`);
-    if (uiCount) details.push(`Số thẻ đang hiển thị cảnh báo trên giao diện: ${uiCount}.`);
-    return `Tui tìm thấy ${total} câu cần kiểm tra trong ${bank.length || 'ngân hàng hiện tại'} câu.\n\n${details.join('\n')}\n\nÔng mở các câu đó để kiểm tra lại nội dung, đáp án và lời giải nhé.`;
+    if (reasons.length) {
+      details.push(`• Chi tiết: ${reasons.slice(0, 15).join(', ')}${reasons.length > 15 ? '…' : ''}.`);
+    } else if (badgeCount > 0) {
+      details.push(`• Bộ lọc giao diện đang báo có ${badgeCount} câu nghi lỗi (ông bấm nút "⚠️ Nghi lỗi (${badgeCount})" ở cột bên trái để lọc ra xem ngay).`);
+    }
+    return `Tui tìm thấy ${total} câu cần kiểm tra trong tổng số ${bank.length} câu:\n\n${details.join('\n')}\n\nÔng mở các câu đó để kiểm tra lại nội dung và đáp án nhé.`;
   }
 
   function getSavedPreferences() {
@@ -122,8 +164,8 @@
     },
     {
       id: 'identity',
-      test: /(?:bạn|mày|cậu|em|neko|tui)\s*(?:là ai|tên gì|từ đâu|làm gì)|giới thiệu bản thân|bạn có phải (?:là )?(?:ai|trí tuệ nhân tạo)/iu,
-      reply: () => 'Tui là **Neko-Orb**, trợ lý tích hợp trong Quiz Craft. Tui có thể trò chuyện theo ngữ cảnh, tra cứu một số nguồn công khai, giải các dạng toán đã hỗ trợ và hướng dẫn thao tác trên Quiz Craft. Tui không phải mô hình AI tổng quát nên sẽ nói rõ khi gặp câu hỏi vượt quá khả năng.'
+      test: /(?:bạn|mày|cậu|em|neko|tui)\s*(?:là ai|tên gì|từ đâu|làm gì|do ai tạo|ai tạo ra|ai làm ra|của ai)|(?:ai\s*(?:tạo ra|làm ra|viết ra|phát triển)\s*(?:bạn|mày|neko|quiz craft))|giới thiệu bản thân|bạn có phải (?:là )?(?:ai|trí tuệ nhân tạo)/iu,
+      reply: () => 'Tui là **Neko-Orb**, trợ lý cá nhân được tích hợp trong nền tảng **Quiz Craft** do **Hồ Viết Sử (hovsu2009)** phát triển! Tui có thể hỗ trợ soạn đề, soi lỗi câu hỏi, giải toán và chạy mô hình AI cục bộ trực tiếp trên thiết bị của bạn. 🐱✨'
     },
     {
       id: 'capabilities',

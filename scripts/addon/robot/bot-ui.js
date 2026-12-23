@@ -75,12 +75,17 @@
       }
       #qcNekoChatBox {
         position: fixed; right: 20px; bottom: 150px; z-index: 99986;
-        pointer-events: auto; width: min(350px, calc(100vw - 28px));
+        pointer-events: auto; width: min(340px, calc(100vw - 28px));
+        height: min(465px, calc(100vh - 170px));
+        min-width: 290px; max-width: calc(100vw - 24px);
+        min-height: 380px; max-height: calc(100vh - 40px);
+        display: flex; flex-direction: column;
+        resize: both; overflow: hidden;
         border-radius: 18px; border: 1.5px solid #38bdf8;
         background: #0f172a; will-change: transform, opacity;
         color: #f8fafc; box-shadow: 0 14px 34px rgba(0,0,0,.65);
-        overflow: hidden; font: 13px/1.45 Inter, system-ui, sans-serif;
-        contain: layout style paint; transform-origin: bottom right;
+        font: 13px/1.45 Inter, system-ui, sans-serif;
+        transform-origin: bottom right;
         animation: qcChatPopIn .28s cubic-bezier(.22,1,.36,1) both;
         transition: opacity .22s ease, transform .22s cubic-bezier(.22,1,.36,1);
       }
@@ -101,12 +106,20 @@
         cursor: grab; user-select: none; touch-action: none;
       }
       .qc-neko-head:active { cursor: grabbing; }
-      .qc-neko-msgs { height: 230px; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+      .qc-neko-msgs { flex: 1 1 auto; min-height: 180px; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
       .qc-neko-msg { padding: 8px 11px; border-radius: 12px; max-width: 88%; word-wrap: break-word; }
       .qc-neko-msg.bot { align-self: flex-start; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
       .qc-neko-msg.usr { align-self: flex-end; background: #0284c7; color: #fff; font-weight: 600; }
-      .qc-neko-chips { display: flex; flex-wrap: nowrap; gap: 5px; padding: 0 10px 8px; overflow-x: auto; scrollbar-width: none; }
-      .qc-neko-chips::-webkit-scrollbar { display: none; }
+      .qc-neko-chips {
+        flex: 0 0 auto; min-height: 36px; align-items: center;
+        display: flex; flex-wrap: nowrap; gap: 6px; padding: 5px 10px 7px;
+        overflow-x: auto; overflow-y: hidden;
+        scrollbar-width: thin; scrollbar-color: #38bdf8 rgba(15, 23, 42, 0.6);
+      }
+      .qc-neko-chips::-webkit-scrollbar { height: 5px; }
+      .qc-neko-chips::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.55); border-radius: 99px; margin: 0 10px; }
+      .qc-neko-chips::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.55); border-radius: 99px; }
+      .qc-neko-chips::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
       .qc-neko-chip {
         flex: 0 0 auto; white-space: nowrap; padding: 4px 8px; border-radius: 8px;
         border: 1px solid rgba(56,189,248,.4); background: rgba(56,189,248,.12);
@@ -187,7 +200,7 @@
   function alignWithClock() {
     const host = document.getElementById('qcNekoBotHost');
     if (!host) return;
-    const clockEl = document.getElementById('skyClock') || document.querySelector('[id*="Clock" i], .sky-clock');
+    const clockEl = document.getElementById('qcSkyClockPill') || document.getElementById('skyClock') || document.querySelector('.qc-floating-sky-clock');
     if (!clockEl) return;
     const r = clockEl.getBoundingClientRect();
     if (r.width > 0 && r.height > 0) {
@@ -212,7 +225,7 @@
       '      <button type="button" id="qcNekoClose" title="Đóng" aria-label="Đóng trò chuyện">✕</button>',
       '    </div>',
       '  </div>',
-      '  <div class="qc-neko-status">Sẵn sàng · Hội thoại · Giải toán · Tra cứu · Hỗ trợ Quiz Craft</div>',
+      '  <div class="qc-neko-status" style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span id="qcNekoStatusText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Sẵn sàng · Hội thoại · Giải toán</span><button type="button" id="qcEnableLocalAiBtn" style="flex:none;padding:2px 8px;border-radius:6px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.14);color:#7dd3fc;font-size:10px;font-weight:750;cursor:pointer">🧠 Tải AI</button></div>',
       '  <div class="qc-neko-msgs" id="qcNekoMsgs"><div class="qc-neko-msg bot">Chào ông! Tui là Neko. Cứ hỏi tự nhiên nhé — tui có thể trò chuyện, hỗ trợ Quiz Craft, giải một số dạng toán và tra cứu kiến thức khi cần. ✨</div></div>',
       '  <div class="qc-neko-chips"></div>',
       '  <form class="qc-neko-form" id="qcNekoForm"><input type="text" id="qcNekoInput" placeholder="Hỏi bài toán, kiến thức hoặc Quiz Craft..." autocomplete="off"/><button type="submit">Gửi</button></form>',
@@ -231,7 +244,7 @@
     const chipWrap = box.querySelector('.qc-neko-chips');
     const DEFAULT_CHIPS = [
       { label: '📤 Xuất bài tập', q: 'Mở xuất bài tập' },
-      { label: '🩺 Soi lỗi đề', q: 'audit_exam' },
+      { label: '🩺 Soi lỗi đề', q: 'Soi lỗi đề' },
       { label: '🧮 Giải phương trình', q: 'Giải phương trình x² - 5x + 6 = 0' },
       { label: '➗ Tính toán', q: 'Tính 125 × 8' },
       { label: '🔎 Tra cứu kiến thức', q: 'Tra cứu kiến thức' }
@@ -355,7 +368,15 @@
 
       if (/^(về menu|quay lại|gợi ý ban đầu)/i.test(q)) {
         global.QCRobotSearch?.clearTopic();
-        renderChips(DEFAULT_CHIPS);
+        if (chipWrap) {
+      chipWrap.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          chipWrap.scrollLeft += e.deltaY;
+        }
+      }, { passive: false });
+    }
+    renderChips(DEFAULT_CHIPS);
         appendMsg('Đã quay lại các gợi ý chính! Bạn cần mình giúp gì tiếp nào? 🐱', 'bot');
         return;
       }
@@ -429,6 +450,33 @@
         return;
       }
 
+      // Khi đã tải mô hình AI cục bộ, ưu tiên 100% AI suy luận trực tiếp trên máy, không để Wikipedia chen ngang
+      if (global.QCRobotAI?.isReady?.()) {
+        try {
+          typingNode.textContent = 'Neko đang suy nghĩ bằng AI cục bộ...';
+          const memData = await global.QCNekoMemory?.getData?.().catch(() => null);
+          const prefs = (memData?.memories || []).map(m => m.text).filter(Boolean).join('; ');
+          const sysPrompt = 'Bạn là Neko-Orb, trợ lý AI thông minh, thân thiện trong ứng dụng soạn đề Quiz Craft. Trả lời ngắn gọn, rõ ràng, tự nhiên bằng tiếng Việt.' + (prefs ? (' Lưu ý sở thích người dùng: ' + prefs) : '');
+
+          const aiReply = await global.QCRobotAI.complete([
+            { role: 'system', content: sysPrompt },
+            { role: 'user', content: rawQ }
+          ], {
+            onToken: (partial) => {
+              typingNode.innerHTML = renderAIText(partial);
+              msgs.scrollTop = msgs.scrollHeight;
+            }
+          });
+          typingNode.innerHTML = renderAIText(aiReply || 'Meow! Mình đã nghe rõ câu hỏi của bạn.');
+          global.QCRobotBrain?.setLastReply?.(aiReply, 'local_llm');
+          global.QCRobotFX?.setMood('happy', 1500);
+        } catch (err) {
+          typingNode.textContent = 'Lỗi suy luận AI cục bộ: ' + (err?.message || 'Không xác định');
+          global.QCRobotFX?.setMood('', 0);
+        }
+        return;
+      }
+
       const webRes = await global.QCRobotSearch?.search(q);
       if (webRes?.error) {
         typingNode.textContent = webRes.error;
@@ -445,7 +493,6 @@
         typingNode.innerHTML = `<b>${escapeHTML(webRes.title)}:</b><br>${linkedBody}`;
         global.QCRobotBrain?.setLastReply?.(`${webRes.title}: ${webRes.text}`, 'web_answer');
         if (!webRes.isSearchFallback) global.QCRobotBrain?.setLastTopic?.(webRes.title);
-        if (webRes.url) appendExternalLink(typingNode, webRes.url, `🔗 Nguồn: ${webRes.source || 'Bài viết tham khảo'}`, 'qc-neko-source-link');
         global.QCRobotFX?.setMood('happy', 1500);
         const nextChips = webRes.isSearchFallback
           ? [{ label: '🔎 Thử từ khóa khác', q: `Tra cứu kiến thức về ${q}` }, { label: '🏠 Menu chính', q: 'Về menu' }]
@@ -454,7 +501,7 @@
         nextChips.push({ label: '🏠 Menu chính', q: 'Về menu' });
         renderChips(nextChips);
       } else {
-        typingNode.textContent = 'Tui chưa tìm được cách trả lời đủ chắc cho câu này. Ông thử nói lại theo cách khác, thêm một ví dụ hoặc nêu rõ phần muốn biết nhé. Tui sẽ không đoán bừa.';
+        typingNode.innerHTML = 'Tui chưa có sẵn câu trả lời cho câu này. Ông bấm nút <b>🧠 Tải AI</b> ở góc trên khung chat để tải mô hình AI chạy trực tiếp trên máy nhé!';
         global.QCRobotFX?.setMood('thinking', 1200);
       }
     };
@@ -533,7 +580,230 @@
       global.setTimeout(() => { box.hidden = true; box.classList.remove('is-closing'); }, 220);
     };
     renderChips(DEFAULT_CHIPS);
+    const aiBtn = box.querySelector('#qcEnableLocalAiBtn');
+    const statusTxt = box.querySelector('#qcNekoStatusText');
+    let lastPct = 0;
+    let lastSpeedText = '0 KB/s';
+    let lastLoadedText = '';
+    let activeTier = 'standard';
+    let bgDownloading = false;
+    let bgPaused = false;
 
+    // Thanh tiến trình nổi ngay trên đầu con robot Neko kèm tốc độ KB/s
+    const ensureRobotHeadBadge = () => {
+      let badge = host.querySelector('#qcNekoHeadProgress');
+      if (!badge) {
+        badge = document.createElement('button');
+        badge.type = 'button';
+        badge.id = 'qcNekoHeadProgress';
+        badge.title = 'Bấm để Tạm dừng hoặc Hủy tải AI';
+        badge.style.cssText =
+          'pointer-events:auto;min-width:86px;padding:5px 9px 6px;border-radius:11px;' +
+          'border:1px solid rgba(56,189,248,.65);background:rgba(15,23,42,.94);' +
+          'backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(2,132,199,.45);' +
+          'display:flex;flex-direction:column;gap:3px;cursor:pointer;transition:transform .15s';
+        badge.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10px;font-weight:800;color:#7dd3fc;line-height:1">' +
+            '<span id="qcHeadIcon">⬇️</span><span id="qcHeadPct">0%</span>' +
+          '</div>' +
+          '<div style="width:100%;height:4px;border-radius:99px;background:#020617;overflow:hidden">' +
+            '<div id="qcHeadBar" style="width:0%;height:100%;background:linear-gradient(90deg,#0284c7,#38bdf8);box-shadow:0 0 8px #38bdf8;transition:width .25s ease"></div>' +
+          '</div>' +
+          '<div id="qcHeadSpeed" style="font-size:9px;font-weight:700;color:#94a3b8;text-align:right;line-height:1">0 KB/s</div>';
+        badge.onclick = () => {
+          if (box.hidden) {
+            box.classList.remove('is-closing');
+            box.hidden = false;
+          }
+          toggleDownloadControlPopover();
+        };
+        host.insertBefore(badge, btn);
+      }
+      return badge;
+    };
+
+    const updateProgressUI = (pct, paused = false, speedStr = lastSpeedText, loadedStr = lastLoadedText) => {
+      const badge = ensureRobotHeadBadge();
+      const iconEl = badge.querySelector('#qcHeadIcon');
+      const pctEl = badge.querySelector('#qcHeadPct');
+      const barEl = badge.querySelector('#qcHeadBar');
+      const spdEl = badge.querySelector('#qcHeadSpeed');
+      if (iconEl) iconEl.textContent = paused ? '⏸' : '⬇️';
+      if (pctEl) pctEl.textContent = pct + '%';
+      if (barEl) barEl.style.width = pct + '%';
+      if (spdEl) spdEl.textContent = paused ? 'Tạm dừng' : speedStr;
+
+      const livePctEl = box.querySelector('#qcBgDlPct');
+      const liveBarEl = box.querySelector('#qcBgDlBar');
+      const liveMetaEl = box.querySelector('#qcBgDlMeta');
+      if (livePctEl) livePctEl.textContent = pct + '%';
+      if (liveBarEl) liveBarEl.style.width = pct + '%';
+      if (liveMetaEl) liveMetaEl.textContent = (loadedStr ? (loadedStr + ' · ') : '') + (paused ? 'Đã tạm dừng' : speedStr);
+    };
+
+    const startBackgroundDownload = (tierKey) => {
+      if (tierKey && tierKey !== activeTier) {
+        activeTier = tierKey;
+        lastPct = 0;
+        lastSpeedText = '0 KB/s';
+        lastLoadedText = '';
+      }
+      const meta = global.QCRobotAI?.models?.[activeTier] || { label: 'Bản Tiêu Chuẩn', size: '1.1 GB' };
+      bgDownloading = true;
+      bgPaused = false;
+      updateProgressUI(lastPct, false, 'Đang nối...', '0 MB / ' + meta.size);
+      if (aiBtn) aiBtn.textContent = '⏳ ' + lastPct + '%';
+      if (statusTxt) statusTxt.textContent = 'Tải nền ' + meta.label + ' (' + lastPct + '%)';
+
+      global.QCRobotAI.load((p) => {
+        const pct = Math.round((p.progress || 0) * 100);
+        lastPct = pct;
+        if (p.speedText) lastSpeedText = p.speedText;
+        if (p.loadedText) lastLoadedText = p.loadedText;
+        if (bgDownloading) {
+          updateProgressUI(pct, false, lastSpeedText, lastLoadedText);
+          if (aiBtn) aiBtn.textContent = pct < 100 ? ('⏳ ' + pct + '%') : ('✅ ' + meta.label);
+          if (statusTxt) statusTxt.textContent = pct < 100 ? (lastSpeedText + ' · ' + pct + '%') : (meta.label + ' sẵn sàng · Offline 100%');
+        }
+      }, activeTier).then(() => {
+        bgDownloading = false;
+        bgPaused = false;
+        try { localStorage.setItem('qc_neko_cached_tier', activeTier); } catch (_) {}
+        host.querySelector('#qcNekoHeadProgress')?.remove();
+        box.querySelector('#qcBgControlCard')?.remove();
+        if (aiBtn) aiBtn.textContent = '✅ ' + meta.label;
+        if (statusTxt) statusTxt.textContent = meta.label + ' sẵn sàng · Offline 100%';
+        appendMsg('✨ Đã nạp xong <b>' + meta.label + ' (' + meta.size + ')</b> từ bộ nhớ máy! Giờ ông có thể hỏi mọi kiến thức tự do nhé.', 'bot');
+      }).catch((err) => {
+        if (err?.message === 'ABORTED') return;
+        bgDownloading = false;
+        host.querySelector('#qcNekoHeadProgress')?.remove();
+        if (aiBtn) aiBtn.textContent = '🧠 Thử lại';
+        if (statusTxt) statusTxt.textContent = 'Sẵn sàng · Hội thoại · Giải toán';
+        appendMsg('❌ Lỗi tải nền AI: ' + escapeHTML(err?.message || 'Lỗi kết nối'), 'bot');
+      });
+    };
+
+    const toggleDownloadControlPopover = () => {
+      const existing = box.querySelector('#qcBgControlCard');
+      if (existing) { existing.remove(); return; }
+      const meta = global.QCRobotAI?.models?.[activeTier] || { label: 'Bản Tiêu Chuẩn', size: '1.1 GB' };
+      const ctrl = document.createElement('div');
+      ctrl.id = 'qcBgControlCard';
+      ctrl.className = 'qc-neko-msg bot';
+      ctrl.style.cssText = 'max-width:100%;width:100%;background:linear-gradient(160deg,#0f172a,#162238);border:1px solid rgba(56,189,248,.5);border-radius:14px;padding:11px 12px;box-shadow:0 8px 20px rgba(0,0,0,.4)';
+      ctrl.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:5px">' +
+          '<span style="color:#e2e8f0;font-weight:750">' + (bgPaused ? '⏸ Đã tạm dừng: ' : '⬇️ Đang tải nền: ') + meta.label + '</span>' +
+          '<strong id="qcBgDlPct" style="color:#38bdf8">' + lastPct + '%</strong>' +
+        '</div>' +
+        '<div id="qcBgDlMeta" style="font-size:10.5px;color:#94a3b8;font-weight:650;margin-bottom:7px">' +
+          (lastLoadedText ? (lastLoadedText + ' · ') : '') + (bgPaused ? 'Đã tạm dừng' : lastSpeedText) +
+        '</div>' +
+        '<div style="height:6px;border-radius:99px;background:#020617;overflow:hidden;border:1px solid #1e293b;margin-bottom:10px">' +
+          '<div id="qcBgDlBar" style="width:' + lastPct + '%;height:100%;background:linear-gradient(90deg,#0284c7,#38bdf8);transition:width .25s"></div>' +
+        '</div>' +
+        '<div style="display:flex;gap:7px;justify-content:flex-end">' +
+          '<button type="button" id="qcBgPauseBtn" style="padding:4px 11px;border-radius:8px;border:1px solid rgba(251,191,36,.5);background:rgba(245,158,11,.14);color:#fbbf24;font-size:11px;font-weight:750;cursor:pointer">' + (bgPaused ? '▶ Tiếp tục' : '⏸ Tạm dừng') + '</button>' +
+          '<button type="button" id="qcBgCancelBtn" style="padding:4px 11px;border-radius:8px;border:1px solid rgba(248,113,113,.5);background:rgba(239,68,68,.14);color:#f87171;font-size:11px;font-weight:750;cursor:pointer">✕ Hủy tải</button>' +
+        '</div>';
+      msgs.appendChild(ctrl);
+      msgs.scrollTop = msgs.scrollHeight;
+
+      ctrl.querySelector('#qcBgPauseBtn').onclick = () => {
+        if (!bgPaused) {
+          bgPaused = true;
+          bgDownloading = false;
+          global.QCRobotAI.pause();
+          updateProgressUI(lastPct, true);
+          if (aiBtn) aiBtn.textContent = '⏸ ' + lastPct + '%';
+          if (statusTxt) statusTxt.textContent = 'Đã tạm dừng tải AI (' + lastPct + '%)';
+          ctrl.remove();
+        } else {
+          ctrl.remove();
+          startBackgroundDownload(activeTier);
+        }
+      };
+      ctrl.querySelector('#qcBgCancelBtn').onclick = async () => {
+        bgDownloading = false;
+        bgPaused = false;
+        lastPct = 0;
+        try { localStorage.removeItem('qc_neko_cached_tier'); } catch (_) {}
+        await global.QCRobotAI.clearCache();
+        host.querySelector('#qcNekoHeadProgress')?.remove();
+        ctrl.remove();
+        if (aiBtn) aiBtn.textContent = '🧠 Tải AI';
+        if (statusTxt) statusTxt.textContent = 'Sẵn sàng · Hội thoại · Giải toán';
+        appendMsg('Đã hủy tải nền và dọn sạch bộ nhớ đệm AI.', 'bot');
+      };
+    };
+
+    if (aiBtn) {
+      aiBtn.onclick = () => {
+        if (!global.QCRobotAI) return appendMsg('Chưa nhúng file mô hình QCRobotAI vào trang.', 'bot');
+        if (global.QCRobotAI.isReady()) return appendMsg('Mô hình AI cục bộ đã sẵn sàng hoạt động rồi!', 'bot');
+        if (bgDownloading || bgPaused) {
+          toggleDownloadControlPopover();
+          return;
+        }
+
+        const existingConfirm = box.querySelector('#qcAiConfirmCard');
+        if (existingConfirm) { existingConfirm.remove(); return; }
+
+        const tierList = [
+          { key: 'lite', desc: '⚡ Nhẹ · Tải siêu nhanh, mượt trên điện thoại & máy yếu.' },
+          { key: 'standard', desc: '⚖️ Chuẩn · Cân bằng tốc độ & trí thông minh (Khuyên dùng).' },
+          { key: 'pro', desc: '🚀 Lớn · Suy luận sâu, giải thích chi tiết cho máy mạnh.' }
+        ];
+        let pickedIdx = 1;
+
+        const confirmCard = document.createElement('div');
+        confirmCard.id = 'qcAiConfirmCard';
+        confirmCard.className = 'qc-neko-msg bot';
+        confirmCard.style.cssText =
+          'max-width:100%;width:100%;' +
+          'background:linear-gradient(155deg,rgba(15,23,42,.96),rgba(23,37,64,.94));' +
+          'border:1px solid rgba(56,189,248,.45);border-radius:15px;padding:12px;' +
+          'box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)';
+        confirmCard.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">' +
+            '<span style="font-size:12px;font-weight:800;color:#f1f5f9;letter-spacing:.01em">Chọn gói AI tải nền</span>' +
+            '<span style="padding:2px 7px;border-radius:6px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.3);font-size:10px;color:#7dd3fc;font-weight:700">Lưu Cache 1 lần</span>' +
+          '</div>' +
+          '<div id="qcSegTrack" style="position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:rgba(2,6,23,.85);border:1px solid rgba(51,65,85,.8);border-radius:11px;padding:3px;margin-bottom:9px">' +
+            '<div id="qcSegThumb" style="position:absolute;top:3px;bottom:3px;left:calc(33.333% + 2px);width:calc(33.333% - 4px);background:linear-gradient(135deg,#0ea5e9,#38bdf8);box-shadow:0 2px 10px rgba(56,189,248,.45);border-radius:8px;transition:left .22s cubic-bezier(.22,1,.36,1);pointer-events:none"></div>' +
+            '<button type="button" data-seg="0" style="position:relative;z-index:1;border:0;background:transparent;padding:6px 2px;font-size:11px;font-weight:800;color:#94a3b8;cursor:pointer;transition:color .2s">380 MB</button>' +
+            '<button type="button" data-seg="1" style="position:relative;z-index:1;border:0;background:transparent;padding:6px 2px;font-size:11px;font-weight:800;color:#04101d;cursor:pointer;transition:color .2s">1.1 GB</button>' +
+            '<button type="button" data-seg="2" style="position:relative;z-index:1;border:0;background:transparent;padding:6px 2px;font-size:11px;font-weight:800;color:#94a3b8;cursor:pointer;transition:color .2s">2.2 GB</button>' +
+          '</div>' +
+          '<p id="qcTierDesc" style="margin:0 0 11px;font-size:11.5px;color:#cbd5e1;line-height:1.45">⚖️ Chuẩn · Cân bằng tốc độ &amp; trí thông minh (Khuyên dùng).</p>' +
+          '<div style="display:flex;gap:7px;justify-content:flex-end">' +
+            '<button type="button" id="qcCancelAiConfirm" style="padding:5px 11px;border-radius:8px;border:1px solid #334155;background:rgba(15,23,42,.6);color:#cbd5e1;font-size:11px;font-weight:700;cursor:pointer">Hủy</button>' +
+            '<button type="button" id="qcAcceptAiConfirm" style="padding:5px 13px;border-radius:8px;border:0;background:linear-gradient(135deg,#0ea5e9,#38bdf8);color:#04101d;font-size:11.5px;font-weight:850;cursor:pointer;box-shadow:0 4px 12px rgba(56,189,248,.35)">Tải nền ngay</button>' +
+          '</div>';
+        msgs.appendChild(confirmCard);
+        msgs.scrollTop = msgs.scrollHeight;
+
+        const thumb = confirmCard.querySelector('#qcSegThumb');
+        const descEl = confirmCard.querySelector('#qcTierDesc');
+        const segBtns = confirmCard.querySelectorAll('[data-seg]');
+        const selectSeg = (idx) => {
+          pickedIdx = idx;
+          if (thumb) thumb.style.left = `calc(${idx * 33.333}% + 2px)`;
+          segBtns.forEach((b, i) => { b.style.color = i === idx ? '#04101d' : '#94a3b8'; });
+          if (descEl) descEl.textContent = tierList[idx].desc;
+        };
+segBtns.forEach((b) => {
+b.onclick = () => selectSeg(Number(b.dataset.seg));
+});
+confirmCard.querySelector('#qcCancelAiConfirm').onclick = () => confirmCard.remove();
+confirmCard.querySelector('#qcAcceptAiConfirm').onclick = () => {
+const chosenKey = tierList[pickedIdx].key;
+confirmCard.remove();
+startBackgroundDownload(chosenKey);
+};
+};
+}
     btn.onclick = () => {
       if (box.hidden) {
         box.classList.remove('is-closing');
@@ -583,6 +853,43 @@
       velY += 2.6;
       if (!springRaf) springRaf = global.requestAnimationFrame(stepSpring);
     });
+
+    // Thanh kéo mép trái giúp kéo rộng hộp chat Neko sang ngang dễ dàng
+    const leftEdgeGrip = document.createElement('div');
+    leftEdgeGrip.title = 'Kéo sang trái/phải để đổi chiều rộng';
+    leftEdgeGrip.style.cssText = 'position:absolute;left:0;top:38px;bottom:14px;width:7px;cursor:ew-resize;z-index:10';
+    box.appendChild(leftEdgeGrip);
+    leftEdgeGrip.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const startX = ev.clientX;
+      const startRect = box.getBoundingClientRect();
+      const startW = startRect.width;
+      const startLeft = startRect.left;
+      const onGripMove = (mv) => {
+        const dx = startX - mv.clientX;
+        const newW = Math.max(290, Math.min(window.innerWidth - 24, startW + dx));
+        const actualDx = newW - startW;
+        box.style.width = newW + 'px';
+        if (box.dataset.userPositioned === '1') {
+          box.style.left = Math.max(8, startLeft - actualDx) + 'px';
+        }
+      };
+      const onGripUp = () => {
+        global.removeEventListener('pointermove', onGripMove);
+        global.removeEventListener('pointerup', onGripUp);
+      };
+      global.addEventListener('pointermove', onGripMove);
+      global.addEventListener('pointerup', onGripUp);
+    });
+
+    // Tự động nạp lại mô hình AI đã lưu sẵn trong Cache ổ cứng (không tốn lưu lượng mạng)
+    try {
+      const cachedTier = localStorage.getItem('qc_neko_cached_tier');
+      if (cachedTier && global.QCRobotAI?.models?.[cachedTier]) {
+        startBackgroundDownload(cachedTier);
+      }
+    } catch (_) {}
 
     alignWithClock();
     global.addEventListener('resize', alignWithClock, { passive: true });
