@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quiz-craft-pwa-v41-docx-pages-missing-list';
+const CACHE_NAME = 'quiz-craft-pwa-v45-word-a4-diff-sync';
 const ASSETS = [
   './index.html',
   './stats.html',
@@ -19,7 +19,7 @@ const ASSETS = [
   './scripts/00-supabase-bridge.js',
   './scripts/01-core.js',
   './scripts/02-projects-and-teachers.js',
-  './scripts/03-theme-and-ambience.js',
+  './scripts/03-theme-and-ambient.js',
   './scripts/04-question-editor.js',
   './scripts/addon/geo/qc-editor-live-sync.js',
   './scripts/05-quiz-engine.js',
@@ -39,12 +39,16 @@ const ASSETS = [
   './scripts/addon/editor/qc-keywords-finish.js',
   './scripts/addon/editor/qc-crop-memory.js',
   './scripts/addon/editor/qc-crop-pro-addon.js',
+  './scripts/addon/editor/qc-crop-save-fix.js',
+  './scripts/addon/editor/qc-crop-source-guard.js',
   './scripts/addon/editor/qc-docx-pages.js',
   './scripts/addon/editor/qc-global-file-drop.js',
   './scripts/addon/editor/qc-local-python.js',
   './scripts/addon/editor/qc-offline-solver.js',
+  './scripts/addon/editor/qc-scale-auto-split.js',
   './scripts/addon/editor/qc-vn-ime.js',
   './scripts/addon/editor/qc-live-score-controller.js',
+  './scripts/addon/system/qc-background-link-sync.js',
   './scripts/addon/system/qc-human-activity.js',
   './scripts/addon/system/qc-i18n.js',
   './scripts/addon/system/qc-index-boot.js',

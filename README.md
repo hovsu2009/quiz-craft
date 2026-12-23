@@ -687,19 +687,15 @@ Chỉ chia sẻ tài liệu mà bạn có quyền sử dụng và công khai. Ng
 cần kiểm tra thông tin cá nhân, đáp án và quyền sử dụng hình ảnh/tài
 liệu trước khi đưa đề lên kho cộng đồng.
 
-### 9.5. In đề và xuất PDF A4
+### 9.5. In đề A4, xuất file Word (.doc) và lưu PDF
 
-Mô-đun in hỗ trợ in trực tiếp qua trình duyệt hoặc lưu PDF theo khổ A4.
-Các tùy chọn được mô tả gồm:
+Mô-đun in A4 (`qc-print-a4.js`) hỗ trợ xem trước trực quan, in trực tiếp, lưu PDF và tải tệp Microsoft Word (`.doc` chuẩn MHTML nhúng sẵn hình ảnh):
 
--   Thông tin trường, kỳ thi và mã đề.
--   Bố cục bốn phần.
--   Dàn phương án thành cột để tiết kiệm giấy.
--   Bản đề không kèm đáp án cho học sinh.
--   Bản có đánh dấu đáp án cho giáo viên theo tùy chọn.
-
-Tài liệu hiện mô tả tính năng in/PDF; không nên hiểu đây là chức năng
-xuất trực tiếp tệp Word `.docx`.
+-   Tự động lưu thông tin Sở GD, Trường và Môn học cho các lần in sau.
+-   Bố cục chuẩn bốn phần, tự động dàn 4 phương án A–B–C–D theo chiều ngang để tiết kiệm giấy.
+-   Tùy chỉnh phông chữ, cỡ chữ, bật/tắt bảng đáp án, lời giải hoặc tô đỏ đáp án trực tiếp trên đề.
+-   Tùy chỉnh kích thước (Tổng thể, Ngang, Cao) cho từng hình vẽ và đồng bộ chính kích thước đó sang tất cả các mã đề.
+-   Tráo đề 1 chạm hoặc tạo nhiều mã đề cùng lúc (hỗ trợ xuất gộp 1 tệp Word hoặc tải riêng lẻ từng mã đề).
 
 ### 9.6. Luồng làm bài của học sinh
 
@@ -1232,9 +1228,7 @@ tệp JSON. Hãy sao lưu trước khi xóa dữ liệu trang web hoặc đổi 
 
 ### Quiz Craft có xuất file Word không?
 
-Tài liệu hiện mô tả xuất tệp HTML độc lập, JSON, in và lưu PDF A4, cùng
-báo cáo sổ điểm `.xls`. Chưa có căn cứ trong tài liệu này để khẳng định
-có xuất đề trực tiếp thành `.docx`.
+Có. Trong trình chỉnh sửa & in đề A4, bạn có thể bấm **Tải file Word** để xuất tệp `.doc` (chuẩn MHTML nhúng sẵn hình ảnh sắc nét, giữ nguyên định dạng bảng 4 phương án ngang và hỗ trợ xuất gộp hoặc riêng lẻ nhiều mã đề).
 
 ### Quiz Craft có phù hợp với kỳ thi quan trọng không?
 
@@ -1506,3 +1500,10 @@ Neko dùng bộ xử lý hội thoại JavaScript có ngữ cảnh, bộ giải 
 - Hộp thoại bổ sung đáp án khi đề thiếu khóa đáp án (`qc-offline-solver.js`): hỗ trợ nhập dính liền (`1A2B3C`), chuỗi không đánh số (`ABABAB`), Đúng/Sai (`Đ-S-Đ-S`), Trả lời ngắn và tự động bỏ qua đáp án thừa.
 - Trình cắt & tinh chỉnh ảnh từ PDF/Word (`qc-crop-pro-addon.js` + `qc-crop-memory.js`): nhận diện nhanh 1 chạm theo khung bảng/hình khi rê chuột, giữ `Ctrl` để cộng vùng (kể cả xuyên trang), giữ `Alt` để trừ vùng, tự xếp ngang hàng các phương án cùng dòng và ghi nhớ tệp nguồn theo dự án bằng IndexedDB.
 - Tách toàn bộ mã JavaScript nội tuyến khỏi `index.html` sang `scripts.js` và đồng bộ cache Service Worker lên `v40`.
+
+## Cập nhật v45 — Xuất Word A4 nhiều mã đề, Tự chia điểm & Tối ưu đồng bộ Drive
+
+- Nâng cấp trình xuất & in giấy A4 (`qc-print-a4.js`): hỗ trợ tải file Word (`.doc` chuẩn MHTML nhúng ảnh giữ đúng tỉ lệ), chọn phông/cỡ chữ, ẩn mặc định bảng đáp án & lời giải, và hộp thoại **Tạo nhiều đề nhanh** (xuất gộp 1 file hoặc tải riêng lẻ từng mã đề).
+- Thêm công cụ chỉnh kích thước ảnh trực tiếp trên trang A4 (Tổng thể %, Ngang, Cao, Tỉ lệ gốc) và tự động đồng bộ kích thước riêng của từng câu sang mọi mã đề.
+- Thêm chọn nhanh thang điểm (`10`, `20`, `100`) và nút **Tự chia điểm** (`qc-scale-auto-split.js`) tự động tính điểm khớp chuẩn với số câu thi hoặc số câu rút ra từ kho.
+- Tối ưu phát hành Link & Mã QR (`qc-background-link-sync.js`): đối chiếu 95% nội dung từ bản cũ, nén ảnh WebP nhàn rỗi, lưu nội dung đề lên Google Drive cá nhân (mở quyền đọc cho tệp phát hành) và chỉ lưu mã định tuyến siêu nhẹ trên Supabase kèm thanh tiến trình `%`.
