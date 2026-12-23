@@ -486,7 +486,7 @@ function qcAttachSmartBorderGlow(card){
   const tick=(now)=>{
     if(!card.isConnected&&card.dataset.qcMounted){cancelAnimationFrame(raf);return;}
     if(card.isConnected)card.dataset.qcMounted='1';
-    const gfx=document.body.dataset.graphics||'high';
+    const gfx=card.dataset.forceHighGfx==='1'?'high':(document.body.dataset.graphics||'high');
     if(gfx==='low'){
       card.style.removeProperty('--qc-orbit-angle');
       raf=requestAnimationFrame(tick);return;
@@ -720,6 +720,13 @@ function qcGetDailyRatingQuota(){
   return{count,remaining:Math.max(0,3-count),increment(){count++;try{localStorage.setItem(key,String(count));}catch(e){}}};
 }
 function showExportSuccessModal(summaryText){
+  window.__qcExportingLockGraphics=false;
+  document.body.classList.remove('qc-export-eco-mode');
+  window.__qcSuspendHeavyWatchers=false;
+  const restoreGfx=window.__qcUserGraphicsBeforeExport||(()=>{try{return localStorage.getItem('qc-graphics-mode')||'';}catch(e){return '';}})()||'high';
+  window.__qcUserGraphicsBeforeExport='';
+  if(window.QCPerfBoost?.applyMode)window.QCPerfBoost.applyMode(restoreGfx,{persist:false});
+  document.dispatchEvent(new Event('qc-export-eco-mode-change'));
   const old=document.getElementById('qcExportSuccessModal');if(old)old.remove();
   const quota=qcGetDailyRatingQuota();
   const qrBase='https://hxcyjzjzkjxkaodrxlvm.'+'supabase.co/storage/v1/object/sign/donate/';
@@ -728,7 +735,32 @@ function showExportSuccessModal(summaryText){
 
   const overlay=document.createElement('div');overlay.id='qcExportSuccessModal';overlay.className='modal';overlay.style.zIndex='290000';
   const backdrop=document.createElement('div');backdrop.className='modal-backdrop';
-  const card=document.createElement('section');card.className='qc-export-done-card';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','qcExportDoneTitle');
+  if(!document.getElementById('qcForceHighSuccessModalStyle')){
+    const st=document.createElement('style');
+    st.id='qcForceHighSuccessModalStyle';
+    st.textContent=`
+      #qcExportSuccessModal .modal-backdrop {
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        background: rgba(4, 9, 20, 0.76) !important;
+      }
+      #qcExportSuccessModal .qc-export-done-card {
+        backdrop-filter: blur(16px) !important;
+        box-shadow: 0 26px 75px rgba(0, 0, 0, 0.72), 0 0 36px rgba(56, 189, 248, 0.2) !important;
+        animation: qcDoneModalIn 0.3s cubic-bezier(.16, 1, .3, 1) both !important;
+      }
+      #qcExportSuccessModal .qc-export-done-card::before {
+        opacity: 1 !important;
+        display: block !important;
+      }
+      @keyframes qcDoneModalIn {
+        from { opacity: 0; transform: scale(.94) translateY(12px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+      }
+    `;
+    document.head.appendChild(st);
+  }
+  const card=document.createElement('section');card.className='qc-export-done-card qc-orbit-card';card.dataset.forceHighGfx='1';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','qcExportDoneTitle');
   qcAttachSmartBorderGlow(card);
   const title=document.createElement('h2');title.id='qcExportDoneTitle';title.textContent=t('exportDone.title');title.style.cssText='margin:0;font:700 22px "Be Vietnam Pro",system-ui,sans-serif;color:var(--primary)';
   const body=document.createElement('div');body.className='qc-export-done-body';
@@ -952,11 +984,6 @@ feedbackPageLink.textContent=t('exportDone.feedbackLink');
   closeBtn.addEventListener('click',close);backdrop.addEventListener('click',close);document.addEventListener('keydown',onKey);
   actions.append(starGroup,closeBtn);
   card.append(title,body,feedbackWrap,actions);overlay.append(backdrop,card);document.body.append(overlay);
-  document.body.classList.remove('qc-export-eco-mode');
-  window.__qcSuspendHeavyWatchers=false;
-  const savedGfx=(()=>{try{return localStorage.getItem('qc-graphics-mode')||'';}catch(e){return '';}})();
-  if(window.QCPerfBoost?.applyMode)window.QCPerfBoost.applyMode(savedGfx||window.QCPerfBoost.detectBestMode(),{persist:false});
-  document.dispatchEvent(new Event('qc-export-eco-mode-change'));
   if(typeof qcPlayUiSound==='function')qcPlayUiSound('success');
   if(!document.getElementById('qcExportDoneFxStyle')){
     const fxSt=document.createElement('style');

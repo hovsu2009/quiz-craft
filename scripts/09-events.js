@@ -737,11 +737,20 @@ function events(){
     const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
     for(let retry=0;retry<5;retry++){
       let sid='';for(let k=0;k<5;k++)sid+=chars[Math.floor(Math.random()*chars.length)];
-      const res=await fetch(sb2.url+'/rest/v1/rpc/qc_upsert_stored_exam',{
-        method:'POST',
-        headers:{'apikey':sb2.key,'Authorization':'Bearer '+sb2.key,'Content-Type':'application/json'},
-        body:JSON.stringify({p_short_id:sid,p_exam_id:examId,p_teacher_id:tid,p_project_key:String(projectKey||''),p_payload:finalPayload})
-      });
+      const ctrl=new AbortController();
+      const tm=setTimeout(()=>ctrl.abort(),30000);
+      let res;
+      try{
+        res=await fetch(sb2.url+'/rest/v1/rpc/qc_upsert_stored_exam',{
+          method:'POST',
+          headers:{'apikey':sb2.key,'Authorization':'Bearer '+sb2.key,'Content-Type':'application/json'},
+          body:JSON.stringify({p_short_id:sid,p_exam_id:examId,p_teacher_id:tid,p_project_key:String(projectKey||''),p_payload:finalPayload}),
+          signal:ctrl.signal
+        });
+      }catch(fetchErr){
+        if(fetchErr?.name==='AbortError')throw new Error('Máy chủ phản hồi quá lâu (>15s). Hãy kiểm tra mạng hoặc giảm bớt ảnh nặng trong đề.');
+        throw fetchErr;
+      }finally{clearTimeout(tm);}
       if(!res.ok)throw new Error('Lỗi lưu đề lên kho QR ('+res.status+').');
       const data=await res.json();
       if(data&&data.ok&&data.short_id){
@@ -814,13 +823,113 @@ function events(){
     }finally{URL.revokeObjectURL(imgUrl);}
   };
 
+  const qcEnterExportEcoGraphics=()=>{
+    if(!window.__qcUserGraphicsBeforeExport){
+      window.__qcUserGraphicsBeforeExport=document.body.dataset.graphics||'high';
+    }
+    window.__qcExportingLockGraphics=true;
+    document.body.classList.add('qc-export-eco-mode');
+    if(window.QCPerfBoost&&typeof window.QCPerfBoost.applyMode==='function'){
+      window.QCPerfBoost.applyMode('low',{persist:false});
+    }
+    document.body.dataset.graphics='low';
+    if(el.graphicsSelect)el.graphicsSelect.value='low';
+    if(el.graphicsSelectMobile)el.graphicsSelectMobile.value='low';
+    if(!window.__qcGraphicsLockObserver){
+      window.__qcGraphicsLockObserver=new MutationObserver(()=>{
+        if(window.__qcExportingLockGraphics&&document.body.dataset.graphics!=='low'){
+          document.body.dataset.graphics='low';
+          if(el.graphicsSelect)el.graphicsSelect.value='low';
+          if(el.graphicsSelectMobile)el.graphicsSelectMobile.value='low';
+        }
+      });
+      window.__qcGraphicsLockObserver.observe(document.body,{attributes:true,attributeFilter:['data-graphics']});
+    }
+    document.dispatchEvent(new Event('qc-export-eco-mode-change'));
+  };
+  const qcRestoreExportGraphics=()=>{
+    window.__qcExportingLockGraphics=false;
+    document.body.classList.remove('qc-export-eco-mode');
+    window.__qcSuspendHeavyWatchers=false;
+    const g=window.__qcUserGraphicsBeforeExport||(()=>{try{return localStorage.getItem('qc-graphics-mode')||'';}catch(e){return '';}})()||'high';
+    window.__qcUserGraphicsBeforeExport='';
+    if(window.QCPerfBoost?.applyMode)window.QCPerfBoost.applyMode(g,{persist:false});
+    else document.body.dataset.graphics=g;
+    document.dispatchEvent(new Event('qc-export-eco-mode-change'));
+  };
+  window.__qcEnterExportEcoGraphics=qcEnterExportEcoGraphics;
+  window.__qcRestoreExportGraphics=qcRestoreExportGraphics;
   const qcSetAllExportBtnsBusy=(busy,activeBtn=null)=>{
+    if(!document.getElementById('qcExportWorkingAnimStyle')){
+      const st=document.createElement('style');
+      st.id='qcExportWorkingAnimStyle';
+      st.textContent=`
+        @keyframes qcHourglassFlip {
+          0% { transform: rotate(0deg); }
+          40% { transform: rotate(180deg); }
+          50% { transform: rotate(180deg); }
+          90% { transform: rotate(360deg); }
+          100% { transform: rotate(360deg); }
+        }
+        @keyframes qcBtnShimmerSweep {
+          0% { background-position: 200% 0; }
+          100% { background-position: -200% 0; }
+        }
+        body .qc-btn-working,
+        body[data-graphics="low"] .qc-btn-working,
+        body.qc-export-eco-mode .qc-btn-working {
+          position: relative !important;
+          overflow: hidden !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          gap: 8px !important;
+          background-image: linear-gradient(110deg, rgba(56,189,248,0.22) 25%, rgba(125,211,252,0.55) 50%, rgba(56,189,248,0.22) 75%) !important;
+          background-size: 200% 100% !important;
+          animation: qcBtnShimmerSweep 1.35s linear infinite !important;
+          border-color: #38bdf8 !important;
+          box-shadow: 0 0 18px rgba(56, 189, 248, 0.35) !important;
+        }
+        body .qc-hourglass-spin,
+        body[data-graphics="low"] .qc-hourglass-spin,
+        body.qc-export-eco-mode .qc-hourglass-spin {
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          flex: none !important;
+          animation: qcHourglassFlip 1.4s cubic-bezier(.4, 0, .2, 1) infinite !important;
+          transform-origin: center center !important;
+        }
+      `;
+      document.head.appendChild(st);
+    }
+    if(busy)qcEnterExportEcoGraphics();
+    else qcRestoreExportGraphics();
+    const hgSvg='<span class="qc-hourglass-spin" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg></span>';
     ['saveSettingsBtnExport','copyDirectPlayLinkBtn','createQuickQrBtn','exportProjectJsonBtn','switchDriveAccountBtn','updateExamAccessBtn'].forEach(id=>{
       const b=document.getElementById(id);
       if(!b)return;
+      const isWorking=busy&&b===activeBtn;
+      if(isWorking){
+        if(!b._qcHgObs){
+          b._qcHgObs=new MutationObserver(()=>{
+            if(!b.classList.contains('qc-btn-working'))return;
+            const rawTxt=(b.textContent||'').replace(/^⏳\s*/,'').trim();
+            if(rawTxt&&!b.querySelector('.qc-hourglass-spin')){
+              b.innerHTML=hgSvg+'<span>'+escapeHtml(rawTxt)+'</span>';
+            }
+          });
+          b._qcHgObs.observe(b,{childList:true,characterData:true,subtree:true});
+        }
+        b.classList.add('qc-btn-working');
+        const initTxt=(b.textContent||'').replace(/^⏳\s*/,'').trim()||'Đang xử lý...';
+        b.innerHTML=hgSvg+'<span>'+escapeHtml(initTxt)+'</span>';
+      }else{
+        b.classList.remove('qc-btn-working');
+      }
       b.disabled=busy;
-      b.style.opacity=busy?(b===activeBtn?'0.9':'0.38'):'';
-      b.style.cursor=busy?'not-allowed':'';
+      b.style.opacity=busy?(isWorking?'1':'0.38'):'';
+      b.style.cursor=busy?(isWorking?'wait':'not-allowed'):'';
       b.style.pointerEvents=busy?'none':'';
     });
   };
@@ -856,7 +965,7 @@ const liveStrictBan4Qr=liveAntiCheatQr&&!!document.getElementById('strictBan4Inp
 const liveAntiSsQr=!!el.antiScreenshotInput?.checked;
 const liveWmQr=liveAntiSsQr&&!!document.getElementById('antiScreenshotWatermarkInput')?.checked;
 const liveSpotQr=liveAntiSsQr&&!!document.getElementById('antiScreenshotSpotlightInput')?.checked;
-const syncedQr=await exportStudentFile(its,item.title,{...settings,...item.settings,antiCheat:liveAntiCheatQr,strictBan4Enabled:liveStrictBan4Qr,antiScreenshot:liveAntiSsQr,antiScreenshotWatermark:liveWmQr,antiScreenshotSpotlight:liveSpotQr,classCode:liveClassCodeQr,useExcelRoster:liveUseExcelQr,selectedExcelClasses:liveExcelClassesQr,assignmentId:item.settings?.assignmentId||settings.assignmentId||'',assignmentOwnerId:item.settings?.assignmentOwnerId||settings.assignmentOwnerId||'',savedProjectKey:item.settings?.projectKey||settings.projectKey||projKey,points:effPoints,returnHtml:true,projectKey:projKey,examPassword:String(el.examPasswordInput.value||'')});
+const syncedQr=await exportStudentFile(its,item.title,{...settings,...item.settings,antiCheat:liveAntiCheatQr,strictBan4Enabled:liveStrictBan4Qr,antiScreenshot:liveAntiSsQr,antiScreenshotWatermark:liveWmQr,antiScreenshotSpotlight:liveSpotQr,classCode:liveClassCodeQr,useExcelRoster:liveUseExcelQr,selectedExcelClasses:liveExcelClassesQr,assignmentId:item.settings?.assignmentId||settings.assignmentId||'',assignmentOwnerId:item.settings?.assignmentOwnerId||settings.assignmentOwnerId||'',savedProjectKey:item.settings?.projectKey||settings.projectKey||projKey,points:effPoints,returnHtml:true,payloadOnly:true,skipIosLinks:true,projectKey:projKey,examPassword:String(el.examPasswordInput.value||'')});
 
         const examId=syncedQr.assignmentId||'';
         if(examId){
@@ -927,7 +1036,7 @@ const liveStrictBan4=liveAntiCheat&&!!document.getElementById('strictBan4Input')
 const liveAntiSs=!!el.antiScreenshotInput?.checked;
 const liveWm=liveAntiSs&&!!document.getElementById('antiScreenshotWatermarkInput')?.checked;
 const liveSpot=liveAntiSs&&!!document.getElementById('antiScreenshotSpotlightInput')?.checked;
-const synced=await exportStudentFile(its,item.title,{...settings,...item.settings,antiCheat:liveAntiCheat,strictBan4Enabled:liveStrictBan4,antiScreenshot:liveAntiSs,antiScreenshotWatermark:liveWm,antiScreenshotSpotlight:liveSpot,classCode:liveClassCode,useExcelRoster:liveUseExcel,selectedExcelClasses:liveExcelClasses,assignmentId:item.settings?.assignmentId||settings.assignmentId||'',assignmentOwnerId:item.settings?.assignmentOwnerId||settings.assignmentOwnerId||'',savedProjectKey:item.settings?.projectKey||settings.projectKey||projKey,points:effPoints,returnHtml:true,projectKey:projKey,examPassword:String(el.examPasswordInput.value||'')});
+const synced=await exportStudentFile(its,item.title,{...settings,...item.settings,antiCheat:liveAntiCheat,strictBan4Enabled:liveStrictBan4,antiScreenshot:liveAntiSs,antiScreenshotWatermark:liveWm,antiScreenshotSpotlight:liveSpot,classCode:liveClassCode,useExcelRoster:liveUseExcel,selectedExcelClasses:liveExcelClasses,assignmentId:item.settings?.assignmentId||settings.assignmentId||'',assignmentOwnerId:item.settings?.assignmentOwnerId||settings.assignmentOwnerId||'',savedProjectKey:item.settings?.projectKey||settings.projectKey||projKey,points:effPoints,returnHtml:true,payloadOnly:true,skipIosLinks:true,projectKey:projKey,examPassword:String(el.examPasswordInput.value||'')});
         if(synced.assignmentId){
           const targetProj=projects.find(p=>String(p.id)===projKey);
           if(targetProj){targetProj.settings={...(targetProj.settings||{}),assignmentId:synced.assignmentId,assignmentOwnerId:synced.assignmentOwnerId||'',projectKey:projKey};}

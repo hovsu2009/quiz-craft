@@ -2698,7 +2698,11 @@ async function openExportModal(){
   const multiModeOn=true;
   if(el.multiExportModeInput)el.multiExportModeInput.checked=true;
   if(el.multiExportPanel)el.multiExportPanel.hidden=false;
-  el.exportTitleInput.value=settings.exportTitle||meta.title||t('export.defaultName');
+  const currentHeroTitle=String(el.quizTitle?.textContent||'').trim();
+  const syncedTitle=currentHeroTitle||projectName||meta.title||t('export.defaultName');
+  meta.title=syncedTitle;
+  settings.exportTitle=syncedTitle;
+  el.exportTitleInput.value=syncedTitle;
   el.exportClassInput.value=settings.classCode||'';
   const useExcelChk=document.getElementById('useExcelRosterInput');
   if(useExcelChk){
@@ -2864,7 +2868,11 @@ async function openExportModal(){
 }
 function saveExportSettings(delivery){
   if(!currentTeacherSession()){toast('Hãy đăng nhập tài khoản giáo viên trước khi xuất đề để liên kết đúng mã giáo viên và lưu thống kê.');return;}
-  const title=el.exportTitleInput.value.trim()||t('export.defaultName');
+  const title=el.exportTitleInput.value.trim()||String(el.quizTitle?.textContent||'').trim()||t('export.defaultName');
+  meta.title=title;
+  projectName=title;
+  if(el.quizTitle)el.quizTitle.textContent=title;
+  renderProjects();
   const exportClassCode=String(el.exportClassInput.value||'').normalize('NFC').trim();
   if(exportClassCode.length>30||/[\u0000-\u001f\u007f<>]/.test(exportClassCode)){toast('Tên lớp tối đa 30 ký tự và không chứa ký tự điều khiển.');el.exportClassInput.focus();return;}
   const lockMode=['LOCKED','LOCKED_NOW'].includes(el.examLockModeInput.value)?el.examLockModeInput.value:'UNLOCKED';
@@ -2977,6 +2985,7 @@ async function updateExamAccessOnly(){
   }
 }
 async function awaitExport(title,delivery,exportOptions={}){
+  window.__qcSetAllExportBtnsBusy?.(true,el.saveSettingsBtnExport);
   try{
     const items=exportableQuestionList(questions);
     if(!items.length)throw new Error('Đề chưa có câu hỏi hợp lệ nên không thể xuất.');
@@ -2990,5 +2999,6 @@ async function awaitExport(title,delivery,exportOptions={}){
       toast('Đã tạo link bài tập trực tuyến.');
     }else{showExportSuccessModal(title+' · gồm 1 đề · '+items.length+' câu hỏi');if(window.__qcExportRegistrationWarning){setTimeout(()=>toast(window.__qcExportRegistrationWarning),900);window.__qcExportRegistrationWarning='';}}
   }catch(e){toast((e&&e.message)?'Không xuất được: '+e.message:t('export.failed'));}
+  finally{window.__qcSetAllExportBtnsBusy?.(false);}
 }
 

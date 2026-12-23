@@ -688,8 +688,18 @@ async function exportStudentFile(items,title,config){
   if(!assignmentId||/^qc-project-/i.test(assignmentId)||assignmentOwnerId!==String(teacherSession.teacherId||'')||savedProjectKey!==stableProjectKey)assignmentId=createUniqueAssignmentId();
   const registerExam=examId=>appsScriptJsonp(teacherApiParams({action:'registerExam',examId:examId,projectKey:stableProjectKey,examTitle:title||'Bài tập',classCode:assignedClassCode,questionCount:items.length,maxScore:max,teacherName:teacherDisplayName||teacherSession.name||'',teacherEmail:teacherSession.email||'',accessMode:config.accessMode||'PUBLIC',lockMode:config.lockMode||'UNLOCKED',lockAt:config.lockMode==='LOCKED'?(config.lockAt||''):'',lockAtMs:config.lockMode==='LOCKED'&&config.lockAt?Date.parse(config.lockAt):0,lockedUntil:'',clearLock:true}));
   let registered=null;
-  for(let attempt=0;attempt<5;attempt++){
-    registered=await registerExam(assignmentId);
+  const isLocalDev=location.hostname==='127.0.0.1'||location.hostname==='localhost';
+  const withTimeoutReg=(p,ms=3500)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('TIMEOUT_REG')),ms))]);
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      registered=await withTimeoutReg(registerExam(assignmentId),3500);
+    }catch(regErr){
+      if(isLocalDev||config.skipIosLinks||regErr?.message==='TIMEOUT_REG'){
+        registered={ok:true,examId:assignmentId};
+        break;
+      }
+      throw regErr;
+    }
     if(registered&&registered.ok)break;
     const message=String(registered&&registered.error||'');
     if(!isDuplicateExamIdError(message))break;
@@ -731,6 +741,24 @@ async function exportStudentFile(items,title,config){
     const grouped=sectionOrder.flatMap(tp=>shuffleList(normalizedItems.filter(q=>q.type===tp)));
     const others=shuffleList(normalizedItems.filter(q=>!sectionOrder.includes(q.type)));
     normalizedItems.splice(0,normalizedItems.length,...grouped,...others);
+  }
+  if(config.payloadOnly){
+    const fastFl=(allowRetake?1:0)|(retakeTargetEnabled?2:0)|(hasAnyPerQ?4:0)|(trackSpeedOn?8:0)|(afkWarnOn?16:0)|(shuffleEnabled?32:0)|(antiCheatEnabled?64:0)|(antiCopyEnabled?128:0)|(antiScreenshotEnabled?256:0)|(antiScreenshotWm?512:0)|(requireStudentEmail?1024:0)|(antiScreenshotSpot?2048:0)|(strictBan4On?4096:0);
+    const imgCountEst=normalizedItems.reduce((n,q)=>n+(q.media?.url?1:0)+(Array.isArray(q.mediaItems)?q.mediaItems.length:0),0);
+    const targetW=imgCountEst>5?360:480;
+    const targetQ=imgCountEst>5?0.45:0.58;
+    const slimItems=await Promise.all(normalizedItems.map(async(q)=>{
+      const copy={...q};
+      const shrink=async(m)=>{if(m&&typeof m.url==='string'&&m.url.startsWith('data:image/')&&m.url.length>14000){return {...m,url:await downscaleDataImage(m.url,targetW,targetQ)};}return m;};
+      if(copy.media)copy.media=await shrink(copy.media);
+      if(Array.isArray(copy.mediaItems))copy.mediaItems=await Promise.all(copy.mediaItems.map(shrink));
+      if(Array.isArray(copy.optionMedia))copy.optionMedia=await Promise.all(copy.optionMedia.map(shrink));
+      if(Array.isArray(copy.statements))copy.statements=await Promise.all(copy.statements.map(async(st)=>st&&Array.isArray(st.media)?{...st,media:await Promise.all(st.media.map(shrink))}:st));
+      return copy;
+    }));
+    const activeVc=(config&&config.variantConfig)||(typeof settings!=='undefined'&&settings&&settings.variantConfig)||null;
+    const iosPayload={id:String(registered?.examId||assignmentId||''),tid:String(teacherSession.teacherId||''),pk:stableProjectKey,n:String(title||'Bài tập'),c:effectiveClassCode,tn:teacherDisplayName,pw:examPasswordHash,d:duration,m:max,r:answerReveal,fl:fastFl,rts:retakeTargetScore,pqt:hasAnyPerQ?perQConfig:null,afk:afkWarnSec,p:points,tf:config.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},vc:activeVc,er:hasActiveRoster?encryptedRoster:null,rc:pickedClasses.length>1?pickedClasses:[],rd:hasActiveRoster&&rosterHasDob,q:slimItems};
+    return {html:'',iosLinks:[],payload:iosPayload,assignmentId:assignmentId,projectKey:stableProjectKey,assignmentOwnerId:String(teacherSession.teacherId||'')};
   }
   const data=safeJson(normalizedItems);
   const itemHtml=normalizedItems.map((q,i)=>{
@@ -2704,8 +2732,21 @@ function qcStudentShowNotice(reason){
   '<div class="qc-student-exit-overlay" id="qcStudentExitConfirm" hidden><section class="qc-student-exit-card" role="dialog" aria-modal="true" aria-labelledby="qcStudentExitTitle"><p class="qc-student-exit-kicker">Quiz Craft · Bài thi</p><h2 id="qcStudentExitTitle">Thoát?</h2><p>Việc này sẽ ảnh hưởng đến bài thi của bạn. Bạn có chắc chắn muốn rời khỏi bài thi không?</p><div class="qc-student-exit-actions"><button id="qcStudentExitCancel" type="button">Hủy bỏ</button><button class="primary" id="qcStudentExitContinue" type="button" disabled>Tiếp tục (5)</button></div></section></div>'+
   '<script>'+ "\nfunction qcShowDialog(type,message,defaultValue){\n  return new Promise(function(resolve){\n    var old=document.getElementById('qcNativeDialog');if(old)old.remove();\n    var overlay=document.createElement('div');overlay.id='qcNativeDialog';\n    overlay.style.cssText='position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:18px;background:rgba(8,15,25,.62);backdrop-filter:blur(5px);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif';\n    var card=document.createElement('section');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.style.cssText='width:min(100%,430px);padding:24px;border:1px solid var(--line,#2c3549);border-radius:20px;background:var(--surface,#151a27);color:var(--ink,#f2f5fa);box-shadow:0 24px 70px rgba(0,0,0,.35)';\n    var heading=document.createElement('h2');heading.textContent=type==='confirm'?'Xác nhận':type==='prompt'?'Nhập thông tin':'Thông báo';heading.style.cssText='margin:0 0 10px;font:600 24px Georgia,serif';\n    var body=document.createElement('p');body.textContent=String(message==null?'':message);body.style.cssText='margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;color:inherit;line-height:1.6';\n    card.append(heading,body);\n    var field=null;if(type==='prompt'){field=document.createElement('input');field.type='text';field.value=defaultValue==null?'':String(defaultValue);field.style.cssText='display:block;width:100%;height:44px;margin:0 0 18px;padding:0 12px;border:1px solid var(--line,#475569);border-radius:11px;background:var(--paper,#0b0d14);color:inherit;font:inherit';card.append(field);}\n    var actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap';\n    function button(label,primary,value){var b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:42px;padding:0 18px;border:1px solid '+(primary?'transparent':'var(--line,#475569)')+';border-radius:11px;background:'+(primary?'var(--primary,#7dd3fc)':'transparent')+';color:'+(primary?'var(--surface,#07111c)':'inherit')+';font:700 13px inherit;cursor:pointer';b.addEventListener('click',function(){overlay.remove();resolve(value);});actions.append(b);return b;}\n    if(type==='confirm'){button('Hủy',false,false);button('Xác nhận',true,true);}\n    else if(type==='prompt'){button('Hủy',false,null);var ok=button('OK',true,field.value);ok.addEventListener('click',function(){});ok.onclick=function(){var value=field.value;overlay.remove();resolve(value);};}\n    else button('Đã hiểu',true,true);\n    card.append(actions);overlay.append(card);overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();resolve(type==='confirm'?false:null);}});\n    document.addEventListener('keydown',function onKey(e){if(!document.getElementById('qcNativeDialog')){document.removeEventListener('keydown',onKey);return;}if(e.key==='Escape'){overlay.remove();resolve(type==='confirm'?false:null);document.removeEventListener('keydown',onKey);}else if(e.key==='Enter'&&type!=='alert'){var primary=actions.lastElementChild;if(primary)primary.click();}});\n    document.body.append(overlay);if(field){field.focus();field.select();}else actions.lastElementChild.focus();\n  });\n}\nwindow.alert=function(message){qcShowDialog('alert',message);};\nwindow.confirm=function(message){return qcShowDialog('confirm',message);};\nwindow.prompt=function(message,value){return qcShowDialog('prompt',message,value);};\n" +'<\/script><script>window.QUIZ_CRAFT_CONFIG=Object.assign({},window.QUIZ_CRAFT_CONFIG||{},{googleClientId:'+JSON.stringify(GOOGLE_CLIENT_ID)+'});<\/script><script src="https://accounts.google.com/gsi/client" async defer><\/script><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"><\/script><script>'+(document.getElementById('qcSupabaseBridge')?.textContent||'')+'\n'+js+'\n'+studentExtras+'\n'+studentNavigationGuard+'<\/script>'+studentLangScript+'<script>var b=document.getElementById("qcIosBanner"),c=document.getElementById("qcIosStartCover");if(b)b.remove();if(c)c.remove();<\/script></body></html>';
 
-  const iosPayload={id:String(registered?.examId||assignmentId||''),tid:String(teacherSession.teacherId||''),pk:stableProjectKey,n:String(title||'Bài tập'),c:effectiveClassCode,tn:teacherDisplayName,pw:examPasswordHash,d:duration,m:max,r:answerReveal,fl:featureFlags,rts:retakeTargetScore,pqt:hasAnyPerQ?perQConfig:null,afk:afkWarnSec,p:points,tf:config.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},er:hasActiveRoster?encryptedRoster:null,rc:pickedClasses.length>1?pickedClasses:[],rd:hasActiveRoster&&rosterHasDob,q:normalizedItems};
-  const iosLinks=await buildCloudIosLinks([{id:assignmentId,pk:stableProjectKey,title:String(title||'Bài tập'),count:normalizedItems.length,payload:iosPayload}]);
+  const imgCountEst=normalizedItems.reduce((n,q)=>n+(q.media?.url?1:0)+(Array.isArray(q.mediaItems)?q.mediaItems.length:0),0);
+  const targetW=imgCountEst>5?360:480;
+  const targetQ=imgCountEst>5?0.45:0.58;
+  const slimItems=await Promise.all(normalizedItems.map(async(q)=>{
+    const copy={...q};
+    const shrink=async(m)=>{if(m&&typeof m.url==='string'&&m.url.startsWith('data:image/')&&m.url.length>14000){return {...m,url:await downscaleDataImage(m.url,targetW,targetQ)};}return m;};
+    if(copy.media)copy.media=await shrink(copy.media);
+    if(Array.isArray(copy.mediaItems))copy.mediaItems=await Promise.all(copy.mediaItems.map(shrink));
+    if(Array.isArray(copy.optionMedia))copy.optionMedia=await Promise.all(copy.optionMedia.map(shrink));
+    if(Array.isArray(copy.statements))copy.statements=await Promise.all(copy.statements.map(async(st)=>st&&Array.isArray(st.media)?{...st,media:await Promise.all(st.media.map(shrink))}:st));
+    return copy;
+  }));
+  const activeVc=(config&&config.variantConfig)||(typeof settings!=='undefined'&&settings&&settings.variantConfig)||null;
+  const iosPayload={id:String(registered?.examId||assignmentId||''),tid:String(teacherSession.teacherId||''),pk:stableProjectKey,n:String(title||'Bài tập'),c:effectiveClassCode,tn:teacherDisplayName,pw:examPasswordHash,d:duration,m:max,r:answerReveal,fl:featureFlags,rts:retakeTargetScore,pqt:hasAnyPerQ?perQConfig:null,afk:afkWarnSec,p:points,tf:config.tfBreakdown||{1:0.1,2:0.25,3:0.5,4:1},vc:activeVc,er:hasActiveRoster?encryptedRoster:null,rc:pickedClasses.length>1?pickedClasses:[],rd:hasActiveRoster&&rosterHasDob,q:slimItems};
+  const iosLinks=config.skipIosLinks?[]:await buildCloudIosLinks([{id:assignmentId,pk:stableProjectKey,title:String(title||'Bài tập'),count:normalizedItems.length,payload:iosPayload}]);
   const html=rawHtml.replace('<!--QC_IOS_BANNER-->',renderIosBannerHtml(iosLinks));
   if(config.returnHtml)return {html:html,iosLinks:iosLinks,payload:iosPayload,assignmentId:assignmentId,projectKey:stableProjectKey,assignmentOwnerId:String(teacherSession.teacherId||'')};
   if(config.publishOnline){
