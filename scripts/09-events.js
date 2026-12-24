@@ -1681,4 +1681,8 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
       attachEditorFiles(mediaFiles,target);
     }
   });
+
+  // Public community sharing is implemented in qc-public-share-service.js.
+  // This event module keeps only Drive connection and private draft/backup helpers.
+
 }
