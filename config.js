@@ -29,7 +29,7 @@ window.QUIZ_CRAFT_CONFIG = {
     },
     acc6: {
       url: "https://" + "hxcyjzjzkjxkaodrxlvm" + ".supabase.co",
-      key: "sb_publisha ble_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC",
+      key: "sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC",
       gas: "https://" + "script.google.com/macros/s/AKfycbzFm4SX2kMTfUB4OGUETijdzGoiNR_LBQY-3f3mTbHaHbhyLTmVR14vo25_4Q5_qJYu" + "/exec"
     }
   }
