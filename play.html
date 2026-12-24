@@ -145,8 +145,8 @@
 const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() : '');
     if (!hash) throw new Error('Liên kết bài thi bị trống hoặc thiếu dữ liệu.');
 
-    const SHELL_CACHE_KEY = 'qc_exam_shell_v37';
-    const SHELL_URL = new URL('./exam-shell.html?v=37', location.href).toString();
+    const SHELL_CACHE_KEY = 'qc_exam_shell_v38';
+    const SHELL_URL = new URL('./exam-shell.html?v=38', location.href).toString();
     const shellPromise = (async () => {
       const cached = await idbGet(SHELL_CACHE_KEY);
       if (navigator.onLine) {
@@ -210,7 +210,7 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
             const hasInlineExam = payload && (Array.isArray(payload.q) || Array.isArray(payload.exams));
             if (payload && payload.gd && !hasInlineExam) {
               st.textContent = '⏳ Đang tải đề thi từ đám mây...';
-              const gasUrl = ['https:/', 'script.' + 'google.com', 'macros', 's', 'AKfycbxdrAzg3UBfot07RpFghNVxpfPmC7jAtw99txEclZTVAcNT3lPwjpkTdz-FzNLPdQVsjQ', 'exec'].join('/');
+              const gasUrl = ['https:/', 'script.' + 'google.com', 'macros', 's', 'AKfycbzFm4SX2kMTfUB4OGUETijdzGoiNR_LBQY-3f3mTbHaHbhyLTmVR14vo25_4Q5_qJYu', 'exec'].join('/');
               payload = await fetchDriveFast(payload.gd, gasUrl);
             }
             if (payload && (Array.isArray(payload.q) || Array.isArray(payload.exams))) {
