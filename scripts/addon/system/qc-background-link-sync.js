@@ -403,35 +403,41 @@ init = { ...init, body: JSON.stringify(parsed) };
 }
     try {
       let bodyToSend = init.body;
-      // 1. Đẩy toàn bộ nội dung đề (50 câu + ảnh) lên Google Drive & mở quyền đọc công khai cho học sinh
-      if (pKey && !pKey.startsWith('BAN:') && payload && typeof window.__qcUploadExamToDrive === 'function') {
+      // This interceptor handles legacy exam-storage RPC calls only. The new community-share catalog never sends question payloads to this RPC; assignment/QR payload behavior stays unchanged.
+      const isCommunityShare = pKey.startsWith('SAMPLE') || pKey.startsWith('SHARE') || Boolean(payload?.isPublicSample || payload?.sharedBy);
+      if (!isCommunityShare && pKey && !pKey.startsWith('BAN:') && payload && typeof window.__qcUploadExamToDrive === 'function') {
         updateWorkingButtonPercent(25);
         const driveFileId = await window.__qcUploadExamToDrive(pKey, payload).catch(() => '');
         if (driveFileId) {
+          let publicOk = false;
           try {
             const drvState = JSON.parse(localStorage.getItem('qc-gdrive-state-v1') || '{}') || {};
             if (drvState.token) {
-              await origFetch('https://www.' + 'https://googleapis.com' + encodeURIComponent(driveFileId) + '/permissions', {
+              const permUrl = 'https://' + 'https://googleapis.com' + '/drive/v3/files/' + encodeURIComponent(driveFileId) + '/permissions';
+              const permRes = await origFetch(permUrl, {
                 method: 'POST',
                 headers: { Authorization: 'Bearer ' + drvState.token, 'Content-Type': 'application/json' },
                 body: JSON.stringify({ role: 'reader', type: 'anyone' })
               });
+              publicOk = Boolean(permRes && permRes.ok);
             }
           } catch (_) {}
-          // 2. Khi Drive đã giữ nội dung -> Supabase chỉ lưu mỗi mã định tuyến & ID file Drive (< 1KB, chạy 0.3s)
-          parsed.p_payload = {
-            gd: driveFileId,
-            pk: pKey,
-            id: payload.id || '',
-            tid: payload.tid || '',
-            n: payload.n || '',
-            c: payload.c || '',
-            m: payload.m || 10,
-            d: payload.d || 0,
-            fl: payload.fl || 0
-          };
-          bodyToSend = JSON.stringify(parsed);
-          updateWorkingButtonPercent(75);
+          // Chỉ rút gọn payload trên Supabase khi Google Drive đã xác nhận mở quyền công khai thành công
+          if (publicOk) {
+            parsed.p_payload = {
+              gd: driveFileId,
+              pk: pKey,
+              id: payload.id || '',
+              tid: payload.tid || '',
+              n: payload.n || '',
+              c: payload.c || '',
+              m: payload.m || 10,
+              d: payload.d || 0,
+              fl: payload.fl || 0
+            };
+            bodyToSend = JSON.stringify(parsed);
+            updateWorkingButtonPercent(75);
+          }
         }
       }
 

@@ -100,21 +100,24 @@ JSON gốc luôn là một object có trường projects, theo cấu trúc tổn
 
 2. CÂU ĐÚNG/SAI — truefalse:
 {
-  "prompt": "Nội dung dẫn của câu hỏi",
+  "prompt": "Nội dung dẫn của câu hỏi (KHÔNG lặp lại nội dung các ý a, b, c, d đã đưa vào mảng statements)",
   "type": "truefalse",
   "level": "",
   "statements": [
     {
-      "text": "Phát biểu a",
+      "text": "Phát biểu a (bỏ tiền tố a), a., a -)",
       "correct": true
     },
     {
-      "text": "Phát biểu b",
+      "text": "Phát biểu b (bỏ tiền tố b), b., b -)",
       "correct": false
     }
   ],
   "explanation": "Giải thích từng phát biểu theo đúng thứ tự"
 }
+- QUY TẮC CHỐNG LẶP Ý CÂU ĐÚNG/SAI: Nhiều đề thi liệt kê sẵn các nhận định bằng dấu gạch đầu dòng (- hoặc •) ở phần đề bài, sau đó ở phần đáp án/lời giải bên dưới lại lặp lại nguyên văn các ý đó kèm nhãn (a -, b -, c -, d - hoặc a), b), c), d)). Khi gặp dạng này:
+  + CHỈ giữ phần câu dẫn mở đầu (và đoạn văn/hình vẽ/bảng số liệu gốc) trong trường "prompt"; TUYỆT ĐỐI XÓA BỎ các dòng gạch đầu dòng (- / •) liệt kê lại các nhận định khỏi "prompt" để tránh bị hiển thị lặp 2 lần.
+  + Đưa từng nhận định (đã bỏ ký hiệu đầu dòng -, a), a -) vào mảng "statements" đúng 1 lần duy nhất và gán "correct" tương ứng.
 
 3. CÂU TRẢ LỜI NGẮN — short:
 {
@@ -125,7 +128,9 @@ JSON gốc luôn là một object có trường projects, theo cấu trúc tổn
   "explanation": "Cách suy ra đáp án"
 }
 
-Lưu ý: Nếu đáp án short là số, answer phải là chuỗi chỉ chứa chữ số và các dấu được cho phép tại mục C.9. Không ghi đơn vị hoặc chữ vào answer.
+QUY TẮC PHÂN BIỆT NGHIÊM NGẶT GIỮA TRẢ LỜI NGẮN (short) VÀ TỰ LUẬN (essay):
+- Trả lời ngắn (short) CHỈ DÀNH CHO câu hỏi có đáp án là GIÁ TRỊ SỐ HỌC thuần túy (số nguyên, số âm, số thập phân dùng dấu chấm hoặc phẩy, phân số dạng a/b). Tuyệt đối KHÔNG chứa chữ cái hay từ ngữ trong trường "answer".
+- BẮT BUỘC XẾP VÀO TỰ LUẬN (essay): Nếu đáp án có chứa CHỮ CÁI, từ ngữ, câu văn, công thức hóa học hoặc biểu thức chứa biến chữ (ví dụ: "Đúng", "A", "H2SO4", "2x + 1", "Vì...") thì KHÔNG ĐƯỢC đặt là "short" mà PHẢI phân loại là "essay".
 
 4. CÂU TỰ LUẬN — essay:
 {

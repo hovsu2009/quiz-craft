@@ -918,13 +918,13 @@
       };
       const explanation = getCleanExp('multiple');
 
-      const hasLowerTf = /(?:^|\n|\s+)a\)\s+/.test(rest) && /(?:^|\n|\s+)b\)\s+/.test(rest);
-      const hasUpperParenTf = (secHint === 'truefalse') && /(?:^|\n|\s+)A\)\s+/.test(rest) && /(?:^|\n|\s+)B\)\s+/.test(rest);
-      const tfRegexStart = hasLowerTf ? /(?:^|\n|\s+)a[.)]\s+/ : (hasUpperParenTf ? /(?:^|\n|\s+)A\)\s+/ : /(?:^|\n)\s*a[.)]\s+/);
-      const tfRegexSplit = hasLowerTf ? /(?:^|\n|\s+)[a-d][.)]\s+/ : (hasUpperParenTf ? /(?:^|\n|\s+)[A-D]\)\s+/ : /(?:^|\n)\s*[a-d][.)]\s+/);
+      const hasLowerTf = /(?:^|\n|\s+)a\s*[.):\-–]\s+/.test(rest) && /(?:^|\n|\s+)b\s*[.):\-–]\s+/.test(rest);
+      const hasUpperParenTf = (secHint === 'truefalse') && /(?:^|\n|\s+)A\s*[.):\-–]\s+/.test(rest) && /(?:^|\n|\s+)B\s*[.):\-–]\s+/.test(rest);
+      const tfRegexStart = hasLowerTf ? /(?:^|\n|\s+)a\s*[.):\-–]\s+/ : (hasUpperParenTf ? /(?:^|\n|\s+)A\s*[.):\-–]\s+/ : /(?:^|\n)\s*a\s*[.):\-–]\s+/);
+      const tfRegexSplit = hasLowerTf ? /(?:^|\n|\s+)[a-d]\s*[.):\-–]\s+/ : (hasUpperParenTf ? /(?:^|\n|\s+)[A-D]\s*[.):\-–]\s+/ : /(?:^|\n)\s*[a-d]\s*[.):\-–]\s+/);
       const tfM = rest.match(tfRegexStart);
-      if (tfM && (hasLowerTf || hasUpperParenTf || /(?:^|\n)\s*b[.)]\s+/.test(rest))) {
-        const pr = cleanAndMedia(rest.slice(0, tfM.index), inlineImages, subj, true);
+      if (tfM && (hasLowerTf || hasUpperParenTf || /(?:^|\n)\s*b\s*[.):\-–]\s+/.test(rest))) {
+        let rawPrompt = rest.slice(0, tfM.index).replace(/(?:^|\n)\s*(?:Đáp\s*án|Lời\s*giải|Hướng\s*dẫn)\s*[:.\-–]?\s*$/i, '').trim();
         let tfBody = rest.slice(tfM.index);
         let inlineTfArr = null;
         const inlineTfM = tfBody.match(/(?:^|\n)\s*(?:Đáp\s*án\s*[:.\-–]?\s*)?([ĐđÐðSs](?:[\s,;|/\-]*[ĐđÐðSs]){3})\s*(?:\[\[[^\]]+\]\])*\s*$/);
@@ -941,6 +941,22 @@
             const st = cleanAndMedia(sp, inlineImages, subj, true);
             return { text: st.text, correct: Boolean(kArr[j]), media: st.media };
           });
+          // Loại bỏ các dòng gạch đầu dòng (- / •) ở cuối đề bài nếu nội dung đã lặp lại trong các ý a, b, c, d
+          const normKey = s => String(s || '').toLowerCase().replace(/^[\s\-–—•▪➢*+a-d.)]+/i, '').replace(/[^\p{L}\p{N}]+/gu, '').slice(0, 45);
+          const stKeys = statements.map(st => normKey(st.text)).filter(k => k.length >= 8);
+          if (stKeys.length >= 2) {
+            const pLines = rawPrompt.split('\n');
+            while (pLines.length > 1) {
+              const lastLine = pLines[pLines.length - 1].trim();
+              if (!/^[\-–—•▪➢*+]/.test(lastLine)) break;
+              const lk = normKey(lastLine);
+              if (lk.length >= 8 && stKeys.some(sk => sk.startsWith(lk.slice(0, 25)) || lk.startsWith(sk.slice(0, 25)))) {
+                pLines.pop();
+              } else break;
+            }
+            rawPrompt = pLines.join('\n').trim();
+          }
+          const pr = cleanAndMedia(rawPrompt, inlineImages, subj, true);
           const qObj = { type: 'truefalse', level: detectQuestionLevel(pr.text, statements.map(s => s.text), 'truefalse'), prompt: pr.text, statements, explanation: getCleanExp('truefalse'), missingAnswer: !hasTfAns };
           if (pr.media.length) { qObj.media = pr.media[0]; qObj.mediaItems = pr.media; }
           questions.push(qObj);
