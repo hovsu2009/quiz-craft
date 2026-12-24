@@ -375,7 +375,7 @@
       '1. Công thức toán/lý/hóa viết chuẩn ký hiệu dễ đọc, GIỮ NGUYÊN ngoặc đoạn/khoảng như [-2; 2], (0; +∞) và khoảng trắng tiếng Việt chuẩn (ví dụ: nhỏ nhất, x^2, H2O, √(x+1)).',
   '1b. cropBox [ymin,xmin,ymax,xmax] CHỈ được ôm sát DUY NHẤT hình vẽ/bảng biến thiên thuộc chính câu hỏi đó (thường cao 80..260 trên thang 1000). Tuyệt đối KHÔNG cắt dính chữ câu trước, câu sau hay đáp án A/B/C/D.',
       '2. multiple: 2-4 options (bỏ tiền tố A. B. C. D.), answer là chỉ số 0..3.',
-      '3. truefalse: 4 statements {text, correct}.',
+      '3. truefalse: 4 statements {text, correct} (bỏ tiền tố a), a -). Nếu đề bài gốc liệt kê các ý bằng gạch đầu dòng (- / •) trùng với các ý a, b, c, d ở phần đáp án thì XÓA các dòng gạch đầu dòng đó khỏi prompt, chỉ giữ lại lời dẫn để không bị nhân đôi nội dung.',
       '4. short: answer là đáp án ngắn gọn chuẩn hóa.',
       '5. Nếu đề không ghi đáp án, hãy tự giải chính xác để điền answer/correct và explanation.',
       '6. SUY LUẬN KỸ VỊ TRÍ HÌNH ẢNH (CỰC KỲ QUAN TRỌNG): Phải phân biệt chính xác đâu là ảnh của CÂU HỎI và đâu là ảnh của ĐÁP ÁN:',

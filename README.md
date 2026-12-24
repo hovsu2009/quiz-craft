@@ -1395,6 +1395,12 @@ scripts/addon/
 
 Lần đầu mở ứng dụng, `qc-perf-boost.js` ước lượng cấu hình từ số lõi CPU, bộ nhớ thiết bị (nếu trình duyệt cung cấp), loại thiết bị và tùy chọn giảm chuyển động. Người dùng có thể chọn lại trong `#graphicsSelect` trên máy tính hoặc `#graphicsSelectMobile` trên màn hình hẹp; hai bộ chọn luôn đồng bộ. Watchdog quan sát độ trễ luồng chính và có thể hạ một bậc đồ họa khi phát hiện nhiều lần khựng.
 
+### Kho đề mẫu & chia sẻ cộng đồng
+
+Luồng chia sẻ cộng đồng được tách riêng trong `scripts/addon/system/qc-public-share-service.js`: Google Drive của tác giả giữ JSON đề đầy đủ; Supabase `acc6` chỉ giữ metadata và `drive_file_id`. Khi một link mở lỗi, thẻ chỉ bị ẩn cục bộ trên thiết bị đó đến 00:00, không xóa dữ liệu của người khác. GitHub Actions có workflow rà link Drive mỗi đêm và chỉ gỡ thẻ đã xác nhận không còn truy cập được; lỗi quota, timeout và lỗi máy chủ được giữ lại để kiểm tra tiếp.
+
+Cài đặt schema và lịch quét được mô tả tại [`docs/public-share-architecture.md`](docs/public-share-architecture.md). Workflow cần GitHub Actions Secret `QC_SUPABASE_SERVICE_ROLE_KEY`; không đặt khóa quyền cao trong mã trình duyệt. Luồng giao bài/QR `play.html?id=...` vẫn giữ RPC riêng và không bị thay đổi.
+
 ### Bộ gõ nội bộ
 
 `qc-vn-ime.js` hỗ trợ bảy lựa chọn: `off`, `telex`, `vni`, `viqr`, `math`, `en` và `ru`. `math` chuyển các toán tử/ký hiệu thông dụng thành ký hiệu toán học; `en` bật spellcheck; `ru` hỗ trợ phiên âm Latinh sang Cyrillic.

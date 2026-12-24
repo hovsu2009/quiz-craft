@@ -273,13 +273,13 @@ def split_exam_to_json(raw_text: str, inline_images: dict | None, fallback_title
         explanation = normalize_sci_text(inline_exp or exp_map.get(q_num, ""), subject)
 
         # Detect true/false parts before A/B/C/D multiple-choice options.
-        has_lower_tf = bool(re.search(r"(?:^|\n|\s+)a\)\s+", rest) and re.search(r"(?:^|\n|\s+)b\)\s+", rest))
-        has_upper_tf = sec_hint == "truefalse" and bool(re.search(r"(?:^|\n|\s+)A\)\s+", rest) and re.search(r"(?:^|\n|\s+)B\)\s+", rest))
-        tf_start_re = re.compile(r"(?:^|\n|\s+)a[.)]\s+") if has_lower_tf else (re.compile(r"(?:^|\n|\s+)A\)\s+") if has_upper_tf else re.compile(r"(?:^|\n)\s*a[.)]\s+"))
-        tf_split_re = re.compile(r"(?:^|\n|\s+)[a-d][.)]\s+") if has_lower_tf else (re.compile(r"(?:^|\n|\s+)[A-D]\)\s+") if has_upper_tf else re.compile(r"(?:^|\n)\s*[a-d][.)]\s+"))
+        has_lower_tf = bool(re.search(r"(?:^|\n|\s+)a\s*[.):\-–]\s+", rest) and re.search(r"(?:^|\n|\s+)b\s*[.):\-–]\s+", rest))
+        has_upper_tf = sec_hint == "truefalse" and bool(re.search(r"(?:^|\n|\s+)A\s*[.):\-–]\s+", rest) and re.search(r"(?:^|\n|\s+)B\s*[.):\-–]\s+", rest))
+        tf_start_re = re.compile(r"(?:^|\n|\s+)a\s*[.):\-–]\s+") if has_lower_tf else (re.compile(r"(?:^|\n|\s+)A\s*[.):\-–]\s+") if has_upper_tf else re.compile(r"(?:^|\n)\s*a\s*[.):\-–]\s+"))
+        tf_split_re = re.compile(r"(?:^|\n|\s+)[a-d]\s*[.):\-–]\s+") if has_lower_tf else (re.compile(r"(?:^|\n|\s+)[A-D]\s*[.):\-–]\s+") if has_upper_tf else re.compile(r"(?:^|\n)\s*[a-d]\s*[.):\-–]\s+"))
         tf_match = tf_start_re.search(rest)
-        if tf_match and (has_lower_tf or has_upper_tf or re.search(r"(?:^|\n)\s*b[.)]\s+", rest)):
-            prompt, q_media = _extract_media(rest[:tf_match.start()], inline_images, subject, preserve_newlines=True)
+        if tf_match and (has_lower_tf or has_upper_tf or re.search(r"(?:^|\n)\s*b\s*[.):\-–]\s+", rest)):
+            raw_prompt = re.sub(r"(?:^|\n)\s*(?:Đáp\s*án|Lời\s*giải|Hướng\s*dẫn)\s*[:.\-–]?\s*$", "", rest[:tf_match.start()], flags=re.I).strip()
             statement_parts = [p.strip() for p in tf_split_re.split(rest[tf_match.start():]) if p.strip()][:4]
             if len(statement_parts) >= 2:
                 key = tf_key.get(q_num)
@@ -287,6 +287,26 @@ def split_exam_to_json(raw_text: str, inline_images: dict | None, fallback_title
                 for j, part in enumerate(statement_parts):
                     st_txt, st_media = _extract_media(part, inline_images, subject, preserve_newlines=True)
                     statements.append({"text": st_txt, "correct": bool(key[j]) if key and j < len(key) else False, "media": st_media})
+
+                def _norm_key(s: str) -> str:
+                    s = re.sub(r"^[\s\-–—•▪➢*+a-d.)]+", "", str(s or "").lower())
+                    return re.sub(r"\W+", "", s)[:45]
+
+                st_keys = [_norm_key(st["text"]) for st in statements if len(_norm_key(st["text"])) >= 8]
+                if len(st_keys) >= 2:
+                    p_lines = raw_prompt.split("\n")
+                    while len(p_lines) > 1:
+                        last_line = p_lines[-1].strip()
+                        if not re.match(r"^[\-–—•▪➢*+]", last_line):
+                            break
+                        lk = _norm_key(last_line)
+                        if len(lk) >= 8 and any(sk.startswith(lk[:25]) or lk.startswith(sk[:25]) for sk in st_keys):
+                            p_lines.pop()
+                        else:
+                            break
+                    raw_prompt = "\n".join(p_lines).strip()
+
+                prompt, q_media = _extract_media(raw_prompt, inline_images, subject, preserve_newlines=True)
                 q_obj = {
                     "type": "truefalse", "level": "", "prompt": prompt,
                     "statements": statements, "explanation": explanation,

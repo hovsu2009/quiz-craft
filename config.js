@@ -5,32 +5,32 @@ window.QUIZ_CRAFT_CONFIG = {
     acc1: {
       url: "https://" + "txqwxixrwjjygmqptwdx" + ".supabase.co",
       key: "sb_publishable_DnFpnLBXuLgPomrtBlpSVw_s4b0EALw",
-      gas: "https://" + "script.google.com/macros/s/AKfycbzgTe0wIrv172hFxFE75VQyGz8l_zHXg0Gz6cqhJBx8I22ZZs6CJrMtE7Myer0ulJpKlg" + "/exec"
+      gas: "https://" + "script.google.com/macros/s/AKfycby6J6IC8WALz395L_BQg0ADeFN2NKaoGB_0n8lBK32gkCvaMx2x2wWWIwcQuWegMVt6" + "/exec"
     },
     acc2: {
       url: "https://" + "dcltyrzlvtmyvrqccnys" + ".supabase.co",
       key: "sb_publishable_GO7Vr6Jf9RBi83796BgAQQ_H3GIPZvM",
-      gas: "https://" + "script.google.com/macros/s/AKfycbwW45FTqDIZwxhvwXq213Iwi07yEtbq3ahW1er3vaQ5D5P3uoMsPH8sx7a8GD1AhMseEg" + "/exec"
+      gas: "https://" + "script.google.com/macros/s/AKfycbz4-HE1yzWcQDArkTB-rifeiVUykWPPeFjhGfCZTpycZdh5GRmMkn5W1Phyy8hNdk03" + "/exec"
     },
     acc3: {
       url: "https://" + "wfduvtnvgmklnwoqofgn" + ".supabase.co",
       key: "sb_publishable_YaGmnSytCJj_a7jkWrivmQ_EZ8FjC_x",
-      gas: "https://" + "script.google.com/macros/s/AKfycby0KRtyVpdWM4CZ9_IWuriSeVYLAi9ju4LDMnQM0HFN_2psyE5J2JT32p0xEnHBTQ4O" + "/exec"
+      gas: "https://" + "script.google.com/macros/s/AKfycbys6Hvd1jbbXliGsKuGJvLKgUDOgYlA-gLpQh8m01PaWgY3hImDdsRYJlqYrwQLOXC9" + "/exec"
     },
     acc4: {
       url: "https://" + "bxdeafjozovyzotckqnj" + ".supabase.co",
       key: "sb_publishable_0TYrZE6yob5m33ISyT1LIw_bYDyGgfu",
-      gas: "https://" + "script.google.com/macros/s/AKfycbzUvFQa9Grp28zwtQV9AoUHLLtsNZ8kMVDWIxp0yfZxPOtxY3jPa5oC_RYGGia11ug" + "/exec"
+      gas: "https://" + "script.google.com/macros/s/AKfycbzwxRW3T2x08lrWrm3gNGgcJ_nV9ufH-v9CLOZBoFS2nvljVNbmQBh0Osk8rdYI_DCerA" + "/exec"
     },
     acc5: {
       url: "https://" + "wtzwkrawvqtisegxypbs" + ".supabase.co",
       key: "sb_publishable__I9TJl9tCy8hx4U_9hZbDA_8xkjQmwT",
-      gas: "https://" + "script.google.com/macros/s/AKfycbwyIL_wfJ8nGGFhu-wNq61KMS_Q9JbA8rT37uKvB9INh2dxKYElskViImAK0nNkMnnr" + "/exec"
+      gas: "https://" + "script.google.com/macros/s/AKfycbw9lckkjksX0G152cowXcpabszF2eLEOozNwcopROidPaRRqBnTWqqVI8fp3UU7LJnKNQ" + "/exec"
     },
     acc6: {
       url: "https://" + "hxcyjzjzkjxkaodrxlvm" + ".supabase.co",
-      key: "sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC",
-      gas: "https://" + "script.google.com/macros/s/AKfycbwvx6fLug_87jVA2sLW2aMJmhuRXXwd69kTptRkXcK9Gi4vXPewBcQjt4Q1OfJNZUiM-A" + "/exec"
+      key: "sb_publisha ble_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC",
+      gas: "https://" + "script.google.com/macros/s/AKfycbzFm4SX2kMTfUB4OGUETijdzGoiNR_LBQY-3f3mTbHaHbhyLTmVR14vo25_4Q5_qJYu" + "/exec"
     }
   }
 };

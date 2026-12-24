@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quiz-craft-pwa-v45-word-a4-diff-sync';
+const CACHE_NAME = 'quiz-craft-pwa-v46-drive-community-share';
 const ASSETS = [
   './index.html',
   './stats.html',
@@ -48,6 +48,7 @@ const ASSETS = [
   './scripts/addon/editor/qc-scale-auto-split.js',
   './scripts/addon/editor/qc-vn-ime.js',
   './scripts/addon/editor/qc-live-score-controller.js',
+  './scripts/addon/system/qc-public-share-service.js',
   './scripts/addon/system/qc-background-link-sync.js',
   './scripts/addon/system/qc-human-activity.js',
   './scripts/addon/system/qc-i18n.js',

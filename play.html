@@ -448,8 +448,11 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
               root.appendChild(f);
             });
             cards = [].slice.call(document.querySelectorAll('[data-card]'));
-            var navEl = document.querySelector('.nav-list');
-            if (navEl) navEl.innerHTML = cards.map(function (_, i) { return '<button type="button" class="nav-button" data-jump="' + i + '">' + (i + 1) + '</button>'; }).join('');
+            if (typeof qcSyncSectionNumbers === 'function') qcSyncSectionNumbers();
+            else {
+              var navEl = document.querySelector('.nav-list');
+              if (navEl) navEl.innerHTML = cards.map(function (_, i) { return '<button type="button" class="nav-button" data-jump="' + i + '">' + (i + 1) + '</button>'; }).join('');
+            }
             var stEl = document.getElementById('status');
             if (stEl) stEl.textContent = 'Đã làm 0/' + cards.length + ' câu';
             var note = document.getElementById('studentHeaderNote');
