@@ -1,0 +1,30 @@
+name: Quiz Craft - Nightly Public Share Cleanup
+
+on:
+  schedule:
+    # 17:00 UTC = 00:00 Asia/Ho_Chi_Minh (UTC+7)
+    - cron: '0 17 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-community-share-cards:
+    runs-on: ubuntu-latest
+    env:
+      QC_SUPABASE_URL: https://hxcyjzjzkjxkaodrxlvm.supabase.co
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify Drive-backed cards and remove confirmed inactive cards
+        env:
+          # Use an Actions Secret; never expose the elevated key to build/test steps.
+          QC_SUPABASE_KEY: ${{ secrets.QC_SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/maintenance/cleanup-public-shares.mjs

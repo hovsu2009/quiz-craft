@@ -36,10 +36,116 @@
       else if (typeof global.save === 'function') global.save();
     },
 
-    _notify(msg) {
-      if (typeof toast === 'function') toast(msg);
-      else if (typeof global.toast === 'function') global.toast(msg);
-      else alert(msg);
+    _notify(msg, type = 'auto') {
+      const text = String(msg || '').trim();
+      if (!text) return;
+      const isErr = type === 'error' || (type === 'auto' && /chưa hợp lệ|không thể|lỗi|thất bại|chưa có|sai|thiếu/i.test(text));
+      const activeModal = document.querySelector('#qc-sample-hub-overlay > section, #qc-shared-preview-overlay > section, #qcDriveShareLoginOverlay > section');
+      if (activeModal) {
+        activeModal.querySelectorAll('.qc-modal-inline-toast').forEach((n) => n.remove());
+        const banner = document.createElement('div');
+        banner.className = 'qc-modal-inline-toast';
+        banner.style.cssText = 'margin:10px 18px 0;padding:10px 14px;border-radius:12px;font-size:12.5px;font-weight:750;line-height:1.45;display:flex;align-items:center;gap:8px;animation:qcShareFadeSlide .24s cubic-bezier(.22,1,.36,1) both;' +
+          (isErr
+            ? 'background:rgba(244,63,94,.14);border:1px solid rgba(251,113,133,.5);color:#fecdd3;box-shadow:0 8px 24px rgba(244,63,94,.18)'
+            : 'background:rgba(16,185,129,.14);border:1px solid rgba(52,211,153,.5);color:#a7f3d0;box-shadow:0 8px 24px rgba(16,185,129,.18)');
+        banner.innerHTML = '<span style="font-size:15px;flex:none">' + (isErr ? '⚠️' : '✨') + '</span><span style="flex:1">' + this._esc(text) + '</span>';
+        const firstChild = activeModal.firstElementChild;
+        if (firstChild && firstChild.nextSibling) activeModal.insertBefore(banner, firstChild.nextSibling);
+        else activeModal.prepend(banner);
+        setTimeout(() => {
+          banner.style.transition = 'opacity .25s ease, transform .25s ease';
+          banner.style.opacity = '0';
+          banner.style.transform = 'translateY(-6px)';
+          setTimeout(() => banner.remove(), 260);
+        }, 3800);
+        return;
+      }
+      if (typeof toast === 'function') toast(text);
+      else if (typeof global.toast === 'function') global.toast(text);
+      else alert(text);
+    },
+
+    _ensureLoaderStyles() {
+      if (document.getElementById('qc-share-loader-anim-css')) return;
+      const animSt = document.createElement('style');
+      animSt.id = 'qc-share-loader-anim-css';
+      animSt.textContent = `
+        @keyframes qcShareFloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.05); } }
+        @keyframes qcSharePulseGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(99,102,241,.28), 0 0 24px rgba(56,189,248,.22); } 50% { box-shadow: 0 0 0 8px rgba(99,102,241,0), 0 0 34px rgba(52,211,153,.32); } }
+        @keyframes qcShareFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+        @keyframes qcShareSpin { to { transform: rotate(360deg); } }
+        @keyframes qcShareFadeSlide { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+      `;
+      document.head.append(animSt);
+    },
+
+    _createProgressWidget(titleText = 'Đang xử lý...', compact = false) {
+      this._ensureLoaderStyles();
+      const wrap = document.createElement('div');
+      wrap.style.cssText = compact
+        ? 'padding:12px 14px;border-radius:14px;background:rgba(15,23,42,.72);border:1px solid rgba(129,140,248,.35);backdrop-filter:blur(10px);display:grid;gap:9px;animation:qcShareFadeSlide .25s ease both'
+        : 'text-align:center;display:grid;gap:14px;padding:6px 2px';
+
+      wrap.innerHTML = compact
+        ? `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <div style="display:flex;align-items:center;gap:9px;min-width:0">
+              <span style="width:18px;height:18px;flex:none;border-radius:50%;border:2.5px solid rgba(129,140,248,.25);border-top-color:#818cf8;border-right-color:#38bdf8;animation:qcShareSpin .85s linear infinite"></span>
+              <span data-qc-step style="font-size:12.5px;font-weight:750;color:#e0e7ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${this._esc(titleText)}</span>
+            </div>
+            <strong data-qc-pct style="font-size:13px;font-weight:900;background:linear-gradient(90deg,#a5b4fc,#38bdf8,#6ee7b7);-webkit-background-clip:text;color:transparent;font-variant-numeric:tabular-nums">8%</strong>
+          </div>
+          <div style="height:8px;border-radius:999px;background:rgba(2,6,23,.85);overflow:hidden;padding:1px;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)">
+            <div data-qc-bar style="width:8%;height:100%;border-radius:999px;background:linear-gradient(90deg,#6366f1,#38bdf8,#34d399,#6366f1);background-size:200% 100%;animation:qcShareFlow 2.2s linear infinite;transition:width .45s cubic-bezier(.16,1,.3,1);box-shadow:0 0 12px rgba(56,189,248,.55)"></div>
+          </div>
+        `
+        : `
+          <div style="position:relative;width:64px;height:64px;margin:0 auto;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,.2),rgba(15,23,42,.4));animation:qcSharePulseGlow 2.4s ease-in-out infinite">
+            <span style="position:absolute;inset:0;border-radius:50%;border:2.5px solid rgba(148,163,184,.16);border-top-color:#818cf8;border-right-color:#38bdf8;border-bottom-color:#34d399;animation:qcShareSpin 1.1s cubic-bezier(.5,.15,.5,.85) infinite"></span>
+            <span style="font-size:26px;animation:qcShareFloat 2s ease-in-out infinite">☁️</span>
+          </div>
+          <div>
+            <h3 style="margin:0 0 4px;font-size:17px;font-weight:850;background:linear-gradient(90deg,#e0e7ff,#7dd3fc,#a7f3d0);-webkit-background-clip:text;color:transparent">${this._esc(titleText)}</h3>
+            <p data-qc-step style="margin:0;color:#94a3b8;font-size:12.5px">Đang khởi tạo kết nối...</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:11px;margin-top:2px">
+            <div style="flex:1;height:10px;border-radius:999px;background:rgba(2,6,23,.85);overflow:hidden;padding:1.5px;box-shadow:inset 0 1px 4px rgba(0,0,0,.65)">
+              <div data-qc-bar style="width:8%;height:100%;border-radius:999px;background:linear-gradient(90deg,#6366f1,#38bdf8,#34d399,#6366f1);background-size:200% 100%;animation:qcShareFlow 2.2s linear infinite;transition:width .45s cubic-bezier(.16,1,.3,1);box-shadow:0 0 14px rgba(56,189,248,.5)"></div>
+            </div>
+            <strong data-qc-pct style="min-width:40px;text-align:right;font-size:13.5px;font-weight:900;background:linear-gradient(90deg,#a5b4fc,#38bdf8,#6ee7b7);-webkit-background-clip:text;color:transparent;font-variant-numeric:tabular-nums">8%</strong>
+          </div>
+        `;
+
+      const barEl = wrap.querySelector('[data-qc-bar]');
+      const pctEl = wrap.querySelector('[data-qc-pct]');
+      const stepEl = wrap.querySelector('[data-qc-step]');
+      let curPct = 8;
+
+      const setProgress = (pct, label) => {
+        curPct = Math.max(curPct, Math.min(100, Math.round(pct)));
+        if (barEl) barEl.style.width = curPct + '%';
+        if (pctEl) pctEl.textContent = curPct + '%';
+        if (stepEl && label) stepEl.textContent = label;
+      };
+
+      const timer = setInterval(() => {
+        if (curPct < 91) {
+          const step = curPct < 45 ? 5 : (curPct < 75 ? 3 : 1);
+          setProgress(curPct + step);
+        }
+      }, 260);
+
+      return {
+        el: wrap,
+        setProgress,
+        done: async (doneLabel = 'Hoàn tất!') => {
+          clearInterval(timer);
+          setProgress(100, doneLabel);
+          await new Promise((r) => setTimeout(r, 220));
+        },
+        stop: () => clearInterval(timer)
+      };
     },
 
     _esc(v) {
@@ -95,6 +201,179 @@
       sync();
       wrap.append(inp, cnt);
       return wrap;
+    },
+
+    _getPhoneCountries() {
+      const raw = (global.QCPhoneCountries && Array.isArray(global.QCPhoneCountries.list))
+        ? global.QCPhoneCountries.list
+        : [{ iso: 'VN', name: 'Việt Nam', code: '+84' }];
+      const pinned = new Set(['VN', 'US', 'JP', 'KR', 'TW', 'SG', 'AU', 'GB', 'FR', 'DE', 'CN', 'TH', 'LA', 'KH']);
+      const top = raw.filter((c) => pinned.has(c.iso));
+      const rest = raw.filter((c) => !pinned.has(c.iso));
+      return [...top, ...rest];
+    },
+
+    _createPhoneField(savedRaw, styleCfg = {}) {
+      if (!document.getElementById('qc-num-nospin-css')) {
+        const st = document.createElement('style');
+        st.id = 'qc-num-nospin-css';
+        st.textContent = 'input.qc-phone-num::-webkit-outer-spin-button,input.qc-phone-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}input.qc-phone-num{-moz-appearance:textfield}.qc-cc-list::-webkit-scrollbar{width:6px}.qc-cc-list::-webkit-scrollbar-thumb{background:#334155;border-radius:99px}';
+        document.head.append(st);
+      }
+      const countries = this._getPhoneCountries();
+      const defaultObj = global.QCPhoneCountries?.detectDefault?.() || countries[0];
+      const rawStr = String(savedRaw || '').trim();
+      let selected = countries.find((c) => c.iso === (defaultObj.iso || 'VN')) || countries[0];
+      let initNum = rawStr.replace(/\D/g, '');
+
+      const sortedByCodeLen = [...countries].sort((a, b) => b.code.length - a.code.length);
+      if (rawStr.startsWith('+')) {
+        const matched = sortedByCodeLen.find((c) => rawStr.startsWith(c.code));
+        if (matched) {
+          selected = matched;
+          initNum = rawStr.slice(matched.code.length).replace(/\D/g, '');
+        }
+      }
+
+      const row = document.createElement('div');
+      row.style.cssText = 'position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);gap:7px;align-items:center';
+
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.style.cssText = (styleCfg.selectCss || 'height:36px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-weight:800;font-size:12.5px;cursor:pointer') + ';display:flex;align-items:center;justify-content:space-between;gap:4px;white-space:nowrap';
+      const syncTrigger = () => {
+        trigger.innerHTML = '<span>' + this._esc(selected.iso + ' ' + selected.code) + '</span><span style="opacity:.65;font-size:10px">▾</span>';
+        trigger.title = selected.name + ' (' + selected.code + ')';
+      };
+      syncTrigger();
+
+      const inp = document.createElement('input');
+      inp.type = 'tel';
+      inp.inputMode = 'numeric';
+      inp.setAttribute('autocomplete', 'off');
+      inp.setAttribute('data-no-vn-ime', '1');
+      inp.placeholder = 'không bắt buộc';
+      inp.value = initNum;
+      inp.style.cssText = styleCfg.inputCss || 'height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums';
+
+      inp.addEventListener('input', () => {
+        let val = inp.value.replace(/\D/g, '');
+        if (/^84[35789]\d{8}$/.test(val)) {
+          const vn = countries.find((c) => c.iso === 'VN');
+          if (vn) {
+            selected = vn;
+            syncTrigger();
+            val = val.slice(2);
+          }
+        }
+        const maxLen = selected.code === '+84' ? (val.startsWith('84') ? 11 : (val.startsWith('0') ? 10 : 9)) : 12;
+        if (val.length > maxLen) val = val.slice(0, maxLen);
+        if (inp.value !== val) inp.value = val;
+      });
+
+      // Bảng chọn quốc gia siêu nhẹ có tìm kiếm nhanh (không render 170 option nặng của <select>)
+      let pop = null;
+      const closePop = () => {
+        if (!pop) return;
+        pop.remove();
+        pop = null;
+        document.removeEventListener('pointerdown', onOutside);
+      };
+      const onOutside = (e) => {
+        if (pop && !pop.contains(e.target) && !trigger.contains(e.target)) closePop();
+      };
+
+      trigger.addEventListener('click', () => {
+        if (pop) return closePop();
+        pop = document.createElement('div');
+        pop.style.cssText = 'position:absolute;left:0;bottom:calc(100% + 6px);width:265px;background:#0f172a;border:1px solid #38bdf8;border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.78);z-index:999999;padding:8px;display:grid;gap:6px';
+        const qInp = document.createElement('input');
+        qInp.type = 'search';
+        qInp.placeholder = '🔍 Tìm quốc gia hoặc +84, +81...';
+        qInp.style.cssText = 'height:32px;margin:0;padding:0 9px;border-radius:8px;border:1px solid #334155;background:#090d16;color:#f8fafc;font-size:12px';
+
+        const listBox = document.createElement('div');
+        listBox.className = 'qc-cc-list';
+        listBox.style.cssText = 'max-height:190px;overflow-y:auto;display:grid;gap:2px';
+
+        const renderItems = (kw = '') => {
+          listBox.replaceChildren();
+          const k = kw.trim().toLowerCase();
+          const filtered = !k ? countries : countries.filter((c) =>
+            c.name.toLowerCase().includes(k) || c.iso.toLowerCase().includes(k) || c.code.includes(k)
+          );
+          if (!filtered.length) {
+            listBox.innerHTML = '<div style="padding:10px;text-align:center;color:#94a3b8;font-size:12px">Không tìm thấy quốc gia</div>';
+            return;
+          }
+          filtered.slice(0, 60).forEach((c) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const isAct = c.iso === selected.iso;
+            btn.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:6px 9px;border:0;border-radius:7px;background:' + (isAct ? 'rgba(56,189,248,.2)' : 'transparent') + ';color:' + (isAct ? '#7dd3fc' : '#e2e8f0') + ';font-size:12px;text-align:left;cursor:pointer';
+            btn.innerHTML = '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b style="color:#94a3b8;margin-right:5px">' + this._esc(c.iso) + '</b>' + this._esc(c.name) + '</span><span style="flex:none;font-weight:800;color:#38bdf8">' + this._esc(c.code) + '</span>';
+            btn.onmouseenter = () => { if (!isAct) btn.style.background = 'rgba(148,163,184,.12)'; };
+            btn.onmouseleave = () => { if (!isAct) btn.style.background = 'transparent'; };
+            btn.onclick = () => {
+              selected = c;
+              syncTrigger();
+              closePop();
+              inp.focus();
+            };
+            listBox.append(btn);
+          });
+        };
+
+        qInp.oninput = () => renderItems(qInp.value);
+        pop.append(qInp, listBox);
+        row.append(pop);
+        renderItems();
+        setTimeout(() => { qInp.focus(); document.addEventListener('pointerdown', onOutside); }, 10);
+      });
+
+      row.append(trigger, inp);
+      return {
+        el: row,
+        select: trigger,
+        input: inp,
+        getRaw: () => ({ dialCode: selected.code, number: String(inp.value || '').trim() })
+      };
+    },
+
+    _validatePhoneContact(phoneData) {
+      const dialCode = String(phoneData?.dialCode || '+84').trim();
+      const digits = String(phoneData?.number || '').replace(/\D/g, '');
+      if (!digits) return { ok: true, value: '' };
+      let core = digits.replace(/^0+/, '');
+      if (dialCode === '+84' && /^84[35789]\d{8}$/.test(core)) core = core.slice(2);
+      if (dialCode === '+84') {
+        if (!/^[35789]\d{8}$/.test(core)) {
+          return {
+            ok: false,
+            error: 'Số không hợp lệ !'
+          };
+        }
+        return { ok: true, value: '+84' + core };
+      }
+      if (core.length < 7 || core.length > 12) {
+        return {
+          ok: false,
+          error: 'Số điện thoại quốc tế cần từ 7 đến 12 chữ số (không tính mã vùng ' + dialCode + ').'
+        };
+      }
+      return { ok: true, value: dialCode + core };
+    },
+
+    _formatPhoneDisplay(raw) {
+      const s = String(raw || '').trim();
+      if (/^\+84\d{9}$/.test(s)) {
+        const local = '0' + s.slice(3);
+        return local.slice(0, 4) + ' ' + local.slice(4, 7) + ' ' + local.slice(7);
+      }
+      if (/^0\d{9}$/.test(s)) return s.slice(0, 4) + ' ' + s.slice(4, 7) + ' ' + s.slice(7);
+      const m = s.match(/^(\+\d{1,3})(\d+)$/);
+      if (m) return m[1] + ' ' + m[2].replace(/(\d{3})(?=\d)/g, '$1 ');
+      return s;
     },
 
     _copyText(text, inputEl = null) {
@@ -649,8 +928,10 @@
       const pkg = this.buildPublicSharePackage(authorInfo);
       pkg.projectKey = projectKey;
       const token = await this._ensurePublicDriveToken();
+      const cleanName = String(authorInfo.name || '').trim();
+      const cleanContact = String(authorInfo.contact || '').trim();
       const authorLabel = authorInfo.showContact
-        ? (String(authorInfo.name || '').trim() || 'Giáo viên Quiz Craft')
+        ? ([cleanName || 'Giáo viên Quiz Craft', cleanContact ? 'Zalo/SĐT: ' + cleanContact : ''].filter(Boolean).join(' · '))
         : 'Giáo viên Quiz Craft';
 
       const result = await service.publishShare({
@@ -707,21 +988,27 @@
 
     _examPkgCache: new Map(),
 
-    async fetchPublicExamFromDrive(fileId) {
+    async fetchPublicExamFromDrive(fileId, onProgress) {
       const cleanId = String(fileId || '').trim();
       if (!cleanId) throw new Error('Mã tệp chia sẻ không hợp lệ.');
+      const report = (pct, text) => {
+        if (typeof onProgress === 'function') {
+          try { onProgress(Math.min(100, Math.max(0, Math.round(pct))), text || ''); } catch (_) {}
+        }
+      };
 
-      // QCQR catalog links are resolved fresh so an updated Drive file is never masked
-      // by an old sessionStorage copy. The short-lived session cache is legacy-only.
+      report(15, 'Đang kết nối kho chia sẻ...');
       if (cleanId.startsWith('QCQR_')) {
         let pkg = null;
-        try { pkg = await global.QCPublicShareService?.fetchCommunityPackage?.(cleanId); }
+        try { pkg = await global.QCPublicShareService?.fetchCommunityPackage?.(cleanId, report); }
         catch (error) {
-          // Do not fall back to an old Supabase payload when a new Drive-backed card exists
-          // but its Drive file cannot be opened; that failure should be visible and hidden locally.
           throw error;
         }
-        if (!pkg) pkg = await this._fetchPublicSharePackage(cleanId.slice(5));
+        if (!pkg) {
+          report(65, 'Đang tải dữ liệu đề dự phòng...');
+          pkg = await this._fetchPublicSharePackage(cleanId.slice(5));
+        }
+        report(100, 'Đã tải xong!');
         return pkg;
       }
 
@@ -846,8 +1133,8 @@
 
         const aBox = document.createElement('div'); aBox.style.cssText = 'display:' + (authorSaved.enabled ? 'grid' : 'none') + ';gap:7px;padding:10px;border-radius:11px;background:var(--surface);border:1px solid var(--line)';
         const nameInp = document.createElement('input'); nameInp.type = 'text'; nameInp.value = authorSaved.name || ''; nameInp.placeholder = 'Tên tác giả (tối đa 25 ký tự)'; nameInp.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)';
-        const contactInp = document.createElement('input'); contactInp.type = 'text'; contactInp.value = authorSaved.contact || ''; contactInp.placeholder = 'Zalo / SĐT (tối đa 25 ký tự)'; contactInp.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)';
-        aBox.append(this._withCharCounter(nameInp, 25), this._withCharCounter(contactInp, 25));
+        const phoneField = this._createPhoneField(authorSaved.contact || '');
+        aBox.append(this._withCharCounter(nameInp, 25), phoneField.el);
         chk.onchange = () => { aBox.style.display = chk.checked ? 'grid' : 'none'; };
 
         const genBtn = document.createElement('button'); genBtn.type = 'button'; genBtn.id = 'qcPublicShareGenerateBtn'; genBtn.className = 'button button-primary'; genBtn.style.cssText = 'width:100%;min-height:42px;font-weight:850'; genBtn.textContent = '☁️ Xuất link chia sẻ công khai';
@@ -858,7 +1145,12 @@
         resBox.append(urlOut, copyBtn);
 
         genBtn.onclick = async () => {
-          const info = { showContact: chk.checked, name: nameInp.value.trim(), contact: contactInp.value.trim() };
+          const phoneCheck = chk.checked ? this._validatePhoneContact(phoneField.getRaw()) : { ok: true, value: '' };
+          if (!phoneCheck.ok) {
+            phoneField.input.focus();
+            return this._notify(phoneCheck.error, 'error');
+          }
+          const info = { showContact: chk.checked, name: nameInp.value.trim(), contact: phoneCheck.value };
           stg.authorContact = { enabled: chk.checked, name: info.name, contact: info.contact };
           this._persist();
           genBtn.disabled = true; genBtn.textContent = '⏳ Đang tải đề lên Drive và tạo thẻ...';
@@ -881,12 +1173,15 @@
       ov.id = 'qc-shared-preview-overlay';
       ov.style.cssText = 'position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:16px;background:rgba(3,7,18,.84);backdrop-filter:blur(7px);font:14px/1.5 Inter,system-ui,sans-serif';
       const box = document.createElement('section');
-      box.style.cssText = 'width:min(100%,600px);max-height:88vh;display:flex;flex-direction:column;background:#151a27;color:#f8fafc;border:1px solid #38bdf8;border-radius:20px;overflow:hidden;padding:20px';
-      box.innerHTML = '<h3 style="margin:0;color:#7dd3fc;text-align:center">⏳ Đang tải đề chia sẻ...<\/h3>';
+      box.style.cssText = 'width:min(100%,450px);max-height:88vh;display:flex;flex-direction:column;background:linear-gradient(155deg,rgba(21,26,39,.96),rgba(13,19,34,.98));color:#f8fafc;border:1px solid rgba(129,140,248,.38);border-radius:26px;overflow:hidden;padding:28px 26px;backdrop-filter:blur(16px);box-shadow:0 28px 80px rgba(0,0,0,.78),0 0 40px rgba(99,102,241,.16);animation:qcShareFadeSlide .25s ease both';
+      const loader = this._createProgressWidget('Đang tải đề chia sẻ', false);
+      box.append(loader.el);
       ov.append(box); document.body.append(ov);
 
       try {
-        const pkg = await this.fetchPublicExamFromDrive(fileId);
+        const pkg = await this.fetchPublicExamFromDrive(fileId, loader.setProgress);
+        await loader.done('Hoàn tất! Đang mở xem trước...');
+        box.style.cssText = 'width:min(100%,620px);max-height:88vh;display:flex;flex-direction:column;background:#151a27;color:#f8fafc;border:1px solid #38bdf8;border-radius:20px;overflow:hidden;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.78)';
         box.replaceChildren();
         const head = document.createElement('div'); head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px';
         const titleEl = document.createElement('h3'); titleEl.style.cssText = 'margin:0;font-size:17px;color:#7dd3fc'; titleEl.textContent = '📥 ' + (pkg.title || 'Đề chia sẻ') + ' (' + pkg.questions.length + ' câu)';
@@ -894,9 +1189,33 @@
         closeBtn.onclick = () => ov.remove();
         head.append(titleEl, closeBtn); box.append(head);
 
-        if (pkg.author && (pkg.author.showContact || pkg.author.enabled) && (pkg.author.name || pkg.author.contact)) {
-          const au = document.createElement('div'); au.style.cssText = 'margin:0 0 10px;padding:9px 12px;border-radius:10px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);font-size:12.5px;color:#e0f2fe';
-          au.textContent = '👤 Tác giả: ' + (pkg.author.name || 'Giáo viên') + (pkg.author.contact ? ' · Liên hệ: ' + pkg.author.contact : '');
+        const auObj = pkg.author || {};
+        const auName = String(auObj.name || '').trim();
+        const auContactRaw = String(auObj.contact || '').trim();
+        const auContactPretty = this._formatPhoneDisplay(auContactRaw);
+        if (auName || auContactRaw) {
+          const au = document.createElement('div');
+          au.style.cssText = 'margin:0 0 10px;padding:9px 13px;border-radius:12px;background:linear-gradient(135deg,rgba(15,23,42,.9),rgba(30,41,59,.75));border:1px solid rgba(56,189,248,.35);font-size:13px;color:#e2e8f0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px';
+          const leftInfo = document.createElement('div');
+          leftInfo.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap';
+          leftInfo.innerHTML = '<span style="color:#94a3b8">Tác giả:</span> <strong style="color:#f8fafc">' + this._esc(auName || 'Giáo viên Quiz Craft') + '</strong>' +
+            (auContactRaw ? '<span style="color:#475569">•</span><span style="display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:rgba(16,185,129,.14);border:1px solid rgba(52,211,153,.35);color:#6ee7b7;font-weight:800;font-variant-numeric:tabular-nums">Zalo: ' + this._esc(auContactPretty) + '</span>' : '');
+          au.append(leftInfo);
+          if (auContactRaw) {
+            const btnGroup = document.createElement('div');
+            btnGroup.style.cssText = 'display:inline-flex;align-items:center;gap:6px';
+            const cpZalo = document.createElement('button');
+            cpZalo.type = 'button';
+            cpZalo.textContent = 'Sao chép SĐT';
+            cpZalo.style.cssText = 'padding:5px 11px;border-radius:8px;border:1px solid rgba(52,211,153,.45);background:rgba(16,185,129,.12);color:#6ee7b7;font-size:11.5px;font-weight:750;cursor:pointer;transition:all .18s';
+            cpZalo.onclick = () => {
+              this._copyText(auContactRaw);
+              cpZalo.textContent = '✓ Đã chép';
+              setTimeout(() => { cpZalo.textContent = 'Sao chép SĐT'; }, 1800);
+            };
+            btnGroup.append(cpZalo);
+            au.append(btnGroup);
+          }
           box.append(au);
         }
 
@@ -921,6 +1240,7 @@
         };
         foot.append(impBtn); box.append(foot);
       } catch (err) {
+        loader.stop();
         // A failed open hides this card on this device only until local midnight.
         // The shared catalog row and the author's Drive file are never deleted here.
         const isCatalogShare = String(fileId).startsWith('QCQR_');
@@ -1208,9 +1528,12 @@
       lbl.append(chk, 'Hiển thị thông tin liên hệ tác giả đề');
 
       const nameInp = document.createElement('input'); nameInp.type = 'text'; nameInp.value = authorSaved.name || ''; nameInp.placeholder = 'Tên tác giả (tối đa 25 ký tự)'; nameInp.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid #475569;background:#0b0d14;color:#fff';
-      const contactInp = document.createElement('input'); contactInp.type = 'text'; contactInp.value = authorSaved.contact || ''; contactInp.placeholder = 'SĐT / Zalo (tối đa 25 ký tự)'; contactInp.style.cssText = 'height:36px;padding:0 10px;border-radius:8px;border:1px solid #475569;background:#0b0d14;color:#fff';
+      const phoneField = this._createPhoneField(authorSaved.contact || '', {
+        selectCss: 'height:36px;padding:0 8px;border-radius:8px;border:1px solid #475569;background:#0b0d14;color:#fff;font-weight:750;font-size:12px;cursor:pointer',
+        inputCss: 'height:36px;padding:0 10px;border-radius:8px;border:1px solid #475569;background:#0b0d14;color:#fff;font-variant-numeric:tabular-nums'
+      });
       const aBox = document.createElement('div'); aBox.style.cssText = 'display:' + (authorSaved.enabled ? 'grid' : 'none') + ';gap:7px';
-      aBox.append(this._withCharCounter(nameInp, 25), this._withCharCounter(contactInp, 25));
+      aBox.append(this._withCharCounter(nameInp, 25), phoneField.el);
       chk.onchange = () => { aBox.style.display = chk.checked ? 'grid' : 'none'; };
 
       const genBtn = document.createElement('button'); genBtn.type = 'button'; genBtn.id = 'qcInlinePublicShareGenerateBtn'; genBtn.className = 'button button-primary'; genBtn.textContent = '🚀 Tạo link chia sẻ công khai';
@@ -1227,19 +1550,37 @@
       outRow.append(outInp, copyBtn);
 
       genBtn.onclick = async () => {
+        const phoneCheck = chk.checked ? this._validatePhoneContact(phoneField.getRaw()) : { ok: true, value: '' };
+        if (!phoneCheck.ok) {
+          phoneField.input.focus();
+          return this._notify(phoneCheck.error, 'error');
+        }
         const customTitle = titleInp.value.trim() || defaultTitle;
-        const info = { customTitle, showContact: chk.checked, name: nameInp.value.trim(), contact: contactInp.value.trim() };
+        const info = { customTitle, showContact: chk.checked, name: nameInp.value.trim(), contact: phoneCheck.value };
         stg.authorContact = { enabled: chk.checked, name: info.name, contact: info.contact };
         this._persist();
-        genBtn.disabled = true; genBtn.textContent = '⏳ Đang tải đề lên Drive và tạo thẻ...';
+        genBtn.disabled = true;
+        genBtn.style.display = 'none';
+        const upLoader = this._createProgressWidget('Đang đóng gói & tải đề lên Drive...', true);
+        genBtn.insertAdjacentElement('afterend', upLoader.el);
+        setTimeout(() => upLoader.setProgress(32, 'Đang tải tệp lên Google Drive...'), 350);
+        setTimeout(() => upLoader.setProgress(68, 'Đang đồng bộ thẻ lên kho cộng đồng...'), 1100);
         try {
           const { shareUrl, isUpdated } = await this.publishExamToGoogleDrive(info, { subject: subjShareSel.value, grade: gradeSel.value });
+          await upLoader.done('Đã xuất bản thành công!');
           outRow.style.display = 'flex'; outInp.value = shareUrl;
           this._copyText(shareUrl, outInp);
           markCopied();
-          this._notify(isUpdated ? '🔄 Đã cập nhật đề trên Drive; link chia sẻ được giữ nguyên!' : '✅ Đã tạo link chia sẻ công khai mới!');
-        } catch (e) { this._notify(e.message || 'Không thể tạo liên kết chia sẻ.'); }
-        finally { genBtn.disabled = false; genBtn.textContent = '🚀 Tạo link chia sẻ công khai'; }
+          this._notify(isUpdated ? 'Đã cập nhật đề trên Drive; link chia sẻ được giữ nguyên!' : 'Đã tạo link chia sẻ công khai mới!');
+        } catch (e) {
+          upLoader.stop();
+          this._notify(e.message || 'Không thể tạo liên kết chia sẻ.', 'error');
+        } finally {
+          upLoader.el.remove();
+          genBtn.style.display = '';
+          genBtn.disabled = false;
+          genBtn.textContent = '🚀 Tạo link chia sẻ công khai';
+        }
       };
 
       wrap.append(titleWrap, taxRow, lbl, aBox, genBtn, outRow);

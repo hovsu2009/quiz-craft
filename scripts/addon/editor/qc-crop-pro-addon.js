@@ -94,10 +94,10 @@
 
     const modal = document.createElement('div');
     modal.id = 'qcManualCropModal';
-    modal.style.cssText = 'position:fixed;inset:0;z-index:320000;display:flex;align-items:center;justify-content:center;gap:14px;padding:14px;background:rgba(2,6,23,.90)';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:320000;display:flex;align-items:stretch;justify-content:center;gap:12px;padding:12px;box-sizing:border-box;background:rgba(2,6,23,.92)';
 
     const section = document.createElement('section');
-    section.style.cssText = 'position:relative;width:min(94vw,980px);height:92vh;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;border:1px solid rgba(148,163,184,.2);background:linear-gradient(180deg,#0f172a,#090e1a);box-shadow:0 32px 100px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.08)';
+    section.style.cssText = 'position:relative;flex:1 1 auto;min-width:0;max-width:1040px;height:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;border:1px solid rgba(148,163,184,.2);background:linear-gradient(180deg,#0f172a,#090e1a);box-shadow:0 32px 100px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.08)';
     section.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid rgba(148,163,184,.14);background:rgba(15,23,42,.88);backdrop-filter:blur(10px);flex:none">' +
         '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
@@ -288,20 +288,9 @@
         const tmp = document.createElement('canvas');
         tmp.width = bw; tmp.height = bh;
         const tctx = tmp.getContext('2d');
+        tctx.fillStyle = '#ffffff';
+        tctx.fillRect(0, 0, bw, bh);
         tctx.drawImage(sh.img, b.x0, b.y0, bw, bh, 0, 0, bw, bh);
-        const cropData = tctx.getImageData(0, 0, bw, bh);
-        const cd = cropData.data;
-        for (let yy = 0; yy < bh; yy++) {
-          const srcRow = (b.y0 + yy) * w + b.x0;
-          const dstRow = yy * bw;
-          for (let xx = 0; xx < bw; xx++) {
-            if (!m[srcRow + xx]) {
-              const p = (dstRow + xx) * 4;
-              cd[p] = 255; cd[p + 1] = 255; cd[p + 2] = 255; cd[p + 3] = 255;
-            }
-          }
-        }
-        tctx.putImageData(cropData, 0, 0);
         return { cvs: tmp, x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 };
       });
     };
@@ -491,9 +480,10 @@
       return { x0: (minX / ratio) - pad, y0: (minY / ratio) - pad, x1: (maxX / ratio) + pad, y1: (maxY / ratio) + pad };
     };
 
-    const snapBoundsToInk = (sh, x0, y0, x1, y1) => {
+    // Magic Selection kiểu Photoshop: Kéo chuột chạm vào phần tử nào thì tự động lan tỏa & bo trọn phần tử đó
+    const detectMagicDragObjects = (sh, x0, y0, x1, y1, mode) => {
       const cache = getScanCache(sh);
-      if (!cache) return { x0, y0, x1, y1 };
+      if (!cache) return [{ x0, y0, x1, y1 }];
       const { sw, sh: shH, ratio, ink } = cache;
       const sx0 = Math.max(0, Math.floor(Math.min(x0, x1) * ratio));
       const sx1 = Math.min(sw - 1, Math.ceil(Math.max(x0, x1) * ratio));
@@ -502,40 +492,51 @@
 
       const visited = cache.visited;
       visited.fill(0);
-      const qx = [], qy = [];
-      let minX = sw, maxX = -1, minY = shH, maxY = -1;
+      const bridgeX = mode === 'sub' ? 2 : 14;
+      const bridgeY = 2;
+      const objects = [];
 
       for (let y = sy0; y <= sy1; y++) {
         const rowOff = y * sw;
         for (let x = sx0; x <= sx1; x++) {
-          const idx = rowOff + x;
-          if (ink[idx] && !visited[idx]) {
-            visited[idx] = 1;
-            qx.push(x); qy.push(y);
+          const startIdx = rowOff + x;
+          if (!ink[startIdx] || visited[startIdx]) continue;
+          visited[startIdx] = 1;
+
+          const qx = [x], qy = [y];
+          let minX = x, maxX = x, minY = y, maxY = y, head = 0;
+
+          while (head < qx.length) {
+            const cx = qx[head], cy = qy[head++];
+            if (cx < minX) minX = cx;
+            if (cx > maxX) maxX = cx;
+            if (cy < minY) minY = cy;
+            if (cy > maxY) maxY = cy;
+
+            for (let ny = cy - bridgeY; ny <= cy + bridgeY; ny++) {
+              if (ny < 0 || ny >= shH) continue;
+              const nRow = ny * sw;
+              for (let nx = cx - bridgeX; nx <= cx + bridgeX; nx++) {
+                if (nx < 0 || nx >= sw) continue;
+                const nIdx = nRow + nx;
+                if (!visited[nIdx] && ink[nIdx]) {
+                  visited[nIdx] = 1;
+                  qx.push(nx); qy.push(ny);
+                }
+              }
+            }
           }
+
+          const pad = 7;
+          objects.push({
+            x0: Math.max(0, (minX / ratio) - pad),
+            y0: Math.max(0, (minY / ratio) - pad),
+            x1: Math.min(sh.img.naturalWidth, (maxX / ratio) + pad),
+            y1: Math.min(sh.img.naturalHeight, (maxY / ratio) + pad)
+          });
         }
       }
-      if (!qx.length) return null;
-
-      // Gom toàn bộ điểm mực nằm bên trong vùng vừa khoanh để không bao giờ bị loang lỗ hay rớt nhãn hình
-      for (let y = sy0; y <= sy1; y++) {
-        const rowOff = y * sw;
-        for (let x = sx0; x <= sx1; x++) {
-          if (!ink[rowOff + x]) continue;
-          if (x < minX) minX = x;
-          if (x > maxX) maxX = x;
-          if (y < minY) minY = y;
-          if (y > maxY) maxY = y;
-        }
-      }
-
-      const pad = 8;
-      return {
-        x0: Math.max(0, (minX / ratio) - pad),
-        y0: Math.max(0, (minY / ratio) - pad),
-        x1: Math.min(sh.img.naturalWidth, (maxX / ratio) + pad),
-        y1: Math.min(sh.img.naturalHeight, (maxY / ratio) + pad)
-      };
+      return objects;
     };
 
     const resolveEffectiveOp = (e) => {
@@ -563,11 +564,29 @@
     addBtn.onclick = () => { opMode = opMode === 'add' ? 'new' : 'add'; syncToolbarUi(); };
     subBtn.onclick = () => { opMode = opMode === 'sub' ? 'new' : 'sub'; syncToolbarUi(); };
 
-    let dragSheet = null, dragRect = null, sx = 0, sy = 0, downX = 0, downY = 0, moved = false, downOp = 'new';
+    let dragSheet = null, startNormX = 0, startNormY = 0, lastClientX = 0, lastClientY = 0, downX = 0, downY = 0, moved = false, downOp = 'new';
     let hoverRaf = 0, dragRaf = 0;
     const hideAllHoverBoxes = () => sheets.forEach((s) => { s.hoverBox.hidden = true; });
 
+    const paintDragPreview = () => {
+      dragRaf = 0;
+      if (!dragSheet || !moved) return;
+      const rect = dragSheet.img.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const sx = startNormX * rect.width;
+      const sy = startNormY * rect.height;
+      const cx = Math.max(0, Math.min(rect.width, lastClientX - rect.left));
+      const cy = Math.max(0, Math.min(rect.height, lastClientY - rect.top));
+      dragSheet.dragBox.style.borderStyle = magicMode ? 'dashed' : 'solid';
+      dragSheet.dragBox.style.transform = `translate3d(${Math.min(sx, cx)}px, ${Math.min(sy, cy)}px, 0)`;
+      dragSheet.dragBox.style.width = Math.abs(cx - sx) + 'px';
+      dragSheet.dragBox.style.height = Math.abs(cy - sy) + 'px';
+    };
+
     sheets.forEach((sh) => {
+      sh.dragBox.style.left = '0px';
+      sh.dragBox.style.top = '0px';
+      sh.dragBox.style.willChange = 'transform, width, height';
       sh.sheet.addEventListener('mousemove', (e) => {
         if (dragSheet || !magicMode) { sh.hoverBox.hidden = true; sh._lastHover = null; return; }
         const clientX = e.clientX, clientY = e.clientY, effOp = resolveEffectiveOp(e);
@@ -614,49 +633,43 @@
         if (e.button !== 0) return;
         e.preventDefault();
         hideAllHoverBoxes();
-        dragRect = sh.img.getBoundingClientRect();
+        const r = sh.img.getBoundingClientRect();
+        if (!r.width || !r.height) return;
         dragSheet = sh;
-        downX = e.clientX;
-        downY = e.clientY;
+        downX = lastClientX = e.clientX;
+        downY = lastClientY = e.clientY;
         moved = false;
         downOp = resolveEffectiveOp(e);
-        sx = Math.max(0, Math.min(dragRect.width, e.clientX - dragRect.left));
-        sy = Math.max(0, Math.min(dragRect.height, e.clientY - dragRect.top));
+        startNormX = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+        startNormY = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
         sh.dragBox.style.borderColor = downOp === 'sub' ? '#f87171' : (downOp === 'add' ? '#34d399' : '#38bdf8');
         sh.dragBox.style.background = downOp === 'sub' ? 'rgba(239,68,68,.18)' : (downOp === 'add' ? 'rgba(16,185,129,.18)' : 'rgba(56,189,248,.16)');
-        sh.dragBox.style.left = sx + 'px';
-        sh.dragBox.style.top = sy + 'px';
-        sh.dragBox.style.width = '0px';
-        sh.dragBox.style.height = '0px';
         sh.dragBox.hidden = true;
       });
     });
 
     const onMove = (e) => {
-      if (!dragSheet || !dragRect) return;
-      const clientX = e.clientX, clientY = e.clientY;
-      if (!moved && Math.hypot(clientX - downX, clientY - downY) >= 6) {
+      if (!dragSheet) return;
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      if (!moved && Math.hypot(lastClientX - downX, lastClientY - downY) >= 5) {
         moved = true;
         dragSheet.dragBox.hidden = false;
       }
-      if (!moved || dragRaf) return;
-      dragRaf = requestAnimationFrame(() => {
-        dragRaf = 0;
-        if (!dragSheet || !dragRect) return;
-        const cx = Math.max(0, Math.min(dragRect.width, clientX - dragRect.left));
-        const cy = Math.max(0, Math.min(dragRect.height, clientY - dragRect.top));
-        dragSheet.dragBox.style.left = Math.min(sx, cx) + 'px';
-        dragSheet.dragBox.style.top = Math.min(sy, cy) + 'px';
-        dragSheet.dragBox.style.width = Math.abs(cx - sx) + 'px';
-        dragSheet.dragBox.style.height = Math.abs(cy - sy) + 'px';
-      });
+      if (moved && !dragRaf) dragRaf = requestAnimationFrame(paintDragPreview);
     };
 
-    const onUp = () => {
+    const onUp = (e) => {
       if (!dragSheet) return;
       const sh = dragSheet;
       dragSheet = null;
+      if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
       sh.dragBox.hidden = true;
+
+      if (e && typeof e.clientX === 'number') {
+        lastClientX = e.clientX;
+        lastClientY = e.clientY;
+      }
 
       if (!moved) {
         if (magicMode) {
@@ -668,18 +681,68 @@
       }
 
       const rect = sh.img.getBoundingClientRect();
-      const bx = parseFloat(sh.dragBox.style.left);
-      const by = parseFloat(sh.dragBox.style.top);
-      const bw = parseFloat(sh.dragBox.style.width);
-      const bh = parseFloat(sh.dragBox.style.height);
-      if (bw < 10 || bh < 10 || !rect.width || !rect.height) return;
-      const scaleX = sh.img.naturalWidth / rect.width;
-      const scaleY = sh.img.naturalHeight / rect.height;
-      const x0 = bx * scaleX, y0 = by * scaleY, x1 = (bx + bw) * scaleX, y1 = (by + bh) * scaleY;
-      applyRectOp(sh, x0, y0, x1, y1, downOp);
+      if (!rect.width || !rect.height) return;
+      const endNormX = Math.max(0, Math.min(1, (lastClientX - rect.left) / rect.width));
+      const endNormY = Math.max(0, Math.min(1, (lastClientY - rect.top) / rect.height));
+      const w = sh.img.naturalWidth || 1;
+      const h = sh.img.naturalHeight || 1;
+      const x0 = startNormX * w, y0 = startNormY * h;
+      const x1 = endNormX * w, y1 = endNormY * h;
+      if (Math.abs(x1 - x0) < 8 || Math.abs(y1 - y0) < 8) return;
+
+      // Khi bật ✨ Cắt nhanh: tự động dò và bo trọn mọi phần tử chạm vào vùng kéo chuột
+      requestAnimationFrame(() => {
+        if (!magicMode) {
+          applyRectOp(sh, x0, y0, x1, y1, downOp);
+          return;
+        }
+        const objs = detectMagicDragObjects(sh, x0, y0, x1, y1, downOp);
+        if (!objs.length) {
+          if (typeof toast === 'function') toast('Không có phần tử nào trong vùng vừa kéo.');
+          return;
+        }
+        if (downOp === 'new') clearAllMasks();
+        ensureMask(sh);
+        const val = downOp === 'sub' ? 0 : 1;
+        // Khi chọn mới hoặc cộng thêm: gộp tất cả phần tử chạm vào thành 1 khung bao thống nhất
+        // (không bị chia nhỏ từng dòng và tự động ôm trọn cả dòng ngắn thụt lề bên trong)
+        const targetBoxes = downOp === 'sub'
+          ? objs
+          : [{
+              x0: Math.min(...objs.map((b) => b.x0)),
+              y0: Math.min(...objs.map((b) => b.y0)),
+              x1: Math.max(...objs.map((b) => b.x1)),
+              y1: Math.max(...objs.map((b) => b.y1))
+            }];
+        targetBoxes.forEach((b) => {
+          const rx0 = Math.max(0, Math.min(sh.mw - 1, Math.round(b.x0)));
+          const rx1 = Math.max(0, Math.min(sh.mw - 1, Math.round(b.x1)));
+          const ry0 = Math.max(0, Math.min(sh.mh - 1, Math.round(b.y0)));
+          const ry1 = Math.max(0, Math.min(sh.mh - 1, Math.round(b.y1)));
+          for (let yy = ry0; yy <= ry1; yy++) {
+            const off = yy * sh.mw;
+            for (let xx = rx0; xx <= rx1; xx++) sh.mask[off + xx] = val;
+          }
+        });
+        renderAllSelections();
+      });
     };
 
+    let activePageIdx = 0;
     const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'a') {
+        e.preventDefault();
+        e.stopPropagation();
+        const targetSh = dragSheet || sheets[activePageIdx] || sheets[0];
+        if (!targetSh) return;
+        const w = targetSh.img.naturalWidth || 1;
+        const h = targetSh.img.naturalHeight || 1;
+        modKeyOp = '';
+        syncToolbarUi();
+        applyRectOp(targetSh, 0, 0, w, h, 'new');
+        if (typeof toast === 'function') toast('Đã chọn toàn bộ Trang ' + (sheets.indexOf(targetSh) + 1));
+        return;
+      }
       if (e.key === 'Alt') { e.preventDefault(); modKeyOp = 'sub'; syncToolbarUi(); }
       else if (e.key === 'Control' || e.key === 'Shift') { modKeyOp = 'add'; syncToolbarUi(); }
       else if (e.key === 'Escape') {
@@ -705,16 +768,22 @@
       zoom = Math.max(60, Math.min(220, zoom + (e.deltaY < 0 ? 15 : -15)));
       paperStack.style.width = zoom + '%';
       zoomLbl.textContent = zoom + '%';
+      if (dragSheet && moved && !dragRaf) dragRaf = requestAnimationFrame(paintDragPreview);
     }, { passive: false });
 
     stage.addEventListener('scroll', () => {
       const mid = stage.getBoundingClientRect().top + stage.clientHeight * 0.4;
       let curPg = 1;
       sheets.forEach((s, idx) => {
-        if (s.sheet.getBoundingClientRect().top <= mid) curPg = idx + 1;
+        if (s.sheet.getBoundingClientRect().top <= mid) {
+          curPg = idx + 1;
+          activePageIdx = idx;
+        }
       });
       pgBadge.textContent = 'Trang ' + curPg + ' / ' + pages.length;
-    });
+      // Cập nhật khung chọn mượt theo cuộn chuột khi đang giữ chuột kéo vùng dài qua nửa trang
+      if (dragSheet && moved && !dragRaf) dragRaf = requestAnimationFrame(paintDragPreview);
+    }, { passive: true });
 
     const closeModal = () => {
       window.removeEventListener('mousemove', onMove);

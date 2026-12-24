@@ -373,13 +373,63 @@
     throw new Error('Không tìm thấy danh sách câu hỏi hợp lệ trong tệp Drive.');
   }
 
-  async function fetchDrivePackage(driveFileId) {
+  const DRIVE_PKG_CACHE = new Map();
+
+  async function fetchDrivePackage(driveFileId, onProgress) {
     const id = String(driveFileId || '').trim();
     if (!id) throw new Error('Thẻ chia sẻ chưa có mã tệp Google Drive.');
-    const gasUrl = global.QUIZ_CRAFT_CONFIG?.clusters?.acc6?.gas || '';
-    if (!gasUrl) throw new Error('Chưa cấu hình cầu nối Google Drive công khai.');
+    const report = (pct, label) => {
+      if (typeof onProgress === 'function') {
+        try { onProgress(Math.min(100, Math.max(0, Math.round(pct))), label || ''); } catch (_) {}
+      }
+    };
 
-    return new Promise((resolve, reject) => {
+    // 1. Kiểm tra RAM & Cache trình duyệt -> mở tức thì 0.01s nếu đã từng xem
+    report(12, 'Đang kiểm tra bộ nhớ đệm...');
+    if (DRIVE_PKG_CACHE.has(id)) {
+      report(100, 'Hoàn tất!');
+      return DRIVE_PKG_CACHE.get(id);
+    }
+    try {
+      const cachedRaw = sessionStorage.getItem('qc_drive_pkg_' + id);
+      if (cachedRaw) {
+        const cachedPkg = parseDrivePackage(cachedRaw);
+        DRIVE_PKG_CACHE.set(id, cachedPkg);
+        report(100, 'Hoàn tất!');
+        return cachedPkg;
+      }
+    } catch (_) {}
+
+    const saveCache = (pkg) => {
+      DRIVE_PKG_CACHE.set(id, pkg);
+      try { sessionStorage.setItem('qc_drive_pkg_' + id, JSON.stringify(pkg)); } catch (_) {}
+      return pkg;
+    };
+
+    // 2. Chạy song song: Tải trực tiếp từ Google Drive CDN + Cầu nối Apps Script (ai xong trước lấy người đó)
+    report(30, 'Đang kết nối máy chủ lưu trữ...');
+    const directCandidates = [
+      'https://googleusercontent.com' + encodeURIComponent(id),
+      'https://google.com' + encodeURIComponent(id) + '&confirm=t'
+    ];
+
+    const tryDirectFetch = async (url) => {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 5500);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal, cache: 'force-cache' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        if (/^\s*</.test(text)) throw new Error('HTML response');
+        return parseDrivePackage(text);
+      } finally {
+        clearTimeout(tm);
+      }
+    };
+
+    const tryGasFetch = () => new Promise((resolve, reject) => {
+      const gasUrl = global.QUIZ_CRAFT_CONFIG?.clusters?.acc6?.gas || '';
+      if (!gasUrl) return reject(new Error('Chưa cấu hình cầu nối Google Drive công khai.'));
       const callbackName = 'qcPublicDrive_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
       const script = document.createElement('script');
       let settled = false;
@@ -417,14 +467,38 @@
       script.src = endpoint.toString();
       document.head.appendChild(script);
     });
+
+    // Giả lập tiến trình mượt từ 35% -> 88% trong lúc chờ mạng
+    let fakePct = 35;
+    const progressTimer = setInterval(() => {
+      fakePct = Math.min(88, fakePct + (fakePct < 65 ? 7 : 3));
+      report(fakePct, 'Đang tải dữ liệu câu hỏi...');
+    }, 280);
+
+    try {
+      const pkg = await Promise.any([
+        ...directCandidates.map(tryDirectFetch),
+        tryGasFetch()
+      ]);
+      clearInterval(progressTimer);
+      report(96, 'Đang xử lý cấu trúc đề...');
+      saveCache(pkg);
+      report(100, 'Hoàn tất!');
+      return pkg;
+    } catch (aggErr) {
+      clearInterval(progressTimer);
+      const firstErr = Array.isArray(aggErr?.errors) ? aggErr.errors[aggErr.errors.length - 1] : aggErr;
+      throw firstErr || new Error('Không thể tải tệp đề từ Google Drive.');
+    }
   }
 
-  async function fetchCommunityPackage(catalogKey) {
+  async function fetchCommunityPackage(catalogKey, onProgress) {
     const key = String(catalogKey || '');
     if (!key.startsWith('QCQR_')) return null;
+    if (typeof onProgress === 'function') onProgress(10, 'Đang tra cứu thông tin đề...');
     const entry = await getCatalogEntry(key);
-    if (!entry || !entry.drive_file_id) return null; // Old QCQR links may still use the legacy RPC reader.
-    return fetchDrivePackage(entry.drive_file_id);
+    if (!entry || !entry.drive_file_id) return null;
+    return fetchDrivePackage(entry.drive_file_id, onProgress);
   }
 
   function localDateKey(date = new Date()) {

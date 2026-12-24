@@ -1,12 +1,13 @@
-# Python-generated files
+# File quản trị nội bộ & khóa bí mật (tuyệt đối không đẩy lên mạng)
+admin.html
+qc-admin-secret.js
+.env
+
+# Thư mục bộ nhớ đệm & môi trường của Python / Node / VS Code
 __pycache__/
-*.py[cod]
-.pytest_cache/
-
-# Local JavaScript/TypeScript build artifacts
+*.pyc
+.venv/
+venv/
 node_modules/
-scripts/addon/geo/test-dist/
-scripts/addon/geo/test-browser/
-
-# Local parser output files
-*.quizcraft.json
+.DS_Store
+Thumbs.db
