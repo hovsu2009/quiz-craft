@@ -175,7 +175,7 @@
 
     const getRunStyleSig = (rNode) => {
       const rPr = rNode.getElementsByTagNameNS('*', 'rPr')[0];
-      if (!rPr) return { marked: false, sig: 'DEFAULT|u:0|h:0', hasU: false, hasHl: false };
+      if (!rPr) return { marked: false, sig: 'DEFAULT|u:0|h:0', hasU: false, hasHl: false, hasBold: false };
       const col = rPr.getElementsByTagNameNS('*', 'color')[0];
       const rawCol = String(col?.getAttribute('w:val') || col?.getAttribute('val') || 'auto').toUpperCase();
       const themeCol = String(col?.getAttribute('w:themeColor') || col?.getAttribute('themeColor') || '').toUpperCase();
@@ -189,9 +189,13 @@
       const shd = rPr.getElementsByTagNameNS('*', 'shd')[0];
       const fill = String(shd?.getAttribute('w:fill') || shd?.getAttribute('fill') || '').toUpperCase();
       const hasHl = hlVal !== 'none' || (!!fill && !['AUTO', 'FFFFFF', '000000'].includes(fill));
-      return { marked: isMarkedRun(rNode), sig: `${normCol}|u:${hasU ? 1 : 0}|h:${hasHl ? (hlVal !== 'none' ? hlVal : fill) : 0}`, hasU, hasHl };
+      const boldNode = rPr.getElementsByTagNameNS('*', 'b')[0];
+      const boldVal = String(boldNode?.getAttribute('w:val') || boldNode?.getAttribute('val') || '1').toLowerCase();
+      const hasBold = !!boldNode && !['0', 'false', 'off', 'none'].includes(boldVal);
+      return { marked: isMarkedRun(rNode), sig: `${normCol}|u:${hasU ? 1 : 0}|h:${hasHl ? (hlVal !== 'none' ? hlVal : fill) : 0}`, hasU, hasHl, hasBold };
     };
 
+    const documentStyleCounts = new Map();
     const readP = async (p) => {
       let buf = '';
       const charMeta = [];
@@ -219,6 +223,10 @@
           }
         }
       }
+      for (const meta of charMeta) {
+        const colorKey = String(meta?.sig || 'DEFAULT|u:0|h:0').split('|')[0].toUpperCase() || 'DEFAULT';
+        documentStyleCounts.set(colorKey, (documentStyleCounts.get(colorKey) || 0) + 1);
+      }
       const tags = [];
       const optMatches = [...buf.matchAll(/(?:^|\s)([*★☆✱✦✓✔☑]\s*)?([A-D])\s*([*★☆✱✦✓✔☑]?)\s*[.)]/g)];
       optMatches.forEach((m, i) => {
@@ -232,6 +240,8 @@
         const marked = labelMeta.marked || bodyMeta.marked || Boolean(m[1] || m[3]);
         const sig = labelMeta.sig !== 'DEFAULT|u:0|h:0' ? labelMeta.sig : bodyMeta.sig;
         tags.push(`[[OPTSTYLE:${m[2].toUpperCase()}:${hasU ? 1 : 0}:${hasHl ? 1 : 0}:${marked ? 1 : 0}:${sig}]]`);
+        const hasBold = labelMeta.hasBold || bodyMeta.hasBold;
+        if (hasBold || m[1] || m[3]) tags.push(`[[QCFMT:${m[2].toUpperCase()}:${hasBold ? 1 : 0}:${(m[1] || m[3]) ? 1 : 0}]]`);
       });
       const domMeta = summarizeRunMeta(charMeta);
       if (!optMatches.length && (domMeta.hasU || domMeta.hasHl || domMeta.marked || domMeta.sig !== 'DEFAULT|u:0|h:0')) {
@@ -262,7 +272,7 @@
         }
         const plainRows = rowsData.map(r => r.map(c => String(c || '')
           .replace(/\[\[IMG_\d+\]\]/g, '')
-          .replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR):[^\]]+\]\]/g, '')
+          .replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR|QCFMT|QCDOCSTYLE):[^\]]+\]\]/g, '')
           .replace(/\s+/g, ' ').trim()));
         const recentDocText = lines.slice(-6).join(' ');
         const answerKeyContext = /(?:bảng\s+đáp\s+án|đáp\s*án(?:\s+(?:trắc\s+nghiệm|phần\s*[i1-3]|tham\s+khảo|tóm\s+tắt))?|answer\s*key)/i.test(recentDocText);
@@ -330,7 +340,8 @@
         }
       }
     }
-    return { text: lines.join('\n'), inlineImages, title: file.name.replace(/\.[^.]+$/, '') };
+    const profileTags = [...documentStyleCounts.entries()].map(([color, count]) => `[[QCDOCSTYLE:${color}:${count}]]`).join(' ');
+    return { text: `${lines.join('\n')}\n${profileTags}`, inlineImages, title: file.name.replace(/\.[^.]+$/, '') };
   }
   // ==================== 2. ĐỌC PDF (.PDF) + CẮT ẢNH GỐC + LỌC WATERMARK ====================
   async function readPdfOffline(file) {
@@ -338,6 +349,7 @@
     const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
     const inlineImages = {}, pagesText = [], pdfPageUrls = [];
     let imgSeq = 0;
+    const pdfStyleCounts = new Map();
 
     for (let pNo = 1; pNo <= pdf.numPages; pNo++) {
       const page = await pdf.getPage(pNo);
@@ -462,6 +474,7 @@
           let data;
           try { data = pageCtx.getImageData(left, top, rw, h).data; } catch (e) { return { color: false, underline: false }; }
           let vivid = 0, underline = false;
+          const vividColors = new Map();
           const rowDark = new Uint16Array(h);
           for (let yy = 0; yy < h; yy++) {
             for (let xx = 0; xx < rw; xx++) {
@@ -469,7 +482,12 @@
               const r = data[at], g = data[at + 1], b = data[at + 2], a = data[at + 3];
               if (a < 110) continue;
               const max = Math.max(r, g, b), min = Math.min(r, g, b);
-              if (max - min > 52 && max > 105 && max < 250 && min < 205) vivid++;
+              if (max - min > 52 && max > 105 && max < 250 && min < 205) {
+                vivid++;
+                const qr = Math.min(15, Math.round(r / 17)), qg = Math.min(15, Math.round(g / 17)), qb = Math.min(15, Math.round(b / 17));
+                const key = [qr, qg, qb].map(v => (v * 17).toString(16).padStart(2, '0')).join('').toUpperCase();
+                vividColors.set(key, (vividColors.get(key) || 0) + 1);
+              }
               if (r < 82 && g < 82 && b < 82) rowDark[yy]++;
             }
           }
@@ -487,13 +505,17 @@
             }
             if (best >= minLine) underline = true;
           }
-          return { color: vivid >= Math.max(3, Math.floor(rw * h * 0.0008)), underline };
+          const dominantColor = [...vividColors.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+          return { color: vivid >= Math.max(3, Math.floor(rw * h * 0.0008)), underline, colorHex: dominantColor };
         };
         for (const item of items) {
           if (!item.isText || item.width <= 0 || String(item.val || '').length > 240) continue;
           const mark = hasMarkedPixels(item);
+          const profileColor = mark.color && mark.colorHex ? mark.colorHex : 'DEFAULT';
+          pdfStyleCounts.set(profileColor, (pdfStyleCounts.get(profileColor) || 0) + Math.max(1, String(item.val || '').length));
           if (mark.color || mark.underline) {
-            item.styleTag = `[[RUNSTYLE:${mark.underline ? 1 : 0}:${mark.color ? 1 : 0}:1:PDF_MARK]]`;
+            const sig = `${profileColor}|u:${mark.underline ? 1 : 0}|h:0`;
+            item.styleTag = `[[RUNSTYLE:${mark.underline ? 1 : 0}:${mark.color ? 1 : 0}:1:${sig}]]`;
           }
         }
       }
@@ -590,7 +612,8 @@
     }
 
     window.__qcLastPdfPages = pdfPageUrls;
-    return { text: pagesText.join('\n'), inlineImages, title: file.name.replace(/\.[^.]+$/, '') };
+    const profileTags = [...pdfStyleCounts.entries()].map(([color, count]) => `[[QCDOCSTYLE:${color}:${count}]]`).join(' ');
+    return { text: `${pagesText.join('\n')}\n${profileTags}`, inlineImages, title: file.name.replace(/\.[^.]+$/, '') };
   }
   // ==================== 3A. TỪ ĐIỂN VIẾT TẮT FASTER_TEXT & TÁCH CÂU ====================
   const ABBR_DICT = {
@@ -656,7 +679,7 @@
 
   function summarizeRunMeta(metaList) {
     const list = (metaList || []).filter(Boolean);
-    if (!list.length) return { marked: false, hasU: false, hasHl: false, sig: 'DEFAULT|u:0|h:0' };
+    if (!list.length) return { marked: false, hasU: false, hasHl: false, hasBold: false, sig: 'DEFAULT|u:0|h:0' };
     const counts = new Map();
     for (const m of list) counts.set(m.sig || 'DEFAULT|u:0|h:0', (counts.get(m.sig || 'DEFAULT|u:0|h:0') || 0) + 1);
     const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);
@@ -665,6 +688,7 @@
       marked: list.some(m => m.marked),
       hasU: list.some(m => m.hasU),
       hasHl: list.some(m => m.hasHl),
+      hasBold: list.some(m => m.hasBold),
       sig: (nonDefault || ranked[0] || ['DEFAULT|u:0|h:0'])[0]
     };
   }
@@ -692,7 +716,7 @@
 
   function hasStarAnswerMarker(optionText, headerText = '') {
     const s = String(optionText || '')
-      .replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR):[^\]]+\]\]/g, '')
+      .replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR|QCFMT|QCDOCSTYLE):[^\]]+\]\]/g, '')
       .trim();
     const h = String(headerText || '');
     return ANSWER_MARK_RE.test(h) ||
@@ -717,7 +741,7 @@
         media.push({ type: 'image', url: u });
       }
       return ' ';
-    }).replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR):[^\]]+\]\]/g, '');
+    }).replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR|QCFMT|QCDOCSTYLE):[^\]]+\]\]/g, '');
     txt = txt.replace(/(?:^|\n|\s+)P\s*H\s*[ẦA]\s*N\s*(?:I(?:\s*I){0,2}|I\s*V|[1-4])\b[\s\S]*$/i, '');
     txt = txt.replace(/(?:^|\n|\s+)T\s*h\s*í\s+s\s*i\s*n\s*h\s+t\s*r\s*ả\s+l\s*ờ\s*i[\s\S]*$/i, '');
     // Chỉ khôi phục ngoặc [a; b) khi đứng sau từ khóa khoảng/đoạn, tuyệt đối không chèn vào trong tọa độ A(2; -1; 4)
@@ -892,9 +916,9 @@
       const optStyles = [...blk.matchAll(/\[\[OPTSTYLE:([A-D]):([01]):([01]):([01]):([^\]]+)\]\]/g)].map(m => ({
         index: m[1].charCodeAt(0) - 65, letter: m[1], hasU: m[2] === '1', hasHl: m[3] === '1', marked: m[4] === '1', sig: m[5]
       }));
-      const markedStyleIndex = chooseUniqueMarkedOption(optStyles);
-      let markedLetter = markedStyleIndex === null ? null : String.fromCharCode(65 + markedStyleIndex);
-      const markedAns = markedLetter ? markedLetter.charCodeAt(0) - 65 : null;
+      const formatStyles = [...blk.matchAll(/\[\[QCFMT:([A-D]):([01]):([01])\]\]/g)].map(m => ({
+        index: m[1].charCodeAt(0) - 65, hasBold: m[2] === '1', star: m[3] === '1'
+      }));
       const getCleanExp = (qType) => {
         let rawExp = inlineExp || (expByPart[qType] && expByPart[qType][qNum]) || '';
         rawExp = rawExp
@@ -935,8 +959,11 @@
         }
         const stParts = tfBody.split(tfRegexSplit).map(s => s.trim()).filter(Boolean).slice(0, 4);
         if (stParts.length >= 2) {
-          const hasTfAns = Boolean(inlineTfArr) || Array.isArray(tfKey[qNum]);
-          const kArr = inlineTfArr || (Array.isArray(tfKey[qNum]) ? tfKey[qNum] : [false, false, false, false]);
+          const tfDecision = window.QCImportPY4 && typeof window.QCImportPY4.resolve === 'function'
+            ? window.QCImportPY4.resolve({ questionType: 'truefalse', questionNumber: qNum, legacyKey: inlineTfArr || tfKey[qNum] || null, keyText, documentText: text })
+            : { status: 'error', error: 'Không tải được bộ phân tích PY4.' };
+          const hasTfAns = tfDecision.status === 'found' && Array.isArray(tfDecision.answer) && tfDecision.answer.length === 4;
+          const kArr = hasTfAns ? tfDecision.answer : [false, false, false, false];
           const statements = stParts.map((sp, j) => {
             const st = cleanAndMedia(sp, inlineImages, subj, true);
             return { text: st.text, correct: Boolean(kArr[j]), media: st.media };
@@ -957,7 +984,7 @@
             rawPrompt = pLines.join('\n').trim();
           }
           const pr = cleanAndMedia(rawPrompt, inlineImages, subj, true);
-          const qObj = { type: 'truefalse', level: detectQuestionLevel(pr.text, statements.map(s => s.text), 'truefalse'), prompt: pr.text, statements, explanation: getCleanExp('truefalse'), missingAnswer: !hasTfAns };
+          const qObj = { type: 'truefalse', level: detectQuestionLevel(pr.text, statements.map(s => s.text), 'truefalse'), prompt: pr.text, statements, explanation: getCleanExp('truefalse'), missingAnswer: !hasTfAns, answerDetectionStatus: tfDecision.status, answerDetectionSource: tfDecision.evidence || '', answerDetectionError: tfDecision.error || '' };
           if (pr.media.length) { qObj.media = pr.media[0]; qObj.mediaItems = pr.media; }
           questions.push(qObj);
           return;
@@ -986,33 +1013,32 @@
             optionMedia.push(o.media[0] || { type: 'none', url: '' });
           });
 
-          let optDetected = markedAns;
-          if (optDetected === null) {
-            const perOptStyles = rawOpts.map((entry, index) => {
-              const tags = [...entry.text.matchAll(/\[\[(?:OPTSTYLE:[A-D]:|RUNSTYLE:)([01]):([01]):([01]):([^\]]+)\]\]/g)];
-              const styleList = tags.map(m => ({ index, hasU: m[1] === '1', hasHl: m[2] === '1', marked: m[3] === '1', sig: m[4] }));
-              const chosen = styleList.length ? chooseUniqueMarkedOption(styleList) : null;
-              return {
-                index,
-                hasU: styleList.some(x => x.hasU),
-                hasHl: styleList.some(x => x.hasHl),
-                marked: styleList.some(x => x.marked),
-                sig: styleList.find(x => x.sig !== 'DEFAULT|u:0|h:0')?.sig || 'DEFAULT|u:0|h:0',
-                headerMarked: entry.headerMarked,
-                styleChosen: chosen
-              };
-            });
-            const markedFromStyle = chooseUniqueMarkedOption(perOptStyles);
-            if (markedFromStyle !== null) optDetected = markedFromStyle;
-          }
-          if (optDetected === null) {
-            const starIdx = rawOpts.map((entry, i) => hasStarAnswerMarker(entry.text, entry.header) ? i : -1).filter(i => i >= 0);
-            if (starIdx.length === 1) optDetected = starIdx[0];
-          }
-          const hasMcqAns = (qNum in mcqKey) || (optDetected !== null);
-          let ans = qNum in mcqKey ? mcqKey[qNum] : (optDetected !== null ? optDetected : 0);
-          if (ans < 0 || ans >= options.length) ans = 0;
-          const qObj = { type: 'multiple', level: detectQuestionLevel(pr.text, options, 'multiple'), prompt: pr.text, options, answer: ans, explanation, missingAnswer: !hasMcqAns };
+          const perOptStyles = rawOpts.map((entry, index) => {
+            const letter = entry.letter || String.fromCharCode(65 + index);
+            const parsed = optStyles.filter(x => x.letter === letter);
+            const fmt = formatStyles.filter(x => x.index === index || x.index === letter.charCodeAt(0) - 65);
+            const runTags = [...(String(entry.header || '') + '\n' + String(entry.text || '')).matchAll(/\[\[RUNSTYLE:([01]):([01]):([01]):([^\]]+)\]\]/g)];
+            const inlineStars = hasStarAnswerMarker(entry.text, entry.header);
+            const style = parsed[0] || runTags.map(m => ({ hasU: m[1] === '1', hasHl: m[2] === '1', marked: m[3] === '1', sig: m[4] }))[0] || {};
+            return {
+              index, letter,
+              hasU: parsed.some(x => x.hasU) || runTags.some(m => m[1] === '1'),
+              hasHl: parsed.some(x => x.hasHl) || runTags.some(m => m[2] === '1'),
+              marked: parsed.some(x => x.marked) || runTags.some(m => m[3] === '1'),
+              hasBold: fmt.some(x => x.hasBold), star: inlineStars || fmt.some(x => x.star),
+              headerMarked: entry.headerMarked,
+              sig: style.sig || 'DEFAULT|u:0|h:0'
+            };
+          });
+          const decision = window.QCImportPY4 && typeof window.QCImportPY4.resolve === 'function'
+            ? window.QCImportPY4.resolve({
+                questionType: 'multiple', questionNumber: qNum, options, optionStyles: perOptStyles,
+                keyText, documentText: text, legacyKey: (qNum in mcqKey) ? mcqKey[qNum] : null
+              })
+            : { status: 'error', error: 'Không tải được bộ phân tích PY4.' };
+          const hasMcqAns = decision.status === 'found' && Number.isInteger(decision.answer);
+          const ans = hasMcqAns && decision.answer >= 0 && decision.answer < options.length ? decision.answer : 0;
+          const qObj = { type: 'multiple', level: detectQuestionLevel(pr.text, options, 'multiple'), prompt: pr.text, options, answer: ans, explanation, missingAnswer: !hasMcqAns, answerDetectionStatus: decision.status, answerDetectionSource: decision.evidence || '', answerDetectionError: decision.error || '' };
           if (pr.media.length) { qObj.media = pr.media[0]; qObj.mediaItems = pr.media; }
           else if (/(?:như\s+hình|hình\s+(?:vẽ|bên|dưới|sau|minh\s+họa)|đồ\s+thị\s+(?:sau|bên|trong\s+hình)|bảng\s+(?:biến\s+thiên|xét\s+dấu|số\s+liệu)|sơ\s+đồ|biểu\s+đồ)/i.test(pr.text)) {
             qObj.needImage = true;
@@ -1024,7 +1050,7 @@
       }
 
       let inlineShortAns = '';
-      const restCleanForAns = rest.replace(/\u00A0/g, ' ').replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR):[^\]]+\]\]/g, '').trim();
+      const restCleanForAns = rest.replace(/\u00A0/g, ' ').replace(/\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR|QCFMT|QCDOCSTYLE):[^\]]+\]\]/g, '').trim();
       const inlineShortM = restCleanForAns.match(/(?:^|\n|\s+)(?:ĐÁP\s*ÁN|ĐS|KQ|KẾT\s*QUẢ)\s*[:.\-–]?\s*([\-−+]?\d+(?:[.,\/]\d+)?)\b[^\n]{0,18}$/i)
         || (secHint === 'short' ? restCleanForAns.match(/\n\s*([\-−+]?\d+(?:[.,\/]\d+)?)\b[^\n]{0,18}$/) : null);
       if (inlineShortM) {
@@ -1043,8 +1069,15 @@
       const ansShort = inlineShortAns || shortKey[qNum] || '';
       const isShortSec = secHint === 'short';
       const qType = (ansShort || isShortSec) ? 'short' : 'essay';
-      const finalAns = qType === 'short' ? ansShort : cleanAndMedia(inlineEssayAns || inlineExp || (expByPart.essay && expByPart.essay[qNum]) || '', inlineImages, subj, true).text;
-      const qObj = { type: qType, level: detectQuestionLevel(pr.text, [], qType), prompt: pr.text, answer: finalAns, explanation: qType === 'essay' ? '' : getCleanExp(qType), missingAnswer: qType === 'short' && !ansShort };
+      const shortDecision = qType === 'short'
+        ? (window.QCImportPY4 && typeof window.QCImportPY4.resolve === 'function'
+            ? window.QCImportPY4.resolve({ questionType: 'short', questionNumber: qNum, legacyKey: ansShort || null, keyText, documentText: text })
+            : { status: 'error', error: 'Không tải được bộ phân tích PY4.' })
+        : { status: 'not_applicable' };
+      const finalAns = qType === 'short'
+        ? (shortDecision.status === 'found' ? String(shortDecision.answer || '') : ansShort)
+        : cleanAndMedia(inlineEssayAns || inlineExp || (expByPart.essay && expByPart.essay[qNum]) || '', inlineImages, subj, true).text;
+      const qObj = { type: qType, level: detectQuestionLevel(pr.text, [], qType), prompt: pr.text, answer: finalAns, explanation: qType === 'essay' ? '' : getCleanExp(qType), missingAnswer: qType === 'short' && !finalAns, answerDetectionStatus: qType === 'short' ? shortDecision.status : 'not_applicable', answerDetectionSource: shortDecision.evidence || '', answerDetectionError: shortDecision.error || '' };
       if (pr.media.length) { qObj.media = pr.media[0]; qObj.mediaItems = pr.media; }
       questions.push(qObj);
     });
@@ -1173,7 +1206,9 @@
     const getAnswerStats = (exam) => {
       const objective = (exam?.questions || []).filter(q => ['multiple', 'truefalse', 'short'].includes(q.type));
       const answered = objective.filter(q => !q.missingAnswer && (q.type !== 'short' || String(q.answer || '').trim()));
-      return { total: objective.length, answered: answered.length, missing: Math.max(0, objective.length - answered.length) };
+      const errors = objective.filter(q => q.answerDetectionStatus === 'error').length;
+      const review = objective.filter(q => q.answerDetectionStatus === 'review').length;
+      return { total: objective.length, answered: answered.length, missing: Math.max(0, objective.length - answered.length), errors, review };
     };
     const showNoAnswerDialog = () => {
       let modal = document.getElementById('qcNoAnswerModal');
@@ -1215,7 +1250,9 @@
       document.getElementById('qcOfflineSelectAll').checked = true;
       const detectSuspect = (q) => {
         const reasons = [];
-        if (q.missingAnswer) reasons.push('chưa có đáp án');
+        if (q.answerDetectionStatus === 'error') reasons.push('lỗi phân tích đáp án');
+        else if (q.answerDetectionStatus === 'review') reasons.push('các bộ máy bất đồng, cần xác nhận');
+        else if (q.missingAnswer) reasons.push('chưa tìm thấy đáp án');
         const full = [q.prompt || '', ...(q.options || []), ...(q.statements || []).map(s => s.text || '')].join(' ');
         if (/\blog\s*\(|∫|lim\s*\(|^\s*[;,]|\(\d+\)\/(\d+)\s*$/.test(full)) reasons.push('công thức/ký hiệu');
         if (q.type === 'multiple' && ((q.options || []).length !== 4 || (q.options || []).some(o => !o || /^[;.,\]]/.test(o.trim())))) reasons.push('phương án cần kiểm tra');
@@ -1274,6 +1311,7 @@
         const parsed = splitExamOffline(raw.text, raw.inlineImages, raw.title);
         if (!parsed.questions.length) throw new Error('Không tìm thấy câu hỏi có số thứ tự rõ ràng. Hãy kiểm tra file hoặc dùng file Word/PDF có thể chọn văn bản.');
         const answerStats = getAnswerStats(parsed);
+        if (answerStats.errors > 0 || answerStats.review > 0) { if (typeof toast === 'function') toast(`Có ${answerStats.errors} câu lỗi kỹ thuật và ${answerStats.review} câu có kết quả nhận diện xung đột. Các câu này được giữ lại để kiểm tra, không bị kết luận là đề thiếu đáp án.`); renderOfflineExam(parsed); return; }
         if (answerStats.total > 0 && answerStats.answered === 0) { showNoAnswerDialog(); return; }
         renderOfflineExam(parsed);
       } catch (err) {

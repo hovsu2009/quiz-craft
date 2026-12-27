@@ -29,7 +29,35 @@
       accTab.className = 'tab qc-mobile-only-tab';
       accTab.dataset.view = 'account';
       accTab.textContent = 'Tài khoản';
-      accTab.addEventListener('click', () => authBtn.click());
+      const restoreRealActiveTab = () => {
+        accTab.classList.remove('is-active');
+        const currentView = ['editor', 'quiz', 'stats'].find((v) => {
+          const sec = document.getElementById(v + 'View');
+          return sec && !sec.hidden;
+        }) || 'editor';
+        tabsBar.querySelectorAll('.tab:not(#qcMobileAccountTab)').forEach((t) => {
+          t.classList.toggle('is-active', t.dataset.view === currentView);
+        });
+      };
+
+      accTab.addEventListener('click', (e) => {
+        e.stopImmediatePropagation();
+        tabsBar.querySelectorAll('.tab').forEach((t) => t.classList.remove('is-active'));
+        accTab.classList.add('is-active');
+        authBtn.click();
+
+        const watchModalClose = () => {
+          const hasOpenModal = Array.from(document.querySelectorAll('.modal, [role="dialog"]')).some(
+            (m) => !m.hidden && m.offsetParent !== null && getComputedStyle(m).display !== 'none'
+          );
+          if (!hasOpenModal) {
+            restoreRealActiveTab();
+          } else {
+            requestAnimationFrame(watchModalClose);
+          }
+        };
+        setTimeout(watchModalClose, 120);
+      }, true);
       if (statsTab) statsTab.insertAdjacentElement('afterend', accTab);
       else tabsBar.appendChild(accTab);
     }
@@ -63,6 +91,14 @@
         const targetText = mobile ? 'Thống kê' : (statsTab.dataset.desktopText || 'Bảng điểm & Thống kê');
         if (statsTab.textContent.trim() !== targetText) statsTab.textContent = targetText;
       }
+      // Ẩn hoàn toàn đổi ngôn ngữ và nhạc nền trên điện thoại
+      ['qcPianoDock', 'qcPianoPopover', 'qcVideoAudioDock'].forEach((id) => {
+        const node = document.getElementById(id);
+        if (node) {
+          node.hidden = mobile;
+          node.style.display = mobile ? 'none' : '';
+        }
+      });
       // Nút mũi tên cuộn nhanh lên đầu trang trên Mobile
       let topBtn = document.getElementById('qcMobileScrollTopBtn');
       if (!topBtn) {

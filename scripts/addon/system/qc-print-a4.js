@@ -358,6 +358,7 @@
       '.exp-box p { margin: 4px 0; }',
       '.qc-a4-modal { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 16px; background: rgba(9, 11, 16, 0.78); backdrop-filter: blur(8px); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e4e4e7; }',
       '.qc-a4-card { width: min(100%, 480px); padding: 20px; border-radius: 14px; background: #111318; border: 1px solid #262a34; box-shadow: 0 24px 60px rgba(0,0,0,0.72); }',
+      '@media (max-width: 680px) { #qcImgResizePopover { left: 8px !important; right: 8px !important; width: auto !important; max-width: calc(100vw - 16px); max-height: 48dvh; overflow: auto; justify-content: center; gap: 6px; padding: 8px; } #qcImgResizePopover input[type=range] { width: clamp(48px, 13vw, 70px) !important; min-width: 48px; } #qcImgResizePopover button { max-width: 100%; white-space: normal; } #qcImgDirectBox [data-dir] { touch-action: none; } }',
       '@media print { body { background: #fff !important; padding-bottom: 0 !important; } .top-bar, .bottom-bar, .qc-a4-modal { display: none !important; } .a4-paper { width: 100%; min-height: auto; margin: 0; padding: 0; box-shadow: none; outline: none !important; } .page-break-before { margin-top: 0; padding-top: 0; border-top: none; } }'
     ].join('\n');
 
@@ -474,10 +475,10 @@
       '<span id="qcImgScaleVal" style="min-width:36px;font-weight:700;color:#6ee7b7">100%</span>' +
       '<span style="color:#3f3f46">|</span>' +
       '<span style="color:#a1a1aa;font-weight:600">Ngang:</span>' +
-      '<input type="range" id="qcImgWRange" min="100" max="580" step="5" value="300" style="width:78px;accent-color:#3b82f6;cursor:pointer">' +
+      '<input type="range" id="qcImgWRange" min="80" max="620" step="5" value="300" style="width:78px;accent-color:#3b82f6;cursor:pointer">' +
       '<span id="qcImgWVal" style="min-width:38px;font-weight:700;color:#93c5fd">300</span>' +
       '<span style="color:#a1a1aa;font-weight:600">Cao:</span>' +
-      '<input type="range" id="qcImgHRange" min="50" max="460" step="5" value="180" style="width:78px;accent-color:#3b82f6;cursor:pointer">' +
+      '<input type="range" id="qcImgHRange" min="40" max="520" step="5" value="180" style="width:78px;accent-color:#3b82f6;cursor:pointer">' +
       '<span id="qcImgHVal" style="min-width:38px;font-weight:700;color:#93c5fd">180</span>' +
       '<button type="button" id="qcImgRatioResetBtn" class="ui-btn" style="height:26px;padding:0 8px;font-size:11.5px" title="Khôi phục đúng tỉ lệ gốc không bị bóp méo">Tỉ lệ gốc</button>' +
       '<button type="button" id="qcImgApplyAllBtn" class="btn-export btn-primary-action" style="height:26px;padding:0 10px;font-size:11.5px" title="Lưu kích thước này cho chính ảnh này trên tất cả mã đề">Áp dụng mọi mã đề</button>';
@@ -534,16 +535,16 @@
       const r = img.getBoundingClientRect();
       const w = parseInt(img.dataset.qcW || Math.round(r.width) || 300, 10);
       const h = parseInt(img.dataset.qcH || Math.round(r.height) || 180, 10);
-      imgWRange.value = String(Math.max(100, Math.min(580, w)));
+      imgWRange.value = String(Math.max(80, Math.min(620, w)));
       imgWVal.textContent = w + 'px';
-      imgHRange.value = String(Math.max(50, Math.min(460, h)));
+      imgHRange.value = String(Math.max(40, Math.min(520, h)));
       imgHVal.textContent = h + 'px';
     }
 
     // Kéo trực tiếp các tay nắm trên viền ảnh
     let dragEdgeDir = '', edgeStartX = 0, edgeStartY = 0, edgeStartW = 0, edgeStartH = 0;
     resizeBox.querySelectorAll('[data-dir]').forEach((hEl) => {
-      hEl.addEventListener('mousedown', (e) => {
+      hEl.addEventListener('pointerdown', (e) => {
         if (!activeImgEl) return;
         e.preventDefault();
         e.stopPropagation();
@@ -551,8 +552,9 @@
         edgeStartX = e.clientX;
         edgeStartY = e.clientY;
         const r = activeImgEl.getBoundingClientRect();
-        edgeStartW = r.width;
-        edgeStartH = r.height;
+        edgeStartW = parseInt(activeImgEl.dataset.qcW || '', 10) || r.width;
+        edgeStartH = parseInt(activeImgEl.dataset.qcH || '', 10) || r.height;
+        try { hEl.setPointerCapture(e.pointerId); } catch (err) {}
       });
     });
 
@@ -573,6 +575,10 @@
         const nextW = dragEdgeDir.includes('e') ? edgeStartW + dx : edgeStartW;
         const nextH = dragEdgeDir.includes('s') ? edgeStartH + dy : edgeStartH;
         applySizeToImg(activeImgEl, nextW, nextH);
+        baseScaleW = parseInt(activeImgEl.dataset.qcW || '', 10) || nextW;
+        baseScaleH = parseInt(activeImgEl.dataset.qcH || '', 10) || nextH;
+        imgScaleRange.value = '100';
+        imgScaleVal.textContent = '100%';
         syncSlidersFromImg(activeImgEl);
         syncResizeBox();
         return;
@@ -592,6 +598,9 @@
     dragHandle.addEventListener('mousedown', (e) => { e.preventDefault(); startDragPop(e.clientX, e.clientY); });
     doc.addEventListener('mousemove', (e) => moveDragPop(e.clientX, e.clientY));
     doc.addEventListener('mouseup', endDragPop);
+    doc.addEventListener('pointermove', (e) => { if (dragEdgeDir) moveDragPop(e.clientX, e.clientY); });
+    doc.addEventListener('pointerup', endDragPop);
+    doc.addEventListener('pointercancel', endDragPop);
     dragHandle.addEventListener('touchstart', (e) => { if (e.touches[0]) startDragPop(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
     doc.addEventListener('touchmove', (e) => { if (isDraggingPop && e.touches[0]) moveDragPop(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
     doc.addEventListener('touchend', endDragPop);
@@ -627,8 +636,8 @@
       activeImgEl = clickedImg;
       imgPopManualPos = false;
       const r = clickedImg.getBoundingClientRect();
-      baseScaleW = Math.round(r.width) || 300;
-      baseScaleH = Math.round(r.height) || 180;
+      baseScaleW = parseInt(clickedImg.dataset.qcW || '', 10) || Math.round(r.width) || 300;
+      baseScaleH = parseInt(clickedImg.dataset.qcH || '', 10) || Math.round(r.height) || 180;
       imgScaleRange.value = '100';
       imgScaleVal.textContent = '100%';
       syncSlidersFromImg(clickedImg);
@@ -649,8 +658,8 @@
 
     imgWRange.oninput = () => {
       if (!activeImgEl) return;
-      const w = parseInt(imgWRange.value, 10) || 300;
-      const h = parseInt(imgHRange.value, 10) || Math.round(activeImgEl.getBoundingClientRect().height) || 180;
+      const w = Math.max(80, Math.min(620, parseInt(imgWRange.value, 10) || 300));
+      const h = parseInt(activeImgEl.dataset.qcH || imgHRange.value, 10) || Math.round(activeImgEl.getBoundingClientRect().height) || 180;
       imgWVal.textContent = w + 'px';
       applySizeToImg(activeImgEl, w, h);
       baseScaleW = w;
@@ -662,8 +671,8 @@
 
     imgHRange.oninput = () => {
       if (!activeImgEl) return;
-      const w = parseInt(imgWRange.value, 10) || Math.round(activeImgEl.getBoundingClientRect().width) || 300;
-      const h = parseInt(imgHRange.value, 10) || 180;
+      const w = parseInt(activeImgEl.dataset.qcW || imgWRange.value, 10) || Math.round(activeImgEl.getBoundingClientRect().width) || 300;
+      const h = Math.max(40, Math.min(520, parseInt(imgHRange.value, 10) || 180));
       imgHVal.textContent = h + 'px';
       applySizeToImg(activeImgEl, w, h);
       baseScaleW = w;
@@ -677,7 +686,7 @@
       if (!activeImgEl) return;
       const nw = activeImgEl.naturalWidth || 360;
       const nh = activeImgEl.naturalHeight || 180;
-      const curW = parseInt(imgWRange.value, 10) || Math.round(activeImgEl.getBoundingClientRect().width) || 300;
+      const curW = parseInt(activeImgEl.dataset.qcW || imgWRange.value, 10) || Math.round(activeImgEl.getBoundingClientRect().width) || 300;
       const trueH = Math.max(40, Math.round(curW * (nh / nw)));
       applySizeToImg(activeImgEl, curW, trueH);
       baseScaleW = curW;
@@ -690,8 +699,8 @@
 
     applyAllBtn.onclick = () => {
       if (activeImgEl) {
-        const w = parseInt(imgWRange.value, 10) || 320;
-        const h = parseInt(imgHRange.value, 10) || 180;
+        const w = parseInt(activeImgEl.dataset.qcW || imgWRange.value, 10) || 320;
+        const h = parseInt(activeImgEl.dataset.qcH || imgHRange.value, 10) || 180;
         const qKey = activeImgEl.dataset.qcQid || '';
         const imgSrc = activeImgEl.getAttribute('src') || '';
         if (qKey) customImgSizes[qKey] = { w, h };

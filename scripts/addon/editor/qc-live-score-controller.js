@@ -32,6 +32,19 @@
   const values = () => Object.fromEntries(ORDER.map(t => [t, Math.max(0, num(point(t)?.value, 0))]));
   const total = (c, v) => ORDER.reduce((s, t) => s + c[t] * v[t], 0);
   const write = (t, v) => { if (point(t)) point(t).value = fmt(v); };
+  const isLocked = () => Boolean(window.__qcMaxScoreLocked);
+  const getLockedCap = () => {
+    const cap = num(window.__qcLockedMaxCap, num($('maxScoreInput')?.value, 10));
+    return Math.min(1000, Math.max(0.1, cap));
+  };
+  function maxAllowedFor(type) {
+    if (!isLocked()) return Infinity;
+    const idx = ORDER.indexOf(type), c = counts(), cap = getLockedCap();
+    if (idx < 0 || !c[type]) return cap;
+    const v = values();
+    const higherFixed = ORDER.slice(0, idx).reduce((s, t) => s + c[t] * v[t], 0);
+    return Math.max(0, (cap - higherFixed) / c[type]);
+  }
 
   let tfMode = 'bgd';
   let customRatios = null;
@@ -118,13 +131,43 @@
   function rebalanceFrom(type, tfAlreadySynced = false) {
     const index = ORDER.indexOf(type), c = counts(), maxInput = $('maxScoreInput');
     if (index < 0 || !maxInput || !c[type]) return commit();
-    if (type === 'truefalse' && !tfAlreadySynced) setTfProfile(Math.max(0, num(point(type)?.value, 0)));
+
+    if (isLocked()) {
+      const cap = getLockedCap();
+      maxInput.value = fmt(cap);
+      const capEach = maxAllowedFor(type);
+      let curVal = Math.max(0, num(point(type)?.value, 0));
+      if (curVal > capEach + 0.00005) {
+        curVal = capEach;
+        write(type, curVal);
+        tfAlreadySynced = false;
+      }
+      if (type === 'truefalse' && !tfAlreadySynced) setTfProfile(curVal);
+    } else if (type === 'truefalse' && !tfAlreadySynced) {
+      setTfProfile(Math.max(0, num(point(type)?.value, 0)));
+    }
 
     const v = values();
     const fixed = ORDER.slice(0, index + 1).reduce((s, t) => s + c[t] * v[t], 0);
     const later = ORDER.slice(index + 1).filter(t => c[t] > 0);
-    const max = Math.max(1, num(maxInput.value, 10));
-    if (!later.length || fixed > max + 0.00005) {
+    const max = isLocked() ? getLockedCap() : Math.max(0.1, num(maxInput.value, 10));
+
+    if (isLocked()) {
+      maxInput.value = fmt(max);
+      if (!later.length) {
+        // Phần cuối cùng (ví dụ Tự luận): giữ nguyên các phần trước, chỉ nhận tối đa phần điểm còn lại
+        const prevSum = ORDER.slice(0, index).reduce((s, t) => s + c[t] * v[t], 0);
+        const maxLast = Math.max(0, (max - prevSum) / c[type]);
+        if (v[type] > maxLast + 0.00005) {
+          write(type, maxLast);
+          if (type === 'truefalse') setTfProfile(maxLast);
+        }
+      } else {
+        const n = later.reduce((s, t) => s + c[t], 0);
+        const each = Math.max(0, max - fixed) / n;
+        later.forEach(t => { write(t, each); if (t === 'truefalse') setTfProfile(each); });
+      }
+    } else if (!later.length || fixed > max + 0.00005) {
       later.forEach(t => { write(t, 0); if (t === 'truefalse') setTfProfile(0); });
       setTotal(total(c, values()));
     } else {
@@ -137,9 +180,14 @@
 
   // Tổng tăng: ưu tiên phần đầu tiên đang có câu hỏi. Tổng giảm: trừ từ cuối về đầu.
   function changeTotal() {
-    const input = $('maxScoreInput'), requested = num(input?.value);
+    const input = $('maxScoreInput');
+    if (isLocked()) {
+      if (input) input.value = fmt(getLockedCap());
+      return;
+    }
+    const requested = num(input?.value);
     if (!input || !Number.isFinite(requested)) return;
-    const target = Math.min(100, Math.max(1, requested));
+    const target = Math.min(1000, Math.max(0.1, requested));
     if (requested !== target) input.value = String(target);
     const c = counts(), active = ORDER.filter(t => c[t] > 0);
     if (!active.length) return commit();
@@ -228,9 +276,16 @@
     const input = event.target instanceof Element ? event.target.closest('input') : null;
     if (!input || !WATCH.has(input.id) || input.disabled || !event.deltaY) return;
     event.preventDefault(); event.stopImmediatePropagation();
+    if (input.id === 'maxScoreInput' && isLocked()) return;
     const min = input.id === 'maxScoreInput' ? 1 : 0;
-    const max = input.id === 'maxScoreInput' ? 100 : Infinity;
-    input.value = fmt(Math.min(max, Math.max(min, num(input.value, min) + (event.deltaY < 0 ? 0.01 : -0.01))));
+    let max = input.id === 'maxScoreInput' ? 1000 : Infinity;
+    if (isLocked()) {
+      const type = ORDER.find(t => IDS[t] === input.id);
+      if (type) max = maxAllowedFor(type);
+      else if (TF.includes(input.id)) max = maxAllowedFor('truefalse');
+    }
+    const step = event.deltaY < 0 ? 0.01 : -0.01;
+    input.value = fmt(Math.min(max, Math.max(min, num(input.value, min) + step)));
     changeField(input);
   }, { capture: true, passive: false });
 
