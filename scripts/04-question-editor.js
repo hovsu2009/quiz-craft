@@ -456,7 +456,7 @@ document.addEventListener('click',e=>{
         const th=document.createElement('th'),td=document.createElement('td'),q=chunk[c];
         if(q){
           th.textContent=String(i+c+1);
-          td.textContent=q.type==='multiple'?(LETTERS[q.answer]||'—'):q.type==='truefalse'?((q.statements||[]).map(s=>s.text?(s.correct?'Đ':'S'):'').join('')||'—'):q.type==='short'?(q.answer||'—'):'Tự luận';
+          td.textContent=q.missingAnswer?'—':q.type==='multiple'?(LETTERS[q.answer]||'—'):q.type==='truefalse'?((q.statements||[]).map(s=>s.text?(s.correct?'Đ':'S'):'').join('')||'—'):q.type==='short'?(q.answer||'—'):'Tự luận';
         }else{
           th.style.cssText='border:none!important;background:transparent!important;pointer-events:none';
           td.style.cssText='border:none!important;background:transparent!important;pointer-events:none';
@@ -1142,7 +1142,10 @@ function renderBank(){
     const answer=document.createElement('div');answer.className='answer-preview';
     const dot=document.createElement('span');dot.className='answer-dot';
     const text=document.createElement('span');
-    if(q.type==='multiple')text.innerHTML=renderRichText(t('bank.correctAnswer',{letter:LETTERS[q.answer],text:choiceText(q,q.answer)}));
+    if(q.missingAnswer){
+      text.textContent=q.answerDetectionStatus==='error'?'Không thể xác định đáp án (lỗi phân tích)':q.answerDetectionStatus==='review'?'Các bộ phân tích chưa thống nhất':'Chưa tìm thấy đáp án';
+      text.classList.add('answer-undetermined');
+    }else if(q.type==='multiple')text.innerHTML=renderRichText(t('bank.correctAnswer',{letter:LETTERS[q.answer],text:choiceText(q,q.answer)}));
     else if(q.type==='truefalse'){
       const ok=q.statements.filter(s=>s.correct).length;text.textContent=t('bank.tfSummary',{ok});
       const mini=document.createElement('span');mini.className='tf-mini';

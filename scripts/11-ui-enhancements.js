@@ -338,7 +338,7 @@
     },
     useExcelRosterInput: {
       img: 'tips/P16.png',
-      title: 'Dùng danh sách lớp từ file Excel (Chống giả mạo)',
+      title: 'Dùng danh sách lớp từ file Excel',
       desc: 'Học sinh chỉ được vào thi khi nhập đúng Họ tên có trong danh sách lớp Excel đã tải lên tại Sổ điểm. Nếu lớp có học sinh trùng tên, hệ thống tự hiện bảng chọn đúng STT & Ngày sinh.'
     }
   };
@@ -394,11 +394,8 @@
       body.innerHTML = `
         <div style="display:grid;gap:7px">
           <div style="padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--primary) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--primary) 35%,var(--line));display:flex;justify-content:space-between;align-items:center;gap:8px">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0">
-              <span style="font-size:12.5px;font-weight:750;color:var(--ink)">Đã bật:</span>
-              <strong style="font-size:15px;color:${count > 0 ? '#34d399' : 'var(--muted)'}">${count} / ${freshState.length}</strong>
-            </div>
-            <button type="button" id="qcToggleAllAcRulesBtn" class="button ${allActive ? 'button-ghost' : 'button-primary'}" style="min-height:30px;padding:0 11px;font-size:11.5px;font-weight:800;white-space:nowrap">${allActive ? '✕ Tắt tất cả' : '⚡ Mở tất cả'}</button>
+            <span style="font-size:12.5px;font-weight:750;color:var(--ink)">Đã bật:</span>
+            <strong style="font-size:15px;color:${count > 0 ? '#34d399' : 'var(--muted)'}">${count} / ${freshState.length}</strong>
           </div>
           ${freshState.map(it => `
             <button type="button" data-quick-toggle-rule="${it.id}" style="width:100%;text-align:left;cursor:pointer;padding:8px 11px;border-radius:10px;background:var(--surface);border:1px solid ${it.active ? 'color-mix(in srgb,#34d399 45%,var(--line))' : 'var(--line)'};display:flex;justify-content:space-between;align-items:center;gap:8px;opacity:${it.active ? '1' : '0.72'};transition:transform .14s ease,border-color .18s ease">
@@ -408,16 +405,23 @@
           `).join('')}
         </div>
       `;
-      body.querySelector('#qcToggleAllAcRulesBtn')?.addEventListener('click', () => {
-        const nextVal = !allActive;
-        rules.forEach(r => {
-          const inp = document.getElementById(r.id);
-          if (inp) inp.checked = nextVal;
-        });
-        el.exportModal?.dispatchEvent(new Event('change', { bubbles: true }));
-        persistExportModalDraft();
-        paintSummaryContent(drawerEl);
-      });
+      const leftAllBtn = document.getElementById('qcLeftSelectAllAcBtn');
+      if (leftAllBtn) {
+        leftAllBtn.textContent = allActive ? '✕ Bỏ chọn tất cả' : '✓ Chọn tất cả';
+        leftAllBtn.onclick = () => {
+          const nextVal = !allActive;
+          rules.forEach(r => {
+            const inp = document.getElementById(r.id);
+            if (inp && inp.checked !== nextVal) {
+              inp.checked = nextVal;
+              inp.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          });
+          if (typeof persistExportModalDraft === 'function') persistExportModalDraft();
+          paintSummaryContent(drawerEl);
+          if (typeof toast === 'function') toast(nextVal ? '✓ Đã chọn toàn bộ 11 lớp bảo vệ.' : '✕ Đã bỏ chọn toàn bộ.');
+        };
+      }
       body.querySelectorAll('[data-quick-toggle-rule]').forEach(btn => {
         btn.addEventListener('click', () => {
           const targetInp = document.getElementById(btn.dataset.quickToggleRule);
@@ -542,6 +546,15 @@
 
   // Đưa phần chọn lớp Excel + ảnh P13.png sang bảng phụ bên phải khi tick chọn Excel
   const openExcelSideDrawer = () => {
+    if (typeof qcRenderExportExcelChecklist === 'function') qcRenderExportExcelChecklist();
+    const reloadBtn = document.getElementById('reloadLocalRosterBtn');
+    if (reloadBtn && !reloadBtn.dataset.bound) {
+      reloadBtn.dataset.bound = '1';
+      reloadBtn.addEventListener('click', () => {
+        if (typeof qcRenderExportExcelChecklist === 'function') qcRenderExportExcelChecklist();
+        if (typeof toast === 'function') toast('🔄 Đã tải lại danh sách lớp từ Sổ điểm Excel!');
+      });
+    }
     const host = document.getElementById('qcExportSideDrawerHost');
     if (host?.dataset.sourceId === 'excelRosterDrawer') return;
     const exBox = document.getElementById('excelRosterExpandBox');
@@ -557,17 +570,22 @@
         drawer.dataset.returnParentId = exOrigParent.id;
         exBox.hidden = false;
         exBox.style.marginTop = '0';
+        if (typeof qcRenderExportExcelChecklist === 'function') qcRenderExportExcelChecklist();
         let guideWrap = exBox.querySelector('#qcExcelP13Guide');
         if (!guideWrap) {
           guideWrap = document.createElement('div');
           guideWrap.id = 'qcExcelP13Guide';
-          guideWrap.style.cssText = 'margin-top:12px;display:flex;flex-direction:column;gap:8px';
+          guideWrap.style.cssText = 'margin-top:10px;padding:12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--primary) 26%,var(--line));background:color-mix(in srgb,var(--primary) 6%,var(--paper));display:grid;gap:10px';
           guideWrap.innerHTML = `
-            <div style="border-radius:12px;border:1px solid var(--line);background:#0b0f19;padding:6px;text-align:center">
-              <img src="${item.img}" alt="${escapeHtml(item.title)}" style="display:block;width:100%;max-height:200px;object-fit:contain;border-radius:8px" onerror="this.style.display='none';this.nextElementSibling.hidden=false">
-              <div hidden style="padding:24px 10px;color:var(--muted);font-size:11.5px">🖼️ Chưa có ảnh <b>${item.img}</b></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <span style="font-size:11.5px;font-weight:800;color:var(--primary)">👁️ Minh họa màn hình học sinh</span>
+              <span style="font-size:10.5px;color:var(--muted)">Bấm ảnh để phóng to</span>
             </div>
-            <p style="margin:0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--primary) 10%,var(--paper));border:1px solid color-mix(in srgb,var(--primary) 28%,var(--line));color:var(--ink);font-size:12px;line-height:1.5">${escapeHtml(item.desc)}</p>
+            <div style="border-radius:10px;border:1px solid var(--line);background:#090d16;padding:6px;text-align:center">
+              <img src="${item.img}" alt="${escapeHtml(item.title)}" style="display:block;width:100%;max-height:175px;object-fit:contain;border-radius:7px" onerror="this.style.display='none';this.nextElementSibling.hidden=false">
+              <div hidden style="padding:20px 10px;color:var(--muted);font-size:11.5px">🖼️ Chưa có ảnh <b>${item.img}</b></div>
+            </div>
+            <p style="margin:0;color:var(--muted);font-size:12px;line-height:1.5">${escapeHtml(item.desc)}</p>
           `;
           exBox.append(guideWrap);
         }
@@ -1034,3 +1052,300 @@
     }
   });
 })();
+
+// ==================== MỞ RỘNG CHỌN LỚP EXCEL BẰNG MODAL ĐỘC LẬP (KHÔNG ÉP 3 CỘT) ====================
+window.addEventListener('DOMContentLoaded', () => {
+  const prevOpen = window.openExpandExcelRosterModal;
+  window.openExpandExcelRosterModal = function () {
+    document.getElementById('qcExpandExcelRosterModal')?.remove();
+    const localData = typeof qcGetLinkedExcelData === 'function' ? qcGetLinkedExcelData() : { rosters: {}, extras: {} };
+    const rosters = localData.rosters || {};
+    const classes = Object.keys(rosters).filter(c => Array.isArray(rosters[c]) && rosters[c].length > 0);
+    if (!classes.length) {
+      if (typeof toast === 'function') toast('Chưa có danh sách lớp nào từ Excel. Hãy nhập ở Sổ điểm rồi bấm Tải lại.');
+      return;
+    }
+
+    const domChecked = new Set([...document.querySelectorAll('#excelRosterClassChecklist input:checked')].map(i => i.value));
+    const grades = [...new Set(classes.map(c => (String(c).match(/^\d{1,2}/) || ['Khác'])[0]))].sort();
+
+    const ov = document.createElement('div');
+    ov.id = 'qcExpandExcelRosterModal';
+    ov.className = 'modal';
+    ov.style.zIndex = '295000';
+    ov.innerHTML = `
+      <div class="modal-backdrop"></div>
+      <section class="settings-card" role="dialog" aria-modal="true" style="width:min(100%,660px);max-height:85vh;display:flex;flex-direction:column">
+        <button type="button" class="modal-close" aria-label="Đóng">×</button>
+        <h2 style="font-family:'Be Vietnam Pro',sans-serif;font-size:20px;margin-bottom:4px">Chọn lớp từ danh sách Excel</h2>
+        <p class="auth-intro" style="margin-bottom:12px;font-size:12.5px">Tích chọn 1 hoặc nhiều lớp tham gia làm bài thi này.</p>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+          <select id="qcExpRosterGrade" style="width:auto;min-width:130px;height:38px;margin:0;padding:0 28px 0 11px;font-size:12.5px;font-weight:750">
+            <option value="">Tất cả khối</option>
+            ${grades.map(g => `<option value="${escapeHtml(g)}">${g === 'Khác' ? 'Khác' : 'Khối ' + escapeHtml(g)}</option>`).join('')}
+          </select>
+          <input id="qcExpRosterSearch" type="search" placeholder="🔍 Tìm tên lớp, học sinh..." style="flex:1;min-width:160px;height:38px;margin:0;padding:0 12px;font-size:12.5px"/>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap">
+          <label class="button button-ghost" style="min-height:36px;padding:0 12px;font-size:12px;display:inline-flex;align-items:center;gap:7px;margin:0;cursor:pointer">
+            <input id="qcExpRosterAll" type="checkbox" style="width:16px;height:16px;margin:0;accent-color:var(--primary)"/><span>Chọn tất cả</span>
+          </label>
+          <span class="count-pill" id="qcExpRosterCount" style="font-size:12px">Đã chọn: ${domChecked.size}/${classes.length} lớp</span>
+        </div>
+        <div id="qcExpRosterGrid" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:9px;padding-right:4px"></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+          <button type="button" class="button button-primary" id="qcExpRosterDoneBtn" style="min-height:40px;padding:0 20px;font-size:13px">Xác nhận</button>
+        </div>
+      </section>`;
+    document.body.append(ov);
+
+    const grid = ov.querySelector('#qcExpRosterGrid');
+    const gradeSel = ov.querySelector('#qcExpRosterGrade');
+    const searchInp = ov.querySelector('#qcExpRosterSearch');
+    const allCb = ov.querySelector('#qcExpRosterAll');
+    const countPill = ov.querySelector('#qcExpRosterCount');
+
+    const syncToMainChecklist = () => {
+      document.querySelectorAll('#excelRosterClassChecklist input[type="checkbox"]').forEach(cb => {
+        const shouldCheck = domChecked.has(cb.value);
+        if (cb.checked !== shouldCheck) {
+          cb.checked = shouldCheck;
+          cb.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+      if (countPill) countPill.textContent = `Đã chọn: ${domChecked.size}/${classes.length} lớp`;
+    };
+
+    const renderGrid = () => {
+      const gVal = gradeSel.value;
+      const q = searchInp.value.trim().toLocaleLowerCase();
+      const filtered = classes.filter(cls => {
+        const g = (String(cls).match(/^\d{1,2}/) || ['Khác'])[0];
+        if (gVal && g !== gVal) return false;
+        if (!q) return true;
+        if (cls.toLocaleLowerCase().includes(q)) return true;
+        return (rosters[cls] || []).some(st => String(st || '').toLocaleLowerCase().includes(q));
+      });
+      grid.innerHTML = filtered.map(cls => {
+        const checked = domChecked.has(cls);
+        const cnt = (rosters[cls] || []).length;
+        return `<label style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:12px;border:1px solid ${checked ? 'var(--primary)' : 'var(--line)'};background:${checked ? 'color-mix(in srgb,var(--primary) 12%,var(--paper))' : 'var(--paper)'};cursor:pointer">
+          <input type="checkbox" value="${escapeHtml(cls)}" ${checked ? 'checked' : ''} style="width:17px;height:17px;margin:0;accent-color:var(--primary)"/>
+          <span style="min-width:0"><strong style="display:block;font-size:13.5px;color:var(--ink)">Lớp ${escapeHtml(cls)}</strong><small style="font-size:11.5px;color:var(--muted)">${cnt} học sinh</small></span>
+        </label>`;
+      }).join('') || `<p class="field-help" style="grid-column:1/-1;text-align:center;padding:24px 0">Không tìm thấy lớp phù hợp.</p>`;
+      allCb.checked = filtered.length > 0 && filtered.every(c => domChecked.has(c));
+      grid.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.onchange = () => {
+          if (cb.checked) domChecked.add(cb.value);
+          else domChecked.delete(cb.value);
+          syncToMainChecklist();
+          renderGrid();
+        };
+      });
+    };
+
+    allCb.onchange = () => {
+      const visible = [...grid.querySelectorAll('input[type="checkbox"]')].map(i => i.value);
+      visible.forEach(c => allCb.checked ? domChecked.add(c) : domChecked.delete(c));
+      syncToMainChecklist();
+      renderGrid();
+    };
+    gradeSel.onchange = renderGrid;
+    searchInp.oninput = renderGrid;
+    renderGrid();
+
+    const closeModal = () => ov.remove();
+    ov.querySelector('.modal-backdrop').onclick = closeModal;
+    ov.querySelector('.modal-close').onclick = closeModal;
+    ov.querySelector('#qcExpRosterDoneBtn').onclick = () => {
+      syncToMainChecklist();
+      closeModal();
+    };
+  };
+  document.getElementById('openExpandRosterModalBtn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.openExpandExcelRosterModal();
+  }, true);
+
+  // 1. Khóa trần Thang điểm (cố định Thang điểm, chặn cả gõ tay lẫn lăn chuột vượt mức)
+  let maxScoreLocked = false;
+  let lockedCapValue = 10;
+  const lockBtn = document.getElementById('qcLockMaxScoreBtn');
+  const maxInp = document.getElementById('maxScoreInput');
+  const ptInputs = ['pointMultiple', 'pointTruefalse', 'pointShort', 'pointEssay'].map(id => document.getElementById(id)).filter(Boolean);
+  const mapIdToType = { pointMultiple: 'multiple', pointTruefalse: 'truefalse', pointShort: 'short', pointEssay: 'essay' };
+
+  const countByType = () => {
+    const qList = (typeof questions !== 'undefined' && Array.isArray(questions)) ? questions : [];
+    const c = { multiple: 0, truefalse: 0, short: 0, essay: 0 };
+    qList.forEach(q => { if (c[q.type] !== undefined) c[q.type]++; });
+    return c;
+  };
+
+  const getAllowedMaxForInput = (targetInp) => {
+    const cap = maxScoreLocked ? lockedCapValue : Math.max(0.1, Number(maxInp?.value) || 10);
+    const c = countByType();
+    const tp = mapIdToType[targetInp.id];
+    const cnt = c[tp] || 0;
+    if (cnt <= 0) return cap;
+    const othersSum = ptInputs.reduce((sum, inp) => {
+      if (inp === targetInp) return sum;
+      return sum + (Math.max(0, Number(inp.value) || 0)) * (c[mapIdToType[inp.id]] || 0);
+    }, 0);
+    return Math.max(0, Math.floor(((cap - othersSum) / cnt) * 10000) / 10000);
+  };
+
+  const syncTfBreakdownFromMax = (eachVal) => {
+    const tf1 = document.getElementById('tfPoint1'), tf2 = document.getElementById('tfPoint2'), tf3 = document.getElementById('tfPoint3'), tf4 = document.getElementById('tfPoint4');
+    if (tf1) tf1.value = String(+(eachVal * 0.1).toFixed(4));
+    if (tf2) tf2.value = String(+(eachVal * 0.25).toFixed(4));
+    if (tf3) tf3.value = String(+(eachVal * 0.5).toFixed(4));
+    if (tf4) tf4.value = String(eachVal);
+  };
+
+  const clampPointsToMax = (changedInput, silent = false) => {
+    if (!maxScoreLocked || !maxInp) return;
+    maxInp.value = String(lockedCapValue);
+    if (!changedInput) return;
+    const allowedEach = getAllowedMaxForInput(changedInput);
+    changedInput.max = String(allowedEach);
+    const val = Number(changedInput.value);
+    if (!Number.isFinite(val)) return;
+    if (val > allowedEach + 1e-6) {
+      changedInput.value = String(allowedEach);
+      if (changedInput.id === 'pointTruefalse') syncTfBreakdownFromMax(allowedEach);
+      if (!silent && typeof toast === 'function') {
+        toast(`🔒 Đã khóa trần ${lockedCapValue}đ — mức tối đa cho loại câu này là ${allowedEach}đ/câu.`);
+      }
+    }
+  };
+
+  const syncInputMaxAttributes = () => {
+    ptInputs.forEach(inp => {
+      if (maxScoreLocked) inp.max = String(getAllowedMaxForInput(inp));
+      else inp.removeAttribute('max');
+    });
+  };
+
+  if (maxInp) {
+    maxInp.addEventListener('input', () => {
+      if (maxScoreLocked) maxInp.value = String(lockedCapValue);
+    });
+    maxInp.addEventListener('wheel', (e) => {
+      if (maxScoreLocked) e.preventDefault();
+    }, { passive: false });
+  }
+
+  if (lockBtn) {
+    lockBtn.addEventListener('click', () => {
+      maxScoreLocked = !maxScoreLocked;
+      lockBtn.textContent = maxScoreLocked ? '🔒 Đã khóa trần' : '🔓 Không khóa';
+      lockBtn.style.borderColor = maxScoreLocked ? '#f59e0b' : 'var(--line)';
+      lockBtn.style.background = maxScoreLocked ? 'rgba(245,158,11,.16)' : 'var(--soft)';
+      lockBtn.style.color = maxScoreLocked ? '#fbbf24' : 'var(--muted)';
+      if (maxInp) {
+        maxInp.readOnly = maxScoreLocked;
+        maxInp.style.opacity = maxScoreLocked ? '0.8' : '1';
+      }
+      if (maxScoreLocked) {
+        lockedCapValue = Math.max(0.1, Number(maxInp?.value) || 10);
+        if (maxInp) maxInp.value = String(lockedCapValue);
+        const c = countByType();
+        const curSum = ptInputs.reduce((s, i) => s + (Math.max(0, Number(i.value) || 0)) * (c[mapIdToType[i.id]] || 0), 0);
+        if (curSum > lockedCapValue + 1e-6 && curSum > 0) {
+          const ratio = lockedCapValue / curSum;
+          ptInputs.forEach(i => {
+            const nextV = Math.floor((Math.max(0, Number(i.value) || 0)) * ratio * 10000) / 10000;
+            i.value = String(nextV);
+            if (i.id === 'pointTruefalse') syncTfBreakdownFromMax(nextV);
+          });
+        }
+        syncInputMaxAttributes();
+        if (typeof toast === 'function') toast(`🔒 Đã khóa trần Thang điểm (${lockedCapValue}đ): tổng điểm các câu sẽ không bao giờ vượt quá mức này.`);
+      } else {
+        syncInputMaxAttributes();
+      }
+    });
+  }
+
+  ptInputs.forEach(inp => {
+    inp.addEventListener('focus', syncInputMaxAttributes);
+    inp.addEventListener('wheel', (e) => {
+      if (!maxScoreLocked) return;
+      if (document.activeElement !== inp) return;
+      const allowedEach = getAllowedMaxForInput(inp);
+      inp.max = String(allowedEach);
+      if (e.deltaY < 0 && (Number(inp.value) || 0) >= allowedEach - 1e-6) {
+        e.preventDefault();
+        inp.value = String(allowedEach);
+      }
+    }, { passive: false });
+    inp.addEventListener('input', () => {
+      clampPointsToMax(inp, false);
+      syncInputMaxAttributes();
+    });
+    inp.addEventListener('change', () => {
+      clampPointsToMax(inp, true);
+      syncInputMaxAttributes();
+      if (typeof persistExportModalDraft === 'function') persistExportModalDraft();
+    });
+  });
+
+  // 2. Tách nút "Tự chia điểm" thành 2 nút: "⚖️ Chia đều" và "🎓 Chia theo BGD"
+  const replaceAutoSplitBtn = () => {
+    const pane1 = document.querySelector('[data-export-pane="1"]');
+    if (!pane1 || document.getElementById('qcSplitEqualPointsBtn')) return;
+    const oldBtn = [...pane1.querySelectorAll('button')].find(b => /Tự chia điểm/i.test(b.textContent || ''));
+    if (!oldBtn) return;
+
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap';
+    wrap.innerHTML = `
+      <button type="button" id="qcSplitEqualPointsBtn" class="button button-ghost" style="min-height:32px;padding:0 11px;border-radius:9px;font-size:11.5px;font-weight:800;border-color:#38bdf8;color:#7dd3fc">⚖️ Chia đều</button>
+      <button type="button" id="qcSplitBgdPointsBtn" class="button button-primary" style="min-height:32px;padding:0 11px;border-radius:9px;font-size:11.5px;font-weight:800">🎓 Chia theo BGD</button>
+    `;
+    oldBtn.replaceWith(wrap);
+
+    const applyPointsSet = (mcq, tf, sh, es, tfArr, msg) => {
+      const pM = document.getElementById('pointMultiple'), pT = document.getElementById('pointTruefalse'), pS = document.getElementById('pointShort'), pE = document.getElementById('pointEssay');
+      if (pM) pM.value = String(mcq);
+      if (pT) pT.value = String(tf);
+      if (pS) pS.value = String(sh);
+      if (pE) pE.value = String(es);
+      const tf1 = document.getElementById('tfPoint1'), tf2 = document.getElementById('tfPoint2'), tf3 = document.getElementById('tfPoint3'), tf4 = document.getElementById('tfPoint4');
+      if (tf1) tf1.value = String(tfArr[0]);
+      if (tf2) tf2.value = String(tfArr[1]);
+      if (tf3) tf3.value = String(tfArr[2]);
+      if (tf4) tf4.value = String(tfArr[3]);
+      if (typeof persistExportModalDraft === 'function') persistExportModalDraft();
+      if (typeof toast === 'function') toast(msg);
+    };
+
+    wrap.querySelector('#qcSplitEqualPointsBtn').onclick = () => {
+      const cap = Math.max(0.1, Number(maxInp?.value) || 10);
+      const c = countByType();
+      const totalQ = c.multiple + c.truefalse + c.short + c.essay;
+      if (!totalQ) return typeof toast === 'function' && toast('Đề chưa có câu hỏi nào để chia điểm.');
+      const each = +(cap / totalQ).toFixed(4);
+      applyPointsSet(each, each, each, each, [+(each * 0.1).toFixed(4), +(each * 0.25).toFixed(4), +(each * 0.5).toFixed(4), each], `⚖️ Đã chia đều ${cap}đ cho ${totalQ} câu (${each}đ/câu).`);
+    };
+
+    wrap.querySelector('#qcSplitBgdPointsBtn').onclick = () => {
+      const cap = Math.max(0.1, Number(maxInp?.value) || 10);
+      const c = countByType();
+      // Tỉ lệ chuẩn Bộ GD&ĐT (cấu trúc THPT 2025): Trắc nghiệm 0.25đ | Đúng/Sai 1.0đ (0.1 - 0.25 - 0.5 - 1.0) | Trả lời ngắn 0.5đ | Tự luận 1.0đ
+      const rawWeight = c.multiple * 0.25 + c.truefalse * 1.0 + c.short * 0.5 + c.essay * 1.0;
+      const scale = rawWeight > 0 ? (cap / rawWeight) : (cap / 10);
+      const mcq = +(0.25 * scale).toFixed(4);
+      const tf = +(1.0 * scale).toFixed(4);
+      const sh = +(0.5 * scale).toFixed(4);
+      const es = +(1.0 * scale).toFixed(4);
+      applyPointsSet(mcq, tf, sh, es, [+(0.1 * scale).toFixed(4), +(0.25 * scale).toFixed(4), +(0.5 * scale).toFixed(4), tf], `🎓 Đã chia theo chuẩn Bộ GD&ĐT khớp thang ${cap}đ (TN: ${mcq}đ · Đ/S: ${tf}đ · TLN: ${sh}đ).`);
+    };
+  };
+
+  replaceAutoSplitBtn();
+  document.getElementById('exportBtn')?.addEventListener('click', () => setTimeout(replaceAutoSplitBtn, 40));
+});

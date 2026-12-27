@@ -372,11 +372,11 @@ function normalize(q){
     const selected=slots.findIndex(x=>x.originalIndex===selectedIndex);
     return {...q,type,level,prompt,options:slots.map(x=>x.text),optionMedia:slots.map(x=>x.media),
       explanations:slots.map(x=>x.explanation),media,explanation,
-      answer:selected>=0?selected:0};
+      answer:selected>=0?selected:(missingAnswer?-1:0)};
   }
   if(type==='truefalse'){
     const raw=Array.isArray(q.statements)?q.statements:[];
-    const statements=Array.from({length:4},(_,i)=>({text:String(raw[i]?.text||'').trim(),correct:!!raw[i]?.correct,media:(Array.isArray(raw[i]?.media)?raw[i].media:[]).map(validMedia).filter(x=>x.url)}));
+    const statements=Array.from({length:4},(_,i)=>({text:String(raw[i]?.text||'').trim(),correct:(missingAnswer&&raw[i]?.correct==null)?null:!!raw[i]?.correct,media:(Array.isArray(raw[i]?.media)?raw[i].media:[]).map(validMedia).filter(x=>x.url)}));
     const explanationMedia=(Array.isArray(q.explanationMedia)?q.explanationMedia:[]).map(validMedia).filter(x=>x.url);
     return {...q,type,level,prompt,media,explanation,explanationMedia,statements,options:[],optionMedia:[],explanations:[],answer:''};
   }
@@ -385,9 +385,9 @@ function normalize(q){
 function valid(q){
   const hasVisual=Boolean(validMedia(q?.media).url||q?.geo3d);
   if(!q||(!String(q.prompt||'').trim()&&!hasVisual))return false;
-  if(q.type==='multiple')return Array.isArray(q.options)&&q.options.length>=2&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length;
+  if(q.type==='multiple')return Array.isArray(q.options)&&q.options.length>=2&&Number.isInteger(q.answer)&&((q.answer>=0&&q.answer<q.options.length)||(q.missingAnswer&&q.answer===-1));
   if(q.type==='truefalse')return Array.isArray(q.statements)&&q.statements.filter(s=>String(s.text||'').trim()).length>=2;
-  if(q.type==='short')return Boolean(String(q.answer||'').trim());
+  if(q.type==='short')return q.missingAnswer===true||Boolean(String(q.answer||'').trim());
   if(q.type==='essay')return Boolean(String(q.prompt||'').trim()||hasVisual);
   return false;
 }

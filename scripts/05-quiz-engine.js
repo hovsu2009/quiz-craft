@@ -133,6 +133,7 @@ function tfMatchCount(q,response){
   let m=0;q.statements.forEach((s,j)=>{if(s.text&&response[j]===String(s.correct))m++;});return m;
 }
 function earnedFor(q,response,essayScore,index){
+  if(q.missingAnswer)return 0;
   const pts=Number(settings.points[q.type])||0;
   if(q.type==='multiple')return Number(response)===q.answer?pts:0;
   if(q.type==='truefalse'){
@@ -149,12 +150,13 @@ function earnedFor(q,response,essayScore,index){
   return Math.max(0,Math.min(pts,Number(essayScore)||0));
 }
 function fullyCorrect(q,response,index){
+  if(q.missingAnswer)return false;
   if(q.type==='multiple')return Number(response)===q.answer;
   if(q.type==='truefalse')return (settings.answerReveal!=='per-question'||!!tfConfirmed[index])&&Array.isArray(response)&&tfMatchCount(q,response)===q.statements.filter(s=>s.text).length;
   if(q.type==='short')return shortAnswerMatches(response,q.answer);
   return false;
 }
-function rawTotal(){return questions.reduce((s,q)=>s+Number(settings.points[q.type]||0),0);}
+function rawTotal(){return questions.reduce((s,q)=>s+(q.missingAnswer?0:Number(settings.points[q.type]||0)),0);}
 function rawEarned(){return questions.reduce((s,q,i)=>s+earnedFor(q,answers[i],essayScores[i],i),0);}
 function score(){const total=rawTotal();return total?Math.min(Number(settings.maxScore),rawEarned()/total*Number(settings.maxScore)):0;}
 function capture(){const input=el.quizCard.querySelector('.text-response,.essay-response');if(input)answers[current]=input.value;}
@@ -172,6 +174,7 @@ function feedbackBox(good,html){
   el.quizCard.insertBefore(box,el.quizCard.querySelector('.quiz-actions')||el.quizCard.querySelector('.quiz-navigation-hint')||null);
   el.quizScore.textContent=t('quiz.liveScore',{score:score().toFixed(2),max:settings.maxScore});
 }
+function pendingFeedback(html){feedbackBox(true,html);const box=el.quizCard.querySelector('.feedback');if(box){box.classList.add('is-pending');const mark=box.querySelector('.feedback-mark');if(mark)mark.textContent='…';}}
 function updateStreak(good){if(settings.answerReveal!=='per-question'){currentStreak=0;bestStreak=0;el.quizStreak.hidden=true;return;}el.quizStreak.hidden=false;if(good){currentStreak++;bestStreak=Math.max(bestStreak,currentStreak);}else currentStreak=0;el.quizStreak.textContent=t('quiz.streak',{count:currentStreak});}
 
 function syncQuizNavigator(){
@@ -226,8 +229,8 @@ function renderQuiz(){
         if(cur[j]===val)b.classList.add(val==='true'?'picked-true':'picked-false');
         if(isConfirmed||(!confirmByQuestion&&cur[j]!==undefined))b.disabled=true;
         if(isConfirmed&&cur[j]!==undefined&&cur[j]===val){
-          const right=val===String(s.correct);row.classList.add(right?'correct-st':'wrong-st');
-          note.hidden=false;note.className=right?'right':'wrong';note.textContent=right?'Bạn chọn đúng.':'Đáp án đúng: '+(s.correct?'Đúng':'Sai');
+          if(q.missingAnswer||s.correct==null){note.hidden=false;note.className='pending';note.textContent='Chưa có đáp án chính thức cho ý này.';}
+          else{const right=val===String(s.correct);row.classList.add(right?'correct-st':'wrong-st');note.hidden=false;note.className=right?'right':'wrong';note.textContent=right?'Bạn chọn đúng.':'Đáp án đúng: '+(s.correct?'Đúng':'Sai');}
         }
         tg.append(b);
       });
@@ -256,6 +259,7 @@ function renderQuiz(){
 }
 
 function showTfSummary(q,cur){
+  if(q.missingAnswer){let pending='<strong>Đã ghi nhận câu trả lời.</strong><p>Đề chưa có đáp án chính thức cho câu này nên câu trả lời chưa được chấm điểm.</p>';if(el.showExplanationsToggle.checked&&q.explanation)pending+='<p>'+t('feedback.explanation')+': '+renderRichText(q.explanation)+'</p>';pendingFeedback(pending);return;}
   const ok=tfMatchCount(q,cur);const good=ok===q.statements.filter(s=>s.text).length;
   let html='<strong>'+(good?t('feedback.correct'):t('feedback.tfPartial',{ok}))+'</strong>';
   if(!good){const right=q.statements.map((s,j)=>TF_LETTERS[j]+'. '+(s.correct?'Đúng':'Sai')).join(' · ');
@@ -300,8 +304,9 @@ function quizClick(event){
       tfBtn.classList.add(val==='true'?'picked-true':'picked-false');tone();scheduleProgressSave();return;
     }
     row.querySelectorAll('.tf-st-btn').forEach(b=>b.disabled=true);tfBtn.classList.add(val==='true'?'picked-true':'picked-false');
-    const statement=q.statements[j],right=val===String(statement.correct),note=row.querySelector('small');
-    row.classList.add(right?'correct-st':'wrong-st');note.hidden=false;note.className=right?'right':'wrong';note.textContent=right?'Bạn chọn đúng.':'Đáp án đúng: '+(statement.correct?'Đúng':'Sai');tone(right);
+    const statement=q.statements[j],note=row.querySelector('small');
+    if(q.missingAnswer||statement.correct==null){note.hidden=false;note.className='pending';note.textContent='Đã lưu lựa chọn; câu này chưa có đáp án chính thức để chấm.';showTfSummary(q,answers[current]);scheduleProgressSave();return;}
+    const right=val===String(statement.correct);row.classList.add(right?'correct-st':'wrong-st');note.hidden=false;note.className=right?'right':'wrong';note.textContent=right?'Bạn chọn đúng.':'Đáp án đúng: '+(statement.correct?'Đúng':'Sai');tone(right);
     const cur=answers[current],total=q.statements.filter(x=>x.text).length,picked=cur.filter(x=>x!==undefined).length;
     if(picked>=total)updateStreak(fullyCorrect(q,cur,current));showTfSummary(q,cur);scheduleProgressSave();return;
   }
@@ -310,6 +315,7 @@ function quizClick(event){
     if(revealed)return;
     const q=questions[current],value=Number(button.dataset.answerIndex);
     answers[current]=value;revealed=true;
+    if(q.missingAnswer){el.quizCard.querySelectorAll('.quiz-option').forEach(b=>{b.disabled=true;if(b===button)b.classList.add('selected-ungraded');});pendingFeedback('<strong>Đã ghi nhận lựa chọn.</strong><p>Đề chưa có đáp án chính thức cho câu này nên câu trả lời chưa được chấm điểm.</p>');scheduleProgressSave();return;}
     const good=fullyCorrect(q,value);updateStreak(good);tone(good);
     el.quizCard.querySelectorAll('.quiz-option').forEach(b=>{b.disabled=true;
       if(Number(b.dataset.answerIndex)===q.answer)b.classList.add('correct');
@@ -368,7 +374,7 @@ function animateScoreNumber(node,target,maxScore,duration=5000,celebrate=true){
   resultAnimationFrame=requestAnimationFrame(frame);
 }
 function animatePieSweep(node){if(!node||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;try{node.animate([{transform:'rotate(-360deg)'},{transform:'rotate(0deg)'}],{duration:1450,easing:'cubic-bezier(.16,1,.3,1)'});}catch(e){}}
-function launchScoreFireworks(container){if(!container)return;container.style.position='relative';container.querySelector('.score-fireworks')?.remove();const layer=document.createElement('div');layer.className='score-fireworks';layer.setAttribute('aria-hidden','true');const colors=['#ef4444','#f97316','#facc15','#84cc16','#22c55e','#38bdf8','#a78bfa','#fb7185'];for(let i=0;i<64;i++){const angle=Math.PI*2*i/64+(i%4)*.035,distance=66+(i%8)*13,particle=document.createElement('span');particle.style.setProperty('--spark-x',Math.cos(angle)*distance+'px');particle.style.setProperty('--spark-y',(Math.sin(angle)*distance+35)+'px');particle.style.setProperty('--spark-r',(240+(i%5)*130)+'deg');particle.style.setProperty('--spark-color',colors[i%colors.length]);particle.style.setProperty('--spark-w',(5+(i%3)*2)+'px');particle.style.setProperty('--spark-h',(9+(i%4)*2)+'px');particle.style.setProperty('--spark-delay',(i%8)*.025+'s');layer.append(particle);}container.append(layer);window.setTimeout(()=>layer.remove(),2300);}
+function launchScoreFireworks(container){if(!container)return;container.style.position='relative';container.querySelector('.score-fireworks')?.remove();const layer=document.createElement('div');layer.className='score-fireworks';layer.setAttribute('aria-hidden','true');const colors=['#ef4444','#f97316','#facc15','#84cc16','#22c55e','#38bdf8','#a78bfa','#fb7185'];const low=document.body?.dataset?.graphics==='low';const count=low?22:64;for(let i=0;i<count;i++){const angle=Math.PI*2*i/count+(i%4)*.035,distance=(low?48:66)+(i%8)*(low?8:13),particle=document.createElement('span');particle.style.setProperty('--spark-x',Math.cos(angle)*distance+'px');particle.style.setProperty('--spark-y',(Math.sin(angle)*distance+35)+'px');particle.style.setProperty('--spark-r',(240+(i%5)*130)+'deg');particle.style.setProperty('--spark-color',colors[i%colors.length]);particle.style.setProperty('--spark-w',(5+(i%3)*2)+'px');particle.style.setProperty('--spark-h',(9+(i%4)*2)+'px');particle.style.setProperty('--spark-delay',(i%8)*.025+'s');layer.append(particle);}container.append(layer);window.setTimeout(()=>layer.remove(),2300);}
 function renderResults(){
   const finalScore=score();
   const correct=questions.filter((q,i)=>q.type!=='essay'&&fullyCorrect(q,answers[i],i)).length;
@@ -443,7 +449,7 @@ function renderResults(){
   }
 
   /* ---- Xem lại câu chưa đúng ---- */
-  const wrong=questions.map((q,i)=>({q,i})).filter(x=>x.q.type!=='essay'&&answerPresent(x.q,x.i)&&!fullyCorrect(x.q,answers[x.i],x.i));
+  const wrong=questions.map((q,i)=>({q,i})).filter(x=>x.q.type!=='essay'&&!x.q.missingAnswer&&answerPresent(x.q,x.i)&&!fullyCorrect(x.q,answers[x.i],x.i));
   el.wrongReview.hidden=!wrong.length;el.wrongReviewList.replaceChildren();
   wrong.forEach(({q,i})=>{
     const item=document.createElement('div');item.className='wrong-item';

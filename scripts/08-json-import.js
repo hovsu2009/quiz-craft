@@ -22,16 +22,18 @@ function setCreationMode(mode){
     if(!aiBox&&window.QC_AI_JSON_PROMPT){
       aiBox=document.createElement('div');
       aiBox.id='aiPromptBox';
-      aiBox.className='ai-prompt-box';
-      aiBox.style.cssText='padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--primary) 42%,var(--line));background:color-mix(in srgb,var(--primary) 9%,var(--surface));display:flex;flex-direction:column;gap:8px';
+      aiBox.className='ai-prompt-box qc-ai-prompt-card';
       aiBox.innerHTML=`
-        <strong style="font-size:13px;color:var(--primary)">🤖 Câu lệnh chuẩn tạo JSON cho AI</strong>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer" style="min-height:36px;padding:0 12px;font-size:12.5px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);white-space:nowrap">Mở ChatGPT ↗</a>
-          <a href="https://google.com" target="_blank" rel="noopener noreferrer" style="min-height:36px;padding:0 12px;font-size:12.5px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);white-space:nowrap">Mở Gemini ↗</a>
-          <button type="button" class="button button-primary" id="copyJsonPromptBtn" style="grid-column:1 / -1;width:100%;min-height:38px;padding:0 14px;font-size:13px;font-weight:800;white-space:nowrap">📋 Sao chép lệnh AI</button>
+        <div class="qc-ai-prompt-top">
+          <span class="qc-ai-prompt-title">🤖 Tạo JSON nhanh bằng AI ngoài</span>
+          <span class="qc-ai-step-pill">Bước 1</span>
         </div>
-        <p class="field-help" style="margin:0;font-size:12px;line-height:1.45">Sao chép câu lệnh, dán vào ChatGPT hoặc Gemini kèm file đề (PDF, Word, ảnh) rồi dán mã JSON trả về vào ô bên dưới.</p>
+        <p class="qc-ai-prompt-desc">Sao chép câu lệnh mẫu, mở ChatGPT hoặc Gemini rồi gửi kèm file đề (PDF, Word, ảnh) để nhận mã JSON.</p>
+        <div class="qc-ai-prompt-btns">
+          <a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer" class="qc-ext-ai-link">Mở ChatGPT ↗</a>
+          <a href="https://google.com" target="_blank" rel="noopener noreferrer" class="qc-ext-ai-link">Mở Gemini ↗</a>
+          <button type="button" class="button qc-copy-prompt-btn" id="copyJsonPromptBtn">📋 Sao chép lệnh AI</button>
+        </div>
         <pre id="jsonPromptText" hidden></pre>
       `;
       aiBox.querySelector('#jsonPromptText').textContent=window.QC_AI_JSON_PROMPT;
@@ -62,6 +64,22 @@ function setCreationMode(mode){
       el.autoJsonPanel.prepend(bar);
       el.autoJsonPanel.append(filePane);
       if(aiBox)filePane.prepend(aiBox);
+    }
+  }
+  if(automatic&&el.autoJsonPanel){
+    const removeAiVideo=()=>{
+      el.autoJsonPanel.querySelectorAll('.json-guide-card,iframe').forEach(n=>{
+        const box=n.closest('.json-guide-card')||n.parentElement?.closest('div:not(#autoJsonPanel)')||n;
+        if(box&&box!==el.autoJsonPanel)box.remove();
+      });
+      [...el.autoJsonPanel.querySelectorAll('div,section')].forEach(box=>{
+        if(box!==el.autoJsonPanel&&!box.querySelector('textarea,input,#previewJsonBtn,#applyJsonImportBtn,#copyJsonPromptBtn')&&/Video hướng dẫn/i.test(box.textContent||''))box.remove();
+      });
+    };
+    removeAiVideo();
+    if(!el.autoJsonPanel.dataset.qcVideoObs){
+      el.autoJsonPanel.dataset.qcVideoObs='1';
+      new MutationObserver(removeAiVideo).observe(el.autoJsonPanel,{childList:true,subtree:true});
     }
   }
 }
@@ -104,8 +122,8 @@ function normalizeImportedQuestion(raw,index){
       else if(q.options.includes(a))answer=q.options.indexOf(a);
       else if(/^\d+$/.test(a))answer=Number(a);
     }
-    if(answer===undefined||answer===null||answer==='')throw new Error('Câu trắc nghiệm chưa có đáp án hợp lệ; câu này được bỏ qua để tránh chấm sai.');
-    q.answer=Number(answer);if(!Number.isInteger(q.answer)||q.answer<0||q.answer>=q.options.length)throw new Error('Đáp án trắc nghiệm không hợp lệ; câu này được bỏ qua để tránh chấm sai.')
+    if(answer===undefined||answer===null||answer===''){if(q.missingAnswer)q.answer=-1;else throw new Error('Câu trắc nghiệm chưa có đáp án hợp lệ; câu này được bỏ qua để tránh chấm sai.');}
+    else {q.answer=Number(answer);if(!Number.isInteger(q.answer)||q.answer<0||q.answer>=q.options.length)throw new Error('Đáp án trắc nghiệm không hợp lệ; câu này được bỏ qua để tránh chấm sai.');}
   }else if(type==='truefalse'){
     const sourceStatements=raw.statements??raw.assertions;
     if(!Array.isArray(sourceStatements)||sourceStatements.length<2||sourceStatements.length>4)throw new Error('Đúng/sai cần từ 2 đến 4 phát biểu.');
@@ -118,12 +136,12 @@ function normalizeImportedQuestion(raw,index){
     q.statements=sourceStatements.map((st,j)=>{
       const text=String(st&&typeof st==='object'?(st.text??st.statement??st.content??st.prompt??''):st??'').trim();
       const correct=toBoolean(st&&typeof st==='object'?(st.correct??st.isCorrect??st.is_correct??st.answer):null);
-      if(!text||correct===null)throw new Error('Phát biểu '+(j+1)+' thiếu nội dung hoặc đáp án đúng/sai; câu này được bỏ qua.');
-      return{text,correct:correct===true,media:(Array.isArray(st?.media)?st.media:[]).map(validMedia).filter(x=>x.url)};
+      if(!text||(correct===null&&!q.missingAnswer))throw new Error('Phát biểu '+(j+1)+' thiếu nội dung hoặc đáp án đúng/sai; câu này được bỏ qua.');
+      return{text,correct:correct===null?null:correct===true,media:(Array.isArray(st?.media)?st.media:[]).map(validMedia).filter(x=>x.url)};
     });
   }else{
     q.answer=String(raw.answer??raw.sampleAnswer??raw.sample_answer??raw.modelAnswer??raw.model_answer??'').trim();
-    if(type==='short'&&!q.answer){q.answer='0';q.missingAnswer=true;}
+    if(type==='short'&&!q.answer){q.answer='';q.missingAnswer=true;}
   }
   const normalized=normalize(q);if(!valid(normalized))throw new Error('Dữ liệu câu hỏi chưa đủ để tạo câu hỏi.');return normalized;
 }
@@ -249,10 +267,58 @@ function projectNameForImport(item,index,code,baseTitle){
   const base=String(baseTitle||'Đề được nhập').trim();
   return code?base+' - Mã đề '+code:(index===0?base:base+' - Phần '+(index+1));
 }
+function resetJsonImportPanel(){
+  pendingJsonQuestions=[];pendingJsonProject=null;pendingJsonProjectSets=[];pendingJsonSkipped=0;pendingJsonSkipDetails=[];
+  if(el.jsonImportText)el.jsonImportText.value='';
+  if(el.jsonImportFile)el.jsonImportFile.value='';
+  if(el.jsonImportPreview){el.jsonImportPreview.textContent='';el.jsonImportPreview.hidden=true;}
+  if(el.jsonImportStatus){el.jsonImportStatus.textContent='';el.jsonImportStatus.hidden=true;el.jsonImportStatus.classList.remove('error');}
+  if(el.applyJsonImportBtn){el.applyJsonImportBtn.disabled=true;el.applyJsonImportBtn.textContent='Nhập';}
+  const pBtn=document.getElementById('previewJsonBtn'),rGrp=document.getElementById('jsonReadyActionGroup');
+  if(pBtn)pBtn.hidden=false;
+  if(rGrp)rGrp.hidden=true;
+}
+function askJsonImportActionModal(currentCount,incomingCount){
+  return new Promise(resolve=>{
+    const ov=document.createElement('div');ov.className='modal';ov.style.zIndex='260000';
+    const title=currentCount>0?`Đề hiện tại đang có ${currentCount} câu hỏi`:`Xác nhận nhập ${incomingCount} câu hỏi`;
+    const desc=currentCount>0?`Bạn muốn <strong>chắp (nối tiếp)</strong> ${incomingCount} câu mới vào sau đề hiện tại hay <strong>thay thế</strong> toàn bộ?`:`Bạn muốn <strong>chắp vào đề</strong> hiện tại hay <strong>thay thế</strong> toàn bộ?`;
+    ov.innerHTML=`<div class="modal-backdrop"></div><section class="settings-card" role="dialog" aria-modal="true" style="max-width:450px"><h2 style="font-family:'Be Vietnam Pro',sans-serif">${title}</h2><p class="auth-intro">${desc}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button type="button" class="button button-ghost" id="qcJsonCancelBtn" style="flex:1">Hủy</button><button type="button" class="button button-ghost" id="qcJsonReplaceBtn" style="flex:1;border-color:var(--danger);color:var(--danger)">Thay thế toàn bộ</button><button type="button" class="button button-primary" id="qcJsonAppendBtn" style="flex:1">Chắp vào đề</button></div></section>`;
+    document.body.append(ov);
+    const done=v=>{ov.remove();resolve(v);};
+    ov.querySelector('.modal-backdrop').onclick=()=>done(null);
+    ov.querySelector('#qcJsonCancelBtn').onclick=()=>done(null);
+    ov.querySelector('#qcJsonReplaceBtn').onclick=()=>done('replace');
+    ov.querySelector('#qcJsonAppendBtn').onclick=()=>done('append');
+  });
+}
+function askConfirmCancelJsonModal(){
+  return new Promise(resolve=>{
+    const ov=document.createElement('div');ov.className='modal';ov.style.zIndex='260000';
+    ov.innerHTML=`<div class="modal-backdrop"></div><section class="settings-card" role="dialog" aria-modal="true" style="max-width:420px"><h2 style="font-family:'Be Vietnam Pro',sans-serif;color:var(--danger)">Xác nhận hủy bỏ?</h2><p class="auth-intro">Toàn bộ nội dung JSON đã dán, tệp đã chọn và bản xem trước đang chờ sẽ bị xóa sạch.</p><div style="display:flex;gap:8px;margin-top:16px"><button type="button" class="button button-ghost" id="qcConfirmClearNo" style="flex:1">Quay lại</button><button type="button" class="button" id="qcConfirmClearYes" style="flex:1;background:#dc2626;color:#fff;border:0">Xác nhận xóa</button></div></section>`;
+    document.body.append(ov);
+    const done=v=>{ov.remove();resolve(v);};
+    ov.querySelector('.modal-backdrop').onclick=()=>done(false);
+    ov.querySelector('#qcConfirmClearNo').onclick=()=>done(false);
+    ov.querySelector('#qcConfirmClearYes').onclick=()=>done(true);
+  });
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const cancelBtn=document.getElementById('cancelJsonImportBtn');
+  if(cancelBtn&&!cancelBtn.dataset.bound){
+    cancelBtn.dataset.bound='1';
+    cancelBtn.addEventListener('click',async()=>{
+      const hasData=Boolean((el.jsonImportText&&el.jsonImportText.value.trim())||(el.jsonImportFile&&el.jsonImportFile.files?.length)||pendingJsonQuestions.length||pendingJsonProjectSets.length||(el.jsonImportPreview&&!el.jsonImportPreview.hidden));
+      if(!hasData){toast('Chưa có nội dung nào để xóa.');return;}
+      if(await askConfirmCancelJsonModal()){resetJsonImportPanel();toast('Đã hủy bỏ và xóa sạch dữ liệu.');}
+    });
+  }
+});
 function parseJsonImport(){
   const status=el.jsonImportStatus,preview=el.jsonImportPreview,apply=el.applyJsonImportBtn;
+  const pBtn=document.getElementById('previewJsonBtn'),rGrp=document.getElementById('jsonReadyActionGroup');
   pendingJsonQuestions=[];pendingJsonProject=null;pendingJsonProjectSets=[];pendingJsonSkipped=0;pendingJsonSkipDetails=[];
-  apply.disabled=true;apply.textContent='Thêm câu hỏi vào bộ đề';preview.hidden=true;status.hidden=false;status.classList.remove('error');
+  apply.disabled=true;apply.textContent='Nhập';if(pBtn)pBtn.hidden=false;if(rGrp)rGrp.hidden=true;preview.hidden=true;status.hidden=false;status.classList.remove('error');
   try{
     const parsed=parseFlexibleJson(el.jsonImportText.value);
     const rootCode=importedExamCode(parsed);
@@ -313,17 +379,18 @@ function parseJsonImport(){
     if(pendingJsonProjectSets.length){
       pendingJsonProjectSets.forEach((group,index)=>previewLines.push('Dự án '+(index+1)+': '+group.name+' · '+group.questions.length+' câu'+(group.examCode?' · Mã đề '+group.examCode:'')));
       status.textContent='Nhận diện được '+pendingJsonProjectSets.length+' mã đề/dự án riêng, tổng '+validCount+' câu hợp lệ.';
-      apply.textContent='Tạo '+pendingJsonProjectSets.length+' dự án từ mã đề';
+      apply.textContent='Nhập ('+validCount+' câu)';
     }else{
-      previewLines.push('Sẽ nhập '+pendingJsonQuestions.length+' câu vào dự án hiện tại.');
+      previewLines.push('Sẽ nhập '+pendingJsonQuestions.length+' câu vào bộ đề.');
       status.textContent='Đọc được '+pendingJsonQuestions.length+' câu hợp lệ.';
+      apply.textContent='Nhập ('+pendingJsonQuestions.length+' câu)';
     }
     if(pendingJsonSkipped){status.textContent+=' Đã tự động bỏ qua '+pendingJsonSkipped+' câu/dòng lỗi.';}
     if(pendingJsonProject){status.textContent+=' · Có thông tin dự án và media đính kèm. Đã chọn thay thế để chuyển dự án đầy đủ.';}
     if(pendingJsonSkipDetails.length)previewLines.push('Các mục đã bỏ qua (không làm hỏng phần còn lại):',...pendingJsonSkipDetails.slice(0,12));
     const listForPreview=pendingJsonProjectSets.length?pendingJsonProjectSets.flatMap(group=>group.questions.map(q=>({q,group:group.name}))):pendingJsonQuestions.map(q=>({q,group:''}));
     listForPreview.slice(0,80).forEach((entry,i)=>{const q=entry.q;previewLines.push((i+1)+'. '+(entry.group?'['+entry.group+'] ':'')+(q.type==='multiple'?'Trắc nghiệm':q.type==='truefalse'?'Đúng / Sai':q.type==='short'?'Trả lời ngắn':'Tự luận')+' — '+q.prompt+(q.imageSuggestion?' [Cần ảnh: '+q.imageSuggestion+']':''));});
-    preview.textContent=previewLines.join('\n');preview.hidden=false;apply.disabled=false;
+    preview.textContent=previewLines.join('\n');preview.hidden=false;apply.disabled=false;if(pBtn)pBtn.hidden=true;if(rGrp)rGrp.hidden=false;
   }catch(error){
     status.classList.add('error');let detail=error.message||'Định dạng không hợp lệ.';
     if(error instanceof SyntaxError){const m=String(error.message).match(/position (\d+)/i);if(m){const pos=Number(m[1]),raw=el.jsonImportText.value,before=raw.slice(0,pos),line=before.split('\n').length,col=pos-(before.lastIndexOf('\n')+1)+1;detail+=' (gần dòng '+line+', cột '+col+').';}}
@@ -332,6 +399,10 @@ function parseJsonImport(){
 }
 async function applyJsonImport(){
   if(!pendingJsonQuestions.length&&!pendingJsonProjectSets.length)return;
+  const totalIncoming=pendingJsonProjectSets.length?pendingJsonProjectSets.reduce((s,g)=>s+g.questions.length,0):pendingJsonQuestions.length;
+  const choice=await askJsonImportActionModal(questions.length,totalIncoming);
+  if(!choice)return;
+  if(el.jsonImportMode)el.jsonImportMode.value=choice;
   const applyBtn=el.applyJsonImportBtn,origApplyText=applyBtn.textContent;
   applyBtn.disabled=true;
   applyBtn.innerHTML='<span class="qc-spinner" style="width:15px;height:15px;border-width:2px;border-color:rgba(7,17,28,.25);border-top-color:#07111c;margin-right:8px;vertical-align:middle"></span>Đang tải bài thi...';
@@ -361,8 +432,12 @@ async function applyJsonImport(){
     toast('Đã tự tạo '+importedSets.length+' dự án riêng với '+total+' câu hỏi'+(pendingJsonSkipped?' · Bỏ qua '+pendingJsonSkipped+' câu/dòng lỗi':'')+'.');
   }else{
     const imported=pendingJsonQuestions.slice(),projectPackage=pendingJsonProject;
-    const missingQs=imported.filter(q=>q.missingAnswer===true);
-    if(missingQs.length&&!window.__qcSkipSecondMissingModal){
+    const missingQs=imported.filter(q=>q.missingAnswer===true&&!['error','review'].includes(String(q.answerDetectionStatus||'').toLowerCase()));
+    // Kết quả xung đột/lỗi kỹ thuật cần kiểm tra, không được hỏi như thể tài liệu chắc chắn không có đáp án.
+    // Cờ bỏ qua chỉ có hiệu lực cho lần nhập hiện tại; lần nhập kế tiếp vẫn phải hiện hộp thoại bình thường.
+    const skipSecondMissingModal=Boolean(window.__qcSkipSecondMissingModal);
+    window.__qcSkipSecondMissingModal=false;
+    if(missingQs.length&&!skipSecondMissingModal){
       const ansDecision=await new Promise(resolve=>{
         const m=document.createElement('div');
         m.className='modal';
@@ -433,27 +508,7 @@ async function applyJsonImport(){
         toast('Đã ghép đáp án cho '+matched+' câu.');
       }
     }
-    if(questions.length){
-      const choice=await new Promise(resolve=>{
-        const ov=document.createElement('div');ov.className='modal';ov.style.zIndex='260000';
-        ov.innerHTML=`<div class="modal-backdrop"></div><section class="settings-card" role="dialog" aria-modal="true" style="max-width:440px">
-          <h2 style="font-family:'Be Vietnam Pro',sans-serif">Đề hiện tại đang có ${questions.length} câu hỏi</h2>
-          <p class="auth-intro">Bạn muốn <strong>nối tiếp</strong> các câu mới vào sau đề hiện tại (tự động đánh số câu tiếp diễn theo từng phần) hay <strong>thay thế</strong> toàn bộ?</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
-            <button type="button" class="button button-ghost" id="qcJsonCancelBtn" style="flex:1">Hủy</button>
-            <button type="button" class="button button-ghost" id="qcJsonReplaceBtn" style="flex:1;border-color:var(--danger);color:var(--danger)">Thay thế toàn bộ</button>
-            <button type="button" class="button button-primary" id="qcJsonAppendBtn" style="flex:1">Nối tiếp vào đề</button>
-          </div>
-        </section>`;
-        document.body.append(ov);
-        const done=v=>{ov.remove();resolve(v);};
-        ov.querySelector('#qcJsonCancelBtn').onclick=()=>done(null);
-        ov.querySelector('#qcJsonReplaceBtn').onclick=()=>done('replace');
-        ov.querySelector('#qcJsonAppendBtn').onclick=()=>done('append');
-      });
-      if(!choice)return;
-      el.jsonImportMode.value=choice;
-    }
+    el.jsonImportMode.value=choice;
     if(el.jsonImportMode.value==='replace'||(!questions.length&&projectPackage)){
       if(!activeProjectId){activeProjectId=createProjectId();qcPersistActiveProjectId(activeProjectId);}
       questions=[];
@@ -478,7 +533,7 @@ async function applyJsonImport(){
   const bankAfterJson=document.querySelector('.bank-panel'),colBtnAfterJson=document.getElementById('bankCollapseBtn');
   if(bankAfterJson?.classList.contains('is-collapsed')){bankAfterJson.classList.remove('is-collapsed');if(colBtnAfterJson){colBtnAfterJson.textContent='Thu gọn';colBtnAfterJson.setAttribute('aria-expanded','true');}}
   renderBank();syncNavigator();
-  pendingJsonQuestions=[];pendingJsonProject=null;pendingJsonProjectSets=[];pendingJsonSkipped=0;pendingJsonSkipDetails=[];el.applyJsonImportBtn.disabled=true;el.applyJsonImportBtn.textContent='Thêm câu hỏi vào bộ đề';el.jsonImportStatus.hidden=true;el.jsonImportPreview.hidden=true;el.jsonImportText.value='';el.jsonImportFile.value='';setCreationMode('manual');
+  resetJsonImportPanel();setCreationMode('manual');
   }finally{if(applyBtn.disabled===false)applyBtn.textContent=origApplyText;}
 }
 

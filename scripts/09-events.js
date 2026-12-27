@@ -22,7 +22,7 @@ function events(){
       btn.classList.add('is-copied');
       toast('Đã sao chép câu lệnh AI.');
       copyPromptResetTimer=setTimeout(()=>{
-        btn.textContent='Sao chép';
+        btn.textContent='📋 Sao chép lệnh AI';
         btn.classList.remove('is-copied');
       },2500);
     }else{

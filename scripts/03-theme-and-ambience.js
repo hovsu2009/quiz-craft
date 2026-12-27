@@ -342,6 +342,9 @@ function openSkyCompanionModal(source='astro'){
     </section>
   `;
   const card=overlay.querySelector('.qc-toy-modal-card');
+  card.style.webkitUserSelect='none';
+  card.style.userSelect='none';
+  card.addEventListener('selectstart', event => event.preventDefault());
   qcAttachSmartBorderGlow(card);
   const body=overlay.querySelector('#qcToyModalBody');
 

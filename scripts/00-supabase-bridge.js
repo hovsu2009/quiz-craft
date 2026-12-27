@@ -319,6 +319,21 @@
         if (!byProject[key]) byProject[key] = { groupKey: key, projectKey: e.project_key || '', title: e.ten_de || 'Đề chưa đặt tên', classCode: e.ma_lop || '', examIds: [], examId: e.id_de, createdAt: e.ngay_tao, takenClasses: [] };
         byProject[key].examIds.push(e.id_de);
       });
+      // Đếm lượt nộp và số học sinh duy nhất theo từng đề/dự án.
+      const historyAvailable = Array.isArray(data.history);
+      Object.values(byProject).forEach(group => {
+        const ids = new Set((group.examIds || []).map(String));
+        const matched = history.filter(h => ids.has(String(h.id_de || '')));
+        const uniqueStudents = new Set(matched.map((h, index) => {
+          const identity = String(h.id_hs || h.guest_id || h.email_hs || '').trim().toLowerCase();
+          if (identity) return identity;
+          const namedKey = String(h.ten_hoc_sinh || '').trim().toLowerCase() + '|' + String(h.ma_lop || '').trim().toLowerCase();
+          return namedKey !== '|' ? namedKey : 'row:' + index;
+        }));
+        group.attemptCount = matched.length;
+        group.studentCount = uniqueStudents.size;
+        group.attemptDataAvailable = historyAvailable;
+      });
       const requested = params.examIds ? JSON.parse(params.examIds) : [];
       const classMap = {};
       history.filter(h => !requested.length || requested.includes(h.id_de)).forEach(h => {

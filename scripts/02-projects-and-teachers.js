@@ -350,10 +350,10 @@ async function deleteCurrentProject(){
   confirmActions.append(backButton,confirmButton);confirmPanel.append(confirmIntro,confirmList,warning,confirmActions);
 
   selectAllLabel.hidden=true;
-  list.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:34px 16px;text-align:center"><span class="qc-spinner" style="width:30px;height:30px;border-width:3px"></span><span style="font-size:13px;font-weight:750;color:var(--primary)">Đang tải và đồng bộ danh sách dự án...</span></div>';
+  list.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:38px 20px;margin:4px 0;border-radius:16px;border:1px dashed color-mix(in srgb,var(--primary) 32%,var(--line));background:color-mix(in srgb,var(--primary) 5%,var(--paper));text-align:center"><div style="width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--primary) 12%,transparent);box-shadow:0 6px 20px rgba(0,0,0,.18)"><span class="qc-spinner" style="width:32px;height:32px;border-width:3px"></span></div><div style="display:grid;gap:4px"><strong style="font-size:13.5px;font-weight:800;color:var(--primary)">Đang tải và đồng bộ danh sách dự án...</strong><small style="font-size:11.5px;color:var(--muted)">Đang kiểm tra dữ liệu trên máy, máy chủ và Google Drive</small></div></div>';
   count.textContent='Đang kiểm tra dữ liệu...';
   card.append(closeButton,heading,intro,selectPanel,confirmPanel);overlay.append(backdrop,card);document.body.append(overlay);
-  const allEntries=[],seenKeys=new Set(),seenExamIds=new Set();
+  const allEntries=[],seenKeys=new Set(),seenExamIds=new Set(),catalogMetrics=new Map();
   projects.forEach(p=>{
     const qLen=Array.isArray(p.questions)?p.questions.length:0;
     const s=p.settings||{},pKey=String(s.projectKey||p.id||'').trim(),eId=String(s.assignmentId||'').trim();
@@ -368,8 +368,15 @@ async function deleteCurrentProject(){
       if(catalog&&catalog.ok&&Array.isArray(catalog.exams)){
         catalog.exams.forEach(exam=>{
           const pKey=String(exam.projectKey||'').trim(),eIds=Array.isArray(exam.examIds)?exam.examIds.map(String):[String(exam.examId||'')].filter(Boolean);
+          const metric={attemptCount:Number(exam.attemptCount)||0,studentCount:Number(exam.studentCount)||0,attemptDataAvailable:exam.attemptDataAvailable===true};
+          if(pKey)catalogMetrics.set('P:'+pKey,metric);
+          eIds.forEach(id=>catalogMetrics.set('E:'+id,metric));
+          // Bổ sung thống kê máy chủ cho dự án đã có bản cục bộ.
+          allEntries.forEach(entry=>{
+            if((pKey&&entry.projectKey===pKey)||eIds.includes(String(entry.examId||'')))Object.assign(entry,metric);
+          });
           if((pKey&&seenKeys.has(pKey))||eIds.some(id=>seenExamIds.has(id)))return;
-          allEntries.push({key:'remote:'+(pKey||eIds[0]||Math.random()),localId:'',projectKey:pKey,examId:eIds[0]||'',name:exam.title||'Đề trên máy chủ',questionCount:null,isCurrent:false,isSynced:true,isRemote:true,classCode:exam.classCode||''});
+          allEntries.push({key:'remote:'+(pKey||eIds[0]||Math.random()),localId:'',projectKey:pKey,examId:eIds[0]||'',name:exam.title||'Đề trên máy chủ',questionCount:null,isCurrent:false,isSynced:true,isRemote:true,classCode:exam.classCode||'',...metric});
         });
       }
     }catch(e){}
@@ -406,7 +413,8 @@ async function deleteCurrentProject(){
         const pKey=String(item.pk||'');
         const shareCode=sharedFileMap[fId]||sharedPkMap[pKey]||'';
         const isShared=!item.isBackup&&!!shareCode;
-        const entry={key:'drive:'+fId,driveFileId:fId,localId:'',projectKey:pKey,examId:'',name:item.n||'Tệp trên Google Drive',questionCount:Array.isArray(item.q)?item.q.length:null,isCurrent:false,isSynced:false,isRemote:false,isDrive:true,isShared:isShared,shareCode:shareCode,isBackup:!!item.isBackup,classCode:item.c||''};
+        const metric=catalogMetrics.get('P:'+pKey)||{attemptDataAvailable:false,attemptCount:0,studentCount:0};
+        const entry={key:'drive:'+fId,driveFileId:fId,localId:'',projectKey:pKey,examId:'',name:item.n||'Tệp trên Google Drive',questionCount:Array.isArray(item.q)?item.q.length:null,isCurrent:false,isSynced:false,isRemote:false,isDrive:true,isShared:isShared,shareCode:shareCode,isBackup:!!item.isBackup,classCode:item.c||'',...metric};
         if(isShared)sharedEntries.push(entry);
         else driveEntries.push(entry);
         allEntries.push(entry);
@@ -418,7 +426,21 @@ async function deleteCurrentProject(){
   list.style.display='block';
   selectAllLabel.hidden=false;
   selectAllText.textContent='Chọn tất cả ('+allEntries.length+' mục)';
-  const checkboxes=[],groupSyncFns=[];
+  const checkboxes=[],groupSyncFns=[],deleteRows=[];
+  const filterWrap=document.createElement('div');
+  filterWrap.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:6px 10px;border:1px solid var(--line);border-radius:11px;background:var(--paper)';
+  const searchInput=document.createElement('input');
+  searchInput.type='search';
+  searchInput.placeholder='🔍 Tìm nhanh tên đề hoặc mã lớp...';
+  searchInput.style.cssText='flex:1 1 200px;min-width:160px;height:32px;min-height:32px;margin:0;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:11.5px';
+  const filterRight=document.createElement('div');
+  filterRight.style.cssText='display:flex;align-items:center;gap:8px;flex:none';
+  const filterLabel=document.createElement('label');filterLabel.textContent='Lọc theo lượt thi:';filterLabel.style.cssText='margin:0;font-size:11.5px;font-weight:750;color:var(--muted);white-space:nowrap';
+  const attemptFilter=document.createElement('select');attemptFilter.style.cssText='width:auto;min-width:175px;height:32px;min-height:32px;margin:0;padding:0 28px 0 10px;border-radius:8px;border:1px solid var(--line);background-color:var(--surface);color:var(--ink);font:inherit;font-size:11.5px;font-weight:700';
+  [['all','Tất cả đề'],['none','Chưa có ai thi (0 lượt)'],['taken','Đã có người thi'],['unknown','Chưa có dữ liệu']].forEach(([value,label])=>{const opt=document.createElement('option');opt.value=value;opt.textContent=label;attemptFilter.append(opt);});
+  filterRight.append(filterLabel,attemptFilter);
+  filterWrap.append(searchInput,filterRight);
+  selectPanel.insertBefore(filterWrap,list);
 
   const renderDeleteGroup=(groupTitle,subtitleText,entries,accentColor,isDriveGroup)=>{
     if(!entries.length&&!isDriveGroup)return;
@@ -510,13 +532,17 @@ async function deleteCurrentProject(){
       const addTag=(txt,cls='')=>{const s=document.createElement('span');s.className='project-delete-tag'+(cls?' '+cls:'');s.textContent=txt;tags.append(s);};
       if(entry.isCurrent)addTag('Đang mở','is-active');
       if(entry.questionCount!==null)addTag(entry.questionCount+' câu hỏi');
+      if(entry.attemptDataAvailable===true){
+        if(Number(entry.attemptCount)>0)addTag((Number(entry.studentCount)||0)+' học sinh · '+Number(entry.attemptCount)+' lượt thi','is-cloud');
+        else addTag('Chưa có ai thi','is-active');
+      }else addTag('Chưa có dữ liệu lượt thi');
       if(entry.classCode)addTag('Lớp '+entry.classCode);
       if(entry.isShared)addTag('Link/QR: '+entry.shareCode,'is-cloud');
       else if(entry.isDrive)addTag(entry.isBackup?'Backup Drive':'Bản nháp Drive','is-cloud');
       else if(entry.isRemote)addTag('Trên đám mây','is-cloud');
       else if(entry.isSynced)addTag('Đã đồng bộ','is-cloud');
       copy.append(name,tags);label.append(checkbox,copy);grid.append(label);
-      checkboxes.push(checkbox);grpBoxes.push(checkbox);
+      checkboxes.push(checkbox);grpBoxes.push(checkbox);deleteRows.push({label,entry,section:sec});
     });
     grpChk.addEventListener('change',()=>{
       grpBoxes.forEach(b=>b.checked=grpChk.checked);
@@ -537,6 +563,27 @@ async function deleteCurrentProject(){
   renderDeleteGroup('💻 Dự án hiện tại','Xóa trên máy và dữ liệu đồng bộ máy chủ',localEntries,'#f87171',false);
   renderDeleteGroup('📁 Dự án trên Google Drive','Bản nháp & Backup trên Drive cá nhân (giữ nguyên trên máy)',driveEntries,'#38bdf8',true);
   renderDeleteGroup('🌐 Dự án đã chia sẻ','⚠️ Xóa mục này sẽ làm Link và mã QR đã gửi cho học sinh ngừng hoạt động',sharedEntries,'#fbbf24',false);
+  const applyAttemptFilter=()=>{
+    const mode=attemptFilter.value;
+    const kw=String(searchInput.value||'').trim().toLocaleLowerCase();
+    deleteRows.forEach(({label,entry})=>{
+      if(entry.isShared&&mode!=='all'){
+        label.hidden=true;
+        return;
+      }
+      const known=entry.attemptDataAvailable===true,attempts=Number(entry.attemptCount)||0;
+      const matchMode=mode==='all'||(mode==='unknown'&&!known)||(mode==='none'&&known&&attempts===0)||(mode==='taken'&&known&&attempts>0);
+      const matchKw=!kw||String(entry.name+' '+(entry.classCode||'')+' '+(entry.shareCode||'')).toLocaleLowerCase().includes(kw);
+      label.hidden=!(matchMode&&matchKw);
+    });
+    list.querySelectorAll('.qc-cloud-sec').forEach(sec=>{
+      const rows=Array.from(sec.querySelectorAll('.project-delete-row'));
+      if(rows.length)sec.hidden=rows.every(row=>row.hidden);
+    });
+  };
+  attemptFilter.addEventListener('change',applyAttemptFilter);
+  searchInput.addEventListener('input',applyAttemptFilter);
+  applyAttemptFilter();
   const sharedKeys=new Set(sharedEntries.map(s=>s.key));
   const selectableAllBoxes=checkboxes.filter(cb=>!sharedKeys.has(cb.value));
   const selectedIds=()=>new Set(checkboxes.filter(checkbox=>checkbox.checked).map(checkbox=>checkbox.value));
@@ -1078,7 +1125,8 @@ function renderTeacherAnalytics(response){
   else if(sort==='scoreHigh')groups.sort((a,b)=>Number(b.highest)-Number(a.highest));
   else if(sort==='scoreLow')groups.sort((a,b)=>Number(a.lowest)-Number(b.lowest));
   else groups.sort((a,b)=>Number(b.lastSubmission)-Number(a.lastSubmission));
-  if(el.teacherCompareTitle)el.teacherCompareTitle.textContent=compareBy==='exam'?'So sánh giữa các đề':'So sánh giữa các lớp';
+  const chartKind=el.teacherChartSelect?el.teacherChartSelect.value:'bar';
+  if(el.teacherCompareTitle)el.teacherCompareTitle.textContent=chartKind==='ranking'?'🏆 Bảng xếp hạng học sinh':(compareBy==='exam'?'So sánh giữa các đề':'So sánh giữa các lớp');
   renderTeacherChart(groups,summary,bands,rankingRows);
 
   const examRows=byExam;
@@ -1398,16 +1446,27 @@ async function loadTeacherStats(){
     else teacherSelectedExamIds=teacherSelectedExamIds.filter(id=>validExamIds.has(id));
     renderTeacherExamOptions();
     const examIds=teacherSelectedExamIds.slice();
+    const toggleDependentControls=(hasPicked)=>{
+      const ctrlPanel=document.querySelector('.sheet-analytics-controls-panel');
+      if(!ctrlPanel)return;
+      [el.teacherClassMulti,el.teacherCompareBy,el.teacherSortSelect,el.teacherChartSelect].forEach(node=>{
+        const wrap=node?.closest('.multi-field,label,.sheet-config-grid');
+        if(wrap)wrap.hidden=!hasPicked;
+      });
+      if(el.loadExamStatsBtn)el.loadExamStatsBtn.hidden=!hasPicked;
+    };
     if(!examIds.length){
       teacherClassSelectionInitialized=false;
+      toggleDependentControls(false);
       if(el.teacherClassMulti)el.teacherClassMulti.replaceChildren();
       if(el.teacherExamClassFilter){el.teacherExamClassFilter.replaceChildren();const allOpt=document.createElement('option');allOpt.value='';allOpt.textContent='Tất cả lớp';el.teacherExamClassFilter.append(allOpt);}
       el.classStatsSummary.hidden=true;el.classGradeBars.hidden=true;el.classResultsWrap.hidden=true;
       if(el.teacherCompareWrap)el.teacherCompareWrap.hidden=true;
       if(el.teacherExamBreakdownWrap)el.teacherExamBreakdownWrap.hidden=true;
-      el.classStatsStatus.textContent='Chưa chọn đề. Hãy chọn ít nhất một đề để xem lớp đã làm và thống kê.';
+      el.classStatsStatus.innerHTML='<div class="qc-stats-empty-card"><span>📊</span><strong>Chưa có đề nào được chọn</strong><small>Hãy tích chọn ít nhất 1 đề ở cột bên trái để hệ thống tự động tải lớp và phân tích điểm.</small></div>';
       return;
     }
+    toggleDependentControls(true);
     const selectedCatalog=await appsScriptJsonp(teacherApiParams({action:'catalog',examIds:JSON.stringify(examIds)}));
     if(!selectedCatalog||!selectedCatalog.ok)throw new Error(selectedCatalog&&selectedCatalog.error||'Không tải được danh sách lớp của các đề đã chọn.');
     const classes=Array.isArray(selectedCatalog.classes)?selectedCatalog.classes:[];
