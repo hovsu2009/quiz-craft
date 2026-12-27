@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/><style>@media(max-width:600px){body{padding:12px;font-size:14px}#st{max-width:100%;overflow-wrap:anywhere;line-height:1.55}}</style>
 <title>Quiz Craft — Đang tải phòng thi...</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#03050a;color:#e2e8f0;font:15px/1.6 system-ui,sans-serif;text-align:center;padding:20px}</style>
 </head>
@@ -145,8 +145,8 @@
 const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() : '');
     if (!hash) throw new Error('Liên kết bài thi bị trống hoặc thiếu dữ liệu.');
 
-    const SHELL_CACHE_KEY = 'qc_exam_shell_v38';
-    const SHELL_URL = new URL('./exam-shell.html?v=38', location.href).toString();
+    const SHELL_CACHE_KEY = 'qc_exam_shell_v39';
+    const SHELL_URL = new URL('./exam-shell.html?v=39', location.href).toString();
     const shellPromise = (async () => {
       const cached = await idbGet(SHELL_CACHE_KEY);
       if (navigator.onLine) {

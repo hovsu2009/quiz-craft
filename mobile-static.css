@@ -1,0 +1,44 @@
+/* Shared mobile polish for Quiz Craft information, feedback and grade pages. */
+@media (max-width: 700px) {
+  html { scroll-padding-top: 76px; }
+  body { overflow-x: hidden; }
+  .topbar-inner, .wrap, .footer { width: min(100% - 22px, 100%); }
+  .topbar-inner { min-height: 64px; height: auto; padding: 10px 0; flex-wrap: wrap; gap: 9px; }
+  .nav { width: 100%; overflow-x: auto; flex-wrap: nowrap; justify-content: flex-start; gap: 5px; padding: 2px 0 6px; scrollbar-width: thin; }
+  .nav a { flex: 0 0 auto; white-space: nowrap; padding: 9px 11px; }
+  .qc-static-lang-wrap { flex: 0 0 auto; }
+  .hero, .hero-panel { padding: 20px 17px !important; border-radius: 19px !important; grid-template-columns: 1fr !important; }
+  .hero h1, .hero-panel h1 { font-size: clamp(26px, 8vw, 36px) !important; line-height: 1.12 !important; overflow-wrap: anywhere; }
+  .hero p, .hero-panel p { font-size: 13px !important; line-height: 1.65 !important; }
+  .layout { grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; }
+  .side { position: static !important; display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; gap: 6px !important; padding: 9px !important; scrollbar-width: thin; }
+  .side a { flex: 0 0 auto !important; white-space: nowrap; }
+  .side-label { display: none !important; }
+  .content { min-width: 0; padding: 17px 14px !important; border-radius: 17px !important; overflow-wrap: anywhere; }
+  .content img, .content video, .content iframe { max-width: 100% !important; height: auto; }
+  .content table { display: block; max-width: 100%; overflow-x: auto; }
+  .content pre, .content code { max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .value-grid, .feature-list, .grid2, .mini-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .value, .feature, .mini-card, .step { min-width: 0; padding: 14px !important; }
+  .controls { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; }
+  .controls input, .controls select, .controls button { width: 100% !important; min-width: 0 !important; }
+  .hero-panel > *, .score-summary { min-width: 0; }
+  .score-summary { flex-wrap: wrap; gap: 12px; padding: 13px; }
+  .cards-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .card { min-width: 0; padding: 15px !important; }
+  .card-top, .card-actions { align-items: flex-start !important; flex-wrap: wrap; }
+  .owner-btns, .react-btns { flex-wrap: wrap; }
+  .footer { padding-bottom: max(24px, env(safe-area-inset-bottom)) !important; }
+  .footer-links { gap: 8px 12px !important; }
+  .toplink { right: 12px !important; bottom: max(12px, env(safe-area-inset-bottom)) !important; }
+  input, select, textarea, button, .contact-link { max-width: 100%; }
+}
+@media (max-width: 420px) {
+  .brand small { font-size: 9px !important; }
+  .hero-meta { gap: 6px !important; }
+  .meta-chip { font-size: 10px !important; }
+  .content h2 { font-size: 18px !important; line-height: 1.35 !important; }
+  .content h3 { font-size: 15px !important; }
+  .content p, .content li { font-size: 12.5px; }
+  .qc-static-lang { max-width: 125px !important; }
+}

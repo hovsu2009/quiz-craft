@@ -23,15 +23,18 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<link rel="icon" type="image/png" sizes="192x192" href="./icon.png" />
-<link rel="shortcut icon" type="image/png" href="./icon.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="shortcut icon" type="image/png" href="./icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-<link rel="apple-touch-icon" sizes="192x192" href="./icon.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 <meta property="og:site_name" content="Quiz Craft"/>
 <meta property="og:title" content="Quiz Craft — Tạo Đề Trắc Nghiệm AI & Thi Trực Tuyến Miễn Phí"/>
 <meta property="og:description" content="Biến tài liệu thành đề trắc nghiệm chuẩn xác bằng AI, xuất file làm bài offline/online độc lập và bảng xếp hạng học sinh tự động."/>
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="https://hovsu2009.github.io/quiz-craft/"/>
+<meta property="og:image" content="https://hovsu2009.github.io/quiz-craft/icon-512.png"/>
+<meta property="og:image:type" content="image/png"/>
+<meta name="twitter:card" content="summary"/>
 <script type="application/ld+json">
 [
   {
@@ -131,7 +134,7 @@
 ]
 </script>
 <link rel="stylesheet" href="./style.css?v=20261216-geometry-layout2">
-<link rel="stylesheet" href="./mobile.css?v=1">
+<link rel="stylesheet" href="./mobile.css?v=20261227-2">
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script>
 <script src="config.js"></script>
 <script defer src="./scripts/00-supabase-bridge.js"></script>
@@ -249,13 +252,31 @@
 <button class="button button-ghost" id="importFromProjectBtn" type="button">📂 Nhập từ dự án khác</button>
 </div>
 <section class="auto-json-panel" hidden="" id="autoJsonPanel">
-<label for="jsonImportText">Dán nội dung JSON</label>
-<textarea class="json-import-text" id="jsonImportText" placeholder="Dán JSON tại đây..."></textarea>
-<label class="file-button json-file-label" style="width:100%;justify-content:center;gap:8px;min-height:44px;border:1.5px dashed var(--primary);background:color-mix(in srgb,var(--primary) 16%,var(--surface));color:var(--primary);font-size:13px;font-weight:850">📂 Chọn tệp JSON từ thiết bị<input accept=".json,application/json" id="jsonImportFile" type="file"/></label>
-<div class="json-import-actions"><label for="jsonImportMode">Cách nhập</label><select id="jsonImportMode"><option value="append">Thêm vào cuối đề</option><option value="replace">Thay thế toàn bộ</option></select><button class="button button-ghost" id="previewJsonBtn" type="button">Kiểm tra</button></div>
+<div class="qc-json-workspace-card">
+  <div class="qc-json-field-head">
+    <label for="jsonImportText" style="margin:0;font-size:13px;font-weight:800;color:var(--ink)">📥 Dữ liệu đề thi (JSON)</label>
+    <span class="qc-json-badge">Hỗ trợ tự sửa lỗi cú pháp</span>
+  </div>
+  <textarea class="json-import-text" id="jsonImportText" placeholder='Dán mã JSON từ ChatGPT / Gemini vào đây...&#10;Ví dụ: { "questions": [ ... ] }'></textarea>
+  <label class="file-button json-file-label qc-json-drop-pill">
+    <span class="qc-json-drop-icon">📂</span>
+    <span class="qc-json-drop-copy">
+      <strong>Tải tệp .JSON từ thiết bị</strong>
+      <small>Hoặc kéo thả trực tiếp tệp vào khung này</small>
+    </span>
+    <input accept=".json,application/json" id="jsonImportFile" type="file"/>
+  </label>
+</div>
+<select id="jsonImportMode" hidden><option value="append">Thêm vào cuối đề</option><option value="replace">Thay thế toàn bộ</option></select>
+<div class="json-import-actions" style="display:grid;grid-template-columns:1fr;gap:8px">
+  <button class="button button-primary button-wide" id="previewJsonBtn" type="button">🔍 Kiểm tra và xem trước</button>
+</div>
 <div aria-live="polite" class="json-import-status" hidden="" id="jsonImportStatus"></div>
 <div class="json-import-preview" hidden="" id="jsonImportPreview"></div>
-<button class="button button-primary button-wide" disabled="" id="applyJsonImportBtn" type="button">Thêm câu hỏi vào bộ đề</button>
+<div id="jsonReadyActionGroup" hidden style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:2px">
+  <button class="button button-primary button-wide" disabled="" id="applyJsonImportBtn" type="button">Nhập</button>
+  <button class="button button-ghost button-wide" id="cancelJsonImportBtn" type="button">✕ Hủy bỏ</button>
+</div>
 </section>
 <div id="manualQuestionEditor">
 <div class="question-navigator">
@@ -620,12 +641,12 @@
         <span>📊 Chọn học sinh theo Excel (Khóa đúng tên &amp; lớp)</span>
       </label>
       <div hidden id="excelRosterExpandBox" style="margin-top:10px;display:grid;gap:8px">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-          <span style="font-size:12px;font-weight:750;color:var(--muted)">Danh sách lớp từ Excel:</span>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-            <button class="bank-collapse-btn" id="pullRosterFromDriveBtn" style="min-height:28px;padding:0 10px;font-size:11px;border-color:#38bdf8;color:#7dd3fc" type="button">☁️ Tải lớp từ Drive</button>
-            <a class="bank-collapse-btn" href="stats.html" target="_blank" rel="noopener noreferrer" style="min-height:28px;padding:0 10px;font-size:11px;display:inline-flex;align-items:center;text-decoration:none">📊 Sổ điểm Excel ↗</a>
-            <button class="bank-collapse-btn" id="openExpandRosterModalBtn" style="min-height:28px;padding:0 10px;font-size:11px" type="button">Mở rộng ⤢</button>
+        <div style="display:grid;gap:8px">
+          <span style="font-size:12px;font-weight:800;color:var(--ink)">Danh sách lớp từ Excel</span>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+            <button class="bank-collapse-btn" id="reloadLocalRosterBtn" style="min-height:34px;padding:0 8px;font-size:11.5px;font-weight:750;border-color:rgba(52,211,153,.45);color:#6ee7b7;justify-content:center;white-space:nowrap" title="Tải lại danh sách lớp mới nhất từ Sổ điểm Excel" type="button">🔄 Tải lại</button>
+            <a class="bank-collapse-btn" href="stats.html" target="_blank" rel="noopener noreferrer" style="min-height:34px;padding:0 8px;font-size:11.5px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap">📊 Sổ điểm ↗</a>
+            <button class="bank-collapse-btn" id="openExpandRosterModalBtn" style="min-height:34px;padding:0 8px;font-size:11.5px;font-weight:750;justify-content:center;white-space:nowrap" type="button">⤢ Mở rộng</button>
           </div>
         </div>
         <div class="multi-check-list" id="excelRosterClassChecklist" style="max-height:145px"></div>
@@ -659,7 +680,13 @@
 <button class="button button-ghost" data-duration="90" style="min-height:32px;padding:0 10px;font-size:11px" type="button">90 phút</button>
 <button class="button button-ghost" data-duration="0" style="min-height:32px;padding:0 10px;font-size:11px" type="button">Không giới hạn</button>
 </div></div>
-<div><label for="maxScoreInput">Thang điểm</label><input id="maxScoreInput" max="100" min="1" step="0.01" type="number"/></div>
+<div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+    <label for="maxScoreInput" style="margin:0">Thang điểm</label>
+    <button type="button" id="qcLockMaxScoreBtn" title="Khóa trần điểm: ngăn tổng điểm các câu vượt quá Thang điểm" style="min-height:24px;padding:0 8px;border-radius:7px;border:1px solid var(--line);background:var(--soft);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:4px">🔓 Không khóa</button>
+  </div>
+  <input id="maxScoreInput" max="1000" min="1" step="0.01" type="number"/>
+</div>
 </div>
 <p class="field-help" style="margin-top:10px">Để 0 nếu không giới hạn thời gian. Có thể chỉnh sửa điểm tối đa.</p>
 <div class="settings-subtitle">Gán điểm cho từng loại câu hỏi</div>
@@ -700,7 +727,10 @@
 </div>
 
 <div class="export-tab-pane" data-export-pane="2">
-<div class="settings-subtitle" style="margin-top:0">Tùy chọn cho học sinh</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px">
+  <div class="settings-subtitle" style="margin:0">Tùy chọn cho học sinh</div>
+  <button type="button" id="qcLeftSelectAllAcBtn" class="button button-ghost" style="min-height:36px;padding:0 14px;border-radius:10px;font-size:12.5px;font-weight:800;border:1.5px solid var(--primary);background:color-mix(in srgb,var(--primary) 12%,var(--surface));color:var(--primary);display:inline-flex;align-items:center;gap:6px">✓ Chọn tất cả</button>
+</div>
 <label for="answerRevealMode" style="margin-top:10px">Thời điểm hiện đáp án</label>
 <select id="answerRevealMode">
 <option value="submit">Làm xong thì mới biết đáp án</option>
@@ -991,7 +1021,11 @@
 <script defer src="./scripts/07-auth.js"></script>
 <script defer src="./scripts/08-json-import.js?v=20261222-missans4"></script>
 <script src="./scripts/addon/editor/qc-global-file-drop.js?v=20261222-10"></script>
-<script defer src="./scripts/addon/editor/qc-local-python.js?v=20261222-v49-import"></script>
+<script defer src="./scripts/addon/editor/qc-import-py1-color.js?v=20261227-smart1"></script>
+<script defer src="./scripts/addon/editor/qc-import-py2-format.js?v=20261227-smart1"></script>
+<script defer src="./scripts/addon/editor/qc-import-py3-structure.js?v=20261227-smart1"></script>
+<script defer src="./scripts/addon/editor/qc-import-py4-decision.js?v=20261227-smart1"></script>
+<script defer src="./scripts/addon/editor/qc-local-python.js?v=20261227-smart1"></script>
 <script defer src="./scripts/addon/editor/qc-docx-pages.js?v=1"></script>
 <script defer src="./scripts/addon/editor/qc-pdf-magic-crop.js?v=20261222-6"></script>
 <script defer src="./scripts/09-events.js?v=20261223-sharefix1"></script>
@@ -1016,6 +1050,7 @@
 <small style="display:block;width:100%;line-height:1.65">© 2026 Quiz Craft · Bản quyền thuộc về Hồ Viết Sử (hovsu2009) · Xuất bản: 29/11/2026<br>Nghiêm cấm sao chép, đánh cắp mã nguồn hoặc mạo danh dưới mọi hình thức; nếu phát hiện vi phạm vui lòng báo về <a href="mailto:hosu2k9@gmail.com" style="color:red">hosu2k9@gmail.com</a>. Chân thành cảm ơn quý thầy cô và các bạn đã tin dùng Quiz Craft, chúc mọi người soạn đề và giảng dạy thật hiệu quả! 🌟</small><p style="width:100%;margin:4px 0 0;font-size:12px">Thông tin chi tiết: <a style="color:var(--primary,#60a5fa)" href="https://github.com/hovsu2009/quiz-craft" target="_blank" rel="noopener noreferrer">Tại đây!</a></p>
 </footer>
 
+<script defer src="./scripts/addon/system/qc-mobile-viewport.js?v=1"></script>
 <script defer id="qc-teacher-navigation-guard" src="./scripts/addon/system/qc-teacher-navigation-guard.js"></script>
 <script defer src="./scripts/addon/system/qc-human-activity.js"></script>
 <script defer src="./scripts/addon/system/qc-pwa.js"></script>
@@ -1079,12 +1114,15 @@
 <script defer src="./scripts/addon/robot/neko-memory.js?v=26"></script>
 <script defer src="./scripts/addon/robot/neko-math.js?v=26"></script>
 <script defer src="./scripts/addon/robot/neko-adaptive.js?v=26"></script>
-<script defer src="./scripts/addon/robot/neko-ai.js?v=1"></script>
 <script defer src="./scripts/addon/robot/bot-ui.js?v=28"></script>
 <script src="./scripts/addon/system/qc-payload-compressor.js?v=1"></script>
 <script src="./scripts/addon/system/qc-background-link-sync.js?v=1"></script>
 <script defer src="./scripts/addon/editor/qc-title-live-sync.js?v=3"></script>
 <script defer src="./scripts/addon/system/qc-print-a4.js?v=3"></script>
 <script defer src="./scripts/addon/system/qc-mobile-app.js?v=1"></script>
+<script defer src="./scripts/addon/editor/qc-max-score-lock.js?v=1"></script>
+<script defer src="./scripts/addon/editor/qc-multi-exam-points-table.js?v=1"></script>
+<script defer src="./scripts/addon/editor/qc-teacher-roadmap.js?v=1"></script>
+<script defer src="./scripts/addon/editor/qc-quick-answer-import.js?v=1"></script>
 </body>
 </html>

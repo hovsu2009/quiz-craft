@@ -1,7 +1,22 @@
 [
-  { "code": "vi_VN", "name": "Tiếng Việt (VN)" },
-  { "code": "en_US", "name": "Tiếng Anh (US)" },
-  { "code": "zh_CN", "name": "Tiếng Trung (CN)" },
-  { "code": "ja_JP", "name": "Tiếng Nhật (JP)" },
-  { "code": "ko_KR", "name": "Tiếng Hàn (KR)" }
+  {
+    "code": "vi_VN",
+    "name": "Tiếng Việt"
+  },
+  {
+    "code": "en_US",
+    "name": "English"
+  },
+  {
+    "code": "zh_CN",
+    "name": "简体中文"
+  },
+  {
+    "code": "ja_JP",
+    "name": "日本語"
+  },
+  {
+    "code": "ko_KR",
+    "name": "한국어"
+  }
 ]

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+  <link rel="stylesheet" href="./study.css?v=20261228-1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d7a67">
+  <meta name="description" content="Lộ trình học tập, luyện tập theo từng chặng và theo dõi tiến độ với Quiz Craft.">
+  <meta name="application-name" content="Quiz Craft">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://hovsu2009.github.io/quiz-craft/study.html">
+  <meta property="og:site_name" content="Quiz Craft">
+  <meta property="og:title" content="Quiz Craft — Góc học tập">
+  <meta property="og:description" content="Lộ trình học tập, luyện tập theo từng chặng và theo dõi tiến độ với Quiz Craft.">
+  <meta property="og:image" content="https://hovsu2009.github.io/quiz-craft/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Quiz Craft — Góc học tập</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180">
+  <link rel="stylesheet" href="./study.css?v=20261227-2">
+  <script src="./config.js"></script>
+  <script defer src="./scripts/addon/system/qc-mobile-viewport.js?v=20261227-2"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="./scripts/study/qc-study-i18n.js" defer></script>
+</head>
+<body>
+  <div class="st-wrap">
+    <header class="st-nav">
+      <a class="st-logo" href="./index.html" aria-label="Quiz Craft — Trang chủ" data-i18n-aria-label="study.homeAria">
+        <img class="st-logo-ico" src="./icon-192.png" alt="Quiz Craft">
+        <span class="st-brand-copy">
+          <strong>Quiz Craft</strong>
+          <small data-i18n="study.brandSubtitle">HỌC TẬP · LUYỆN TẬP · TIẾN BỘ</small>
+          <span id="stProfileTag" data-i18n="study.guest">Khách học tập · Chưa nhập tên</span>
+        </span>
+      </a>
+      <div class="st-actions">
+        <span class="st-chip" title="Streak" data-i18n-title="study.streak"><span class="st-chip-label" data-i18n="study.streak">Chuỗi ngày</span><strong id="stStreakVal">0</strong><span data-i18n="study.days">ngày</span></span>
+        <span class="st-chip"><strong id="stXpVal">0</strong><span data-i18n="study.xp">XP</span></span>
+        <span class="st-chip st-league-chip" id="stLeaguePill">Hạng Đồng</span>
+        <div id="stGoogleLoginMount" class="st-google-mount" aria-label="Google sign-in" data-i18n-aria-label="study.googleSignIn"></div>
+        <button type="button" class="st-btn st-btn-google" id="stGoogleLogoutBtn" hidden data-i18n="study.logout">Đăng xuất</button>
+        <button type="button" class="st-btn" id="stOpenTransferBtn" data-i18n="study.transfer">Chuyển tiến độ</button>
+        <select id="stLangSelect" class="st-lang-select" aria-label="Language" data-i18n-title="study.language"></select>
+        <button type="button" class="st-btn st-theme-toggle" id="stThemeToggleBtn" data-i18n="study.themeLight">Giao diện sáng</button>
+      </div>
+    </header>
+
+    <section class="st-hero" aria-label="Daily learning goal" data-i18n-aria-label="study.dailyAria">
+      <div class="st-hero-copy">
+        <div class="st-eyebrow">QUIZ CRAFT STUDY</div>
+        <strong data-i18n="study.dailyGoal">Mục tiêu hôm nay: hoàn thành 1 bài luyện tập (+50 XP)</strong>
+      </div>
+      <span id="stDailyStatus" class="st-daily-status" data-i18n="study.dailyPending">Chưa hoàn thành hôm nay (0/1 bài)</span>
+      <div class="st-bar-track"><div id="stDailyProgress" class="st-bar-fill"></div></div>
+    </section>
+
+    <nav class="st-tabs" aria-label="Study sections" data-i18n-aria-label="study.sectionsAria">
+      <button type="button" class="st-tab is-active" data-st-tab="roadmap" data-i18n="study.roadmap">Lộ trình học</button>
+      <button type="button" class="st-tab" data-st-tab="leaderboard" data-i18n="study.leaderboard">Bảng xếp hạng</button>
+    </nav>
+
+    <div class="st-grid">
+      <main id="stMainPane" class="st-panel" aria-live="polite"></main>
+      <aside class="st-panel st-sidebar">
+        <section class="st-side-section">
+          <div class="st-side-heading"><strong data-i18n="study.weeklyStreak">Hoạt động 7 ngày gần đây</strong><span class="st-side-mark">7D</span></div>
+          <div id="stWeekStrip" class="st-week-strip"></div>
+        </section>
+        <div id="stSyncNoteBox" class="st-sync-note">
+          <strong data-i18n="study.accountTitle">Tiến độ học tập trên thiết bị</strong>
+          <p data-i18n="study.accountCopy">Đăng nhập Google để xác thực tài khoản. Hiện tại hồ sơ và tiến độ Study vẫn được lưu trên thiết bị này; hãy dùng chức năng chuyển tiến độ khi đổi máy.</p>
+        </div>
+        <section class="st-profile-form">
+          <div class="st-profile-form-heading" data-i18n="study.profileCardTitle">Hồ sơ học tập và sao lưu</div>
+          <label><span data-i18n="study.profileName">Họ và tên</span><input id="stNameInput" class="st-inp" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn An" data-i18n-placeholder="study.namePlaceholder"></label>
+          <label><span data-i18n="study.profileClass">Lớp</span><input id="stClassInput" class="st-inp" type="text" placeholder="Ví dụ: 12A4" data-i18n-placeholder="study.classPlaceholder"></label>
+          <label><span><span data-i18n="study.profileSchool">Trường học</span> <small data-i18n="study.optional">không bắt buộc</small></span><input id="stSchoolInput" list="qcSchoolHints" class="st-inp" type="text" placeholder="Ví dụ: THPT Đông Thành" data-i18n-placeholder="study.schoolPlaceholder"><datalist id="qcSchoolHints"><option value="THPT Đông Thành"></option><option value="THPT Yên Thành 2"></option><option value="THPT Phan Đăng Lưu"></option><option value="THPT Chuyên Phan Bội Châu"></option></datalist></label>
+          <button type="button" id="stSaveProfileBtn" class="st-btn st-btn-primary st-save-profile" data-i18n="study.saveProfile">Lưu thông tin</button>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <div id="stTransferModal" class="st-modal" hidden>
+    <div class="st-modal-card st-transfer-card" role="dialog" aria-modal="true" aria-labelledby="stTransferTitle">
+      <div class="st-modal-heading"><strong id="stTransferTitle" data-i18n="study.transferTitle">Chuyển tiến độ học tập</strong><button type="button" class="st-btn st-modal-close" id="stTransferClose" aria-label="Close" data-i18n-aria-label="study.close">×</button></div>
+      <p class="st-modal-description" data-i18n="study.transferDescription">Tạo mã xuất để sao lưu tiến độ hoặc nhập mã đã lưu trên thiết bị khác.</p>
+      <div class="st-code-section"><div class="st-code-heading"><label for="stExportCodeOut" data-i18n="study.exportLabel">Mã xuất của bạn</label><button type="button" id="stCopyExportBtn" class="st-btn st-copy-btn" data-i18n="study.copy">Sao chép mã</button></div><textarea id="stExportCodeOut" class="st-textarea" readonly></textarea></div>
+      <div class="st-code-section"><label for="stImportCodeIn" data-i18n="study.importLabel">Nhập mã đã sao lưu</label><textarea id="stImportCodeIn" class="st-textarea" placeholder="Dán mã QC1-... vào đây" data-i18n-placeholder="study.importPlaceholder"></textarea><button type="button" id="stApplyImportBtn" class="st-btn st-btn-primary st-restore-btn" data-i18n="study.restore">Khôi phục tiến độ</button></div>
+    </div>
+  </div>
+
+  <script src="./scripts/00-supabase-bridge.js" defer></script>
+  <script src="./scripts/study/qc-study-themes.js" defer></script>
+  <script src="./scripts/study/qc-duo-flashcard.js" defer></script>
+  <script src="./scripts/study/qc-duo-lesson.js" defer></script>
+  <script src="./scripts/study/qc-study-hub.js" defer></script>
+  <script src="./scripts/study/qc-school-directory.js?v=3" defer></script>
+  <script src="./scripts/study/qc-study-roadmap-prompt.js?v=2" defer></script>
+  <script src="./scripts/study/qc-student-creator.js?v=3" defer></script>
+  <script src="./scripts/study/qc-study-drive-share.js?v=3" defer></script>
+</body>
+</html>

@@ -7,6 +7,26 @@
   const getStripEl = () => document.getElementById('qcSmartMediaStrip');
   const getTextEl = () => document.getElementById('qcSmartRawText');
 
+  function findOptionSequence(source) {
+    const candidates = [...String(source || '').matchAll(/(?<![A-Za-z0-9])([A-D])[.)]\s*/g)];
+    // Trong Word, nội dung của một lựa chọn đôi khi chính là "A." hoặc "B.".
+    // Chọn chuỗi nhãn A → B → C → D thay vì cắt nhầm chữ cái nằm trong nội dung.
+    for (let i = 0; i < candidates.length; i++) {
+      if (candidates[i][1] !== 'A') continue;
+      const sequence = [candidates[i]];
+      let cursor = i + 1;
+      for (const expected of ['B', 'C', 'D']) {
+        const found = candidates.find((candidate, index) => index >= cursor && candidate[1] === expected);
+        if (!found) break;
+        const foundIndex = candidates.indexOf(found);
+        sequence.push(found);
+        cursor = foundIndex + 1;
+      }
+      if (sequence.length === 4) return sequence;
+    }
+    return candidates.slice(0, 4);
+  }
+
   function detectAiProvider(key) {
     const k = String(key || '').trim();
     if (k.startsWith('sk-or-')) return 'openrouter';
@@ -66,7 +86,7 @@
             const sImg = st.media?.[0]?.url || '';
             return `<div style="padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px">
               <div><b>${TF_LETTERS[si]})</b> ${renderRichText(st.text)}${sImg ? `<img src="${sImg}" style="display:block;max-height:80px;margin-top:4px;border-radius:6px">` : ''}</div>
-              <span style="font-weight:800;color:${st.correct ? '#34d399' : '#f87171'};white-space:nowrap">${st.correct ? 'Đúng' : 'Sai'}</span>
+              <span style="font-weight:800;color:${st.correct===null||q.missingAnswer?'#fbbf24':(st.correct?'#34d399':'#f87171')};white-space:nowrap">${st.correct===null||q.missingAnswer?'Chưa rõ':(st.correct?'Đúng':'Sai')}</span>
             </div>`;
           }).join('') + `</div>`;
       } else if (q.answer) {
@@ -78,6 +98,7 @@
           <span style="padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--primary) 16%,transparent);color:var(--primary);font-size:11px;font-weight:800">Câu ${idx + 1} · ${typeMap[q.type] || 'Trắc nghiệm'}</span>
           ${qImg ? '<span style="font-size:11px;color:#38bdf8;font-weight:750">🖼️ Ảnh câu hỏi</span>' : ''}
           ${q.optionMedia?.some(m => m.url) ? '<span style="font-size:11px;color:#34d399;font-weight:750">🖼️ Ảnh đáp án</span>' : ''}
+          ${q.missingAnswer ? '<span style="font-size:11px;color:#fbbf24;font-weight:800">⚠ Chưa xác định đáp án</span>' : ''}
         </div>
         <div style="font-size:13px;line-height:1.5;color:var(--ink)">${renderRichText(q.prompt)}</div>
         ${qImg ? `<img src="${qImg}" style="display:block;max-height:150px;margin-top:8px;border-radius:9px;border:1px solid var(--line)">` : ''}
@@ -107,9 +128,13 @@
       for (const m of txt.matchAll(/(?:^|[\s|;,])(?:Câu\s*)?(\d{1,4})\s*[:.=?\-–)]?\s*([A-D])(?=$|[\s|;,])/gi)) {
         mcq[Number(m[1])] = m[2].toUpperCase().charCodeAt(0) - 65;
       }
-      for (const m of txt.matchAll(/(?:Câu\s*)?(\d{1,4})\s*[:.\-–)]?\s*([ĐđSsTtFf](?:[\s,;/|+\-–]*[ĐđSsTtFf]){3})(?![a-zA-ZÀ-ỹ0-9])/gi)) {
-        const marks = m[2].match(/[ĐđSsTtFf]/g) || [];
-        if (marks.length === 4) tf[Number(m[1])] = marks.map(c => c.toUpperCase() === 'Đ' || c.toUpperCase() === 'T');
+      for (const line of txt.split(/\n/)) {
+        const id = line.match(/(?:Câu\s*)?(\d{1,4})\s*[:.\-–)]/i);
+        if (!id) continue;
+        const labels = {};
+        for (const m of line.matchAll(/(?:^|[\s,;|])([a-d])[.)]\s*([ĐđSsTtFf])(?=$|[\s,;|.])/gi)) labels[m[1].toLowerCase()] = /[ĐđTt]/.test(m[2]);
+        if (['a','b','c','d'].every(k=>Object.prototype.hasOwnProperty.call(labels,k))) tf[Number(id[1])] = ['a','b','c','d'].map(k=>labels[k]);
+        else { const marks=line.match(/[ĐđSsTtFf]/g)||[]; if(marks.length===4) tf[Number(id[1])] = marks.map(c=>/[ĐđTt]/i.test(c)); }
       }
       for (const m of txt.matchAll(/(?:^|\n)\s*(?:Câu\s*)?(\d{1,4})\s*[:.\-–]\s*([+\-−]?\d+(?:[.,/]\d+)?)\s*(?=$|\n)/g)) {
         sh[Number(m[1])] = m[2].replace('−', '-').trim();
@@ -205,38 +230,95 @@
     if (!docXml) throw new Error('Không đọc được file Word (.docx).');
     const relsMap = {};
     const relsXml = await zip.file('word/_rels/document.xml.rels')?.async('string');
-    if (relsXml) {
-      new DOMParser().parseFromString(relsXml, 'text/xml').querySelectorAll('Relationship').forEach(rel => {
-        const id = rel.getAttribute('Id'), target = rel.getAttribute('Target');
-        if (id && target) relsMap[id] = target.startsWith('/') ? target.slice(1) : ('word/' + target.replace(/^\.\//, ''));
-      });
-    }
+    if (relsXml) new DOMParser().parseFromString(relsXml, 'text/xml').querySelectorAll('Relationship').forEach(rel => {
+      const id = rel.getAttribute('Id'), target = rel.getAttribute('Target');
+      if (id && target) relsMap[id] = target.startsWith('/') ? target.slice(1) : ('word/' + target.replace(/^\.\//, ''));
+    });
     const imgCache = {};
     const getEmbedUrl = async (rId) => {
       if (imgCache[rId]) return imgCache[rId];
-      const path = relsMap[rId];
-      const zFile = path && zip.file(path);
+      const path = relsMap[rId], zFile = path && zip.file(path);
       if (!zFile) return '';
       const ext = path.split('.').pop().toLowerCase();
-      const mime = ext === 'png' ? 'image/png' : ext === 'gif' ? 'image/gif' : 'image/jpeg';
+      const mime = ext === 'png' ? 'image/png' : ext === 'gif' ? 'image/gif' : ext === 'svg' ? 'image/svg+xml' : 'image/jpeg';
       imgCache[rId] = `data:${mime};base64,${await zFile.async('base64')}`;
       return imgCache[rId];
     };
     const xmlDoc = new DOMParser().parseFromString(docXml, 'text/xml');
-    const lines = [], inlineImages = {};
+    const lines = [], inlineImages = {}, colorCounts = {};
     let imgSeq = 0;
-    for (const p of Array.from(xmlDoc.getElementsByTagName('w:p'))) {
+    const runStyle = (run) => {
+      const props = run.getElementsByTagName('w:rPr')[0];
+      const attrVal = (el, attr='val') => el?.getAttribute('w:'+attr) || el?.getAttribute(attr) || '';
+      const propEl = tag => props?.getElementsByTagName('w:'+tag)[0] || null;
+      const val = (tag, attr='val') => attrVal(propEl(tag), attr);
+      const color = String(val('color') || 'DEFAULT').toUpperCase();
+      const underlineVal = val('u');
+      const highlightVal = val('highlight');
+      const shadeFill = val('shd', 'fill');
+      const highlight = Boolean(highlightVal && !['none','white'].includes(highlightVal.toLowerCase())) || Boolean(shadeFill && !['auto','FFFFFF','ffffff'].includes(shadeFill));
+      const enabled = tag => {
+        const el = props?.getElementsByTagName('w:'+tag)[0];
+        if (!el) return false;
+        const v = el.getAttribute('w:val') || el.getAttribute('val');
+        return v !== '0' && v !== 'false' && v !== 'off';
+      };
+      return { color, hasU: !!underlineVal && underlineVal !== 'none', hasHl: highlight, hasBold: enabled('b'), hasItalic: enabled('i') };
+    };
+    for (const para of Array.from(xmlDoc.getElementsByTagName('w:p'))) {
       let lineText = '';
-      for (const r of Array.from(p.getElementsByTagName('w:r'))) {
-        Array.from(r.getElementsByTagName('w:t')).forEach(t => { lineText += t.textContent || ''; });
+      const runs = [];
+      for (const r of Array.from(para.getElementsByTagName('w:r'))) {
+        const style = runStyle(r);
+        let txt = '';
+        Array.from(r.getElementsByTagName('w:t')).forEach(t => { txt += t.textContent || ''; });
+        if (txt) {
+          runs.push({ start: lineText.length, end: lineText.length + txt.length, style });
+          if (style.color !== 'DEFAULT' && style.color !== 'AUTO') colorCounts[style.color] = (colorCounts[style.color] || 0) + txt.length;
+          lineText += txt;
+        }
         for (const b of Array.from(r.getElementsByTagName('a:blip'))) {
           const url = await getEmbedUrl(b.getAttribute('r:embed'));
           if (url) { const tok = `[[IMG_${++imgSeq}]]`; inlineImages[tok] = url; lineText += ` ${tok} `; }
         }
       }
-      if (lineText.trim()) lines.push(lineText.trim());
+      if (!lineText.trim()) continue;
+      // Chèn metadata định dạng cho từng phương án; giữ nguyên nội dung để bộ tách đề xử lý sau.
+      const optionRx = /(?<![A-Za-z0-9])([A-Da-d])[.)]\s*/g;
+      const markers = findOptionSequence(lineText);
+      const inserts = [];
+      markers.forEach((m, ix) => {
+        const contentStart = m.index + m[0].length;
+        const contentEnd = ix + 1 < markers.length ? markers[ix + 1].index : lineText.length;
+        const overlapping = runs.filter(r => r.end > contentStart && r.start < contentEnd);
+        const spanLength = Math.max(1, contentEnd - contentStart);
+        const coverage = predicate => overlapping.reduce((sum, r) => {
+          if (!predicate(r.style)) return sum;
+          return sum + Math.max(0, Math.min(contentEnd, r.end) - Math.max(contentStart, r.start));
+        }, 0) / spanLength;
+        const colorWeights = new Map();
+        overlapping.forEach(r => {
+          const c = String(r.style.color || 'DEFAULT').toUpperCase();
+          const amount = Math.max(0, Math.min(contentEnd, r.end) - Math.max(contentStart, r.start));
+          colorWeights.set(c, (colorWeights.get(c) || 0) + amount);
+        });
+        const rankedColors = [...colorWeights.entries()].sort((a,b)=>b[1]-a[1]);
+        const color = rankedColors[0] && rankedColors[0][1] / spanLength >= 0.55 ? rankedColors[0][0] : 'DEFAULT';
+        const st = {
+          color,
+          hasU: coverage(x=>x.hasU) >= 0.45,
+          hasHl: coverage(x=>x.hasHl) >= 0.65,
+          hasBold: coverage(x=>x.hasBold) >= 0.65,
+          hasItalic: coverage(x=>x.hasItalic) >= 0.65
+        };
+        const sig = `${st.color}|u:${+st.hasU}|h:${+st.hasHl}|b:${+st.hasBold}|i:${+st.hasItalic}`;
+        inserts.push({ at: contentEnd, token: ` [[OPTSTYLE:${m[1]}:${sig}]]` });
+      });
+      for (const x of inserts.sort((a,b)=>b.at-a.at)) lineText = lineText.slice(0,x.at) + x.token + lineText.slice(x.at);
+      lines.push(lineText.trim());
     }
-    return { text: lines.join('\n'), inlineImages };
+    const profile = Object.entries(colorCounts).map(([color,count]) => `[[QCDOCSTYLE:${color}:${count}]]`).join('');
+    return { text: (profile ? profile + '\n' : '') + lines.join('\n'), inlineImages };
   }
 
   async function extractPdfText(file) {
@@ -262,59 +344,128 @@
   function parseStructuredExamText(rawText, inlineImages = {}) {
     const text = String(rawText || '').replace(/\r/g, '');
     if (!text.trim()) throw new Error('Chưa có nội dung đề thi để bóc tách.');
-    const ansSplit = text.split(/(?:^|\n)\s*(?:BẢNG\s+ĐÁP\s+ÁN|ĐÁP\s+ÁN\s*(?:CHI\s+TIẾT|THAM\s+KHẢO)?|HƯỚNG\s+DẪN\s+CHẤM)\s*[:\-]?\s*(?:\n|$)/i);
+    const headingRx = /(?:^|\n)\s*(?:BẢNG\s+ĐÁP\s+ÁN|ĐÁP\s+ÁN\s*(?:CHI\s+TIẾT|THAM\s+KHẢO)?|HƯỚNG\s+DẪN\s+CHẤM)\s*[:\-]?\s*(?:\n|$)/i;
+    const ansSplit = text.split(headingRx);
     const bodyText = ansSplit[0] || text, keyText = ansSplit.slice(1).join('\n');
     const mcqKey = {}, tfKey = {}, shortKey = {};
+    const parseTfLine = raw => {
+      const text = String(raw || '').replace(/\[\[OPTSTYLE:[^\]]+\]\]/g, '');
+      const labeled = {};
+      for (const m of text.matchAll(/(?:^|[:\s,;|])([a-d])[.)]\s*([ĐđSsTtFf])(?=$|[\s,;|.])/gi)) labeled[m[1].toLowerCase()] = /[ĐđTt]/.test(m[2]);
+      if (['a','b','c','d'].every(k => Object.prototype.hasOwnProperty.call(labeled,k))) return ['a','b','c','d'].map(k=>labeled[k]);
+      const compact = text.match(/(?:^|[:=\s])([ĐđSsTtFf](?:[\s,;|/\-–]*[ĐđSsTtFf]){3})(?![a-zA-ZÀ-ỹ0-9])/i);
+      const chars = compact && (compact[1].match(/[ĐđSsTtFf]/g) || []);
+      return chars?.length === 4 ? chars.map(c => /[ĐđTt]/i.test(c)) : null;
+    };
     if (keyText) {
       for (const m of keyText.matchAll(/(?:Câu\s*)?(\d{1,3})\s*[:.\-–]?\s*([A-D])(?![a-zA-ZÀ-ỹ])/g)) mcqKey[Number(m[1])] = m[2].toUpperCase().charCodeAt(0) - 65;
-      for (const m of keyText.matchAll(/(?:Câu\s*)?(\d{1,3})\s*[:.\-–]?\s*([ĐS]{4}|[TF]{4})/gi)) tfKey[Number(m[1])] = m[2].toUpperCase().split('').map(c => c === 'Đ' || c === 'T');
-      for (const m of keyText.matchAll(/(?:^|\n)\s*(?:Câu\s*)?(\d{1,3})\s*[:.\-–]\s*([^\n]{1,40})/g)) {
-        const n = Number(m[1]), v = m[2].trim();
-        if (!/^[A-D]$/i.test(v) && !/^[ĐSTF]{4}$/i.test(v)) shortKey[n] = v;
+      for (const m of keyText.matchAll(/(?:Câu\s*)?(\d{1,3})[^\n]{0,50}/g)) {
+        const n = Number(m[1]), line = m[0];
+        const tf = parseTfLine(line);
+        if (tf) tfKey[n] = tf;
+        const short = line.match(/(?:Đáp\s*án\s*[:：]?\s*)?([+\-−]?\d+(?:[.,/]\d+)?)(?:\s*(?:nu|nucleotide|%|điểm))?/i);
+        if (short && !/[A-D]\s*[.)]/i.test(line)) shortKey[n] = short[1].replace('−','-');
       }
     }
     const extractTokens = (str) => {
-      const mediaItems = [];
-      const clean = String(str || '').replace(/\[\[IMG_(\d+)\]\]/g, tok => {
+      const mediaItems = [], optionStyles = {};
+      let value = String(str || '').replace(/\[\[OPTSTYLE:([A-Da-d]):([^\]]+)\]\]/g, (_all, letter, sig) => {
+        const parts = sig.split('|');
+        const color = parts[0] || 'DEFAULT';
+        optionStyles[letter] = { color, sig, hasU: /(?:^|\|)u:1/.test(sig), hasHl: /(?:^|\|)h:1/.test(sig), hasBold: /(?:^|\|)b:1/.test(sig), hasItalic: /(?:^|\|)i:1/.test(sig), star: false };
+        return '';
+      });
+      const visibleForMarks = value.replace(/\[\[(?:OPTSTYLE|QCDOCSTYLE):[^\]]+\]\]/g, '');
+      const starMark = /(?:^|[\s([{])(?:\*|★|☆|✓|✔|☑)(?=$|[\s)\]},.;:])/u.test(visibleForMarks);
+      if (starMark) Object.values(optionStyles).forEach(style => { style.star = true; });
+      const clean = value.replace(/\[\[QCDOCSTYLE:[^\]]+\]\]/g,'').replace(/\[\[IMG_(\d+)\]\]/g, tok => {
         if (inlineImages[tok]) mediaItems.push({ type: 'image', url: inlineImages[tok] });
         return '';
       }).replace(/\s+/g, ' ').trim();
-      return { clean, mediaItems };
+      return { clean, mediaItems, optionStyles };
     };
-    const blocks = bodyText.split(/(?=(?:^|\n)\s*Câu\s+\d+\s*[:.)\-–])/i).map(b => b.trim()).filter(b => /^Câu\s+\d+/i.test(b));
+    const qMarker = /(?:^|\n)\s*Câu\s+\d+\s*(?:<(?:B|H|VD)>\s*)?[:.)\-–]/i;
+    const starts = [...bodyText.matchAll(/(?<![\p{L}\p{N}])(?=Câu\s+\d+\s*(?:<(?:B|H|VD)>\s*)?[:.)\-–])/giu)].map(m=>m.index);
+    const blocks = starts.length ? starts.map((st,i)=>bodyText.slice(st, starts[i+1] ?? bodyText.length).trim()).filter(Boolean) : [];
     if (!blocks.length) throw new Error('Không thấy mẫu "Câu 1...", "Câu 2...". Hãy dùng Tầng 2 (AI Gemini) cho đề tự do!');
     const out = [];
     blocks.forEach((blk, idx) => {
-      const nm = blk.match(/^Câu\s+(\d+)\s*[:.)\-–]\s*/i);
-      const qNum = nm ? Number(nm[1]) : (idx + 1);
-      const rest = blk.slice(nm ? nm[0].length : 0).trim();
-      const tfM = rest.match(/(?:^|\n)\s*a[.)]\s+/i);
-      if (tfM && /(?:^|\n)\s*b[.)]\s+/i.test(rest)) {
-        const { clean: prompt, mediaItems } = extractTokens(rest.slice(0, tfM.index));
-        const parts = rest.slice(tfM.index).split(/(?:^|\n)\s*[a-d][.)]\s+/i).map(s => s.trim()).filter(Boolean).slice(0, 4);
-        const kArr = tfKey[qNum] || [true, false, true, false];
-        if (parts.length >= 2) {
-          out.push({ type: 'truefalse', prompt, mediaItems, statements: parts.map((pt, j) => { const e = extractTokens(pt); return { text: e.clean, correct: !!kArr[j], media: e.mediaItems }; }), explanation: '' });
-          return;
+      const nm = blk.match(/^Câu\s+(\d+)\s*(?:<(B|H|VD)>\s*)?[:.)\-–]\s*/i);
+      const qNum = nm ? Number(nm[1]) : idx + 1;
+      const level = nm?.[2] || '';
+      let rest = blk.slice(nm ? nm[0].length : 0).trim();
+      const inlineTf = parseTfLine((rest.match(/Đáp\s*án\s*[:：]?[^\n]*/i)||[])[0] || '');
+      const shortInline = rest.match(/Đáp\s*án\s*[:：]\s*([^\n]+)/i);
+      // T/F labels are lower-case a)–d); MCQ A)–D) must never be mistaken for them.
+      // Tabs are accepted because Word often places two statements in one paragraph.
+      const tfMarkerRx = /(?<![A-Za-z0-9])([a-d])[.)]\s+/g;
+      const tfMarkerHits = [...rest.matchAll(tfMarkerRx)];
+      let tfStart = -1;
+      for (let i = 0; i + 3 < tfMarkerHits.length; i++) {
+        if (tfMarkerHits.slice(i, i + 4).map(x => x[1]).join('') === 'abcd') {
+          tfStart = tfMarkerHits[i].index;
+          break;
         }
       }
-      const optS = rest.search(/(?:^|\n|\s{2,})A[.)]\s+/);
-      if (optS >= 0 && /(?:^|\n|\s{2,})B[.)]\s+/.test(rest)) {
-        const { clean: prompt, mediaItems } = extractTokens(rest.slice(0, optS));
-        const rawOpts = rest.slice(optS).split(/(?:^|\n|\s{2,})[A-D][.)]\s+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
-        if (rawOpts.length >= 2) {
-          const options = [], optionMedia = [];
-          rawOpts.forEach(ro => { const e = extractTokens(ro); options.push(e.clean || 'Hình ảnh'); optionMedia.push(e.mediaItems[0] || { type: 'none', url: '' }); });
-          const ansIdx = Number.isInteger(mcqKey[qNum]) && mcqKey[qNum] < options.length ? mcqKey[qNum] : 0;
-          out.push({ type: 'multiple', prompt, mediaItems, options, optionMedia, answer: ansIdx, explanation: '' });
-          return;
-        }
+      if (tfStart >= 0) {
+        let tfSection = rest.slice(tfStart);
+        tfSection = tfSection.replace(/Đáp\s*án\s*[:：]?[\s\S]*$/i, '');
+        const promptPart = rest.slice(0, tfStart).replace(/Đáp\s*án\s*[:：]?[\s\S]*$/i,'');
+        const { clean: prompt, mediaItems } = extractTokens(promptPart);
+        const markerRx = /(?<![A-Za-z0-9])([a-d])[.)]\s*/g;
+        const markers = [...tfSection.matchAll(markerRx)];
+        const statements = markers.map((m,i)=>{
+          const st = m.index + m[0].length, en = markers[i+1]?.index ?? tfSection.length;
+          const pt = tfSection.slice(st,en).trim();
+          const e = extractTokens(pt);
+          return { label:m[1].toLowerCase(), text:e.clean, correct:null, media:e.mediaItems, style:e.optionStyles[m[1].toLowerCase()]||null };
+        }).filter(x=>x.text || x.media.length).slice(0,4);
+        const statementStyles = statements.map((st,j)=>({index:j,label:st.label,...(st.style||{})}));
+        const py4 = globalThis.QCImportPY4?.resolve?.({questionType:'truefalse',questionNumber:qNum,legacyKey:tfKey[qNum]||inlineTf,keyText,documentText:text,statementStyles});
+        const kArr = Array.isArray(tfKey[qNum]) ? tfKey[qNum] : (Array.isArray(inlineTf) ? inlineTf : (py4?.status==='found' && Array.isArray(py4.answer) ? py4.answer : null));
+        const finalStatements = statements.map((st,j)=>({ ...st, correct:Array.isArray(kArr)&&j<kArr.length?kArr[j]:null }));
+        const missingAnswer = !Array.isArray(kArr);
+        const decision = py4 || (missingAnswer ? {status:'none',evidence:'Không tìm thấy khóa Đúng/Sai.'} : {status:'found',answer:kArr,evidence:'Đã đọc đáp án Đúng/Sai theo nhãn a–d.'});
+        out.push({ type:'truefalse', prompt, level, mediaItems, statements:finalStatements, missingAnswer, answerDetectionStatus:missingAnswer?decision.status:'found', answerDetectionEvidence:decision.evidence||'Đã đọc đáp án Đúng/Sai theo nhãn a–d.', explanation:'' });
+        return;
       }
-      const { clean: prompt, mediaItems } = extractTokens(rest);
-      out.push(shortKey[qNum] ? { type: 'short', prompt, mediaItems, answer: shortKey[qNum], explanation: '' } : { type: 'essay', prompt, mediaItems, answer: '', explanation: '' });
+      const optRx = /(?<![A-Za-z0-9])([A-D])[.)]\s*/g;
+      const optMatches = findOptionSequence(rest);
+      if (optMatches.length >= 2) {
+        const first = optMatches[0].index + optMatches[0][0].length - optMatches[0][1].length - 2;
+        const optStart = optMatches[0].index;
+        const promptPart = rest.slice(0,optStart).replace(/(?:^|\n)\s*Đáp\s*án\s*[:：]?[^\n]*/i,'');
+        const { clean: prompt, mediaItems } = extractTokens(promptPart);
+        const options = [], optionMedia = [], optionStyles = [];
+        optMatches.slice(0,4).forEach((m,i)=>{
+          const contentStart = m.index + m[0].length;
+          const contentEnd = optMatches[i+1]?.index ?? rest.length;
+          const e = extractTokens(rest.slice(contentStart,contentEnd));
+          options.push(e.clean || 'Hình ảnh');
+          optionMedia.push(e.mediaItems[0] || {type:'none',url:''});
+          optionStyles.push({ index:i, ...(e.optionStyles[m[1].toUpperCase()] || {color:'DEFAULT',sig:'DEFAULT',hasU:false,hasHl:false,hasBold:false,star:false}) });
+        });
+        const legacyKey = Number.isInteger(mcqKey[qNum]) ? mcqKey[qNum] : null;
+        const py4 = globalThis.QCImportPY4?.resolve?.({questionType:'multiple',questionNumber:qNum,legacyKey,keyText,documentText:text,options,optionStyles});
+        const detected = py4?.status === 'found' && Number.isInteger(py4.answer) ? py4.answer : null;
+        const missingAnswer = detected === null;
+        out.push({ type:'multiple', prompt, level, mediaItems, options, optionMedia, optionStyles, answer:missingAnswer?-1:detected, missingAnswer, answerDetectionStatus:py4?.status || 'none', answerDetectionEvidence:py4?.evidence || 'Không tìm thấy đáp án đáng tin cậy.', explanation:'' });
+        return;
+      }
+      const cleanRest = rest.replace(/Đáp\s*án\s*[:：]?[\s\S]*$/i,'');
+      const { clean: prompt, mediaItems } = extractTokens(cleanRest);
+      const shortAnswer = shortKey[qNum] || (shortInline ? shortInline[1].trim() : '');
+      if (shortAnswer) {
+        out.push({type:'short',prompt,level,mediaItems,answer:shortAnswer,missingAnswer:false,answerDetectionStatus:'found',answerDetectionEvidence:'Tìm thấy đáp án ngắn trong nội dung tài liệu.',explanation:''});
+      } else {
+        const type = /tự\s*luận|trình\s*bày|phân\s*tích|giải\s*thích/i.test(prompt) ? 'essay' : 'short';
+        out.push({type,prompt,level,mediaItems,answer:'',missingAnswer:type==='short',answerDetectionStatus:type==='short'?'none':'not_applicable',answerDetectionEvidence:type==='short'?'Không tìm thấy đáp án ngắn.':'Câu tự luận không yêu cầu khóa đáp án.',explanation:''});
+      }
     });
     return out;
   }
+  window.QCSmartParseText = parseStructuredExamText;
+
   async function cropImageFromAttachment(att, box) {
     if (!att || att.kind !== 'image' || !Array.isArray(box) || box.length !== 4) return '';
     const [ymin, xmin, ymax, xmax] = box.map(Number);

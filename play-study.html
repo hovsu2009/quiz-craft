@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quiz Craft Study — Nhận Lộ Trình Bài Giảng</title>
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="stylesheet" href="./study.css?v=20261228-1" />
+  <script src="./config.js"></script>
+</head>
+<body class="st-body" style="background:#070b14;color:#f8fafc;">
+  <main style="min-height:100dvh;display:grid;place-items:center;padding:18px;">
+    <section class="st-card" style="width:min(100%, 620px);padding:26px;border-radius:24px;display:grid;gap:16px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#0ea5e9,#10b981);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;">📚</div>
+        <div>
+          <small style="display:block;font-size:11px;font-weight:800;color:var(--primary);letter-spacing:.05em;">QUIZ CRAFT STUDY · BÀI GIẢNG CHIA SẺ</small>
+          <h1 id="psTitle" style="margin:2px 0 0;font-size:20px;">Đang tải lộ trình bài giảng...</h1>
+        </div>
+      </div>
+
+      <div id="psStatusBox" style="padding:16px;border-radius:16px;background:var(--paper);border:1px solid var(--line);font-size:13.5px;color:var(--muted);line-height:1.55;">
+        ⏳ Đang kết nối Google Drive để tải dữ liệu các chặng học tập...
+      </div>
+
+      <div id="psStagesList" hidden style="display:grid;gap:8px;max-height:260px;overflow-y:auto;"></div>
+
+      <div id="psActions" hidden style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px;">
+        <a href="./study.html" class="st-btn">← Về trang Study</a>
+        <button type="button" id="psSaveMapBtn" class="st-btn">🗺️ Lưu vào Bản đồ Study</button>
+        <button type="button" id="psStartShellBtn" class="st-btn st-btn-primary">🚀 Bắt đầu học ngay</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (async function () {
+      const SESSION_PKG_KEY = 'qc_active_study_shared_pkg_v1';
+      const CUSTOM_STAGES_KEY = 'qc_student_custom_stages_v1';
+      const PROJECTS_KEY = 'quiz_craft_projects_v1';
+      const HOST_DRV = ['drive', 'google', 'com'].join('.');
+
+      const titleEl = document.getElementById('psTitle');
+      const statusEl = document.getElementById('psStatusBox');
+      const listEl = document.getElementById('psStagesList');
+      const actionsEl = document.getElementById('psActions');
+
+      const params = new URLSearchParams(window.location.search);
+      const fileId = (params.get('drive') || '').trim();
+
+      if (!fileId) {
+        titleEl.textContent = 'Không tìm thấy mã bài giảng';
+        statusEl.textContent = 'Đường link thiếu tham số ?drive=... Hãy kiểm tra lại đường link chia sẻ từ người gửi.';
+        actionsEl.hidden = false;
+        document.getElementById('psSaveMapBtn').hidden = true;
+        document.getElementById('psStartShellBtn').hidden = true;
+        return;
+      }
+
+      try {
+        const HOST_API = ['www', 'googleapis', 'com'].join('.');
+        const HOST_AO = ['api', 'allorigins', 'win'].join('.');
+        const HOST_CT = ['api', 'codetabs', 'com'].join('.');
+        const apiKey = String(window.QUIZ_CRAFT_CONFIG?.googleApiKey || window.QUIZ_CRAFT_CONFIG?.firebase?.apiKey || '').trim();
+        const directDriveUrl = `https://${HOST_DRV}/uc?export=download&id=${encodeURIComponent(fileId)}`;
+
+        let jsonText = '';
+
+        // 1. Ưu tiên gọi qua trạm Gateway của Quiz Craft (Workers / Vercel) nếu có hỗ trợ
+        const gateways = (window.QUIZ_CRAFT_CONFIG?.fastGateways) || [
+          'https://' + ['quiz-craft', 'hosu2k9', 'workers', 'dev'].join('.'),
+          'https://' + ['quiz-craft-five', 'vercel', 'app'].join('.') + '/api/gateway'
+        ];
+        for (const gw of gateways) {
+          try {
+            const res = await fetch(`${gw}?action=fetchDriveFile&fileId=${encodeURIComponent(fileId)}`);
+            if (res.ok) {
+              const txt = await res.text();
+              if (txt.includes('"stages"')) { jsonText = txt; break; }
+            }
+          } catch (_) {}
+        }
+
+        // 2. Dự phòng qua Google Drive API v3 & các cổng vượt CORS công cộng
+        if (!jsonText) {
+          const candidateUrls = [];
+          if (apiKey) {
+            candidateUrls.push(`https://${HOST_API}/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&key=${encodeURIComponent(apiKey)}`);
+          }
+          candidateUrls.push(`https://${HOST_AO}/raw?url=${encodeURIComponent(directDriveUrl)}`);
+          candidateUrls.push(`https://${HOST_CT}/v1/proxy?quest=${encodeURIComponent(directDriveUrl)}`);
+          candidateUrls.push(directDriveUrl);
+
+          for (const url of candidateUrls) {
+            try {
+              const res = await fetch(url);
+              if (res.ok) {
+                const txt = await res.text();
+                if (txt.includes('"stages"')) { jsonText = txt; break; }
+              }
+            } catch (_) {}
+          }
+        }
+
+        if (!jsonText) throw new Error('Không tải được tệp từ Google Drive (tệp đã bị xóa hoặc chưa bật quyền xem công khai).');
+
+        const pkg = JSON.parse(jsonText);
+        const stages = Array.isArray(pkg.stages) ? pkg.stages : [];
+        if (!stages.length) throw new Error('Gói bài giảng không có chặng học nào.');
+
+        const totalQs = stages.reduce((sum, s) => sum + (Array.isArray(s.questions) ? s.questions.length : 0), 0);
+        titleEl.textContent = pkg.roadmapTitle || 'Lộ trình bài giảng được chia sẻ';
+        statusEl.innerHTML = `✅ Đã tải thành công <b>${stages.length} chặng học tập</b> (tổng cộng <b>${totalQs} câu hỏi</b>). Chọn chế độ học bên dưới:`;
+
+        listEl.hidden = false;
+        listEl.innerHTML = stages.map((s, idx) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:13px;">
+            <b>Chặng ${idx + 1}: ${String(s.title || '').replace(/^(chặng|thử thách)\s*\d+\s*[:.-]?\s*/i, '')}</b>
+            <span style="color:var(--primary);font-weight:800;">${(s.questions || []).length} câu</span>
+          </div>
+        `).join('');
+
+        actionsEl.hidden = false;
+
+        // Mở thẳng phòng học exam-shell-study.html
+        document.getElementById('psStartShellBtn').addEventListener('click', () => {
+          sessionStorage.setItem(SESSION_PKG_KEY, JSON.stringify(pkg));
+          window.location.href = './exam-shell-study.html';
+        });
+
+        // Lưu vào bản đồ study.html
+        document.getElementById('psSaveMapBtn').addEventListener('click', () => {
+          const projs = JSON.parse(localStorage.getItem(PROJECTS_KEY) || '[]');
+          const customs = JSON.parse(localStorage.getItem(CUSTOM_STAGES_KEY) || '[]');
+          const now = Date.now();
+          stages.forEach((st, idx) => {
+            const validQs = (st.questions || []).map((q, qIdx) => ({
+              id: `drvq-${now}-${idx}-${qIdx}`,
+              question: String(q.prompt || q.question || '').trim(),
+              options: (q.options || []).map(o => String(o || '').trim()),
+              answer: Math.max(0, Number(q.answer) || 0),
+              explanation: String(q.explanation || '').trim()
+            })).filter(q => q.question && q.options.length >= 2);
+
+            if (!validQs.length) return;
+            const stageId = `drv-stage-${now}-${idx}`;
+            const rawTitle = String(st.title || `Chặng ${idx + 1}`).replace(/^(chặng|thử thách)\s*\d+\s*[:.-]?\s*/i, '');
+            const fullTitle = `Thử thách ${customs.length + 1}: ${rawTitle}`;
+            projs.push({ id: stageId, name: fullTitle, questions: validQs });
+            customs.push({ id: stageId, title: fullTitle, minScore: Number(st.minScore) || 5, xpReward: Number(st.xpReward) || 50, questionCount: validQs.length });
+          });
+          localStorage.setItem(PROJECTS_KEY, JSON.stringify(projs));
+          localStorage.setItem(CUSTOM_STAGES_KEY, JSON.stringify(customs));
+          window.location.href = './study.html';
+        });
+      } catch (err) {
+        titleEl.textContent = 'Không thể mở bài giảng';
+        statusEl.style.color = '#f87171';
+        statusEl.textContent = err?.message || 'Đã xảy ra lỗi khi tải bài giảng.';
+        actionsEl.hidden = false;
+        document.getElementById('psSaveMapBtn').hidden = true;
+        document.getElementById('psStartShellBtn').hidden = true;
+      }
+    })();
+  </script>
+</body>
+</html>

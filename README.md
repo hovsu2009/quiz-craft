@@ -1051,6 +1051,9 @@ hoặc cần tiết kiệm tài nguyên thiết bị. Khi đưa nhạc hoặc me
   `exam-shell.html`                   Khung giao diện dùng cho luồng làm
                                       bài và nội dung đề xuất ra.
 
+  `study.html`, `study.css`           Phân hệ Góc học tập (lộ trình chặng,
+                                      thẻ ghi nhớ, hồ sơ và bảng xếp hạng).
+
   `stats.html`                        Sổ điểm, thống kê, quản lý danh
                                       sách lớp và lịch sử làm bài.
 
@@ -1069,8 +1072,11 @@ hoặc cần tiết kiệm tài nguyên thiết bị. Khi đưa nhạc hoặc me
   `feedback.html`                     Khu vực gửi ý tưởng, đánh giá và
                                       phản hồi.
 
-  `style.css`, `scripts.js`           Giao diện, bộ nạp thư viện và mã
-                                      bảo vệ giao diện chính.
+  `style.css`, `mobile.css`,          Giao diện chính, giao diện di động
+  `scripts.js`                        và mã điều phối lõi.
+
+  `schools/`                          Dữ liệu danh mục trường học 3 miền
+                                      (`north/central/south_school.json`).
 
   `scripts/`                          Các mô-đun JavaScript được tách
                                       theo chức năng.
@@ -1513,3 +1519,14 @@ Neko dùng bộ xử lý hội thoại JavaScript có ngữ cảnh, bộ giải 
 - Thêm công cụ chỉnh kích thước ảnh trực tiếp trên trang A4 (Tổng thể %, Ngang, Cao, Tỉ lệ gốc) và tự động đồng bộ kích thước riêng của từng câu sang mọi mã đề.
 - Thêm chọn nhanh thang điểm (`10`, `20`, `100`) và nút **Tự chia điểm** (`qc-scale-auto-split.js`) tự động tính điểm khớp chuẩn với số câu thi hoặc số câu rút ra từ kho.
 - Tối ưu phát hành Link & Mã QR (`qc-background-link-sync.js`): đối chiếu 95% nội dung từ bản cũ, nén ảnh WebP nhàn rỗi, lưu nội dung đề lên Google Drive cá nhân (mở quyền đọc cho tệp phát hành) và chỉ lưu mã định tuyến siêu nhẹ trên Supabase kèm thanh tiến trình `%`.
+
+## Cập nhật v46 — Nhập đáp án nhanh tương tác, Góc học tập (Study) & Tối ưu giao diện di động
+
+- **Bảng Nhập & Sửa đáp án nhanh tương tác (`qc-quick-answer-import.js`):** Hiển thị ma trận câu hỏi theo từng phần (Trắc nghiệm, Đúng/Sai, Trả lời ngắn) với hiệu ứng bung mở và trượt nền mượt mà; hỗ trợ cọ chấm nhanh 1 chạm, bộ đếm phân bố đáp án `A/B/C/D`, soi sáng đỏ các câu trùng đáp án, giữ phím `Ctrl` để kéo chuột tô nhanh, nhập bàn phím tuần tự kiểu Excel (`A–D` / `1–4` / `Enter`, `Shift + 1/2` cho Đúng/Sai) và lịch sử Hoàn tác/Làm lại (`Ctrl + Z`, `Ctrl + Shift + Z`, `Ctrl + Y`).
+- **Quản lý và lọc xóa dự án (`02-projects-and-teachers.js`):** Bổ sung thanh tìm kiếm nhanh theo tên đề/mã lớp và bộ lọc theo lượt thi trong hộp thoại Xóa dự án, kèm hiệu ứng thu gọn/mở rộng mượt cho các nhóm dự án cục bộ và đám mây.
+- **Tối ưu giao diện điện thoại (`mobile.css`, `qc-mobile-app.js`):** Sắp xếp lại lưới công cụ mở rộng cân đối 2 cột, ẩn trình phát nhạc nền trên màn hình hẹp để tăng không gian soạn đề, và tự động khôi phục trạng thái thanh điều hướng đáy khi đóng hộp thoại tài khoản.
+- **Phân hệ Góc học tập (`study.html`, `scripts/study/`):**
+  - **Danh mục trường học 4 cấp (`qc-school-directory.js`):** Tự động tải dữ liệu trường học 3 miền (`schools/*.json`, schema `2.0.0`) theo luồng chọn tuần tự `Tỉnh/Thành phố → Quận/Huyện → Phường/Xã → Trường học`.
+  - **Tạo lộ trình học tập từ Prompt AI (`qc-study-roadmap-prompt.js`, `qc-student-creator.js`):** Cung cấp bộ prompt chuẩn quy tắc ký hiệu Quiz Craft để học sinh tạo lộ trình nhiều chặng qua ChatGPT/Gemini bên ngoài và kéo thả/nhập tệp `.json` trực tiếp lên bản đồ học tập.
+  - **Bảng xếp hạng thực tế & Thẻ thành tích (`qc-study-hub.js`):** Loại bỏ dữ liệu mẫu ảo trên bảng xếp hạng; bổ sung chức năng tải ảnh Thẻ thành tích (PNG) và chia sẻ liên kết so tài bạn bè.
+- Nâng cấp Service Worker cache lên `v46` và đồng bộ cấu trúc tài nguyên mới.

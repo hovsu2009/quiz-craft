@@ -275,6 +275,9 @@ select{height:45px;margin-top:9px;padding:0 12px;appearance:none;background-imag
 .feedback{display:flex;gap:10px;margin-top:18px;padding:14px 16px;border-radius:13px;background:var(--soft);color:var(--ink);line-height:1.5;animation:fadeUp .3s ease both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}}
 .feedback.is-wrong{background:var(--danger-soft)}
+.feedback.is-pending{background:color-mix(in srgb,#f59e0b 10%,var(--soft));border:1px solid color-mix(in srgb,#f59e0b 35%,transparent)}
+.feedback.is-pending .feedback-mark{color:#d97706}
+.quiz-option.selected-ungraded{border-color:#d97706;background:color-mix(in srgb,#f59e0b 10%,var(--paper))}
 .feedback-mark{color:var(--success);font-weight:900;font-size:18px;flex:none}
 .feedback.is-wrong .feedback-mark{color:var(--danger)}
 .feedback strong,.feedback p{margin:0;font-size:13px}
@@ -504,7 +507,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 clamp(18px,5vw,70px) 28px;color:
 .password-control>input::-ms-reveal,.password-control>input::-ms-clear{display:none!important}
 .password-eye-button{position:absolute;right:7px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
 .password-eye-button:hover,.password-eye-button.is-visible{background:var(--soft);color:var(--primary)}
-.project-delete-card{width:min(100%,860px);max-height:min(88vh,800px);padding:28px 30px;display:flex;flex-direction:column;overflow:hidden;border:1px solid color-mix(in srgb,var(--danger) 35%,var(--line));box-shadow:0 28px 80px rgba(0,0,0,.62),0 0 28px color-mix(in srgb,var(--danger) 12%,transparent)}
+.project-delete-card{width:min(100%,860px);max-height:min(88vh,800px);padding:28px 30px;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;border:1px solid color-mix(in srgb,var(--danger) 35%,var(--line));box-shadow:0 28px 80px rgba(0,0,0,.62),0 0 28px color-mix(in srgb,var(--danger) 12%,transparent)}
 .project-delete-card h2{flex:none;font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:24px;font-weight:800;color:var(--ink)}
 .project-delete-intro{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.55}
 .project-delete-select-all{display:flex;align-items:center;gap:11px;min-height:48px;margin:0 0 12px!important;padding:12px 16px;border:1px solid var(--line);border-radius:13px;background:var(--paper);font-size:13.5px!important;font-weight:800;cursor:pointer;transition:border-color .18s,background .18s}
@@ -569,7 +572,19 @@ body:is([data-theme=dark],[data-theme=cyber],[data-theme=matrix],[data-theme=neb
 
 /* Shared circular loading spinner */
 .qc-loading-status{display:inline-flex;align-items:center;gap:9px;color:var(--primary);font-weight:750}
-.qc-spinner{display:inline-block;flex:0 0 17px;width:17px;height:17px;border:2.5px solid color-mix(in srgb,var(--primary) 22%,transparent);border-top-color:var(--primary);border-radius:50%;animation:qc-spinner-rotate .8s linear infinite}
+.qc-spinner{
+  position:relative;display:inline-block;flex:none;aspect-ratio:1/1;
+  width:18px;height:18px;border-radius:50%;box-sizing:border-box;
+  border:2.5px solid color-mix(in srgb,var(--primary) 20%,transparent);
+  border-top-color:var(--primary);border-right-color:color-mix(in srgb,var(--primary) 65%,#38bdf8);
+  filter:drop-shadow(0 0 6px color-mix(in srgb,var(--primary) 35%,transparent));
+  animation:qc-spinner-rotate .75s cubic-bezier(.55,.15,.45,.85) infinite;
+}
+.qc-spinner::after{
+  content:"";position:absolute;inset:3px;border-radius:50%;
+  border:2px solid transparent;border-bottom-color:color-mix(in srgb,var(--primary) 55%,transparent);
+  animation:qc-spinner-rotate 1.15s linear infinite reverse;
+}
 @keyframes qc-spinner-rotate{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.qc-spinner{animation:none}}
 
@@ -1680,10 +1695,8 @@ body[data-graphics="low"] .qc-ambient-jet{display:none!important}
 .qc-ambient-jet{position:absolute;right:-320px;display:inline-flex;align-items:center;gap:6px;color:rgba(30,41,59,.85);filter:drop-shadow(0 4px 10px rgba(15,23,42,.14));animation:qcJetCruise var(--dur,36s) linear forwards}
 .qc-ambient-jet-trail{width:230px;height:3.5px;border-radius:99px;background:linear-gradient(270deg,transparent,rgba(255,255,255,.4) 30%,rgba(255,255,255,.95) 100%)}
 @keyframes qcJetCruise{0%{transform:translate(0,0) rotate(7deg);opacity:0}6%{opacity:.92}94%{opacity:.92}100%{transform:translate(calc(-100vw - 420px),-95px) rotate(7deg);opacity:0}}
-body[data-graphics="low"] .qc-ambient-star,
-body[data-graphics="low"] .qc-ambient-shooting,
-body[data-graphics="low"] .qc-ambient-dust,
-body[data-graphics="low"] .qc-ambient-petal,
+body[data-graphics="low"] .qc-ambient-star:nth-child(n+9),
+body[data-graphics="low"] .qc-ambient-shooting:nth-child(n+2),
 body[data-graphics="low"] .qc-ambient-aurora,
 body[data-graphics="low"] .qc-ambient-cloud,
 body[data-graphics="low"] .qc-ambient-bird,
@@ -1693,6 +1706,17 @@ body[data-graphics="low"] .qc-weather-layer,
 body[data-graphics="low"] .qc-bg-music-notes,
 body[data-graphics="low"] .qc-perched-note{display:none!important}
 body[data-graphics="low"] *{box-shadow:none!important}
+/* Low graphics still keeps a small celebration; only ambient/decorative motion is reduced. */
+body[data-graphics="low"] .score-fireworks span {
+  animation: score-firework 1.15s cubic-bezier(.12,.72,.24,1) var(--spark-delay,0s) both !important;
+  box-shadow:none !important;
+  filter:none !important;
+}
+body[data-graphics="low"] .qc-toy-modal-card { -webkit-user-select:none; user-select:none; }
+body[data-graphics="low"] .qc-toy-modal-card input,
+body[data-graphics="low"] .qc-toy-modal-card textarea,
+body[data-graphics="low"] .qc-toy-modal-card [contenteditable="true"] { -webkit-user-select:text; user-select:text; }
+
 .workspace-toolbar .topbar-actions{flex:1 1 auto;min-width:0;gap:6px!important;flex-wrap:wrap!important;justify-content:flex-start!important;margin-left:0!important}
 .workspace-toolbar .lang-header-select{flex:0 1 138px;min-width:105px;height:38px!important;min-height:38px!important;margin:0!important}
 .workspace-toolbar #authBtn{margin-left:0!important;flex:none;white-space:nowrap}
@@ -3445,13 +3469,18 @@ textarea, select, input[type="text"], input[type="email"], input[type="password"
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
 }
-#projectDeleteModal .qc-cloud-sec.is-collapsed .qc-cloud-collapse-wrap {
-  display: none !important;
+#projectDeleteModal .qc-cloud-arrow {
+  display: inline-block;
+  transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+#projectDeleteModal .qc-cloud-sec:not(.is-collapsed) .qc-cloud-arrow {
+  transform: rotate(180deg);
 }
 #projectDeleteModal .qc-cloud-sec .qc-cloud-collapse-wrap {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows .28s cubic-bezier(.22, 1, .36, 1), opacity .22s ease;
+  opacity: 1;
+  transition: grid-template-rows .34s cubic-bezier(.22, 1, .36, 1), opacity .26s ease;
 }
 #projectDeleteModal .qc-cloud-sec.is-collapsed .qc-cloud-collapse-wrap {
   grid-template-rows: 0fr;
@@ -3461,6 +3490,13 @@ textarea, select, input[type="text"], input[type="email"], input[type="password"
 #projectDeleteModal .qc-cloud-sec .qc-cloud-body {
   overflow: hidden;
   min-height: 0;
+}
+#projectDeleteModal .qc-cloud-sec .qc-cloud-body-inner {
+  transform: translateY(0);
+  transition: transform .32s cubic-bezier(.22, 1, .36, 1);
+}
+#projectDeleteModal .qc-cloud-sec.is-collapsed .qc-cloud-body-inner {
+  transform: translateY(-8px);
 }
 #projectDeleteModal .project-delete-row {
   align-items: flex-start !important;
@@ -3906,3 +3942,89 @@ body.qc-ultra-mode.qc-ultra-night .qc-ambient-moon{opacity:1!important;filter:br
 body.qc-ultra-mode .topbar{backdrop-filter:blur(18px) saturate(1.35)}
 body.qc-ultra-mode .panel,body.qc-ultra-mode .stat-card{backdrop-filter:blur(14px) saturate(1.2)}
 @media(max-width:760px){.qc-gargantua{width:170px;height:102px;left:54%;top:84px;opacity:.8}}
+
+/* === NÂNG CẤP GIAO DIỆN TAB BẢNG ĐIỂM & THỐNG KÊ === */
+#statsView{display:flex;flex-direction:column;gap:16px}
+#statsView>.panel:first-child{padding:18px 22px!important;border-radius:18px!important;background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 8%,var(--surface)),var(--surface))!important}
+#statsWorkspaceGrid{grid-template-columns:minmax(330px,.76fr) minmax(0,1.24fr)!important;gap:18px!important;align-items:start!important}
+
+/* Cột trái: Thiết lập thống kê gọn gàng, danh sách đề thoáng mắt */
+.sheet-analytics-controls-panel{padding:20px!important;border-radius:20px!important;display:flex!important;flex-direction:column!important;gap:12px!important}
+.sheet-analytics-controls-panel>.panel-heading{margin-bottom:0!important}
+.sheet-analytics-controls-panel>.field-help{margin:0!important;font-size:12px!important}
+.sheet-analytics-controls-panel .teacher-exam-browser{margin:0!important;padding:14px!important;border-radius:15px!important;background:color-mix(in srgb,var(--paper) 88%,var(--surface))!important}
+.sheet-analytics-controls-panel .multi-check-list{max-height:215px!important;padding:8px!important;gap:6px!important}
+.sheet-analytics-controls-panel .multi-check-item{padding:8px 11px!important;border-radius:10px!important;font-size:12.5px!important;line-height:1.4!important}
+.sheet-analytics-controls-panel .sheet-multi-grid{grid-template-columns:1fr!important;gap:12px!important;margin:0!important}
+.sheet-analytics-controls-panel .sheet-config-grid{margin:0!important;gap:10px!important}
+.sheet-analytics-controls-panel>#loadExamStatsBtn{width:100%!important;min-height:44px!important;margin:4px 0 0!important;border-radius:12px!important;font-size:13.5px!important;font-weight:850!important}
+
+/* Cột phải: Bố cục theo thứ tự trực quan: Chỉ số -> Thanh học lực -> Xếp hạng/So sánh -> Báo cáo đề -> Danh sách HS */
+.sheet-results-panel{padding:22px!important;border-radius:20px!important;display:flex!important;flex-direction:column!important;gap:16px!important}
+.sheet-results-heading{margin-bottom:0!important}
+#classStatsSummary{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(122px,1fr))!important;gap:10px!important;margin:0!important;order:1}
+#classStatsSummary .sheet-stat{padding:14px 10px!important;border-radius:14px!important;background:linear-gradient(160deg,color-mix(in srgb,var(--primary) 7%,var(--paper)),var(--paper))!important;border:1px solid color-mix(in srgb,var(--primary) 22%,var(--line))!important}
+#classStatsSummary .sheet-stat strong{font-size:22px!important;font-variant-numeric:tabular-nums}
+#classStatsSummary .sheet-stat span{font-size:11px!important;margin-top:5px!important}
+
+#classGradeBars{order:2;margin:0!important;padding:15px 18px!important;border-radius:16px!important;background:var(--paper)!important}
+#teacherCompareWrap{order:3;margin:0!important;padding:18px!important;border-radius:16px!important;background:var(--paper)!important}
+#teacherCompareWrap .qc-ranking-podium{display:flex!important;justify-content:center!important;align-items:flex-end!important;gap:14px!important;flex-wrap:wrap!important}
+#teacherCompareWrap .qc-ranking-podium-card{flex:0 1 190px!important;min-width:165px!important}
+#teacherExamBreakdownWrap{order:4;margin:0!important}
+#classResultsWrap{order:5;margin:0!important}
+#classStatsStatus{order:6;margin:0!important}
+
+/* Khung trạng thái trống bên phải & tối ưu bảng */
+.qc-stats-empty-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:240px;padding:28px 20px;border-radius:16px;border:1.5px dashed color-mix(in srgb,var(--primary) 34%,var(--line));background:color-mix(in srgb,var(--primary) 5%,var(--paper));text-align:center}
+.qc-stats-empty-card>span{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--primary) 16%,transparent);font-size:24px;margin-bottom:2px}
+.qc-stats-empty-card strong{font-size:15px;font-weight:850;color:var(--ink)}
+.qc-stats-empty-card small{max-width:340px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+#classStatsSummary[hidden],#classGradeBars[hidden],#teacherCompareWrap[hidden],#teacherExamBreakdownWrap[hidden],#classResultsWrap[hidden]{display:none!important}
+.sheet-analytics-controls-panel .multi-field[hidden],.sheet-analytics-controls-panel label[hidden],.sheet-analytics-controls-panel .sheet-config-grid[hidden],.sheet-analytics-controls-panel #loadExamStatsBtn[hidden]{display:none!important}
+
+/* Bảng số liệu dễ đọc, không bị ép cột */
+.sheet-table-wrap{max-height:320px!important;border-radius:14px!important}
+.sheet-results-table{min-width:560px!important}
+.sheet-results-table th,.sheet-results-table td{padding:11px 13px!important;font-size:12.5px!important}
+@media(max-width:980px){#statsWorkspaceGrid{grid-template-columns:1fr!important}}
+
+/* === NÂNG CẤP GIAO DIỆN TAB NHẬP BẰNG JSON === */
+.qc-ai-prompt-card{padding:14px 15px;border-radius:16px;border:1px solid color-mix(in srgb,var(--primary) 30%,var(--line));background:linear-gradient(155deg,color-mix(in srgb,var(--primary) 10%,var(--surface)),color-mix(in srgb,var(--paper) 75%,var(--surface)));display:flex;flex-direction:column;gap:9px;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.qc-ai-prompt-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.qc-ai-prompt-title{font-size:13px;font-weight:850;color:var(--ink);letter-spacing:-.01em}
+.qc-ai-step-pill{padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--primary) 18%,transparent);border:1px solid color-mix(in srgb,var(--primary) 40%,transparent);color:var(--primary);font-size:10.5px;font-weight:800}
+.qc-ai-prompt-desc{margin:0;font-size:12px;line-height:1.48;color:var(--muted)}
+.qc-ai-prompt-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+.qc-copy-prompt-btn{grid-column:1/-1;width:100%;min-height:40px!important;height:40px!important;padding:0 14px!important;border-radius:11px!important;border:1.5px solid var(--primary)!important;background:color-mix(in srgb,var(--primary) 16%,var(--surface))!important;color:var(--primary)!important;font-size:13px!important;font-weight:850!important;white-space:nowrap!important;box-shadow:none!important}
+#autoJsonPanel .json-guide-card{display:none!important}
+.qc-copy-prompt-btn:hover{background:var(--primary)!important;color:#041322!important;transform:translateY(-1px)}
+.qc-ext-ai-link{min-height:36px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:12px;font-weight:750;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;transition:border-color .18s,background .18s,color .18s,transform .18s}
+.qc-ext-ai-link:hover{border-color:var(--primary);color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,var(--paper));transform:translateY(-1px)}
+
+.qc-json-workspace-card{padding:14px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--paper) 82%,var(--surface));display:flex;flex-direction:column;gap:10px}
+.qc-json-field-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.qc-json-badge{padding:2px 8px;border-radius:7px;background:var(--soft);border:1px solid var(--line);color:var(--muted);font-size:10.5px;font-weight:750}
+#autoJsonPanel .json-import-text{min-height:125px!important;max-height:220px!important;margin:0!important;padding:12px 13px!important;border-radius:12px!important;border:1px solid color-mix(in srgb,var(--primary) 26%,var(--line))!important;background:var(--surface)!important;font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important;font-size:12px!important;line-height:1.5!important}
+#autoJsonPanel .json-import-text:focus{border-color:var(--primary)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)!important}
+#autoJsonPanel .json-file-label,#autoJsonPanel .qc-json-drop-pill{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;text-align:left!important;gap:12px!important;width:100%!important;min-height:56px!important;margin:0!important;padding:11px 16px!important;border-radius:13px!important;border:1.5px dashed #38bdf8!important;background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(14,165,233,.09))!important;color:#7dd3fc!important;font-size:13.5px!important;font-weight:850!important;box-shadow:0 6px 20px rgba(14,165,233,.16),inset 0 1px 0 rgba(255,255,255,.12)!important;transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease!important}
+#autoJsonPanel .json-file-label:hover,#autoJsonPanel .qc-json-drop-pill:hover{border-style:solid!important;border-color:#7dd3fc!important;background:linear-gradient(135deg,rgba(56,189,248,.28),rgba(14,165,233,.16))!important;color:#ffffff!important;transform:translateY(-2px)!important;box-shadow:0 10px 26px rgba(56,189,248,.32),inset 0 1px 0 rgba(255,255,255,.22)!important}
+.qc-json-drop-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(56,189,248,.22);border:1px solid rgba(125,211,252,.45);font-size:18px;flex:none;box-shadow:0 4px 12px rgba(14,165,233,.25)}
+.qc-json-drop-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.qc-json-drop-copy strong{font-size:13px;font-weight:850;color:#e0f2fe;line-height:1.25}
+.qc-json-drop-copy small{font-size:11px;font-weight:650;color:#93c5fd;line-height:1.25}
+
+#previewJsonBtn,#applyJsonImportBtn{min-height:46px!important;border-radius:13px!important;background:linear-gradient(135deg,#38bdf8,#0ea5e9)!important;border-color:#7dd3fc!important;color:#041322!important;font-size:14px!important;font-weight:850!important;box-shadow:0 8px 22px rgba(14,165,233,.34),inset 0 1px 0 rgba(255,255,255,.42)!important}
+#previewJsonBtn:hover,#applyJsonImportBtn:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-1.5px)!important;box-shadow:0 11px 28px rgba(56,189,248,.48)!important}
+#cancelJsonImportBtn{min-height:40px!important;border-radius:11px!important;border-color:color-mix(in srgb,var(--danger) 48%,var(--line))!important;color:var(--danger)!important;font-weight:800!important}
+#cancelJsonImportBtn:hover{background:var(--danger-soft)!important;border-color:var(--danger)!important}
+@media(max-width:480px){.qc-ai-prompt-btns{grid-template-columns:1fr 1fr}.qc-copy-prompt-btn{grid-column:1/-1}}
+
+
+/* Low-performance devices keep lightweight celebration and ambience. */
+body[data-graphics="low"] .qc-ambient-dust,
+body[data-graphics="low"] .qc-ambient-petal { display:block!important; opacity:.23!important; filter:none!important; }
+body[data-graphics="low"] .qc-ambient-star:nth-child(n+9),
+body[data-graphics="low"] .qc-ambient-shooting:nth-child(n+2) { display:none!important; }
+.qc-toy-modal-card { -webkit-user-select:none; user-select:none; }
+.qc-toy-modal-card input,.qc-toy-modal-card textarea,.qc-toy-modal-card [contenteditable="true"] { -webkit-user-select:text; user-select:text; }

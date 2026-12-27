@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quiz Craft Study — Phòng Luyện Tập Bài Giảng</title>
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="stylesheet" href="./study.css?v=20261228-1" />
+  <script src="./scripts/study/qc-duo-flashcard.js?v=1" defer></script>
+  <script src="./scripts/study/qc-duo-lesson.js?v=1" defer></script>
+</head>
+<body class="st-body">
+  <header class="st-topbar" style="position:sticky;top:0;z-index:20;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <a href="./study.html" class="st-btn" style="min-height:36px;padding:0 12px;">← Bản đồ Study</a>
+      <strong id="essRoadmapTitle" style="font-size:15px;">Phòng Luyện Tập Bài Giảng</strong>
+    </div>
+    <div id="essStageTabs" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+  </header>
+
+  <main style="max-width:860px;margin:18px auto;padding:0 16px;display:grid;gap:14px;">
+    <div class="st-card" style="padding:18px 20px;border-radius:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div>
+        <small id="essStageBadge" style="font-size:11px;font-weight:800;color:var(--primary);"></small>
+        <h2 id="essStageTitle" style="margin:4px 0 0;font-size:18px;"></h2>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="essFlashBtn" class="st-btn">🃏 Lật thẻ Flashcard</button>
+        <button type="button" id="essPlayBtn" class="st-btn st-btn-primary">⚡ Luyện tập chặng này</button>
+      </div>
+    </div>
+
+    <div id="essPreviewList" style="display:grid;gap:10px;"></div>
+  </main>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const SESSION_PKG_KEY = 'qc_active_study_shared_pkg_v1';
+      let pkg = null;
+      try { pkg = JSON.parse(sessionStorage.getItem(SESSION_PKG_KEY) || 'null'); } catch (_) {}
+
+      const titleEl = document.getElementById('essRoadmapTitle');
+      const tabsEl = document.getElementById('essStageTabs');
+      const badgeEl = document.getElementById('essStageBadge');
+      const stTitleEl = document.getElementById('essStageTitle');
+      const listEl = document.getElementById('essPreviewList');
+
+      if (!pkg || !Array.isArray(pkg.stages) || !pkg.stages.length) {
+        stTitleEl.textContent = 'Chưa có bài giảng được nạp';
+        listEl.innerHTML = '<div class="st-card" style="padding:18px;border-radius:16px;">Hãy mở link chia sẻ bài giảng từ <b>play-study.html</b> để bắt đầu học.</div>';
+        return;
+      }
+
+      titleEl.textContent = pkg.roadmapTitle || 'Bài giảng chia sẻ';
+      let activeIdx = 0;
+
+      function normalizeStageQuestions(stage) {
+        return (stage.questions || []).map((q, i) => ({
+          id: q.id || `ess-q-${activeIdx}-${i}`,
+          question: String(q.prompt || q.question || '').trim(),
+          options: (q.options || []).map(o => String(o || '').trim()),
+          answer: Math.max(0, Number(q.answer) || 0),
+          explanation: String(q.explanation || '').trim()
+        })).filter(q => q.question && q.options.length >= 2);
+      }
+
+      function renderStage() {
+        const st = pkg.stages[activeIdx];
+        const qs = normalizeStageQuestions(st);
+        tabsEl.innerHTML = pkg.stages.map((_, i) => `
+          <button type="button" class="st-lb-pill ${i === activeIdx ? 'is-active' : ''}" data-ess-tab="${i}" style="height:32px;padding:0 12px;">Chặng ${i + 1}</button>
+        `).join('');
+
+        badgeEl.textContent = `CHẶNG ${activeIdx + 1} / ${pkg.stages.length} · ${qs.length} CÂU HỎI`;
+        stTitleEl.textContent = String(st.title || `Chặng ${activeIdx + 1}`).replace(/^(chặng|thử thách)\s*\d+\s*[:.-]?\s*/i, '');
+
+        listEl.innerHTML = qs.map((q, idx) => `
+          <div class="st-card" style="padding:14px 16px;border-radius:16px;">
+            <div style="font-size:13.5px;font-weight:800;margin-bottom:6px;">Câu ${idx + 1}: ${q.question}</div>
+            <div style="font-size:12px;color:var(--muted);">Gồm ${q.options.length} phương án lựa chọn</div>
+          </div>
+        `).join('');
+
+        tabsEl.querySelectorAll('[data-ess-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeIdx = Number(btn.dataset.essTab);
+            renderStage();
+          });
+        });
+
+        document.getElementById('essFlashBtn').onclick = () => {
+          if (typeof window.__qcOpenDuoFlashcards === 'function') {
+            window.__qcOpenDuoFlashcards({ title: stTitleEl.textContent, questions: qs });
+          }
+        };
+
+        document.getElementById('essPlayBtn').onclick = () => {
+          if (typeof window.__qcStartDuoLesson === 'function') {
+            window.__qcStartDuoLesson({
+              stage: { id: `ess-${activeIdx}`, title: stTitleEl.textContent, minScore: 5, xpReward: 50 },
+              questions: qs,
+              onComplete: () => {
+                if (activeIdx + 1 < pkg.stages.length) {
+                  activeIdx++;
+                  renderStage();
+                }
+              }
+            });
+          }
+        };
+      }
+
+      renderStage();
+    });
+  </script>
+</body>
+</html>
