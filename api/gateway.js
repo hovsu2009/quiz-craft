@@ -62,12 +62,8 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           sender: { name: "Quiz Craft", email: senderEmail },
           to: [{ email: email }],
-          subject: `[Quiz Craft] Mã xác minh (${code})`,
-          htmlContent: `<div style="font-family:Arial;padding:20px;background:#0b1120;color:#fff;border-radius:12px">
-            <h2>Mã xác minh Quiz Craft</h2>
-            <p>Mã OTP của bạn là: <strong style="font-size:28px;color:#38bdf8;letter-spacing:4px">${code}</strong></p>
-            <p style="color:#94a3b8;font-size:13px">Hiệu lực đến ${timeStr} (chỉ dùng 1 lần).</p>
-          </div>`
+          subject: `[Quiz Craft] ${code} là mã xác minh của bạn`,
+          htmlContent: `<div style="margin:0;padding:24px 12px;background-color:#060b19;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:460px;margin:0 auto;background-color:#0f172a;border:1px solid #1e293b;border-radius:16px;overflow:hidden;"><tr><td style="height:4px;background:linear-gradient(90deg,#38bdf8,#818cf8,#38bdf8);"></td></tr><tr><td style="padding:28px 24px;text-align:center;"><div style="display:inline-block;padding:6px 14px;background-color:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.3);border-radius:999px;color:#38bdf8;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;">✦ QUIZ CRAFT SECURITY</div><h2 style="margin:0 0 8px;color:#f8fafc;font-size:20px;font-weight:700;">Mã xác minh tài khoản</h2><p style="margin:0 0 22px;color:#94a3b8;font-size:14px;line-height:1.5;">Chạm hoặc nhấp đúp vào khung bên dưới để bôi đen nhanh mã xác minh của bạn:</p><div style="margin:0 auto 22px;padding:16px 24px;background-color:#020617;border:1.5px dashed #38bdf8;border-radius:12px;display:inline-block;"><span style="font-family:'Courier New',Courier,monospace;font-size:34px;font-weight:800;color:#38bdf8;letter-spacing:8px;user-select:all;-webkit-user-select:all;-moz-user-select:all;">${code}</span></div><p style="margin:0;color:#64748b;font-size:13px;line-height:1.5;">Mã có hiệu lực đến <strong style="color:#cbd5e1;">${timeStr}</strong> và chỉ sử dụng được <strong style="color:#cbd5e1;">1 lần</strong>.<br>Nếu bạn không yêu cầu mã này, vui lòng bỏ qua email.</p></td></tr><tr><td style="padding:14px 24px;background-color:#090e1d;border-top:1px solid #1e293b;text-align:center;color:#475569;font-size:12px;">Hệ thống tạo đề &amp; luyện thi trực tuyến Quiz Craft</td></tr></table></div>`
         })
       });
 
