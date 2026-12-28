@@ -197,3 +197,29 @@ def fix_vi_pdf_text_and_math(text: str, subject: str = "auto") -> str:
 
     joined = "\n".join(repaired_lines)
     return _predict_notation(joined, subject).strip()
+
+
+# --- Ghép âm tiết bị tách rời: "nh ất" -> "nhất", "B ắ c" -> "Bắc" ---
+_ONSET_RE = re.compile(r"(?:ngh|ng|nh|ch|tr|th|ph|kh|gh|qu|b|c|d|đ|g|h|k|l|m|n|r|s|t|v|x)", re.I)
+_VOWEL_START_RE = re.compile(r"[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]", re.I)
+_REAL_WORDS = set("ở ông ý ấy ừ ơi ạ ăn áo ít ô ồ êm ốm án ác ẩn âm ấm ép ích ảnh ước ứng ôn ổn ưu ái ơn ủy ẩm ức ào ầm ùa ủng".split())
+
+
+def repair_split_syllables(text: str) -> str:
+    parts = re.split(r"([A-Za-zÀ-ỹĐđ]+)", unicodedata.normalize("NFC", str(text or "")))
+
+    def starts_word(k):
+        return k < len(parts) and bool(_VOWEL_START_RE.match(parts[k])) and parts[k].lower() not in _REAL_WORDS
+
+    for i in range(1, len(parts), 2):
+        while i + 2 < len(parts) and parts[i + 1] == " ":
+            a, b = parts[i], parts[i + 2]
+            head = bool(_ONSET_RE.fullmatch(a)) and b == b.lower() and starts_word(i + 2)
+            tail = len(a) > 1 and (b in ("ng", "nh") or (b in ("c", "m", "n", "p", "t") and a[-1].lower() in "ăắằẳẵặâấầẩẫậ"))
+            if tail and not head and _ONSET_RE.fullmatch(b) and i + 3 < len(parts) and parts[i + 3] == " " and starts_word(i + 4):
+                break
+            if not (head or tail):
+                break
+            parts[i] = a + b
+            del parts[i + 1:i + 3]
+    return "".join(parts)

@@ -133,8 +133,8 @@
   }
 ]
 </script>
-<link rel="stylesheet" href="./style.css?v=20261228-language-width2">
-<link rel="stylesheet" href="./mobile.css?v=20261227-2">
+<link rel="stylesheet" href="./style.css?v=20261228-red1">
+<link rel="stylesheet" href="./mobile.css?v=20261228-4">
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script>
 <script src="config.js"></script>
 <script defer src="./scripts/00-supabase-bridge.js"></script>
@@ -176,7 +176,6 @@
   <option value="medium">Đồ họa: Trung bình</option>
   <option value="low">Đồ họa: Thấp</option>
 </select>
-<button class="header-button" id="installAppBtn" type="button" hidden>📲 Cài đặt ứng dụng</button>
 <select aria-label="Dự án" class="header-button project-select" id="projectSelect"></select>
 <select aria-label="Ngôn ngữ" class="header-button lang-header-select" id="langSelect">
 <option value="vi_VN">Tiếng Việt</option>
@@ -995,13 +994,6 @@
     <div id="quickAnswerTableContainer" class="qa-table-wrap"></div>
   </div>
 </div>
-<div class="qc-video-audio-dock" hidden="" id="qcVideoAudioDock">
-  <button aria-label="Chỉnh âm lượng video nền (ấn đúp để tắt tiếng)" class="qc-video-mute-btn" id="qcVideoMuteBtn" title="Bấm để chỉnh âm lượng · Ấn đúp để tắt/bật tiếng" type="button">🔊</button>
-  <div class="qc-video-vol-pop" hidden="" id="qcVideoVolPop">
-    <input aria-label="Âm lượng video nền" id="qcVideoVolSlider" max="100" min="0" type="range" value="80"/>
-    <span id="qcVideoVolLabel">80%</span>
-  </div>
-</div>
 <button class="qc-floating-sky-clock" id="qcSkyClockPill" type="button">
   <span class="qc-clock-speech" id="qcClockSpeech"></span>
   <b id="qcLiveClock">--:--:--</b>
@@ -1013,11 +1005,11 @@
 <script defer src="./scripts/addon/editor/ai-prompt.js?v=1"></script>
 <script defer src="./scripts/01-core.js?v=20261216-mediatag1"></script>
 <script defer src="./scripts/02-projects-and-teachers.js?v=20261217-cpu33"></script>
-<script defer src="./scripts/03-theme-and-ambience.js"></script>
-<script defer src="./scripts/04-question-editor.js?v=20261217-cpu33"></script>
+<script defer src="./scripts/03-theme-and-ambience.js?v=2"></script>
+<script defer src="./scripts/04-question-editor.js?v=2"></script>
 <script defer src="./scripts/addon/geo/qc-editor-live-sync.js?v=20261217-cpu33"></script>
 <script defer src="./scripts/05-quiz-engine.js"></script>
-<script defer src="./scripts/06-submit-and-export.js"></script>
+<script defer src="./scripts/06-submit-and-export.js?v=2"></script>
 <script defer src="./scripts/07-auth.js"></script>
 <script defer src="./scripts/08-json-import.js?v=20261222-missans4"></script>
 <script src="./scripts/addon/editor/qc-global-file-drop.js?v=20261222-10"></script>
@@ -1025,7 +1017,9 @@
 <script defer src="./scripts/addon/editor/qc-import-py2-format.js?v=20261227-smart1"></script>
 <script defer src="./scripts/addon/editor/qc-import-py3-structure.js?v=20261228-color2"></script>
 <script defer src="./scripts/addon/editor/qc-import-py4-decision.js?v=20261227-smart1"></script>
-<script defer src="./scripts/addon/editor/qc-local-python.js?v=20261228-color2"></script>
+<script defer src="./scripts/addon/editor/qc-vn-repair.js?v=1"></script>
+<script defer src="./scripts/addon/editor/qc-pdf-color.js?v=1"></script>
+<script defer src="./scripts/addon/editor/qc-local-python.js?v=3"></script>
 <script defer src="./scripts/addon/editor/qc-docx-pages.js?v=1"></script>
 <script defer src="./scripts/addon/editor/qc-pdf-magic-crop.js?v=20261222-6"></script>
 <script defer src="./scripts/09-events.js?v=20261223-sharefix1"></script>
@@ -1082,7 +1076,7 @@
 <script src="./scripts/addon/editor/qc-offline-solver.js?v=1"></script>
 <script defer src="./scripts/addon/editor/qc-flashcard-practice.js?v=1"></script>
 <script defer src="./scripts/addon/editor/autocomplete.js?v=20261215-subject3"></script>
-<script defer src="./scripts/addon/system/qc-public-share-service.js?v=20261223-drivecard1"></script>
+<script defer src="./scripts/addon/system/qc-public-share-service.js?v=2"></script>
 <script src="./scripts/addon/editor/qc-phone-countries.js?v=2"></script>
 <script defer src="./scripts/addon/editor/qc-exam-variants.js?v=20261224-phone2"></script>
 <script src="./scripts/addon/editor/qc-scale-auto-split.js?v=1"></script>
@@ -1107,7 +1101,7 @@
 <script defer src="./scripts/addon/geo/geo-3d-force-delete.js?v=3"></script>
 <script defer src="./scripts/addon/geo/qc-single-figure-guard.js?v=20261216-single2"></script>
 <script defer src="./scripts/addon/editor/offline-ai-assistant.js?v=20261217-once"></script>
-<script defer src="./scripts/addon/robot/bot-chat-brain.js?v=7-neko27"></script>
+<script defer src="./scripts/addon/robot/bot-chat-brain.js?v=8-exam"></script>
 <script defer src="./scripts/addon/robot/bot-local-kb.js?v=3-neko26"></script>
 <script defer src="./scripts/addon/robot/bot-web-search.js?v=7-neko27"></script>
 <script defer src="./scripts/addon/robot/bot-fx-actions.js?v=3"></script>
@@ -1119,10 +1113,10 @@
 <script src="./scripts/addon/system/qc-background-link-sync.js?v=1"></script>
 <script defer src="./scripts/addon/editor/qc-title-live-sync.js?v=3"></script>
 <script defer src="./scripts/addon/system/qc-print-a4.js?v=3"></script>
-<script defer src="./scripts/addon/system/qc-mobile-app.js?v=1"></script>
+<script defer src="./scripts/addon/system/qc-mobile-app.js?v=2"></script>
 <script defer src="./scripts/addon/editor/qc-max-score-lock.js?v=1"></script>
 <script defer src="./scripts/addon/editor/qc-multi-exam-points-table.js?v=1"></script>
 <script defer src="./scripts/addon/editor/qc-teacher-roadmap.js?v=1"></script>
-<script defer src="./scripts/addon/editor/qc-quick-answer-import.js?v=1"></script>
+<script defer src="./scripts/addon/editor/qc-quick-answer-import.js?v=3"></script>
 </body>
 </html>

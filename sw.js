@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quiz-craft-pwa-v54-language-color-recognition';
+const CACHE_NAME = 'quiz-craft-pwa-v56-pdfcolor';
 const ASSETS = [
   './index.html',
   './stats.html',
@@ -53,6 +53,8 @@ const ASSETS = [
   './scripts/addon/editor/offline-ai-assistant.js',
   './scripts/addon/editor/qc-exam-variants.js',
   './scripts/addon/editor/qc-flashcard-practice.js',
+  './scripts/addon/editor/qc-vn-repair.js',
+  './scripts/addon/editor/qc-pdf-color.js',
   './scripts/addon/editor/qc-keyword-loader.js',
   './scripts/addon/editor/qc-keywords-finish.js',
   './scripts/addon/editor/qc-crop-memory.js',

@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from .sci_norm import detect_subject, normalize_sci_text
+from .vn_spell_math import repair_split_syllables
 
 _MARKS = "*★☆✱✦✓✔☑"
 _MARK_RE = re.compile(rf"[{re.escape(_MARKS)}]")
@@ -54,6 +55,7 @@ def _extract_media(text: str, inline_images: dict, subject: str, preserve_newlin
             media.append({"type": "image", "url": inline_images[token]})
         return " "
 
+    text = repair_split_syllables(text)
     clean = re.sub(r"\[\[IMG_\d+\]\]", _repl, str(text or ""))
     clean = re.sub(r"\[\[(?:MARKED|OPTSTYLE|RUNSTYLE|STAR):[^\]]+\]\]", "", clean)
     clean = re.sub(r"(?:^|\n)\s*(?:PHẦN|Phần)\s*(?:I{1,3}|IV|[1-4])\b[^\n]*$", "", clean, flags=re.I)
@@ -210,8 +212,36 @@ def _parse_answer_keys(key_text: str):
     return mcq_key, tf_key, short_key, exp_map
 
 
+_INLINE_OPT_RE = re.compile(rf"(?:^|(?<=\s))([{re.escape(_MARKS)}]\s*)?([A-D])\s*([{re.escape(_MARKS)}]?)\s*[.)]\s*([{re.escape(_MARKS)}]?)\s*")
+
+
+def _inline_options(rest: str) -> list:
+    """Tìm lần lượt A, B, C, D khi các phương án chỉ cách nhau một dấu cách."""
+    found, want = [], "A"
+    for m in _INLINE_OPT_RE.finditer(rest):
+        if m.group(2) == want:
+            found.append(m)
+            if want == "D":
+                break
+            want = chr(ord(want) + 1)
+    return found if len(found) >= 3 else []
+
+
+def _number_plain_questions(text: str) -> str:
+    """Đề đánh số "1." / "2)" thay cho "Câu 1:" """
+    if re.search(r"(?:^|\n)\s*(?:Câu|Bài|Question)\s+\d", text, re.I):
+        return text
+    expected, lines = 1, text.split("\n")
+    for i, line in enumerate(lines):
+        m = re.match(r"^\s*(\d{1,3})\s*[.)]\s+(?=\S)", line)
+        if m and int(m.group(1)) == expected:
+            lines[i] = f"Câu {expected}: {line[m.end():]}"
+            expected += 1
+    return "\n".join(lines) if expected > 2 else text
+
+
 def split_exam_to_json(raw_text: str, inline_images: dict | None, fallback_title: str = "") -> dict:
-    text = str(raw_text or "").replace("\r", "")
+    text = _number_plain_questions(str(raw_text or "").replace("\r", ""))
     inline_images = inline_images or {}
     subject = detect_subject(text)
 
@@ -318,6 +348,10 @@ def split_exam_to_json(raw_text: str, inline_images: dict | None, fallback_title
                 continue
 
         matches = list(option_re.finditer(rest))
+        if len(matches) < 4:
+            inline = _inline_options(rest)
+            if len(inline) > len(matches):
+                matches = inline
         if len(matches) >= 2 and matches[0].group(2).upper() == "A" and any(m.group(2).upper() == "B" for m in matches):
             first = matches[0]
             prompt, q_media = _extract_media(rest[:first.start()], inline_images, subject, preserve_newlines=True)

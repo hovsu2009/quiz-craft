@@ -4031,3 +4031,7 @@ body[data-graphics="low"] .qc-ambient-star:nth-child(n+9),
 body[data-graphics="low"] .qc-ambient-shooting:nth-child(n+2) { display:none!important; }
 .qc-toy-modal-card { -webkit-user-select:none; user-select:none; }
 .qc-toy-modal-card input,.qc-toy-modal-card textarea,.qc-toy-modal-card [contenteditable="true"] { -webkit-user-select:text; user-select:text; }
+
+/* Câu chưa có đáp án: ô đỏ */
+.answer-preview:has(.answer-undetermined){border:1.5px solid #ef4444!important;background:rgba(239,68,68,.18)!important;border-radius:10px;padding:8px 10px}
+.answer-preview .answer-undetermined{color:#f87171!important;font-weight:800}

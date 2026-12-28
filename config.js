@@ -1,4 +1,6 @@
 window.QUIZ_CRAFT_CONFIG = {
+  // Tùy chọn: API key Google (giới hạn theo tên miền, chỉ bật Drive API) để học sinh mở đề nhanh hơn
+  googleDriveApiKey: "",
   publicBaseUrl: "https://hovsu2009." + "github.io/quiz-craft/",
   googleClientId: "1022743693150-iqbubi61vfgttq40dcna820dc3jtgmlt" + ".apps.googleusercontent.com",
   fastGateways: [
