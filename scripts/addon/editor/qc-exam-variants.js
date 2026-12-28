@@ -1422,7 +1422,7 @@
             delBtn.style.cssText = 'min-height:34px;padding:0 10px;font-size:12px;border-color:#ef4444;color:#fca5a5';
             delBtn.textContent = '🗑️';
             delBtn.onclick = async () => {
-              if (!confirm('Bạn có chắc muốn xóa đề "' + item.title + '" khỏi kho chia sẻ và Google Drive không?')) return;
+              if (!await window.confirm('Bạn có chắc muốn xóa đề "' + item.title + '" khỏi kho chia sẻ và Google Drive không?')) return;
               try {
                 await global.QCPublicShareService.deleteShare(item.fileId, item.driveFileId);
                 const cur = JSON.parse(localStorage.getItem('qc_shared_catalog_cache') || '[]').filter((x) => x.fileId !== item.fileId);

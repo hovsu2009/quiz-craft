@@ -271,11 +271,11 @@ footer.guide = Hướng dẫn sử dụng
 footer.support = Ủng hộ nhà phát triển
 
 # Tên hiển thị của các ngôn ngữ
-lang.vi_VN = Tiếng Việt (VN)
-lang.en_US = Tiếng Anh (US)
-lang.zh_CN = Tiếng Trung (CN)
-lang.ja_JP = Tiếng Nhật (JP)
-lang.ko_KR = Tiếng Hàn (KR)
+lang.vi_VN = Tiếng Việt
+lang.en_US = Tiếng Anh
+lang.zh_CN = Tiếng Trung
+lang.ja_JP = Tiếng Nhật
+lang.ko_KR = Tiếng Hàn
 
 # Hộp thoại Xuất bài tập
 exportModal.title = Xuất bài tập

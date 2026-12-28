@@ -2,6 +2,7 @@
 (function initStudyHub() {
   const STORAGE_KEY = 'qc_student_hub_profile_v1';
   const ROADMAP_KEY = 'qc_teacher_study_roadmap_v1';
+  const PROJECTS_KEY = 'quiz_craft_projects_v1';
   const THEME_KEY = 'qc_study_theme_v1';
   const SECRET_SALT = 'QC_HUB_2026_SAFE';
   const AUTH_SESSION_KEY = 'quiz-craft-auth-session-v1';
@@ -230,6 +231,92 @@
     return url.toString();
   }
 
+  function removeStudyQueryParam(name) {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete(name);
+      window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    } catch (_) {}
+  }
+
+  function decodeRoadmapToken(token) {
+    const normalized = String(token || '').replace(/-/g, '+').replace(/_/g, '/');
+    const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
+    return JSON.parse(decodeURIComponent(escape(atob(padded))));
+  }
+
+  function absorbIncomingRoadmapFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('roadmap');
+    if (!token) return false;
+
+    try {
+      const payload = decodeRoadmapToken(token);
+      const stages = Array.isArray(payload?.stages) ? payload.stages : [];
+      const incomingProjects = Array.isArray(payload?.projects) ? payload.projects : [];
+      if (!stages.length || !incomingProjects.length) {
+        throw new Error('Link lộ trình không có đủ dữ liệu chặng và câu hỏi.');
+      }
+
+      const projectMap = new Map(incomingProjects
+        .filter(project => project && project.id !== undefined && project.id !== null)
+        .map(project => [String(project.id), project]));
+      const validStages = stages.filter(stage => {
+        if (!stage || stage.id === undefined || stage.id === null) return false;
+        const project = projectMap.get(String(stage.id));
+        return Boolean(project && Array.isArray(project.questions) && project.questions.length);
+      });
+      if (!validStages.length) throw new Error('Không tìm thấy câu hỏi hợp lệ trong link lộ trình này.');
+
+      const readArray = (key) => {
+        try {
+          const value = JSON.parse(localStorage.getItem(key) || '[]');
+          return Array.isArray(value) ? value : [];
+        } catch (_) { return []; }
+      };
+      const existingProjects = readArray(PROJECTS_KEY);
+      const projectById = new Map(existingProjects
+        .filter(project => project && project.id !== undefined && project.id !== null)
+        .map(project => [String(project.id), project]));
+      validStages.forEach(stage => {
+        const project = projectMap.get(String(stage.id));
+        projectById.set(String(stage.id), {
+          ...(projectById.get(String(stage.id)) || {}),
+          ...project,
+          id: String(stage.id),
+          name: String(project.name || stage.title || 'Bài luyện tập'),
+          questions: project.questions
+        });
+      });
+
+      // Link lộ trình mới là cấu hình được giao hiện tại; không giữ các chặng cũ
+      // trong ROADMAP_KEY vì chúng sẽ xuất hiện lẫn vào lộ trình mới.
+      const roadmapConfigs = validStages.map((stage, index) => {
+        const id = String(stage.id);
+        const minRaw = stage.minScore === '' || stage.minScore === null || stage.minScore === undefined ? NaN : Number(stage.minScore);
+        const xpRaw = stage.xpReward === '' || stage.xpReward === null || stage.xpReward === undefined ? NaN : Number(stage.xpReward);
+        return {
+          ...stage,
+          id,
+          step: index + 1,
+          title: String(stage.title || 'Thử thách học tập'),
+          minScore: Number.isFinite(minRaw) ? Math.max(0, Math.min(10, minRaw)) : 5,
+          xpReward: Number.isFinite(xpRaw) ? Math.max(0, xpRaw) : 50,
+          questionCount: projectMap.get(id).questions.length
+        };
+      });
+
+      localStorage.setItem(PROJECTS_KEY, JSON.stringify(Array.from(projectById.values())));
+      localStorage.setItem(ROADMAP_KEY, JSON.stringify(roadmapConfigs));
+      removeStudyQueryParam('roadmap');
+      setTimeout(() => showToast('Đã nhận lộ trình ' + (payload.teacherName ? 'từ ' + payload.teacherName : 'được chia sẻ') + ' (' + validStages.length + ' chặng).', 'success'), 350);
+      return true;
+    } catch (error) {
+      showToast(error?.message || 'Không thể đọc link lộ trình học tập.', 'warn');
+      return false;
+    }
+  }
+
   function absorbIncomingPeerFromUrl() {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -247,7 +334,7 @@
         saveRealPeers(peers);
         setTimeout(() => showToast('Đã thêm thành tích của ' + peer.name + ' vào bảng xếp hạng!', 'success'), 500);
       }
-      window.history.replaceState({}, '', window.location.pathname);
+      removeStudyQueryParam('peer');
     } catch (_) {}
   }
 
@@ -381,63 +468,95 @@
 
   function getRoadmapStages() {
     let teacherConfigs = [];
+    let customStages = [];
     try {
       const saved = JSON.parse(localStorage.getItem(ROADMAP_KEY) || 'null');
-      if (Array.isArray(saved)) teacherConfigs = saved;
+      if (Array.isArray(saved)) teacherConfigs = saved.filter(item => item && typeof item === 'object');
     } catch (_) {}
+    try {
+      const rawCustom = JSON.parse(localStorage.getItem('qc_student_custom_stages_v1') || '[]');
+      if (Array.isArray(rawCustom)) customStages = rawCustom.filter(item => item && typeof item === 'object');
+    } catch (_) {}
+
+    const teacherMap = new Map(teacherConfigs.map(item => [String(item.id), item]));
+    const studentMap = new Map(customStages.map(item => [String(item.id), item]));
+    const getConfig = id => ({ ...(studentMap.get(String(id)) || {}), ...(teacherMap.get(String(id)) || {}) });
+    const isHidden = value => value === true || value === 1 || String(value).toLowerCase() === 'true';
 
     try {
       const projs = JSON.parse(localStorage.getItem('quiz_craft_projects_v1') || '[]');
       if (Array.isArray(projs) && projs.length) {
-        const configMap = new Map(teacherConfigs.map(item => [String(item.id), item]));
-        
-        // Lọc các đề hợp lệ (nếu giáo viên có bật/tắt ẩn đề thì tôn trọng cờ hidden)
-        const activeProjs = projs.filter(p => !configMap.get(String(p.id))?.hidden);
+        const projectMap = new Map(projs
+          .filter(p => p && p.id !== undefined && p.id !== null)
+          .map(p => [String(p.id), p]));
+        let activeProjs;
 
-        if (activeProjs.length) {
-          return activeProjs.map((p, idx) => {
-            const idStr = String(p.id);
-            const custom = configMap.get(idStr) || {};
-            const qCount = Array.isArray(p.questions) ? p.questions.length : (Number(custom.questionCount) || 0);
-            const rawTitle = custom.title || p.name || p.meta?.title || ('Bài luyện tập ' + (idx + 1));
-            const strippedTitle = rawTitle.replace(/^(chặng|thử thách)\s*\d+\s*[:.-]?\s*/i, '');
-            const cleanTitle = 'Thử thách ' + (idx + 1) + ': ' + (strippedTitle || rawTitle);
-
-            // Tự động tăng dần điểm đạt & XP theo thứ tự thử thách nếu chưa cài tay
-            const autoMinScore = Math.min(8, Number((5 + idx * 0.5).toFixed(1)));
-            const autoXp = 50 + idx * 20;
-
-            return {
-              id: idStr,
-              step: idx + 1,
-              title: cleanTitle,
-              minScore: custom.minScore !== undefined ? Number(custom.minScore) : autoMinScore,
-              xpReward: custom.xpReward !== undefined ? Number(custom.xpReward) : autoXp,
-              questionCount: qCount,
-              examUrl: custom.examUrl || ('./exam-shell.html?project=' + encodeURIComponent(idStr) + '&fromStudy=1')
-            };
+        if (teacherConfigs.length) {
+          // Khi giáo viên đã chọn thứ tự chặng, chỉ hiển thị các đề được giao theo đúng thứ tự đó.
+          const seenTeacherIds = new Set();
+          const teacherOrdered = teacherConfigs
+            .filter(config => {
+              const id = String(config.id);
+              if (seenTeacherIds.has(id) || isHidden(config.hidden) || isHidden(studentMap.get(id)?.hidden)) return false;
+              seenTeacherIds.add(id);
+              return true;
+            })
+            .map(config => projectMap.get(String(config.id)))
+            .filter(Boolean);
+          const teacherIds = new Set(teacherConfigs.map(config => String(config.id)));
+          const studentExtras = customStages
+            .filter(config => !teacherIds.has(String(config.id)) && !isHidden(config.hidden))
+            .map(config => projectMap.get(String(config.id)))
+            .filter(Boolean);
+          activeProjs = [...teacherOrdered, ...studentExtras];
+        } else {
+          activeProjs = projs.filter(p => {
+            if (!p || p.id === undefined || p.id === null) return false;
+            return !isHidden(studentMap.get(String(p.id))?.hidden);
           });
         }
+
+        if (activeProjs.length) return activeProjs.map((p, idx) => {
+          const idStr = String(p.id);
+          const custom = getConfig(idStr);
+          const qCount = Array.isArray(p.questions) ? p.questions.length : (Number(custom.questionCount) || 0);
+          const rawTitle = String(custom.title || p.name || p.meta?.title || ('Bài luyện tập ' + (idx + 1)));
+          const strippedTitle = rawTitle.replace(/^(chặng|thử thách)\s*\d+\s*[:.-]?\s*/i, '');
+          const cleanTitle = 'Thử thách ' + (idx + 1) + ': ' + (strippedTitle || rawTitle);
+          const autoMinScore = Math.min(8, Number((5 + idx * 0.5).toFixed(1)));
+          const autoXp = 50 + idx * 20;
+          const configuredMin = custom.minScore !== undefined && custom.minScore !== null && custom.minScore !== ''
+            ? Number(custom.minScore) : NaN;
+          const configuredXp = custom.xpReward !== undefined && custom.xpReward !== null && custom.xpReward !== ''
+            ? Number(custom.xpReward) : NaN;
+
+          return {
+            id: idStr,
+            step: idx + 1,
+            title: cleanTitle,
+            minScore: Number.isFinite(configuredMin) ? Math.max(0, Math.min(10, configuredMin)) : autoMinScore,
+            xpReward: Number.isFinite(configuredXp) ? Math.max(0, configuredXp) : autoXp,
+            questionCount: qCount,
+            examUrl: custom.examUrl || ('./exam-shell.html?project=' + encodeURIComponent(idStr) + '&fromStudy=1')
+          };
+        });
       }
     } catch (_) {}
 
-    let customStages = [];
-    try {
-      const rawCustom = JSON.parse(localStorage.getItem('qc_student_custom_stages_v1') || '[]');
-      if (Array.isArray(rawCustom)) customStages = rawCustom;
-    } catch (_) {}
-
-    const baseStages = teacherConfigs.length ? teacherConfigs : [
+    const baseStages = teacherConfigs.length ? teacherConfigs.filter(item => !isHidden(item.hidden)) : [
       { id: 'demo-1', step: 1, title: t('study.demo.stage1', 'Thử thách 1: Khởi động kiến thức nền tảng'), minScore: 5, xpReward: 50, questionCount: 15, examUrl: './exam-shell.html' },
       { id: 'demo-2', step: 2, title: t('study.demo.stage2', 'Thử thách 2: Vận dụng và luyện tốc độ'), minScore: 6.5, xpReward: 80, questionCount: 25, examUrl: './exam-shell.html' },
       { id: 'demo-3', step: 3, title: t('study.demo.stage3', 'Thử thách 3: Chinh phục đề tổng hợp'), minScore: 8, xpReward: 120, questionCount: 40, examUrl: './exam-shell.html' }
     ];
+    const baseIds = new Set(baseStages.map(item => String(item.id)));
+    const extraStages = customStages.filter(item => !baseIds.has(String(item.id)) && !isHidden(item.hidden));
 
-    return [...baseStages, ...customStages].map((item, idx) => ({
+    return [...baseStages, ...extraStages].map((item, idx) => ({
       ...item,
       step: idx + 1
     }));
   }
+
   function getLeagueInfo(xp) {
     if (xp >= 1500) return { name: t('study.leagueDiamond', 'Hạng Kim Cương'), color: '#38bdf8' };
     if (xp >= 700) return { name: t('study.leagueGold', 'Hạng Vàng'), color: '#fbbf24' };
@@ -756,6 +875,10 @@
       const isDark = ['dark', 'cyber', 'nebula', 'matrix'].includes(current);
       applyTheme(isDark ? 'mint' : 'dark');
     });
+    // Nhận link chia sẻ trước khi chờ khôi phục phiên đăng nhập từ mạng.
+    // Lộ trình được lưu cục bộ nên không phụ thuộc trạng thái Google/Supabase.
+    absorbIncomingRoadmapFromUrl();
+    absorbIncomingPeerFromUrl();
     await restoreGoogleSession();
     setupGoogleSignIn();
     document.getElementById('stGoogleLogoutBtn')?.addEventListener('click', signOutGoogle);

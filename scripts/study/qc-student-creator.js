@@ -2,6 +2,7 @@
 (function initStudentCustomCreator() {
   const CUSTOM_STAGES_KEY = 'qc_student_custom_stages_v1';
   const PROJECTS_KEY = 'quiz_craft_projects_v1';
+  const questionUtils = window.QCStudyQuestionUtils;
 
   function buildStudentRoadmapPrompt(opts) {
     if (typeof window.buildQuizCraftStudyPrompt === 'function') {
@@ -51,24 +52,73 @@
   }
 
   function saveImportedStages(parsedData, fallbackTitle) {
-    const projs = JSON.parse(localStorage.getItem(PROJECTS_KEY) || '[]');
-    const customs = JSON.parse(localStorage.getItem(CUSTOM_STAGES_KEY) || '[]');
+    const readArray = (key) => {
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(value) ? value : [];
+      } catch (_) { return []; }
+    };
+    const projs = readArray(PROJECTS_KEY);
+    const customs = readArray(CUSTOM_STAGES_KEY);
+    if (!questionUtils?.normalizeMcqQuestion) {
+      throw new Error('Thiếu bộ chuẩn hóa câu hỏi Study. Hãy tải lại trang rồi thử lại.');
+    }
     const now = Date.now();
     let addedCount = 0;
 
     parsedData.stages.forEach((st, idx) => {
-      const validQs = (Array.isArray(st.questions) ? st.questions : [])
+      const validQs = (Array.isArray(st?.questions) ? st.questions : [])
         .map((q, qIdx) => {
-          const prompt = String(q.prompt || q.question || q.text || '').trim();
-          const opts = Array.isArray(q.options) ? q.options.map(o => String(o || '').trim()).filter(Boolean) : [];
-          if (!prompt || opts.length < 2) return null;
-          const ans = Math.min(opts.length - 1, Math.max(0, Number(q.answer) || 0));
+          if (!q || typeof q !== 'object') return null;
+          const prompt = questionUtils.getPrompt(q);
+          const explanation = questionUtils.toText(q.explanation ?? q.explain ?? q.note);
+          const isTrueFalseType = ['truefalse', 'tf', 'true_false', 'dungsai'].includes(String(q.type || '').toLowerCase());
+          const rawStatements = [q.statements, q.assertions, q.tfStatements].find(list => Array.isArray(list) && list.length)
+            ?? (isTrueFalseType && Array.isArray(q.options) ? q.options : null);
+          const isTrueFalse = isTrueFalseType || (Array.isArray(rawStatements) && rawStatements.length > 0);
+
+          if (isTrueFalse && Array.isArray(rawStatements) && rawStatements.length) {
+            const statements = rawStatements.map(statement => {
+              const text = questionUtils.toText(statement);
+              const rawCorrect = statement && typeof statement === 'object'
+                ? (statement.correct ?? statement.isCorrect ?? statement.is_correct ?? statement.answer)
+                : undefined;
+              return text ? {
+                text,
+                correct: questionUtils.toBoolean(rawCorrect)
+              } : null;
+            }).filter(Boolean);
+            return prompt && statements.length >= 2 && statements.every(statement => statement.correct !== null) ? {
+              id: `aiq-${now}-${idx}-${qIdx}`,
+              question: prompt,
+              type: 'truefalse',
+              statements,
+              explanation
+            } : null;
+          }
+          if (isTrueFalseType) return null;
+
+          const type = String(q.type || '').toLowerCase();
+          if (['short', 'shortanswer', 'short_answer', 'short-answer', 'text', 'essay', 'fill', 'fill_blank'].includes(type)) {
+            const answer = questionUtils.toText(q.answer ?? q.sampleAnswer ?? q.sample_answer ?? q.modelAnswer ?? q.model_answer);
+            return prompt && answer ? {
+              id: `aiq-${now}-${idx}-${qIdx}`,
+              question: prompt,
+              type: type === 'essay' ? 'essay' : 'short',
+              answer,
+              explanation
+            } : null;
+          }
+
+          const normalized = questionUtils.normalizeMcqQuestion(q, qIdx);
+          if (!normalized) return null;
           return {
             id: `aiq-${now}-${idx}-${qIdx}`,
-            question: prompt,
-            options: opts,
-            answer: ans,
-            explanation: String(q.explanation || '').trim()
+            question: normalized.prompt,
+            type: 'multiple',
+            options: normalized.options,
+            answer: normalized.answer,
+            explanation: normalized.explanation
           };
         })
         .filter(Boolean);
@@ -92,7 +142,7 @@
     });
 
     if (!addedCount) {
-      throw new Error('Không có câu hỏi trắc nghiệm hợp lệ nào trong JSON vừa dán.');
+      throw new Error('Không có câu hỏi hợp lệ nào trong JSON vừa dán. Hãy kiểm tra nội dung và đáp án của các câu hỏi.');
     }
 
     localStorage.setItem(PROJECTS_KEY, JSON.stringify(projs));

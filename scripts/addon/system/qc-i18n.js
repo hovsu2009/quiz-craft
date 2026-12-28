@@ -442,7 +442,10 @@ setText('#toggleTfDetailBtn', 'exportModal.tfDetailBtn');
     // Tự động dịch tên các lựa chọn bên trong menu Ngôn ngữ theo ngôn ngữ đang chọn
     document.querySelectorAll('#langSelect option').forEach(opt => {
       const translatedName = activeDict['lang.' + opt.value];
-      if (translatedName) opt.textContent = translatedName;
+      if (translatedName) {
+        // Bỏ mã quốc gia khỏi nhãn để tên ngôn ngữ gọn, không bị cắt/co chữ ở select.
+        opt.textContent = String(translatedName).replace(/\s*\((?:VN|US|CN|JP|KR)\)\s*$/i, '').trim();
+      }
     });
 
     // 5. Cập nhật lại các thành phần động (sẽ tự dịch cả placeholder của đáp án A,B,C,D & Phát biểu a,b,c,d)
@@ -469,8 +472,8 @@ setText('#toggleTfDetailBtn', 'exportModal.tfDetailBtn');
       applyI18nToDom();
     }
     try {
-      let res = await fetch('./lang/' + activeLangCode + '.lang');
-      if (!res.ok) res = await fetch('./' + activeLangCode + '.lang');
+      let res = await fetch('./lang/' + activeLangCode + '.lang', { cache: 'no-store' });
+      if (!res.ok) res = await fetch('./' + activeLangCode + '.lang', { cache: 'no-store' });
       if (!res.ok) {
         console.warn('Không tìm thấy file ' + activeLangCode + '.lang');
         return;
@@ -501,11 +504,11 @@ setText('#toggleTfDetailBtn', 'exportModal.tfDetailBtn');
 
     if (!Array.isArray(langs) || langs.length < 5) {
       langs = [
-        { code: 'vi_VN', name: 'Tiếng Việt (VN)' },
-        { code: 'en_US', name: 'Tiếng Anh (US)' },
-        { code: 'zh_CN', name: 'Tiếng Trung (CN)' },
-        { code: 'ja_JP', name: 'Tiếng Nhật (JP)' },
-        { code: 'ko_KR', name: 'Tiếng Hàn (KR)' }
+        { code: 'vi_VN', name: 'Tiếng Việt' },
+        { code: 'en_US', name: 'Tiếng Anh' },
+        { code: 'zh_CN', name: 'Tiếng Trung' },
+        { code: 'ja_JP', name: 'Tiếng Nhật' },
+        { code: 'ko_KR', name: 'Tiếng Hàn' }
       ];
     }
     select.replaceChildren();

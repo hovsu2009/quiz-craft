@@ -271,11 +271,11 @@ footer.guide = 使い方ガイド
 footer.support = 開発者を応援する
 
 # 言語の表示名
-lang.vi_VN = ベトナム語 (VN)
-lang.en_US = 英語 (US)
-lang.zh_CN = 中国語 (CN)
-lang.ja_JP = 日本語 (JP)
-lang.ko_KR = 韓国語 (KR)
+lang.vi_VN = ベトナム語
+lang.en_US = 英語
+lang.zh_CN = 中国語
+lang.ja_JP = 日本語
+lang.ko_KR = 韓国語
 
 # 書き出しモーダル
 exportModal.title = 問題を書き出し

@@ -50,14 +50,18 @@
   }
 
   function isHighlightColorHex(hex) {
-    const clean = String(hex || '').replace(/[^0-9A-Fa-f]/g, '');
+    let clean = String(hex || '').replace(/[^0-9A-Fa-f]/g, '');
+    if (clean.length === 8) clean = clean.slice(-6); // Một số nguồn trả về mã ARGB.
+    if (clean.length === 3) clean = clean.split('').map(ch => ch + ch).join('');
     if (clean.length !== 6) return false;
     const r = parseInt(clean.slice(0, 2), 16);
     const g = parseInt(clean.slice(2, 4), 16);
     const b = parseInt(clean.slice(4, 6), 16);
     const max = Math.max(r, g, b), min = Math.min(r, g, b);
-    if (max < 72 || min > 245) return false; // Bỏ qua đen/xám/trắng gần trung tính
-    return (max - min) / Math.max(max, 1) >= 0.24; // Nhận cả cam, vàng, tím...
+    const chroma = max - min;
+    // Hạ ngưỡng để nhận màu pastel/xanh nhạt/vàng nhạt, vẫn loại xám gần trung tính.
+    if (max < 58 || min > 248 || chroma < 18) return false;
+    return chroma / Math.max(max, 1) >= 0.075;
   }
 
   function isMarkedRun(rNode) {
@@ -71,10 +75,13 @@
     const u = rPr.getElementsByTagNameNS('*', 'u')[0];
     if (u && (u.getAttribute('w:val') || u.getAttribute('val') || 'single') !== 'none') return true;
     const hl = rPr.getElementsByTagNameNS('*', 'highlight')[0];
-    if (hl && (hl.getAttribute('w:val') || hl.getAttribute('val') || 'none') !== 'none') return true;
+    const hlVal = String(hl?.getAttribute('w:val') || hl?.getAttribute('val') || 'none').toLowerCase();
+    if (hl && hlVal !== 'none') return true;
     const shd = rPr.getElementsByTagNameNS('*', 'shd')[0];
     const fill = String(shd?.getAttribute('w:fill') || shd?.getAttribute('fill') || '').toUpperCase();
-    if (fill && !['AUTO', 'FFFFFF', 'FFFFFF00', '000000'].includes(fill)) return true;
+    const themeFill = String(shd?.getAttribute('w:themeFill') || shd?.getAttribute('themeFill') || '').toLowerCase();
+    if (isHighlightColorHex(fill)) return true;
+    if (themeFill && !['text1', 'text2', 'background1', 'background2', 'dark1', 'dark2', 'light1', 'light2'].includes(themeFill)) return true;
     return false;
   }
 
@@ -173,26 +180,38 @@
       return label ? `${label} ` : '';
     };
 
+    const WORD_HIGHLIGHT_COLORS = {
+      yellow: 'FFFF00', brightgreen: '00FF00', turquoise: '00FFFF', pink: 'FF00FF',
+      blue: '0000FF', red: 'FF0000', darkblue: '000080', teal: '008080', green: '008000',
+      violet: '800080', darkred: '800000', darkyellow: '808000', darkgray: 'A0A0A0',
+      lightgray: 'D3D3D3', black: '000000', white: 'FFFFFF'
+    };
+    const isThemeAccent = (value) => value && !['TEXT1', 'TEXT2', 'BACKGROUND1', 'BACKGROUND2', 'DARK1', 'DARK2', 'LIGHT1', 'LIGHT2'].includes(value);
     const getRunStyleSig = (rNode) => {
       const rPr = rNode.getElementsByTagNameNS('*', 'rPr')[0];
       if (!rPr) return { marked: false, sig: 'DEFAULT|u:0|h:0', hasU: false, hasHl: false, hasBold: false };
       const col = rPr.getElementsByTagNameNS('*', 'color')[0];
-      const rawCol = String(col?.getAttribute('w:val') || col?.getAttribute('val') || 'auto').toUpperCase();
+      const rawCol = String(col?.getAttribute('w:val') || col?.getAttribute('val') || 'auto').replace(/^#/, '').toUpperCase();
       const themeCol = String(col?.getAttribute('w:themeColor') || col?.getAttribute('themeColor') || '').toUpperCase();
-      const normCol = (rawCol === 'AUTO' || rawCol === '000000')
-        ? (themeCol && !['TEXT1', 'TEXT2', 'BACKGROUND1', 'BACKGROUND2', 'DARK1', 'DARK2', 'LIGHT1', 'LIGHT2'].includes(themeCol) ? `THEME_${themeCol}` : 'DEFAULT')
-        : rawCol;
+      const fgColor = isHighlightColorHex(rawCol) ? rawCol : (isThemeAccent(themeCol) ? `THEME_${themeCol}` : '');
       const u = rPr.getElementsByTagNameNS('*', 'u')[0];
       const hasU = !!(u && (u.getAttribute('w:val') || u.getAttribute('val') || 'single') !== 'none');
       const hl = rPr.getElementsByTagNameNS('*', 'highlight')[0];
-      const hlVal = hl ? (hl.getAttribute('w:val') || hl.getAttribute('val') || 'none') : 'none';
+      const hlVal = String(hl?.getAttribute('w:val') || hl?.getAttribute('val') || 'none').toLowerCase();
+      const hlColor = WORD_HIGHLIGHT_COLORS[hlVal] || (hlVal !== 'none' ? `HIGHLIGHT_${hlVal.toUpperCase()}` : '');
       const shd = rPr.getElementsByTagNameNS('*', 'shd')[0];
-      const fill = String(shd?.getAttribute('w:fill') || shd?.getAttribute('fill') || '').toUpperCase();
-      const hasHl = hlVal !== 'none' || (!!fill && !['AUTO', 'FFFFFF', '000000'].includes(fill));
+      const fill = String(shd?.getAttribute('w:fill') || shd?.getAttribute('fill') || '').replace(/^#/, '').toUpperCase();
+      const themeFill = String(shd?.getAttribute('w:themeFill') || shd?.getAttribute('themeFill') || '').toUpperCase();
+      const bgColor = isHighlightColorHex(fill) ? fill : (isThemeAccent(themeFill) ? `THEME_${themeFill}` : '');
+      const hasHl = hlVal !== 'none' || Boolean(bgColor);
+      // Lấy màu thực tế để PY1/PY3 nhận cả màu chữ, highlight và nền tô trong Word.
+      const normCol = fgColor || (hlColor && hlColor !== '000000' && hlColor !== 'FFFFFF' ? hlColor : '') || bgColor || 'DEFAULT';
       const boldNode = rPr.getElementsByTagNameNS('*', 'b')[0];
       const boldVal = String(boldNode?.getAttribute('w:val') || boldNode?.getAttribute('val') || '1').toLowerCase();
       const hasBold = !!boldNode && !['0', 'false', 'off', 'none'].includes(boldVal);
-      return { marked: isMarkedRun(rNode), sig: `${normCol}|u:${hasU ? 1 : 0}|h:${hasHl ? (hlVal !== 'none' ? hlVal : fill) : 0}`, hasU, hasHl, hasBold };
+      const highlightSig = hlColor || bgColor || '0';
+      const extraBg = bgColor && bgColor !== normCol ? `|bg:${bgColor}` : '';
+      return { marked: isMarkedRun(rNode), sig: `${normCol}|u:${hasU ? 1 : 0}|h:${hasHl ? highlightSig : 0}${extraBg}`, hasU, hasHl, hasBold };
     };
 
     const documentStyleCounts = new Map();
@@ -480,12 +499,14 @@
             for (let xx = 0; xx < rw; xx++) {
               const at = (yy * rw + xx) * 4;
               const r = data[at], g = data[at + 1], b = data[at + 2], a = data[at + 3];
-              if (a < 110) continue;
+              if (a < 90) continue;
               const max = Math.max(r, g, b), min = Math.min(r, g, b);
-              if (max - min > 52 && max > 105 && max < 250 && min < 205) {
+              const chroma = max - min;
+              // Nhận cả màu nhạt/pastel và nền tô sáng; không yêu cầu màu quá bão hòa như bản cũ.
+              if (chroma >= 16 && max >= 78 && min <= 248 && chroma / Math.max(max, 1) >= 0.075) {
                 vivid++;
-                const qr = Math.min(15, Math.round(r / 17)), qg = Math.min(15, Math.round(g / 17)), qb = Math.min(15, Math.round(b / 17));
-                const key = [qr, qg, qb].map(v => (v * 17).toString(16).padStart(2, '0')).join('').toUpperCase();
+                const quantize = value => Math.max(0, Math.min(255, Math.round(value / 16) * 16));
+                const key = [r, g, b].map(quantize).map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
                 vividColors.set(key, (vividColors.get(key) || 0) + 1);
               }
               if (r < 82 && g < 82 && b < 82) rowDark[yy]++;
@@ -506,7 +527,7 @@
             if (best >= minLine) underline = true;
           }
           const dominantColor = [...vividColors.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
-          return { color: vivid >= Math.max(3, Math.floor(rw * h * 0.0008)), underline, colorHex: dominantColor };
+          return { color: vivid >= Math.max(2, Math.floor(rw * h * 0.00035)), underline, colorHex: dominantColor };
         };
         for (const item of items) {
           if (!item.isText || item.width <= 0 || String(item.val || '').length > 240) continue;
@@ -680,16 +701,26 @@
   function summarizeRunMeta(metaList) {
     const list = (metaList || []).filter(Boolean);
     if (!list.length) return { marked: false, hasU: false, hasHl: false, hasBold: false, sig: 'DEFAULT|u:0|h:0' };
-    const counts = new Map();
-    for (const m of list) counts.set(m.sig || 'DEFAULT|u:0|h:0', (counts.get(m.sig || 'DEFAULT|u:0|h:0') || 0) + 1);
-    const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-    const nonDefault = ranked.find(([sig]) => sig !== 'DEFAULT|u:0|h:0');
+    const colorCounts = new Map();
+    const highlightCounts = new Map();
+    for (const meta of list) {
+      const parts = String(meta.sig || 'DEFAULT|u:0|h:0').split('|');
+      const color = String(parts[0] || 'DEFAULT').toUpperCase();
+      if (color !== 'DEFAULT' && meta.marked) colorCounts.set(color, (colorCounts.get(color) || 0) + 1);
+      const hlPart = parts.find(part => /^h:/i.test(part));
+      const hl = hlPart ? hlPart.slice(2) : '0';
+      if (hl && hl !== '0') highlightCounts.set(hl, (highlightCounts.get(hl) || 0) + 1);
+    }
+    const rankedColors = [...colorCounts.entries()].sort((a, b) => b[1] - a[1]);
+    const rankedHighlights = [...highlightCounts.entries()].sort((a, b) => b[1] - a[1]);
+    const dominantColor = rankedColors[0]?.[0] || 'DEFAULT';
+    const dominantHighlight = rankedHighlights[0]?.[0] || '0';
     return {
       marked: list.some(m => m.marked),
       hasU: list.some(m => m.hasU),
       hasHl: list.some(m => m.hasHl),
       hasBold: list.some(m => m.hasBold),
-      sig: (nonDefault || ranked[0] || ['DEFAULT|u:0|h:0'])[0]
+      sig: `${dominantColor}|u:${list.some(m => m.hasU) ? 1 : 0}|h:${dominantHighlight}`
     };
   }
 
@@ -1018,13 +1049,21 @@
             const parsed = optStyles.filter(x => x.letter === letter);
             const fmt = formatStyles.filter(x => x.index === index || x.index === letter.charCodeAt(0) - 65);
             const runTags = [...(String(entry.header || '') + '\n' + String(entry.text || '')).matchAll(/\[\[RUNSTYLE:([01]):([01]):([01]):([^\]]+)\]\]/g)];
+            const runTagStyles = runTags.map(m => ({ hasU: m[1] === '1', hasHl: m[2] === '1', marked: m[3] === '1', sig: m[4] }));
+            const runColorCounts = new Map();
+            runTagStyles.forEach(item => {
+              const color = String(item.sig || '').split('|')[0].toUpperCase();
+              if (item.marked && color && color !== 'DEFAULT') runColorCounts.set(color, (runColorCounts.get(color) || 0) + 1);
+            });
+            const dominantRunColor = [...runColorCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+            const runStyle = runTagStyles.find(item => dominantRunColor && String(item.sig || '').split('|')[0].toUpperCase() === dominantRunColor) || runTagStyles[0] || {};
             const inlineStars = hasStarAnswerMarker(entry.text, entry.header);
-            const style = parsed[0] || runTags.map(m => ({ hasU: m[1] === '1', hasHl: m[2] === '1', marked: m[3] === '1', sig: m[4] }))[0] || {};
+            const style = parsed[0] || runStyle;
             return {
               index, letter,
-              hasU: parsed.some(x => x.hasU) || runTags.some(m => m[1] === '1'),
-              hasHl: parsed.some(x => x.hasHl) || runTags.some(m => m[2] === '1'),
-              marked: parsed.some(x => x.marked) || runTags.some(m => m[3] === '1'),
+              hasU: parsed.some(x => x.hasU) || runTagStyles.some(item => item.hasU),
+              hasHl: parsed.some(x => x.hasHl) || runTagStyles.some(item => item.hasHl),
+              marked: parsed.some(x => x.marked) || runTagStyles.some(item => item.marked),
               hasBold: fmt.some(x => x.hasBold), star: inlineStars || fmt.some(x => x.star),
               headerMarked: entry.headerMarked,
               sig: style.sig || 'DEFAULT|u:0|h:0'

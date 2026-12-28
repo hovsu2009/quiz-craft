@@ -35,18 +35,9 @@
       const hit = text.match(qrx);
       if (hit) return { engine: 'PY3', status: 'found', answer: parseLetter(hit[1]), confidence: 0.99, evidence: 'Tìm thấy khóa đáp án riêng cho câu ' + number + '.' };
 
-      // Quét màu/chữ ký style toàn tài liệu để xác định màu nền tảng.
-      const profile = parseProfile(ctx && ctx.documentText);
-      const dominant = profile[0] && profile[0][0];
-      const styles = Array.isArray(ctx && ctx.optionStyles) ? ctx.optionStyles : [];
-      if (dominant && styles.length >= 4) {
-        const normalizedDominant = dominant.split('|')[0];
-        const sigs = styles.slice(0, 4).map(s => String(s && s.sig || '').split('|')[0].toUpperCase());
-        const common = sigs.filter(sig => sig === normalizedDominant).length;
-        const other = sigs.map((sig, i) => ({ sig, i })).filter(x => x.sig && x.sig !== normalizedDominant);
-        if (common >= 3 && other.length === 1) return { engine: 'PY3', status: 'found', answer: other[0].i, confidence: 0.78, evidence: `Đối chiếu màu chủ đạo toàn tài liệu (${normalizedDominant}) với bốn phương án.` };
-      }
-      return { engine: 'PY3', status: 'none', confidence: 0, evidence: 'Không tìm thấy khóa đáp án hoặc dấu hiệu cấu trúc phù hợp.' };
+      // Màu sắc được PY1 so sánh trực tiếp giữa từng phương án (có gom nhóm màu gần nhau).
+      // Không suy đáp án từ màu chủ đạo toàn tài liệu vì tiêu đề/ghi chú có thể làm lệch màu nền.
+      return { engine: 'PY3', status: 'none', confidence: 0, evidence: 'Không tìm thấy khóa đáp án hoặc dấu hiệu cấu trúc phù hợp; màu từng phương án đã được PY1 phân tích riêng.' };
     }
     if (type === 'truefalse') {
       if (Array.isArray(legacy) && legacy.length === 4) return { engine: 'PY3', status: 'found', answer: legacy.map(Boolean), confidence: 0.99, evidence: 'Tìm thấy khóa Đúng/Sai riêng theo từng ý.' };

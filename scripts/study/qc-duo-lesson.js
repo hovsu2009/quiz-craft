@@ -129,48 +129,61 @@
     ];
   }
 
-  function normalizeQuestions(projectId) {
-    try {
-      const projs = JSON.parse(localStorage.getItem('quiz_craft_projects_v1') || '[]');
-      const found = projs.find(p => String(p.id) === String(projectId));
-      if (found && Array.isArray(found.questions) && found.questions.length) {
-        const parsed = found.questions.map(q => {
-          const text = q.question || q.text || q.prompt || q.title || '';
-          let opts = [];
-          if (Array.isArray(q.options)) {
-            opts = q.options.map(o => typeof o === 'string' ? o : (o.text || o.label || String(o)));
-          } else if (q.choices && typeof q.choices === 'object') {
-            opts = Object.values(q.choices);
-          } else {
-            opts = [q.a, q.b, q.c, q.d].filter(Boolean);
-          }
+  const questionUtils = window.QCStudyQuestionUtils;
+  const escapeHtml = (value) => questionUtils?.escapeHtml
+    ? questionUtils.escapeHtml(value)
+    : String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
-          let ansIdx = 0;
-          if (typeof q.answer === 'number') ansIdx = q.answer;
-          else if (typeof q.correctIndex === 'number') ansIdx = q.correctIndex;
-          else if (typeof q.correct === 'number') ansIdx = q.correct;
-          else if (typeof q.answer === 'string') {
-            const letter = q.answer.trim().toUpperCase();
-            const map = { A: 0, B: 1, C: 2, D: 3 };
-            ansIdx = map[letter] !== undefined ? map[letter] : Math.max(0, opts.findIndex(o => o.trim() === q.answer.trim()));
-          }
+  function normalizeQuestions(projectId, suppliedQuestions) {
+    let source = Array.isArray(suppliedQuestions) ? suppliedQuestions : null;
+    if (!source) {
+      try {
+        const projs = JSON.parse(localStorage.getItem('quiz_craft_projects_v1') || '[]');
+        const found = Array.isArray(projs) ? projs.find(p => String(p.id) === String(projectId)) : null;
+        if (found && Array.isArray(found.questions)) source = found.questions;
+      } catch (_) {}
+    }
 
+    if (source) {
+      const parsed = source.map((q, idx) => {
+        if (questionUtils?.normalizeMcqQuestion) {
+          const normalized = questionUtils.normalizeMcqQuestion(q, idx);
+          if (!normalized) return null;
           return {
-            prompt: text,
-            options: opts,
-            answer: ansIdx,
-            explain: q.explanation || q.explain || q.note || ''
+            prompt: normalized.prompt,
+            options: normalized.options,
+            answer: normalized.answer,
+            explain: normalized.explanation
           };
-        }).filter(item => item.prompt && item.options.length >= 2);
+        }
 
-        if (parsed.length) return parsed;
-      }
-    } catch (_) {}
-    return getFallbackQuestions().map(q => ({ ...q }));
+        const prompt = String(q?.question || q?.text || q?.prompt || q?.title || '').trim();
+        const options = Array.isArray(q?.options)
+          ? q.options.map(o => typeof o === 'object' ? String(o.text || o.label || '') : String(o)).filter(Boolean)
+          : [];
+        const answer = Number(q?.answer ?? q?.correctIndex ?? q?.correct);
+        if (!prompt || options.length < 2 || !Number.isInteger(answer) || answer < 0 || answer >= options.length) return null;
+        return { prompt, options, answer, explain: String(q?.explanation || q?.explain || q?.note || '') };
+      }).filter(Boolean);
+      return parsed;
+    }
+
+    if (String(projectId || '').startsWith('demo-')) {
+      return getFallbackQuestions().map(q => ({ ...q }));
+    }
+    return [];
   }
 
   window.__qcStartDuoLesson = function (stage) {
-    const rawList = normalizeQuestions(stage.id);
+    stage = stage && typeof stage === 'object' ? stage : {};
+    const rawList = normalizeQuestions(stage.id, stage.questions);
+    if (!rawList.length) {
+      const message = 'Chặng này chưa có câu hỏi trắc nghiệm hợp lệ để luyện tập.';
+      if (typeof window.__qcStudyToast === 'function') window.__qcStudyToast(message, 'warn');
+      else if (typeof window.alert === 'function') window.alert(message);
+      return;
+    }
+    stage.title = String(stage.title || 'Thử thách học tập');
     const totalCount = rawList.length;
     const queue = rawList.map((q, idx) => ({ ...q, _origIdx: idx, _retried: false }));
 
@@ -244,8 +257,12 @@
     function renderSummary() {
       DuoSound.playVictory();
       const score10 = totalCount > 0 ? Number(((firstTryCorrect / totalCount) * 10).toFixed(1)) : 10;
-      const passed = score10 >= Number(stage.minScore || 5);
-      const earnedXp = passed ? Number(stage.xpReward || 50) : Math.max(10, Math.round(score10 * 5));
+      const minScore = stage.minScore !== undefined && stage.minScore !== null && stage.minScore !== '' && Number.isFinite(Number(stage.minScore))
+        ? Number(stage.minScore) : 5;
+      const xpReward = stage.xpReward !== undefined && stage.xpReward !== null && stage.xpReward !== '' && Number.isFinite(Number(stage.xpReward))
+        ? Number(stage.xpReward) : 50;
+      const passed = score10 >= minScore;
+      const earnedXp = passed ? xpReward : Math.max(10, Math.round(score10 * 5));
 
       if (typeof window.__qcRecordStudyCompletion === 'function') {
         window.__qcRecordStudyCompletion(stage.id, score10, 10, earnedXp);
@@ -256,11 +273,11 @@
           '<div class="duo-summary-card">' +
             '<div class="duo-summary-trophy">' + (passed ? '🏆' : '💪') + '</div>' +
             '<h2 style="margin:0;font-size:24px;font-weight:900">' + (passed ? t('study.lessonPassed', 'Bạn đã vượt qua thử thách!') : t('study.lessonCompleted', 'Hoàn thành lượt luyện tập')) + '</h2>' +
-            '<p style="margin:0;color:var(--muted);font-size:14px">' + stage.title + '</p>' +
+            '<p style="margin:0;color:var(--muted);font-size:14px">' + escapeHtml(stage.title) + '</p>' +
             '<div class="duo-stat-grid">' +
               '<div class="duo-stat-box is-xp"><span>' + t('study.totalXpEarned', 'XP nhận được') + '</span><strong>+' + earnedXp + ' XP</strong></div>' +
               '<div class="duo-stat-box is-score"><span>' + t('study.accuracyScore', 'Điểm chính xác') + '</span><strong>' + score10 + ' / 10</strong></div>' +
-              '<div class="duo-stat-box is-streak"><span>' + t('study.nextUnlock', 'Mở khóa chặng tiếp theo') + '</span><strong>' + (passed ? t('study.passed', 'Đạt · yêu cầu {score} điểm', { score: stage.minScore }) : t('study.needsScore', 'Cần đạt ít nhất {score} điểm', { score: stage.minScore })) + '</strong></div>' +
+              '<div class="duo-stat-box is-streak"><span>' + t('study.nextUnlock', 'Mở khóa chặng tiếp theo') + '</span><strong>' + (passed ? t('study.passed', 'Đạt · yêu cầu {score} điểm', { score: minScore }) : t('study.needsScore', 'Cần đạt ít nhất {score} điểm', { score: minScore })) + '</strong></div>' +
             '</div>' +
             '<button type="button" id="duoFinishExitBtn" class="duo-check-btn is-ready" style="width:100%;margin-top:8px">' + t('study.continuePath', 'TIẾP TỤC LỘ TRÌNH') + '</button>' +
           '</div>' +
@@ -268,9 +285,10 @@
 
       modal.querySelector('#duoFinishExitBtn')?.addEventListener('click', () => {
         closeLesson();
-        if (typeof window.__qcRefreshStudyHub === 'function') {
-          window.__qcRefreshStudyHub();
+        if (typeof stage.onComplete === 'function') {
+          try { stage.onComplete({ score10, passed, earnedXp, totalCount, firstTryCorrect }); } catch (error) { console.error('[Quiz Craft Study] onComplete:', error); }
         }
+        if (typeof window.__qcRefreshStudyHub === 'function') window.__qcRefreshStudyHub();
       });
     }
     function render() {
@@ -294,7 +312,7 @@
 
         return '<button type="button" class="' + cls + '" data-opt-idx="' + idx + '"' + (checked ? ' disabled' : '') + '>' +
           '<span class="duo-opt-key">' + (letters[idx] || (idx + 1)) + '</span>' +
-          '<span class="duo-opt-text">' + opt + '</span>' +
+          '<span class="duo-opt-text">' + escapeHtml(opt) + '</span>' +
         '</button>';
       }).join('');
 
@@ -313,7 +331,7 @@
         } else {
           footerCls += ' is-wrong';
           const rightAns = currentQ.options[currentQ.answer] || '';
-          feedbackHtml = '<div class="duo-fb-row"><div><strong>' + t('study.correctAnswer', 'Đáp án đúng: {answer}', { answer: rightAns }) + '</strong>' +
+          feedbackHtml = '<div class="duo-fb-row"><div><strong>' + escapeHtml(t('study.correctAnswer', 'Đáp án đúng: {answer}', { answer: rightAns })) + '</strong>' +
             '<small>' + t('study.retryQueue', 'Câu này sẽ được đưa xuống cuối để bạn luyện lại.') + '</small></div></div>';
           btnText = t('study.next', 'TIẾP TỤC');
           btnCls = 'duo-check-btn is-wrong';
@@ -325,7 +343,7 @@
         : '';
 
       const explainBoxHtml = (checked && hasExplain && showExplain)
-        ? '<div class="duo-explain-box"><strong>' + t('study.explanationDetails', 'Giải thích chi tiết') + ':</strong> ' + currentQ.explain + '</div>'
+        ? '<div class="duo-explain-box"><strong>' + escapeHtml(t('study.explanationDetails', 'Giải thích chi tiết')) + ':</strong> ' + escapeHtml(currentQ.explain) + '</div>'
         : '';
 
       const retryBadge = currentQ._retried
@@ -335,8 +353,8 @@
         ? '<span class="duo-combo-pill">' + t('study.comboCorrect', 'Chuỗi đúng ×{count}', { count: comboStreak }) + '</span>'
         : '';
       const stepLabel = currentQ._retried
-        ? (stage.title + ' · ' + t('study.retryQuestion', 'Ôn lại câu vừa sai'))
-        : (stage.title + ' · ' + t('study.questionStep', 'Câu {current}/{total}', { current: Math.min(totalCount, seenCount), total: totalCount }));
+        ? (escapeHtml(stage.title) + ' · ' + t('study.retryQuestion', 'Ôn lại câu vừa sai'))
+        : (escapeHtml(stage.title) + ' · ' + t('study.questionStep', 'Câu {current}/{total}', { current: Math.min(totalCount, seenCount), total: totalCount }));
 
       modal.innerHTML =
         '<div class="duo-play-shell">' +
@@ -353,7 +371,7 @@
                 comboBadge +
                 retryBadge +
               '</div>' +
-              '<h2 class="duo-q-prompt">' + currentQ.prompt + '</h2>' +
+              '<h2 class="duo-q-prompt">' + escapeHtml(currentQ.prompt) + '</h2>' +
             '</div>' +
             '<div class="duo-opt-grid">' + optionsHtml + '</div>' +
             '<div class="' + footerCls + '">' +

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quiz-craft-pwa-v52-mobile-study-i18n';
+const CACHE_NAME = 'quiz-craft-pwa-v54-language-color-recognition';
 const ASSETS = [
   './index.html',
   './stats.html',
@@ -24,6 +24,7 @@ const ASSETS = [
   './scripts/study/qc-duo-lesson.js',
   './scripts/study/qc-duo-flashcard.js',
   './scripts/study/qc-study-themes.js',
+  './scripts/study/qc-study-question-utils.js',
   './scripts/study/qc-study-i18n.js',
   './apple-touch-icon.png',
   './icon-maskable-512.png',

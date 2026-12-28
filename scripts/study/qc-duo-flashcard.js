@@ -21,71 +21,97 @@
     ];
   }
 
-  function extractReviewCards(projectId) {
-    try {
-      const projs = JSON.parse(localStorage.getItem('quiz_craft_projects_v1') || '[]');
-      const found = projs.find(p => String(p.id) === String(projectId));
-      if (found && Array.isArray(found.questions) && found.questions.length) {
-        const cards = found.questions.map(q => {
-          const prompt = q.question || q.text || q.prompt || q.title || '';
-          const explain = q.explanation || q.explain || q.note || '';
-          let correctLines = [];
+  const questionUtils = window.QCStudyQuestionUtils;
+  const escapeHtml = (value) => questionUtils?.escapeHtml
+    ? questionUtils.escapeHtml(value)
+    : String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
-          // 1. Dạng câu hỏi Đúng / Sai nhiều ý (True/False statements)
-          const tfList = q.statements || q.tfStatements || (q.type === 'tf' && Array.isArray(q.options) ? q.options : null);
-          if (Array.isArray(tfList) && tfList.length) {
-            tfList.forEach(st => {
-              const isTrue = st.correct === true || st.isCorrect === true || st.answer === true || String(st.answer).toLowerCase() === 'true';
-              const stText = typeof st === 'string' ? st : (st.text || st.statement || st.label || '');
-              if (isTrue && stText) {
-                correctLines.push(stText);
-              }
-            });
-            if (!correctLines.length) {
-              correctLines.push('(Tất cả các phát biểu trong câu này đều Sai)');
+  function extractReviewCards(projectId, suppliedQuestions) {
+    let source = Array.isArray(suppliedQuestions) ? suppliedQuestions : null;
+    if (!source) {
+      try {
+        const projs = JSON.parse(localStorage.getItem('quiz_craft_projects_v1') || '[]');
+        const found = Array.isArray(projs) ? projs.find(p => String(p.id) === String(projectId)) : null;
+        if (found && Array.isArray(found.questions)) source = found.questions;
+      } catch (_) {}
+    }
+
+    if (source) {
+      const cards = source.map((q, idx) => {
+        if (!q || typeof q !== 'object') return null;
+        const prompt = questionUtils?.getPrompt ? questionUtils.getPrompt(q) : String(q.prompt || q.question || q.text || q.title || '').trim();
+        const explain = questionUtils?.toText
+          ? questionUtils.toText(q.explanation ?? q.explain ?? q.note)
+          : String(q.explanation || q.explain || q.note || '');
+
+        const questionType = String(q.type || '').toLowerCase();
+        const tfList = [q.statements, q.assertions, q.tfStatements].find(list => Array.isArray(list) && list.length)
+          || (['tf', 'truefalse', 'true_false', 'dungsai'].includes(questionType) && Array.isArray(q.options) ? q.options : null);
+        if (Array.isArray(tfList) && tfList.length) {
+          const correctLines = [];
+          let allStatementsAnswered = true;
+          tfList.forEach(statement => {
+            const rawCorrect = statement && typeof statement === 'object'
+              ? (statement.correct ?? statement.isCorrect ?? statement.is_correct ?? statement.answer)
+              : undefined;
+            const statementText = questionUtils?.toText
+              ? questionUtils.toText(statement)
+              : (typeof statement === 'string' ? statement : String(statement?.text || statement?.statement || statement?.label || ''));
+            const booleanAnswer = questionUtils?.toBoolean
+              ? questionUtils.toBoolean(rawCorrect)
+              : (rawCorrect === true || String(rawCorrect).toLowerCase() === 'true' ? true
+                : rawCorrect === false || String(rawCorrect).toLowerCase() === 'false' ? false : null);
+            if (booleanAnswer === null || !statementText) allStatementsAnswered = false;
+            if (booleanAnswer !== null && statementText) {
+              correctLines.push((booleanAnswer ? 'ĐÚNG — ' : 'SAI — ') + statementText);
             }
-            return { prompt, correctLines, explain, isMultiTrue: true };
-          }
+          });
+          if (prompt && allStatementsAnswered && correctLines.length) return { prompt, correctLines, explain, isTrueFalse: true };
+          return null;
+        }
 
-          // 2. Dạng câu hỏi Trả lời ngắn / Điền từ
-          if (q.type === 'short' || q.type === 'text' || (!Array.isArray(q.options) && typeof q.answer === 'string' && q.answer.length > 1)) {
-            if (q.answer) correctLines.push(String(q.answer));
-            return { prompt, correctLines, explain, isMultiTrue: false };
-          }
+        const options = questionUtils?.getOptionTexts
+          ? questionUtils.getOptionTexts(q)
+          : (Array.isArray(q.options) ? q.options.map(o => typeof o === 'object' ? String(o.text || o.label || '') : String(o)).filter(Boolean) : []);
+        const answerValue = q.answer ?? q.sampleAnswer ?? q.sample_answer ?? q.modelAnswer ?? q.model_answer ?? q.correctAnswer ?? q.correct;
+        const isShort = ['short', 'shortanswer', 'short_answer', 'short-answer', 'text', 'essay', 'fill', 'fill_blank'].includes(String(q.type || '').toLowerCase())
+          || (!options.length && answerValue !== undefined && answerValue !== null && answerValue !== '');
+        if (isShort) {
+          const answerText = questionUtils?.toText ? questionUtils.toText(answerValue) : String(answerValue ?? '').trim();
+          return prompt && answerText ? { prompt, correctLines: [answerText], explain, isMultiTrue: false } : null;
+        }
 
-          // 3. Dạng Trắc nghiệm 1 đáp án đúng (MCQ)
-          let opts = [];
-          if (Array.isArray(q.options)) {
-            opts = q.options.map(o => typeof o === 'string' ? o : (o.text || o.label || String(o)));
-          } else if (q.choices && typeof q.choices === 'object') {
-            opts = Object.values(q.choices);
-          } else {
-            opts = [q.a, q.b, q.c, q.d].filter(Boolean);
-          }
+        const normalized = questionUtils?.normalizeMcqQuestion ? questionUtils.normalizeMcqQuestion(q, idx) : null;
+        if (normalized) {
+          return {
+            prompt: normalized.prompt,
+            correctLines: [normalized.options[normalized.answer]],
+            explain: normalized.explanation,
+            isMultiTrue: false
+          };
+        }
+        return null;
+      }).filter(Boolean);
 
-          let ansIdx = 0;
-          if (typeof q.answer === 'number') ansIdx = q.answer;
-          else if (typeof q.correctIndex === 'number') ansIdx = q.correctIndex;
-          else if (typeof q.correct === 'number') ansIdx = q.correct;
-          else if (typeof q.answer === 'string') {
-            const letter = q.answer.trim().toUpperCase();
-            const map = { A: 0, B: 1, C: 2, D: 3 };
-            ansIdx = map[letter] !== undefined ? map[letter] : Math.max(0, opts.findIndex(o => o.trim() === q.answer.trim()));
-          }
+      if (cards.length) return cards;
+      return String(projectId || '').startsWith('demo-') ? getFallbackCards().map(c => ({ ...c })) : [];
+    }
 
-          if (opts[ansIdx]) correctLines.push(opts[ansIdx]);
-          return { prompt, correctLines, explain, isMultiTrue: false };
-        }).filter(c => c.prompt && c.correctLines.length);
-
-        if (cards.length) return cards;
-      }
-    } catch (_) {}
-    return getFallbackCards().map(c => ({ ...c }));
+    return String(projectId || '').startsWith('demo-')
+      ? getFallbackCards().map(c => ({ ...c }))
+      : [];
   }
 
   // Mở chế độ Thẻ Lật Ôn Tập 3D
   window.__qcStartDuoFlashcards = function (stage) {
-    const cards = extractReviewCards(stage.id);
+    stage = stage && typeof stage === 'object' ? stage : {};
+    const cards = extractReviewCards(stage.id, stage.questions);
+    if (!cards.length) {
+      const message = 'Chặng này chưa có câu hỏi hoặc đáp án hợp lệ để ôn bằng Flashcard.';
+      if (typeof window.__qcStudyToast === 'function') window.__qcStudyToast(message, 'warn');
+      else if (typeof window.alert === 'function') window.alert(message);
+      return;
+    }
     let idx = 0;
     let isFlipped = false;
 
@@ -181,11 +207,11 @@
       const isLast = idx === cards.length - 1;
 
       const answersHtml = item.correctLines.map(line =>
-        '<div class="fc-ans-item"><span class="fc-ans-dot">✅</span><span>' + line + '</span></div>'
+        '<div class="fc-ans-item"><span class="fc-ans-dot">' + (item.isTrueFalse ? '↔️' : '✅') + '</span><span>' + escapeHtml(line) + '</span></div>'
       ).join('');
 
       const explainHtml = item.explain
-        ? '<div class="fc-explain-note"><strong>' + t('study.remember', 'Ghi nhớ') + ':</strong> ' + item.explain + '</div>'
+        ? '<div class="fc-explain-note"><strong>' + escapeHtml(t('study.remember', 'Ghi nhớ')) + ':</strong> ' + escapeHtml(item.explain) + '</div>'
         : '';
 
       overlay.innerHTML =
@@ -204,11 +230,11 @@
               '<div class="fc-card' + (isFlipped ? ' is-flipped' : '') + '" id="fcFlipCard">' +
                 '<div class="fc-face fc-front">' +
                   '<div class="fc-side-tag">' + t('study.questionSide', 'CÂU HỎI') + '</div>' +
-                  '<h2 class="fc-prompt-text">' + item.prompt + '</h2>' +
+                  '<h2 class="fc-prompt-text">' + escapeHtml(item.prompt) + '</h2>' +
                   '<div class="fc-tap-hint">' + t('study.tapAnswer', 'Chạm để xem đáp án') + '</div>' +
                 '</div>' +
                 '<div class="fc-face fc-back">' +
-                  '<div class="fc-side-tag is-back">' + (item.isMultiTrue ? t('study.correctIdeas', 'CÁC Ý ĐÚNG CẦN NHỚ') : t('study.correctAnswerLabel', 'ĐÁP ÁN ĐÚNG')) + '</div>' +
+                  '<div class="fc-side-tag is-back">' + (item.isTrueFalse ? 'ĐÁP ÁN ĐÚNG / SAI' : (item.isMultiTrue ? t('study.correctIdeas', 'CÁC Ý ĐÚNG CẦN NHỚ') : t('study.correctAnswerLabel', 'ĐÁP ÁN ĐÚNG'))) + '</div>' +
                   '<div class="fc-ans-list">' + answersHtml + '</div>' +
                   explainHtml +
                   '<div class="fc-tap-hint">' + t('study.tapQuestion', 'Chạm để xem lại câu hỏi') + '</div>' +
@@ -258,7 +284,7 @@
             '<div style="width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;display:grid;place-items:center;font-size:22px;flex:none;box-shadow:0 6px 16px rgba(2,132,199,0.3)">⭐</div>' +
             '<div style="min-width:0">' +
               '<small style="display:block;font-size:11px;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:0.04em">' + t('study.chooseMode', 'CHỌN CÁCH HỌC') + '</small>' +
-              '<strong style="display:block;font-size:16.5px;line-height:1.35;margin-top:2px">' + stage.title + '</strong>' +
+              '<strong style="display:block;font-size:16.5px;line-height:1.35;margin-top:2px">' + escapeHtml(stage.title || 'Thử thách học tập') + '</strong>' +
             '</div>' +
           '</div>' +
           '<button type="button" id="stChoiceClose" class="st-icon-close" title="Đóng">✕</button>' +

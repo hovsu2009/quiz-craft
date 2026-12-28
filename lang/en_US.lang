@@ -271,11 +271,11 @@ footer.guide = User Guide
 footer.support = Support the Developer
 
 # Language display names
-lang.vi_VN = Vietnamese (VN)
-lang.en_US = English (US)
-lang.zh_CN = Chinese (CN)
-lang.ja_JP = Japanese (JP)
-lang.ko_KR = Korean (KR)
+lang.vi_VN = Vietnamese
+lang.en_US = English
+lang.zh_CN = Chinese
+lang.ja_JP = Japanese
+lang.ko_KR = Korean
 
 # Export Modal
 exportModal.title = Export Quiz

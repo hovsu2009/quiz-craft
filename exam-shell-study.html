@@ -6,8 +6,9 @@
   <title>Quiz Craft Study — Phòng Luyện Tập Bài Giảng</title>
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="stylesheet" href="./study.css?v=20261228-1" />
-  <script src="./scripts/study/qc-duo-flashcard.js?v=1" defer></script>
-  <script src="./scripts/study/qc-duo-lesson.js?v=1" defer></script>
+  <script src="./scripts/study/qc-study-question-utils.js?v=20261228-2" defer></script>
+  <script src="./scripts/study/qc-duo-flashcard.js?v=20261228-2" defer></script>
+  <script src="./scripts/study/qc-duo-lesson.js?v=20261228-2" defer></script>
 </head>
 <body class="st-body">
   <header class="st-topbar" style="position:sticky;top:0;z-index:20;">
@@ -53,33 +54,61 @@
 
       titleEl.textContent = pkg.roadmapTitle || 'Bài giảng chia sẻ';
       let activeIdx = 0;
+      const stageNumber = (value, fallback, min, max) => {
+        const parsed = value === undefined || value === null || value === '' ? NaN : Number(value);
+        return Number.isFinite(parsed) ? Math.max(min, Math.min(max, parsed)) : fallback;
+      };
 
       function normalizeStageQuestions(stage) {
-        return (stage.questions || []).map((q, i) => ({
-          id: q.id || `ess-q-${activeIdx}-${i}`,
-          question: String(q.prompt || q.question || '').trim(),
-          options: (q.options || []).map(o => String(o || '').trim()),
-          answer: Math.max(0, Number(q.answer) || 0),
-          explanation: String(q.explanation || '').trim()
-        })).filter(q => q.question && q.options.length >= 2);
+        const raw = Array.isArray(stage?.questions) ? stage.questions : [];
+        const utils = window.QCStudyQuestionUtils;
+        if (utils?.normalizeMcqQuestion) {
+          return raw.map((q, i) => utils.normalizeMcqQuestion(q, i)).filter(Boolean);
+        }
+        return raw.map((q, i) => {
+          const prompt = String(q?.prompt || q?.question || q?.text || '').trim();
+          const options = Array.isArray(q?.options)
+            ? q.options.map(o => typeof o === 'object' ? String(o.text || o.label || '') : String(o)).filter(Boolean)
+            : [];
+          const answer = Number(q?.answer ?? q?.correctIndex);
+          if (!prompt || options.length < 2 || !Number.isInteger(answer) || answer < 0 || answer >= options.length) return null;
+          return { id: q.id || `ess-q-${i}`, prompt, question: prompt, options, answer, explanation: String(q.explanation || '') };
+        }).filter(Boolean);
       }
 
       function renderStage() {
         const st = pkg.stages[activeIdx];
+        const rawQuestions = Array.isArray(st.questions) ? st.questions : [];
         const qs = normalizeStageQuestions(st);
         tabsEl.innerHTML = pkg.stages.map((_, i) => `
           <button type="button" class="st-lb-pill ${i === activeIdx ? 'is-active' : ''}" data-ess-tab="${i}" style="height:32px;padding:0 12px;">Chặng ${i + 1}</button>
         `).join('');
 
         badgeEl.textContent = `CHẶNG ${activeIdx + 1} / ${pkg.stages.length} · ${qs.length} CÂU HỎI`;
-        stTitleEl.textContent = String(st.title || `Chặng ${activeIdx + 1}`).replace(/^(chặng|thử thách)\s*\d+\s*[:.-]?\s*/i, '');
-
-        listEl.innerHTML = qs.map((q, idx) => `
-          <div class="st-card" style="padding:14px 16px;border-radius:16px;">
-            <div style="font-size:13.5px;font-weight:800;margin-bottom:6px;">Câu ${idx + 1}: ${q.question}</div>
-            <div style="font-size:12px;color:var(--muted);">Gồm ${q.options.length} phương án lựa chọn</div>
-          </div>
-        `).join('');
+        const stageTitle = String(st.title || `Chặng ${activeIdx + 1}`).replace(/^(chặng|thử thách)\s*\d+\s*[:.-]?\s*/i, '');
+        stTitleEl.textContent = stageTitle;
+        listEl.replaceChildren();
+        if (!qs.length) {
+          const empty = document.createElement('div');
+          empty.className = 'st-card';
+          empty.style.cssText = 'padding:16px;border-radius:16px;color:var(--muted);';
+          empty.textContent = 'Chặng này không có câu trắc nghiệm hợp lệ để luyện tập. Bạn vẫn có thể xem các thẻ ôn tập nếu dữ liệu có đáp án.';
+          listEl.append(empty);
+        } else {
+          qs.forEach((q, idx) => {
+            const card = document.createElement('div');
+            card.className = 'st-card';
+            card.style.cssText = 'padding:14px 16px;border-radius:16px;';
+            const prompt = document.createElement('div');
+            prompt.style.cssText = 'font-size:13.5px;font-weight:800;margin-bottom:6px;';
+            prompt.textContent = `Câu ${idx + 1}: ${q.prompt}`;
+            const options = document.createElement('div');
+            options.style.cssText = 'font-size:12px;color:var(--muted);';
+            options.textContent = `Gồm ${q.options.length} phương án lựa chọn`;
+            card.append(prompt, options);
+            listEl.append(card);
+          });
+        }
 
         tabsEl.querySelectorAll('[data-ess-tab]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -88,24 +117,38 @@
           });
         });
 
-        document.getElementById('essFlashBtn').onclick = () => {
-          if (typeof window.__qcOpenDuoFlashcards === 'function') {
-            window.__qcOpenDuoFlashcards({ title: stTitleEl.textContent, questions: qs });
+        const sharedStage = {
+          id: String(st.id || `ess-${activeIdx}`),
+          title: stageTitle,
+          minScore: stageNumber(st.minScore, 5, 0, 10),
+          xpReward: stageNumber(st.xpReward, 50, 0, 100000),
+          questions: rawQuestions,
+          onComplete: ({ passed } = {}) => {
+            if (passed && activeIdx + 1 < pkg.stages.length) {
+              activeIdx++;
+              renderStage();
+            } else if (!passed && typeof window.__qcStudyToast === 'function') {
+              window.__qcStudyToast('Bạn chưa đạt điểm yêu cầu. Hãy thử lại chặng này nhé.', 'info');
+            }
           }
         };
 
-        document.getElementById('essPlayBtn').onclick = () => {
+        const flashBtn = document.getElementById('essFlashBtn');
+        const playBtn = document.getElementById('essPlayBtn');
+        flashBtn.disabled = !rawQuestions.length;
+        playBtn.disabled = qs.length === 0;
+        flashBtn.title = flashBtn.disabled ? 'Chặng này chưa có dữ liệu câu hỏi.' : 'Ôn tập bằng thẻ lật';
+        playBtn.title = playBtn.disabled ? 'Chặng này chưa có câu trắc nghiệm hợp lệ.' : 'Luyện tập chặng này';
+
+        flashBtn.onclick = () => {
+          if (typeof window.__qcStartDuoFlashcards === 'function') {
+            window.__qcStartDuoFlashcards(sharedStage);
+          }
+        };
+
+        playBtn.onclick = () => {
           if (typeof window.__qcStartDuoLesson === 'function') {
-            window.__qcStartDuoLesson({
-              stage: { id: `ess-${activeIdx}`, title: stTitleEl.textContent, minScore: 5, xpReward: 50 },
-              questions: qs,
-              onComplete: () => {
-                if (activeIdx + 1 < pkg.stages.length) {
-                  activeIdx++;
-                  renderStage();
-                }
-              }
-            });
+            window.__qcStartDuoLesson(sharedStage);
           }
         };
       }

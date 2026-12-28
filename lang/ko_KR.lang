@@ -271,11 +271,11 @@ footer.guide = 사용 가이드
 footer.support = 개발자 후원하기
 
 # 언어 표시 이름
-lang.vi_VN = 베트남어 (VN)
-lang.en_US = 영어 (US)
-lang.zh_CN = 중국어 (CN)
-lang.ja_JP = 일본어 (JP)
-lang.ko_KR = 한국어 (KR)
+lang.vi_VN = 베트남어
+lang.en_US = 영어
+lang.zh_CN = 중국어
+lang.ja_JP = 일본어
+lang.ko_KR = 한국어
 
 # 문제 내보내기 모달
 exportModal.title = 문제 내보내기

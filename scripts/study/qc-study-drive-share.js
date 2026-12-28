@@ -1,7 +1,9 @@
 /* Quiz Craft Study — Chia Sẻ & Nhập Lộ Trình Bài Giảng Qua Google Drive */
 (function initStudyDriveShare() {
   const CUSTOM_STAGES_KEY = 'qc_student_custom_stages_v1';
+  const ROADMAP_KEY = 'qc_teacher_study_roadmap_v1';
   const PROJECTS_KEY = 'quiz_craft_projects_v1';
+  const questionUtils = window.QCStudyQuestionUtils;
   const HOST_API = ['www', 'googleapis', 'com'].join('.');
   const HOST_ACC = ['accounts', 'google', 'com'].join('.');
   const HOST_DRV = ['drive', 'google', 'com'].join('.');
@@ -65,24 +67,52 @@
     });
   }
 
-  function collectShareablePackage(customTitle) {
-    const projs = JSON.parse(localStorage.getItem(PROJECTS_KEY) || '[]');
-    const customs = JSON.parse(localStorage.getItem(CUSTOM_STAGES_KEY) || '[]');
-    const projMap = new Map(projs.map(p => [p.id, p]));
+  function readStoredArray(key) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(value) ? value : [];
+    } catch (_) { return []; }
+  }
 
-    const stages = customs
-      .map((st, idx) => {
-        const p = projMap.get(st.id);
-        if (!p || !Array.isArray(p.questions) || !p.questions.length) return null;
-        return {
-          step: idx + 1,
-          title: st.title || p.name || `Chặng ${idx + 1}`,
-          minScore: Number(st.minScore) || 5,
-          xpReward: Number(st.xpReward) || 50,
-          questions: p.questions
-        };
-      })
-      .filter(Boolean);
+  function numberOr(value, fallback, min, max) {
+    const parsed = value === '' || value === null || value === undefined ? NaN : Number(value);
+    return Number.isFinite(parsed) ? Math.max(min, Math.min(max, parsed)) : fallback;
+  }
+
+  function collectShareablePackage(customTitle) {
+    const projs = readStoredArray(PROJECTS_KEY);
+    const customs = readStoredArray(CUSTOM_STAGES_KEY);
+    const teacherStages = readStoredArray(ROADMAP_KEY);
+    const projMap = new Map(projs
+      .filter(project => project && project.id !== undefined && project.id !== null)
+      .map(project => [String(project.id), project]));
+    const customMap = new Map(customs
+      .filter(stage => stage && stage.id !== undefined && stage.id !== null)
+      .map(stage => [String(stage.id), stage]));
+    const teacherMap = new Map(teacherStages
+      .filter(stage => stage && stage.id !== undefined && stage.id !== null)
+      .map(stage => [String(stage.id), stage]));
+    const orderedIds = [
+      ...teacherStages.map(stage => String(stage?.id ?? '')).filter(Boolean),
+      ...customs.map(stage => String(stage?.id ?? '')).filter(Boolean)
+    ].filter((id, index, list) => list.indexOf(id) === index);
+
+    const stages = orderedIds.map((id, idx) => {
+      const project = projMap.get(id);
+      const studentConfig = customMap.get(id) || {};
+      const teacherConfig = teacherMap.get(id) || {};
+      const config = { ...studentConfig, ...teacherConfig };
+      if (!project || !Array.isArray(project.questions) || !project.questions.length) return null;
+      if (config.hidden === true || config.hidden === 1 || String(config.hidden).toLowerCase() === 'true') return null;
+      return {
+        id,
+        step: idx + 1,
+        title: String(config.title || project.name || `Chặng ${idx + 1}`),
+        minScore: numberOr(config.minScore, 5, 0, 10),
+        xpReward: numberOr(config.xpReward, 50, 0, 100000),
+        questions: project.questions
+      };
+    }).filter(Boolean).map((stage, idx) => ({ ...stage, step: idx + 1 }));
 
     if (!stages.length) {
       throw new Error('Bạn chưa có lộ trình bài giảng nào để chia sẻ. Hãy bấm "Tạo thử thách" trước!');
@@ -166,24 +196,58 @@
     const rawStages = Array.isArray(data?.stages) ? data.stages : [];
     if (!rawStages.length) throw new Error('Tệp bài giảng trên Google Drive không có dữ liệu chặng học.');
 
-    const projs = JSON.parse(localStorage.getItem(PROJECTS_KEY) || '[]');
-    const customs = JSON.parse(localStorage.getItem(CUSTOM_STAGES_KEY) || '[]');
+    const projs = readStoredArray(PROJECTS_KEY);
+    const customs = readStoredArray(CUSTOM_STAGES_KEY);
+    if (!questionUtils) throw new Error('Thiếu bộ chuẩn hóa câu hỏi Study. Hãy tải lại trang rồi thử lại.');
     const now = Date.now();
     let count = 0;
 
     rawStages.forEach((st, idx) => {
-      const validQs = (Array.isArray(st.questions) ? st.questions : [])
+      const validQs = (Array.isArray(st?.questions) ? st.questions : [])
         .map((q, qIdx) => {
-          const prompt = String(q.prompt || q.question || '').trim();
-          const opts = Array.isArray(q.options) ? q.options.map(o => String(o || '').trim()).filter(Boolean) : [];
-          if (!prompt || opts.length < 2) return null;
-          return {
+          if (!q || typeof q !== 'object') return null;
+          const prompt = questionUtils.getPrompt(q);
+          const explanation = questionUtils.toText(q.explanation ?? q.explain ?? q.note);
+          const questionType = String(q.type || '').toLowerCase();
+          const tfList = [q.statements, q.assertions, q.tfStatements].find(list => Array.isArray(list) && list.length)
+            || (['tf', 'truefalse', 'true_false', 'dungsai'].includes(questionType) && Array.isArray(q.options) ? q.options : null);
+          if (Array.isArray(tfList) && tfList.length) {
+            const statements = tfList.map(statement => {
+              const text = questionUtils.toText(statement);
+              const rawCorrect = statement && typeof statement === 'object'
+                ? (statement.correct ?? statement.isCorrect ?? statement.is_correct ?? statement.answer)
+                : undefined;
+              return text ? { text, correct: questionUtils.toBoolean(rawCorrect) } : null;
+            }).filter(Boolean);
+            return prompt && statements.length >= 2 && statements.every(statement => statement.correct !== null) ? {
+              id: `drvq-${now}-${idx}-${qIdx}`,
+              question: prompt,
+              type: 'truefalse',
+              statements,
+              explanation
+            } : null;
+          }
+
+          const normalized = questionUtils.normalizeMcqQuestion(q, qIdx);
+          if (normalized) return {
+            id: `drvq-${now}-${idx}-${qIdx}`,
+            question: normalized.prompt,
+            type: 'multiple',
+            options: normalized.options,
+            answer: normalized.answer,
+            explanation: normalized.explanation
+          };
+
+          const answer = q.answer ?? q.sampleAnswer ?? q.sample_answer ?? q.modelAnswer ?? q.model_answer ?? q.correctAnswer ?? q.correct;
+          const shortType = ['short', 'shortanswer', 'short_answer', 'short-answer', 'text', 'essay', 'fill', 'fill_blank'].includes(String(q.type || '').toLowerCase());
+          if (prompt && shortType && questionUtils.toText(answer)) return {
             id: `drvq-${now}-${idx}-${qIdx}`,
             question: prompt,
-            options: opts,
-            answer: Math.min(opts.length - 1, Math.max(0, Number(q.answer) || 0)),
-            explanation: String(q.explanation || '').trim()
+            type: String(q.type || 'short').toLowerCase(),
+            answer: questionUtils.toText(answer),
+            explanation
           };
+          return null;
         })
         .filter(Boolean);
 
@@ -196,8 +260,8 @@
       customs.push({
         id: stageId,
         title: fullTitle,
-        minScore: Number(st.minScore) || 5,
-        xpReward: Number(st.xpReward) || 50,
+        minScore: numberOr(st.minScore, 5, 0, 10),
+        xpReward: numberOr(st.xpReward, 50, 0, 100000),
         questionCount: validQs.length
       });
       count++;
@@ -214,8 +278,12 @@
     const fileId = (params.get('drive') || '').trim();
     if (!fileId) return;
 
-    // Dọn tham số URL ngay để tránh nạp lặp nếu F5
-    window.history.replaceState({}, '', window.location.pathname);
+    // Chỉ xóa tham số Drive đã xử lý, giữ nguyên các tham số khác của trang.
+    try {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('drive');
+      window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    } catch (_) {}
 
     try {
       notify('⏳ Đang tải lộ trình bài giảng từ Google Drive...', 'info');
