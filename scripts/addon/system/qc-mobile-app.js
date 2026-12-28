@@ -168,6 +168,13 @@
       }, { passive: false });
     }
 
+    // Đổi tab trên điện thoại thì đưa nội dung tab lên đầu màn hình (trước đây rơi xuống chân trang)
+    tabsBar.addEventListener('click', (e) => {
+      const tab = e.target.closest('.tab[data-view]');
+      if (!tab || !isMobileView() || tab.dataset.view === 'account') return;
+      setTimeout(() => document.getElementById(tab.dataset.view + 'View')?.scrollIntoView({ block: 'start' }), 60);
+    });
+
     syncAccountLabel();
     syncViewportMode();
     new MutationObserver(syncAccountLabel).observe(authBtn, { childList: true, characterData: true, subtree: true });

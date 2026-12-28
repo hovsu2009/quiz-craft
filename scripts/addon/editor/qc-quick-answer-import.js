@@ -37,11 +37,19 @@
       .qae-val{padding:7px 3px;font-size:13.5px;font-weight:800;min-height:36px;display:flex;align-items:center;justify-content:center;gap:1.5px;word-break:break-all}
       .qae-val.is-empty{color:#94a3b8;opacity:.55}
       .qae-c-A{color:#7dd3fc}.qae-c-B{color:#38bdf8}.qae-c-C{color:#a5f3fc}.qae-c-D{color:#93c5fd}
-      @keyframes qaeRedPulse{0%{transform:scale(.94);box-shadow:0 0 0 0 rgba(239,68,68,.55)}60%{transform:scale(1.04);box-shadow:0 0 16px 2px rgba(239,68,68,.35)}100%{transform:scale(1);box-shadow:0 0 10px rgba(239,68,68,.18)}}
+      @keyframes qaeRedPulse{0%{transform:scale(.94);box-shadow:0 0 0 0 rgba(250,204,21,.55)}60%{transform:scale(1.04);box-shadow:0 0 16px 2px rgba(250,204,21,.35)}100%{transform:scale(1);box-shadow:0 0 10px rgba(239,68,68,.18)}}
       .qae-cell{transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .28s ease,background-color .28s ease,box-shadow .28s ease}
       .qae-cell .qae-val span{display:inline-block;transition:color .26s ease,transform .26s cubic-bezier(.16,1,.3,1),text-shadow .26s ease}
-      .qae-cell.is-highlighted{border-color:rgba(248,113,113,.75);background:rgba(239,68,68,.15);box-shadow:0 0 10px rgba(239,68,68,.18)}
-      .qae-cell.is-highlighted .qae-val span{color:#f87171 !important;text-shadow:0 0 12px rgba(248,113,113,.55);transform:scale(1.16)}
+      .qae-cell.is-highlighted{border-color:rgba(250,204,21,.8);background:rgba(250,204,21,.13);box-shadow:0 0 10px rgba(250,204,21,.2)}
+      .qae-cell.is-highlighted .qae-val span{color:#fde047 !important;text-shadow:0 0 12px rgba(250,204,21,.55);transform:scale(1.16)}
+      .qae-sticky{position:sticky;top:-2px;z-index:8;display:flex;gap:8px;flex-wrap:wrap;margin:6px -8px;padding:8px;border-radius:12px;background:var(--surface,#111c2e);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+      #qaeBody.qae-hide-done .qae-cell:not(.is-missing):not(.is-editing):not(.is-just-updated){display:none}
+      #qaeBody.qae-hide-done .qae-sec:not(:has(.qae-cell.is-missing)) .qae-grid::after{content:'✔ Phần này đã đủ đáp án';grid-column:1/-1;color:#34d399;font-weight:800;font-size:12.5px}
+      .qae-cell.is-missing{border:1.5px solid #ef4444!important;background:rgba(239,68,68,.28)!important}
+      .qae-cell.is-missing .qae-val{color:#fecaca;opacity:1}
+      #qaeBody.qae-locked{opacity:.88}
+      #qaeBody.qae-locked .qae-tool-strip{pointer-events:none;opacity:.45}
+      #qaeBody.qae-locked .qae-cell{cursor:default}
       .qae-cell.is-red-pulse{animation:qaeRedPulse .34s cubic-bezier(.16,1,.3,1)}
       .qae-tf-d{color:#34d399}.qae-tf-s{color:#f87171}
       .qae-edit-box{position:relative;display:flex;gap:5px;padding:7px;justify-content:center;align-items:center;flex-wrap:wrap}
@@ -107,7 +115,7 @@
       const ans = String(q.answer ?? '').trim();
       if (!ans) return { html: '—', empty: true };
       const isNeg = ans.startsWith('-');
-      return { html: `<span style="color:${isNeg ? '#fca5a5' : '#7dd3fc'}">${ans}</span>`, empty: false };
+      return { html: `<span style="color:${isNeg ? '#fca5a5' : '#7dd3fc'}">${ans.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`, empty: false };
     }
     return { html: 'TL', empty: true };
   }
@@ -123,8 +131,8 @@
 
       if (!isEdit) {
         cells += `
-          <div class="qae-cell ${flashCls} ${hlCls}" data-qidx="${idx}" title="Bấm để sửa hoặc áp dụng cọ quét">
-            <div class="qae-num">${order + 1}</div>
+          <div class="qae-cell ${flashCls} ${hlCls} ${disp.empty ? 'is-missing' : ''}" data-qidx="${idx}" title="Bấm để sửa hoặc áp dụng cọ quét">
+            <div class="qae-num">${idx + 1}</div>
             <div class="qae-val ${disp.empty ? 'is-empty' : ''}">${disp.html}</div>
           </div>`;
         return;
@@ -154,7 +162,7 @@
 
       cells += `
         <div class="qae-cell ${extraClass}" data-qidx="${idx}">
-          <div class="qae-num">Câu ${order + 1}</div>
+          <div class="qae-num">Câu ${idx + 1}</div>
           <div class="qae-edit-box">${editorHtml}</div>
         </div>`;
     });
@@ -335,8 +343,12 @@
       <div class="modal-backdrop" data-close-qae></div>
       <div class="settings-card" style="width:min(100%,820px);max-height:88vh;overflow-y:auto;">
         <button aria-label="Đóng" class="modal-close" id="closeQaeBtn" type="button">×</button>
-        <h2 style="font-family:'Be Vietnam Pro',sans-serif;margin-bottom:4px;">⚡ Nhập &amp; Sửa đáp án nhanh</h2>
-        <p class="auth-intro">Bật <b>Chấm nhanh</b> ở từng phần để điền chỉ với 1 chạm, hoặc bấm trực tiếp vào từng ô để sửa chi tiết.</p>
+        <h2 style="font-family:'Be Vietnam Pro',sans-serif;margin-bottom:4px;">⚡ Bảng đáp án nhanh</h2>
+        <div class="qae-sticky">
+          <button type="button" class="qae-tool-btn" id="qaeLockBtn">🔒 Đang khóa · bấm để sửa</button>
+          <button type="button" class="qae-tool-btn" id="qaeHideDoneBtn" aria-pressed="false">🙈 Ẩn câu có đáp án</button>
+        </div>
+        <p class="auth-intro">Ô <b style="color:#f87171">đỏ</b> là câu chưa có đáp án. Mở khóa rồi bật <b>Chấm nhanh</b> ở từng phần để điền chỉ với 1 chạm, hoặc bấm trực tiếp vào từng ô để sửa chi tiết.</p>
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <div id="qaeSummaryBar" style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:750;color:var(--muted);padding-top:6px;"></div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
@@ -352,6 +364,33 @@
     const summaryEl = modal.querySelector('#qaeSummaryBar');
     const bodyEl = modal.querySelector('#qaeBody');
         const dragBtn = modal.querySelector('#qaeDragToggleBtn');
+
+    // Ổ khóa: mặc định chỉ xem, phải mở khóa mới sửa được
+    let locked = true;
+    const lockBtn = modal.querySelector('#qaeLockBtn');
+    function setLocked(next) {
+      locked = next;
+      editingIdx = -1;
+      lockBtn.textContent = locked ? '🔒 Đang khóa · bấm để sửa' : '🔓 Đang sửa · bấm để khóa';
+      lockBtn.classList.toggle('is-active', !locked);
+      bodyEl.classList.toggle('qae-locked', locked);
+    }
+    lockBtn.addEventListener('click', () => { setLocked(!locked); render(); });
+
+    const hideBtn = modal.querySelector('#qaeHideDoneBtn');
+    hideBtn.addEventListener('click', () => {
+      const on = bodyEl.classList.toggle('qae-hide-done');
+      hideBtn.classList.toggle('is-active', on);
+      hideBtn.setAttribute('aria-pressed', String(on));
+      hideBtn.textContent = on ? '👁️ Hiện tất cả câu' : '🙈 Ẩn câu có đáp án';
+    });
+    ['click', 'pointerdown', 'input', 'change'].forEach((type) => {
+      bodyEl.addEventListener(type, (e) => {
+        if (!locked) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }, true);
+    });
 
     function hasAnyBrush() {
       return mcBrush >= 0 || tfBrushOn || shortSignBrush !== 'none';
@@ -387,6 +426,7 @@
       const disp = formatCellHtml(q);
       const valEl = cell.querySelector('.qae-val');
       if (valEl) { valEl.innerHTML = disp.html; valEl.classList.toggle('is-empty', disp.empty); }
+      cell.classList.toggle('is-missing', disp.empty);
       if (q.type === 'multiple') cell.classList.add('is-highlighted');
       cell.classList.remove('is-just-updated');
       void cell.offsetWidth;
@@ -733,7 +773,7 @@
     });
 
     window.addEventListener('keydown', async (e) => {
-      if (modal.hidden) return;
+      if (modal.hidden || locked) return;
       if (e.target && e.target.classList.contains('qae-short-input')) return;
       if (e.key === 'Control' && !ctrlHoldDrag) {
         ctrlHoldDrag = true;
@@ -885,17 +925,18 @@
     btn.id = 'quickAnswerEditBtn';
     btn.type = 'button';
     btn.className = 'bank-collapse-btn';
-    btn.textContent = '⚡ Nhập đáp án nhanh';
+    btn.textContent = '⚡ Đáp án nhanh';
     btn.style.borderColor = 'var(--primary)';
     btn.style.color = 'var(--primary)';
     btn.addEventListener('click', () => {
       modal.classList.remove('is-closing');
-      editingIdx = -1;
+      setLocked(true);
       render();
       modal.hidden = false;
     });
 
     refBtn.parentNode.insertBefore(btn, refBtn);
+    refBtn.remove();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initQuickAnswerEditor);

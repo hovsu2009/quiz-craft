@@ -295,12 +295,46 @@
     }
   ];
 
+  // Trả lời trực tiếp từ đề đang mở: số câu, câu thiếu đáp án, nội dung và đáp án từng câu
+  function examReply(raw) {
+    let bank = [];
+    try { if (typeof questions !== 'undefined' && Array.isArray(questions)) bank = questions; } catch (_) {}
+    const q = normalizeForMatch(raw);
+    const one = q.match(/^(?:(?:cho (?:tui|toi|minh) )?(?:xem |doc )?(?:dap an |noi dung )?)cau (?:so )?(\d{1,4})(?: (?:dap an (?:la )?(?:gi|nao)|la gi|chon gi|noi gi|dap an))?(?: vay| the| nhi)?\s*$/);
+    const asksMissing = /(cau nao|nhung cau nao|con cau nao|bao nhieu cau).*(chua|thieu|khong) (co )?dap an|^(cau )?(chua|thieu) dap an/.test(q);
+    const asksCount = /^(de|bai|du an)( nay| do)? (co )?(bao nhieu|may) cau|^co bao nhieu cau/.test(q);
+    if (!one && !asksMissing && !asksCount) return null;
+    if (!bank.length) return 'Đề đang mở chưa có câu hỏi nào.';
+    if (asksMissing) {
+      const nums = bank.map((item, i) => (item.missingAnswer ? i + 1 : 0)).filter(Boolean);
+      return nums.length ? `Còn ${nums.length} câu chưa có đáp án: ${nums.join(', ')}.` : 'Câu nào cũng đã có đáp án rồi.';
+    }
+    if (asksCount) {
+      const names = { multiple: 'trắc nghiệm', truefalse: 'đúng/sai', short: 'trả lời ngắn', essay: 'tự luận' };
+      const parts = Object.keys(names).map(t => [bank.filter(i => i.type === t).length, names[t]]).filter(x => x[0]).map(x => x.join(' '));
+      return `Đề có ${bank.length} câu: ${parts.join(', ')}.`;
+    }
+    const n = Number(one[1]), item = bank[n - 1];
+    if (!item) return `Đề chỉ có ${bank.length} câu, không có câu ${n}.`;
+    let answer;
+    if (item.missingAnswer) answer = 'chưa có đáp án';
+    else if (item.type === 'multiple') answer = `${'ABCD'[item.answer]}. ${item.options?.[item.answer] || ''}`;
+    else if (item.type === 'truefalse') answer = (item.statements || []).filter(s => s.text).map((s, i) => `${'abcd'[i]}) ${s.correct ? 'Đúng' : 'Sai'}`).join(', ');
+    else answer = item.answer || 'tự chấm';
+    return `Câu ${n}: ${item.prompt}\nĐáp án: ${answer}`;
+  }
+
   function talk(rawText) {
     const text = clean(rawText);
     if (!text) return null;
     state.turnCount++;
     state.lastUserText = text;
     const normalized = stripPunctuation(text);
+    const fromExam = examReply(text);
+    if (fromExam) {
+      rememberTurn(text, fromExam, 'exam');
+      return fromExam;
+    }
 
     // Short follow-ups refer to the previous answer instead of becoming unrelated searches.
     const followUp = followUpReply(normalized);

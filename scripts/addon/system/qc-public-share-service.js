@@ -145,16 +145,19 @@
     return response;
   }
 
-  async function ensureAnyoneReader(fileId, token) {
+  async function ensureAnyoneReader(fileId, token, isNewFile) {
     const encodedId = encodeURIComponent(fileId);
-    const response = await driveApi('/drive/v3/files/' + encodedId + '/permissions?supportsAllDrives=true&fields=permissions(id,type,role)', {
-      headers: { Authorization: 'Bearer ' + token }
-    });
-    const data = await response.json();
-    const alreadyPublic = Array.isArray(data.permissions) && data.permissions.some((permission) =>
-      permission.type === 'anyone' && (permission.role === 'reader' || permission.role === 'commenter' || permission.role === 'writer')
-    );
-    if (alreadyPublic) return;
+    // Tệp vừa tạo chắc chắn chưa công khai nên không cần hỏi lại
+    if (!isNewFile) {
+      const response = await driveApi('/drive/v3/files/' + encodedId + '/permissions?supportsAllDrives=true&fields=permissions(id,type,role)', {
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      const data = await response.json();
+      const alreadyPublic = Array.isArray(data.permissions) && data.permissions.some((permission) =>
+        permission.type === 'anyone' && (permission.role === 'reader' || permission.role === 'commenter' || permission.role === 'writer')
+      );
+      if (alreadyPublic) return;
+    }
 
     await driveApi('/drive/v3/files/' + encodedId + '/permissions?sendNotificationEmail=false&fields=id,type,role', {
       method: 'POST',
@@ -217,7 +220,7 @@
 
     try {
       // Always verify the permission, including for files that were updated in place.
-      await ensureAnyoneReader(fileId, token);
+      await ensureAnyoneReader(fileId, token, createdNewFile);
     } catch (error) {
       if (createdNewFile) {
         try {
@@ -408,16 +411,17 @@
 
     // 2. Chạy song song: Tải trực tiếp từ Google Drive CDN + Cầu nối Apps Script (ai xong trước lấy người đó)
     report(30, 'Đang kết nối máy chủ lưu trữ...');
-    const directCandidates = [
-      'https://googleusercontent.com' + encodeURIComponent(id),
-      'https://google.com' + encodeURIComponent(id) + '&confirm=t'
-    ];
+    // Có googleDriveApiKey trong config.js thì tải thẳng từ Drive API (nhanh hơn Apps Script)
+    const apiKey = String(global.QUIZ_CRAFT_CONFIG?.googleDriveApiKey || '');
+    const directCandidates = apiKey
+      ? [DRIVE_API + '/drive/v3/files/' + encodeURIComponent(id) + '?alt=media&key=' + encodeURIComponent(apiKey)]
+      : [];
 
     const tryDirectFetch = async (url) => {
       const ctrl = new AbortController();
       const tm = setTimeout(() => ctrl.abort(), 5500);
       try {
-        const res = await fetch(url, { signal: ctrl.signal, cache: 'force-cache' });
+        const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const text = await res.text();
         if (/^\s*</.test(text)) throw new Error('HTML response');

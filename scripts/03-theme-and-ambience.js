@@ -1758,7 +1758,7 @@ function applyTheme(theme){
         document.body.style.removeProperty('--qc-custom-bg');
         if(!bgVid){
           bgVid=document.createElement('video');bgVid.id='qcCustomBgVideo';bgVid.className='qc-custom-bg-video';
-          bgVid.autoplay=true;bgVid.loop=true;bgVid.muted=false;bgVid.volume=0.8;bgVid.playsInline=true;
+          bgVid.autoplay=true;bgVid.loop=true;bgVid.muted=true;bgVid.playsInline=true;
           document.body.prepend(bgVid);
         }
         if(bgVid.src!==qcCustomThemeBg)bgVid.src=qcCustomThemeBg;

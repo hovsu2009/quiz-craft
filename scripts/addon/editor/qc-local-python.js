@@ -764,6 +764,7 @@
   }
 
   function cleanAndMedia(raw, inlineImages, subj, preserveNewlines = false) {
+    if (window.QCVnRepair) raw = window.QCVnRepair.repair(raw);
     const media = [], seenImgUrl = new Set();
     let txt = String(raw || '').replace(/\[\[IMG_\d+\]\]/g, (tok) => {
       const u = inlineImages[tok];  
@@ -1158,6 +1159,8 @@
   // ==================== 3B. GIAO DIỆN TAB THỨ 3 & CHỌN TỪNG CÂU ====================
   let parsedExamCache = null;
 
+  window.QCOfflineParser = { readPdfOffline, splitExamOffline };
+
   function setupOfflineTab() {
     const panel = document.getElementById('autoJsonPanel');
     const switchBar = panel?.querySelector('.qc-auto-mode-switch');
@@ -1345,6 +1348,11 @@
         await ensureFasterTextLoaded();
         const ext = file.name.split('.').pop().toLowerCase();
         if (ext !== 'docx') window.__qcLastPdfPages = [];
+        // PDF tô màu đáp án: dùng bộ đọc theo tỷ lệ chữ màu, không được thì quay về bộ cũ
+        if (ext === 'pdf' && window.QCPdfColor) {
+          const colorExam = await window.QCPdfColor.parse(file).catch((err) => { console.warn('[QC PdfColor]', err); return null; });
+          if (colorExam) { renderOfflineExam(colorExam); return; }
+        }
         const raw = ext === 'docx' ? await readDocxOffline(file) : (ext === 'pdf' ? await readPdfOffline(file) : { text: await file.text(), inlineImages: {}, title: file.name.replace(/\.[^.]+$/, '') });
         pendingExamRaw = raw;
         const parsed = splitExamOffline(raw.text, raw.inlineImages, raw.title);
