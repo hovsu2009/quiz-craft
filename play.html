@@ -145,8 +145,8 @@
 const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() : '');
     if (!hash) throw new Error('Liên kết bài thi bị trống hoặc thiếu dữ liệu.');
 
-    const SHELL_CACHE_KEY = 'qc_exam_shell_v39';
-    const SHELL_URL = new URL('./exam-shell.html?v=39', location.href).toString();
+    const SHELL_CACHE_KEY = 'qc_exam_shell_v41';
+    const SHELL_URL = new URL('./exam-shell.html?v=41', location.href).toString();
     const shellPromise = (async () => {
       const cached = await idbGet(SHELL_CACHE_KEY);
       if (navigator.onLine) {
@@ -307,7 +307,18 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
         return '<img class="media" src="' + esc(u) + '" alt="">';
       }).join('');
 
-      const itemsHtml = (pkg.q || []).map((q, i) => {
+      const sectionRank = { multiple: 0, truefalse: 1, short: 2, essay: 3 };
+      const sortedQuestions = (pkg.q || [])
+        .map((q, origIdx) => ({ q, origIdx }))
+        .sort((a, b) => {
+          const ra = sectionRank[a.q.type || a.q.t || 'multiple'] ?? 4;
+          const rb = sectionRank[b.q.type || b.q.t || 'multiple'] ?? 4;
+          return ra - rb || a.origIdx - b.origIdx;
+        })
+        .map(item => item.q);
+      pkg.q = sortedQuestions;
+
+      const itemsHtml = sortedQuestions.map((q, i) => {
         const tp = q.type || q.t || 'multiple';
         const lv = q.level || q.l || '';
         const promptTxt = q.prompt || q.p || '';

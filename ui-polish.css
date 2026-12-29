@@ -1,0 +1,28 @@
+/* Quiz Craft — tinh chỉnh giao diện phụ, không thay thế style.css. */
+/* Trạng thái sao chép dùng màu trung tính, tránh ánh neon quá gắt. */
+.qc-copy-prompt-btn,
+.json-prompt-heading .button {
+  border: 1px solid color-mix(in srgb, var(--line, #64748b) 72%, transparent) !important;
+  background: color-mix(in srgb, var(--surface, #172033) 88%, #64748b 12%) !important;
+  color: var(--ink, #e2e8f0) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.qc-copy-prompt-btn:hover,
+.json-prompt-heading .button:hover {
+  border-color: var(--primary, #38bdf8) !important;
+  background: color-mix(in srgb, var(--primary, #38bdf8) 10%, var(--surface, #172033)) !important;
+  color: var(--ink, #e2e8f0) !important;
+}
+.json-prompt-heading .button.is-copied {
+  border-color: color-mix(in srgb, var(--success, #22c55e) 55%, var(--line, #64748b)) !important;
+  background: color-mix(in srgb, var(--success, #22c55e) 12%, var(--surface, #172033)) !important;
+  color: var(--ink, #e2e8f0) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.qc-copy-prompt-btn:focus-visible,
+.json-prompt-heading .button:focus-visible {
+  outline: 2px solid var(--primary, #38bdf8);
+  outline-offset: 2px;
+}

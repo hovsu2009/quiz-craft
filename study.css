@@ -1829,3 +1829,47 @@ input, textarea, .st-inp, .st-textarea, .duo-q-prompt {
   margin-left: auto !important;
   flex: none !important;
 }
+
+/* Flashcard swipe classification: directional half-screen feedback + drag physics */
+.fc-scene { position: relative; isolation: isolate; }
+.fc-card { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.fc-card.is-dragging { transition: none !important; cursor: grabbing; }
+.fc-swipe-feedback {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .12s ease;
+}
+.fc-swipe-feedback.is-left-active,
+.fc-swipe-feedback.is-right-active { opacity: 1; }
+.fc-swipe-half {
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  color: #fff;
+  font-size: clamp(15px, 2.4vw, 24px);
+  font-weight: 900;
+  text-align: center;
+  opacity: 0;
+  transition: opacity .12s ease;
+}
+.fc-swipe-half.is-left {
+  background: linear-gradient(90deg, rgba(220,38,38,.72), rgba(220,38,38,.28));
+}
+.fc-swipe-half.is-right {
+  background: linear-gradient(270deg, rgba(22,163,74,.72), rgba(22,163,74,.28));
+}
+.fc-swipe-feedback.is-left-active .fc-swipe-half.is-left,
+.fc-swipe-feedback.is-right-active .fc-swipe-half.is-right { opacity: 1; }
+#fcFlipCard { position: relative; z-index: 1; will-change: transform, opacity; }
+@media (prefers-reduced-motion: reduce) {
+  .fc-swipe-feedback, .fc-swipe-half { transition: none; }
+}
+/* Keep the directional overlay above the page but below the active study shell. */
+.duo-play-overlay { position: fixed; }
+.duo-play-shell { position: relative; z-index: 1; }
+.fc-swipe-feedback { position: absolute; z-index: 0; }

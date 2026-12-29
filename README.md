@@ -1,3 +1,11 @@
+## Cập nhật giao diện Study — 28/12/2026
+
+- Nút đọc câu hỏi chuyển thành biểu tượng loa nhỏ ngay cuối nội dung câu hỏi; bỏ nút chữ nằm thành một hàng riêng.
+- Bỏ nút đọc lộ trình khỏi banner để giảm rối; giữ tính năng đọc câu hỏi ngay tại chỗ bằng Web Speech API.
+- Nút âm thanh trên thanh công cụ bài học dùng biểu tượng loa, không còn chữ bị xuống dòng.
+- Chuẩn hóa vùng cuộn khi mở bài học: khóa cuộn nền, chỉ để lớp bài học cuộn; header và vùng câu hỏi không tạo hai thanh cuộn cạnh tranh.
+- Xác nhận liên kết “Lộ trình học tập” trên `index.html` dùng `href="./study.html"`.
+
 # 🎓 Quiz Craft
 
 **HỌC TẬP · SÁNG TẠO · CHINH PHỤC**
@@ -1530,3 +1538,37 @@ Neko dùng bộ xử lý hội thoại JavaScript có ngữ cảnh, bộ giải 
   - **Tạo lộ trình học tập từ Prompt AI (`qc-study-roadmap-prompt.js`, `qc-student-creator.js`):** Cung cấp bộ prompt chuẩn quy tắc ký hiệu Quiz Craft để học sinh tạo lộ trình nhiều chặng qua ChatGPT/Gemini bên ngoài và kéo thả/nhập tệp `.json` trực tiếp lên bản đồ học tập.
   - **Bảng xếp hạng thực tế & Thẻ thành tích (`qc-study-hub.js`):** Loại bỏ dữ liệu mẫu ảo trên bảng xếp hạng; bổ sung chức năng tải ảnh Thẻ thành tích (PNG) và chia sẻ liên kết so tài bạn bè.
 - Nâng cấp Service Worker cache lên `v46` và đồng bộ cấu trúc tài nguyên mới.
+
+## Nhật ký sửa lỗi — 28/12/2026
+
+
+### Thay đổi trong bản rà soát tiếp theo
+
+- Thêm liên kết **Lộ trình học tập** vào điều hướng chính của `index.html`, trỏ đến `./study.html`.
+- Bỏ liên kết `Study` trùng ở footer của `index.html`.
+- Tích hợp `ui-polish.css` vào trang chính để các nút sao chép dùng màu trung tính đã định nghĩa.
+- Tích hợp `study-polish.css` và `scripts/study/qc-study-enhancements.js` vào `study.html`; trước đó hai tài nguyên này có trong thư mục nhưng chưa được trang Study nạp.
+- Đảm bảo các tài nguyên Study mới được Service Worker precache.
+
+### Kiểm tra đã thực hiện
+
+- `node --check` cho 108 tệp JavaScript: không có lỗi cú pháp.
+- Phân tích cú pháp Python cho 6 tệp: không có lỗi.
+- Kiểm tra 14 trang HTML: không có ID trùng.
+- Kiểm tra 138 mục precache của Service Worker: không thiếu tệp.
+- Kiểm tra liên kết nội bộ HTML: còn một tham chiếu thiếu trong trang smoke-test cũ `scripts/addon/geo/tests/browser-smoke.html` đến `../test-browser/browser-smoke.js`; đây là tài nguyên test, không phải luồng trang chính.
+
+### Giới hạn cần biết
+
+- Chưa chạy được kiểm thử trình duyệt end-to-end vì môi trường hiện tại không có executable Chromium/Firefox/WebKit đã cài. Không tuyên bố đã xác nhận thao tác UI trên trình duyệt thật.
+- Không có quyền truy cập project Supabase, Google OAuth, Google Drive hoặc tài khoản người dùng; các luồng xác thực, upload, RLS và đồng bộ cloud cần kiểm thử trên project triển khai.
+- Không đưa khóa bí mật hoặc thông tin đăng nhập của tài khoản khác vào mã nguồn. Nếu cần dùng project Supabase khác, chủ sở hữu cần cung cấp URL/anon key công khai và tự chạy migration trên đúng project.
+
+
+## Bản vá kiểm tra cuối tháng 12/2026
+
+- Flashcard Study: vuốt trái để đưa thẻ vào nhóm **Chưa chắc lắm**, vuốt phải để đánh dấu **Đã chắc chắn**. Có phản hồi nền theo hướng kéo và animation thẻ bay khi vượt ngưỡng. `ArrowLeft`/`ArrowRight` chỉ điều hướng thẻ trước/sau; không ghi nhận phân loại.
+- Study không còn tự tạo các chặng demo khi chưa có đề thực tế. Trang vẫn mở bình thường và hiển thị trạng thái trống cùng lối tạo/nhập lộ trình.
+- Lưu đề chia sẻ: nội dung đề được tải lên Google Drive trước; Supabase chỉ nhận mã tệp Drive cùng metadata/tham chiếu. Nếu Drive hoặc quyền đọc công khai thất bại, luồng lưu dừng với thông báo lỗi, không fallback lưu payload đề lên Supabase.
+- Các dữ liệu nghiệp vụ riêng như tài khoản, lịch sử, điểm số và bản ghi trạng thái cấm/mở khóa vẫn sử dụng Supabase theo các luồng hiện có.
+- Link điều hướng chính “Lộ trình học tập” trên `index.html` tiếp tục trỏ trực tiếp tới `./study.html`.
