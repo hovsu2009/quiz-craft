@@ -1,0 +1,942 @@
+[
+  {
+    "keys": [
+      "bạn là ai",
+      "mày là ai",
+      "cậu là ai",
+      "tên gì",
+      "tên của bạn",
+      "giới thiệu bản thân",
+      "neko orb",
+      "neko-orb",
+      "trợ lý mèo",
+      "mèo máy",
+      "xin chào",
+      "hello",
+      "chào bạn",
+      "chào neko",
+      "ê neko",
+      "alo neko",
+      "bạn tên gì",
+      "hí neko"
+    ],
+    "ans": "Meow! Mình là Neko-Orb — trợ lý AI của Quiz Craft. Mình có thể giải đáp cách sử dụng, giới thiệu tính năng và hướng dẫn bạn tìm hiểu Quiz Craft. 🐱✨"
+  },
+  {
+    "keys": [
+      "ai tạo ra quiz craft",
+      "ai làm quiz craft",
+      "tác giả quiz craft",
+      "nhà phát triển",
+      "người phát triển",
+      "hồ viết sử",
+      "hovsu2009",
+      "ai viết web",
+      "ai tạo website",
+      "chủ quiz craft",
+      "người đứng sau quiz craft"
+    ],
+    "ans": "Quiz Craft được khởi xướng, định hướng và phát triển bởi Hồ Viết Sử, nickname trực tuyến là HOVSU2009. Dự án có sử dụng công cụ AI để hỗ trợ nghiên cứu, lập trình và cải thiện sản phẩm; người phát triển vẫn là người định hướng và chịu trách nhiệm đối với dự án."
+  },
+  {
+    "keys": [
+      "quiz craft là gì",
+      "quiz craft dùng để làm gì",
+      "giới thiệu quiz craft",
+      "web này là web gì",
+      "nền tảng này làm gì",
+      "công dụng quiz craft",
+      "quiz craft có chức năng gì",
+      "quiz craft hoạt động thế nào",
+      "đây là ứng dụng gì",
+      "phần mềm này làm gì"
+    ],
+    "ans": "Quiz Craft là nền tảng web hỗ trợ giáo viên và người biên soạn tạo ngân hàng câu hỏi, thiết kế bài tập, phát hành đề thi, tổ chức làm bài trực tuyến và theo dõi kết quả học tập. Học sinh có thể mở đề, làm bài, nộp bài và xem kết quả theo thiết lập của người tạo đề."
+  },
+  {
+    "keys": [
+      "quiz craft có miễn phí không",
+      "có mất tiền không",
+      "dùng có tốn phí không",
+      "giá quiz craft",
+      "bảng giá",
+      "có gói vip không",
+      "có phải trả tiền không",
+      "dùng miễn phí à",
+      "có thu phí không",
+      "có cần mua tài khoản không"
+    ],
+    "ans": "Theo chính sách được dự án công bố, Quiz Craft hướng đến việc sử dụng miễn phí các chức năng thiết yếu và không đặt quảng cáo trong sản phẩm. Việc ủng hộ nhà phát triển là tự nguyện, không phải điều kiện để mở khóa quyền học tập. Chính sách trong tương lai có thể thay đổi nên bạn có thể xem thông báo mới nhất trên website chính thức."
+  },
+  {
+    "keys": [
+      "quiz craft có quảng cáo không",
+      "có quảng cáo à",
+      "web có quảng cáo",
+      "quảng cáo khi làm bài",
+      "có bị bật quảng cáo",
+      "website sạch không quảng cáo"
+    ],
+    "ans": "Theo định hướng công bố của dự án, Quiz Craft không chèn quảng cáo vào không gian soạn đề và làm bài."
+  },
+  {
+    "keys": [
+      "vào quiz craft ở đâu",
+      "địa chỉ quiz craft",
+      "link quiz craft",
+      "website chính thức",
+      "trang chủ quiz craft",
+      "mở quiz craft",
+      "truy cập quiz craft",
+      "cho xin đường dẫn",
+      "web chính chủ"
+    ],
+    "ans": "Bạn có thể truy cập website chính thức tại https://hovsu2009.github.io/quiz-craft/. Hướng dẫn sử dụng nằm tại https://hovsu2009.github.io/quiz-craft/guide.html. Hãy kiểm tra đúng địa chỉ trước khi đăng nhập hoặc nhập dữ liệu."
+  },
+  {
+    "keys": [
+      "bắt đầu dùng thế nào",
+      "dùng quiz craft ra sao",
+      "hướng dẫn sử dụng",
+      "cách sử dụng quiz craft",
+      "người mới bắt đầu",
+      "làm quen quiz craft",
+      "tạo đề từ đâu",
+      "các bước tạo đề",
+      "hướng dẫn nhanh"
+    ],
+    "ans": "Bạn có thể bắt đầu bằng cách mở Quiz Craft, tạo một dự án câu hỏi, thêm câu hỏi thủ công hoặc nhập dữ liệu từ tệp, kiểm tra lại đáp án, rồi dùng mục Xuất bài tập để tạo tệp HTML hoặc đường dẫn/mã QR cho học sinh. Hướng dẫn chi tiết có tại https://hovsu2009.github.io/quiz-craft/guide.html."
+  },
+  {
+    "keys": [
+      "có những dạng câu hỏi nào",
+      "hỗ trợ mấy loại câu",
+      "có trắc nghiệm không",
+      "có đúng sai không",
+      "có tự luận không",
+      "có trả lời ngắn không",
+      "bốn dạng câu hỏi",
+      "loại câu hỏi quiz craft"
+    ],
+    "ans": "Quiz Craft hỗ trợ bốn dạng câu hỏi: Trắc nghiệm, Đúng/Sai gồm bốn phát biểu a–d, Trả lời ngắn và Tự luận. Mỗi dạng có cách nhập đáp án và tính điểm phù hợp."
+  },
+  {
+    "keys": [
+      "tạo câu hỏi thủ công",
+      "nhập câu hỏi bằng tay",
+      "viết câu hỏi thế nào",
+      "thêm câu mới",
+      "tạo câu hỏi mới",
+      "soạn đề thủ công",
+      "tự nhập đáp án",
+      "chỉnh sửa câu hỏi"
+    ],
+    "ans": "Bạn có thể tự nhập nội dung câu hỏi, chọn dạng câu, thêm phương án hoặc đáp án, gắn mức độ, viết lời giải và đính kèm hình ảnh hay nội dung đa phương tiện. Trình soạn có điều hướng giữa các câu để bạn chỉnh sửa từng câu."
+  },
+  {
+    "keys": [
+      "tạo nhiều đề",
+      "nhiều dự án là gì",
+      "dự án câu hỏi",
+      "tạo dự án mới",
+      "chia câu hỏi theo môn",
+      "tổ chức bộ câu hỏi theo môn",
+      "đổi dự án",
+      "xóa dự án",
+      "mỗi môn một dự án"
+    ],
+    "ans": "Quiz Craft dùng khái niệm dự án để tách các bộ câu hỏi theo môn học, chủ đề, lớp hoặc mục đích. Bạn có thể tạo, đổi qua lại, xuất hoặc xóa dự án để không phải trộn tất cả câu hỏi vào một danh sách."
+  },
+  {
+    "keys": [
+      "tách đề word",
+      "đọc file word",
+      "đọc docx",
+      "nhập docx",
+      "tách câu hỏi từ word",
+      "chuyển word thành câu hỏi",
+      "word sang đề thi",
+      "tách đề từ docx",
+      "đọc tài liệu word",
+      "tách đề offline"
+    ],
+    "ans": "Tính năng Tách đề ngoại tuyến có thể đọc tệp Word định dạng .docx ngay trên trình duyệt và bóc tách câu hỏi, công thức Toán/Hóa, hình ảnh cùng một số bảng dữ liệu. Công cụ hỗ trợ bốn dạng câu hỏi và cố gắng nhận diện đáp án dựa trên gạch chân, màu sắc, bảng đáp án hoặc định dạng số. Bạn vẫn nên xem lại kết quả trước khi phát hành."
+  },
+  {
+    "keys": [
+      "tách đề pdf",
+      "đọc file pdf",
+      "nhập pdf",
+      "chuyển pdf thành câu hỏi",
+      "tách câu hỏi từ pdf",
+      "pdf sang đề thi",
+      "đọc tài liệu pdf",
+      "tách đề từ pdf"
+    ],
+    "ans": "Tính năng Tách đề ngoại tuyến hỗ trợ đọc tệp PDF trên trình duyệt để bóc tách nội dung câu hỏi, công thức và hình ảnh. Cách trình bày lạ hoặc tài liệu scan có thể khiến kết quả cần được rà soát thủ công. Hãy kiểm tra cả nội dung lẫn đáp án sau khi tách."
+  },
+  {
+    "keys": [
+      "tách đề có cần mạng không",
+      "tách đề offline có internet không",
+      "không có mạng tách được không",
+      "tách word ngoại tuyến",
+      "tách pdf offline",
+      "tách đề có tải lên server không",
+      "tài liệu có gửi lên mạng không"
+    ],
+    "ans": "Theo tài liệu dự án, trình phân tích Word/PDF chạy cục bộ trên trình duyệt, nên thao tác tách đề không cần gửi tài liệu lên máy chủ Quiz Craft. Tuy nhiên, các dịch vụ trực tuyến khác như đăng nhập, đồng bộ hoặc phát hành đường dẫn vẫn có thể cần Internet."
+  },
+  {
+    "keys": [
+      "không có đáp án thì sao",
+      "file word không có đáp án",
+      "pdf thiếu đáp án",
+      "tách đề không nhận ra đáp án",
+      "câu không có đáp án",
+      "cảnh báo lỗi hỏi",
+      "nghi lỗi là gì",
+      "lỗi chấm vàng",
+      "vì sao câu bị viền vàng"
+    ],
+    "ans": "Nếu không tìm thấy đáp án rõ ràng, hệ thống có thể gắn cảnh báo như ⚠️ Nghi lỗi hoặc ⚠️ Lỗi? để bạn chú ý kiểm tra. Câu hỏi vẫn có thể được tách ra, nhưng bạn cần tự chọn hoặc sửa đáp án chuẩn trước khi sử dụng."
+  },
+  {
+    "keys": [
+      "tách đề có giữ ảnh không",
+      "ảnh trong word",
+      "ảnh trong pdf",
+      "bảng trong word",
+      "bảng số liệu có mất không",
+      "một câu có nhiều ảnh không",
+      "giữ công thức khi tách đề",
+      "cắt ảnh từ đề",
+      "nhận diện bảng"
+    ],
+    "ans": "Tính năng tách đề hỗ trợ giữ nhiều hình ảnh trong một câu và có thể chụp bảng dữ liệu trong Word thành ảnh PNG. Công thức Toán/Hóa cũng được xử lý ở mức tính năng hỗ trợ. Dù vậy, bạn nên đối chiếu lại những câu có bố cục phức tạp hoặc nhiều hình/bảng."
+  },
+  {
+    "keys": [
+      "ai tự tạo đề trong quiz craft à",
+      "quiz craft có ai riêng không",
+      "ai đọc pdf tự động",
+      "tải word lên là ai tạo đề à",
+      "quiz craft có tích hợp chatgpt không",
+      "gemini trong quiz craft",
+      "ai tạo câu hỏi",
+      "trí tuệ nhân tạo của quiz craft",
+      "quiz craft tự đọc tài liệu không"
+    ],
+    "ans": "Quiz Craft hiện cung cấp quy trình và câu lệnh mẫu để dùng ChatGPT hoặc Gemini bên ngoài chuyển tài liệu thành dữ liệu JSON. Không nên hiểu rằng Quiz Craft có một mô hình AI nội bộ tự đọc mọi tài liệu trên máy chủ. Sau khi AI tạo dữ liệu, bạn đưa JSON trở lại Quiz Craft để xem trước và nhập."
+  },
+  {
+    "keys": [
+      "nhập json thế nào",
+      "tải json lên",
+      "dán json",
+      "nhập đề bằng json",
+      "json import",
+      "nhập dữ liệu câu hỏi",
+      "kéo thả file json",
+      "file json là gì",
+      "cách dùng json"
+    ],
+    "ans": "Trong mục Nhập đề tự động (JSON), bạn có thể dán nội dung JSON, chọn tệp .json hoặc kéo thả tệp vào khung nhập. Sau đó xem trước và chọn Nối tiếp để thêm câu vào cuối dự án hiện tại, hoặc Thay thế để thay toàn bộ dữ liệu dự án. Chỉ nhập khi dữ liệu đã được kiểm tra."
+  },
+  {
+    "keys": [
+      "json bị lỗi",
+      "json sai cú pháp",
+      "nhập json không được",
+      "json lỗi một phần",
+      "cứu dữ liệu json",
+      "khôi phục câu hỏi từ json",
+      "json có nhiều mã đề",
+      "nhập nhiều dự án"
+    ],
+    "ans": "Bộ nhập JSON có thể chuẩn hóa một số kiểu trường phổ biến, sửa một số lỗi định dạng thường gặp và cố gắng giữ lại những câu hỏi còn hợp lệ khi tệp bị lỗi một phần. Khả năng cứu dữ liệu không bảo đảm khôi phục được mọi nội dung, vì vậy hãy giữ bản gốc và kiểm tra phần xem trước."
+  },
+  {
+    "keys": [
+      "ai tạo đáp án có đúng không",
+      "chatgpt tạo đề sai",
+      "ai bịa đáp án",
+      "có cần kiểm tra json không",
+      "đáp án ai có chính xác không",
+      "ai tạo công thức sai",
+      "kiểm duyệt đề bằng ai",
+      "có nên tin đáp án ai"
+    ],
+    "ans": "Bạn cần rà soát lại câu hỏi, dữ kiện, đáp án, công thức và hình minh họa do AI tạo ra. AI bên ngoài có thể tạo thông tin sai hoặc tự bổ sung chi tiết không có trong tài liệu. Quiz Craft hỗ trợ nhập và biên tập, không thay thế việc kiểm duyệt chuyên môn của người ra đề."
+  },
+  {
+    "keys": [
+      "có chèn ảnh không",
+      "thêm hình vào câu hỏi",
+      "dán ảnh vào đề",
+      "ctrl v ảnh",
+      "kéo thả ảnh",
+      "ảnh trong đáp án",
+      "ảnh lời giải",
+      "thêm video",
+      "thêm âm thanh",
+      "media trong câu hỏi"
+    ],
+    "ans": "Bạn có thể thêm nhiều hình ảnh vào câu hỏi, từng phương án, phát biểu Đúng/Sai và phần giải thích. Có thể chọn tệp, dán ảnh bằng Ctrl + V hoặc kéo thả từ máy tính. Video và âm thanh được thiết kế để dùng trong phần nội dung câu hỏi."
+  },
+  {
+    "keys": [
+      "có hỗ trợ công thức hóa học không",
+      "viết công thức hóa học",
+      "chỉ số dưới",
+      "chỉ số trên",
+      "mũi tên phản ứng",
+      "công thức toán học",
+      "định dạng công thức",
+      "latex có được không",
+      "hiển thị phân số"
+    ],
+    "ans": "Bộ định dạng nội dung có thể nhận diện một số mẫu công thức Toán/Hóa thông dụng, tạo chỉ số dưới, số mũ, phân số và một số mũi tên phản ứng như ->, <=> hoặc <-->. Đây không phải trình biên dịch LaTeX tổng quát, nên công thức phức tạp cần được xem trước."
+  },
+  {
+    "keys": [
+      "quản lý ngân hàng câu hỏi",
+      "lọc câu hỏi",
+      "tìm câu trùng",
+      "câu hỏi giống nhau",
+      "lọc câu có ảnh",
+      "sắp xếp câu hỏi",
+      "chọn nhiều câu",
+      "xóa nhiều câu",
+      "nhân bản câu hỏi",
+      "đảo đáp án"
+    ],
+    "ans": "Ngân hàng câu hỏi hỗ trợ phân loại theo dạng câu hoặc mức độ, lọc câu có ảnh/cần ảnh/câu trùng, sắp xếp theo nhiều tiêu chí, chọn nhiều câu và thao tác hàng loạt như nhân bản, đảo đáp án, chuyển dự án hoặc xóa. Bạn cũng có thể hoàn tác và làm lại thao tác bằng Ctrl + Z và Ctrl + Y."
+  },
+  {
+    "keys": [
+      "hoàn tác",
+      "làm lại",
+      "ctrl z",
+      "ctrl y",
+      "lỡ xóa câu hỏi",
+      "khôi phục câu vừa sửa",
+      "undo redo",
+      "lịch sử chỉnh sửa"
+    ],
+    "ans": "Trình soạn có lịch sử thao tác theo dự án. Bạn có thể dùng nút Hoàn tác/Làm lại hoặc phím Ctrl + Z, Ctrl + Y (một số môi trường cũng hỗ trợ Ctrl + Shift + Z) để quay lại hoặc khôi phục thao tác vừa thực hiện."
+  },
+  {
+    "keys": [
+      "phân tích câu hỏi",
+      "thống kê ngân hàng câu hỏi",
+      "xem độ khó câu hỏi",
+      "thống kê mức độ",
+      "có bao nhiêu câu",
+      "phân bố dạng câu",
+      "phân tích đề"
+    ],
+    "ans": "Khu vực phân tích câu hỏi cho biết tổng số câu, số câu đã/chưa gắn mức độ và phân bố theo mức độ hoặc dạng câu. Thông tin này giúp người soạn nhận ra bộ câu hỏi đang lệch về dạng hay mức độ nào trước khi tạo đề."
+  },
+  {
+    "keys": [
+      "làm thử đề",
+      "thử làm bài",
+      "xem trước như học sinh",
+      "kiểm tra đề trước khi gửi",
+      "làm bài thử",
+      "đồng hồ làm thử",
+      "xem kết quả thử",
+      "làm lại bài thử"
+    ],
+    "ans": "Mục Làm thử cho phép bạn làm trực tiếp trên nội dung hiện tại, xem đồng hồ, thanh tiến độ, điểm tạm tính và giải thích nếu bật. Sau khi nộp, bạn có thể xem kết quả, câu sai, biểu đồ theo mức độ và thử làm lại để kiểm tra sau khi chỉnh sửa đề."
+  },
+  {
+    "keys": [
+      "xuất bài tập",
+      "xuất đề thi",
+      "tải đề về",
+      "tạo bài cho học sinh",
+      "phát hành đề",
+      "xuất file html",
+      "đóng gói đề",
+      "xuất nhiều đề",
+      "tải bài tập"
+    ],
+    "ans": "Trong mục Xuất bài tập, giáo viên có thể xuất một hoặc nhiều dự án thành tệp HTML độc lập, tạo đường dẫn rút gọn kèm mã QR, hoặc xuất JSON để chuyển dự án. Theo quy trình trong tài liệu, giáo viên cần đăng nhập trước khi xuất bài tập trực tuyến."
+  },
+  {
+    "keys": [
+      "file html là gì",
+      "tệp html độc lập",
+      "xuất html offline",
+      "mở đề không có mạng",
+      "học sinh cần cài app không",
+      "gửi file html cho học sinh",
+      "đề thi offline",
+      "html chạy ngoại tuyến"
+    ],
+    "ans": "Tệp HTML độc lập chứa giao diện và phần xử lý cần thiết để học sinh mở bài riêng, có thể làm bài cả khi không có mạng trong các chức năng hỗ trợ ngoại tuyến. Một số nội dung lấy từ máy chủ ngoài hoặc thao tác đồng bộ/nộp kết quả trực tuyến vẫn có thể cần Internet."
+  },
+  {
+    "keys": [
+      "tạo link đề",
+      "lấy link bài thi",
+      "link rút gọn",
+      "link 5 ký tự",
+      "đường dẫn 5 ký tự",
+      "tạo mã qr",
+      "quét qr để thi",
+      "gửi qr cho học sinh",
+      "play html",
+      "link play"
+    ],
+    "ans": "Giáo viên có thể tạo đường dẫn rút gọn 5 ký tự và mã QR trong hộp thoại Xuất bài tập. Học sinh mở đường dẫn hoặc quét mã để vào phòng thi trên trình duyệt. Khi cập nhật nội dung cùng bài đã phát hành, đường dẫn cũ có thể tiếp tục được dùng theo cơ chế cập nhật của Quiz Craft."
+  },
+  {
+    "keys": [
+      "link qr có cập nhật được không",
+      "sửa đề sau khi gửi link",
+      "đổi đề mà giữ link",
+      "qr cũ có dùng được không",
+      "cập nhật bài thi",
+      "đường dẫn cũ",
+      "sửa nội dung đề đã phát hành"
+    ],
+    "ans": "Theo tài liệu dự án, khi giáo viên chỉnh sửa đề trong cùng dự án và cập nhật lại Link/QR, nội dung mới được cập nhật vào mã đã phát hành mà không cần gửi lại đường dẫn mới. Hãy kiểm tra lại đề sau khi cập nhật để chắc chắn nội dung đã đúng."
+  },
+  {
+    "keys": [
+      "iphone mở file html",
+      "ios mở html",
+      "ipad mở đề html",
+      "zalo không mở html",
+      "messenger không mở html",
+      "iphone làm bài thế nào",
+      "ios làm bài bằng qr",
+      "safari quiz craft"
+    ],
+    "ans": "Trên iPhone/iPad, Zalo hoặc Messenger có thể không chạy tệp .html ngoại tuyến trong trình duyệt bên trong. Cách thuận tiện hơn là gửi Link rút gọn hoặc Mã QR để học sinh mở trực tiếp bằng Safari. Tệp HTML xuất ra cũng có màn hình hướng dẫn mở sang Safari."
+  },
+  {
+    "keys": [
+      "android mở html",
+      "điện thoại android làm bài",
+      "máy tính mở đề",
+      "android có cần app không",
+      "học sinh dùng điện thoại",
+      "làm bài trên điện thoại",
+      "thi bằng trình duyệt"
+    ],
+    "ans": "Trên Android và máy tính, học sinh có thể mở tệp HTML ngoại tuyến hoặc dùng Link/QR trực tuyến bằng trình duyệt. Quiz Craft không yêu cầu học sinh phải cài một ứng dụng riêng chỉ để mở bài thi qua Link/QR."
+  },
+  {
+    "keys": [
+      "cài quiz craft",
+      "cài ứng dụng web",
+      "pwa là gì",
+      "có app trên ch play không",
+      "có app trên app store không",
+      "tải ứng dụng quiz craft",
+      "thêm ra màn hình chính"
+    ],
+    "ans": "Quiz Craft là nền tảng web và có hỗ trợ cài đặt dạng ứng dụng web (PWA) trên thiết bị/trình duyệt tương thích. Tài liệu không mô tả ứng dụng riêng được phát hành trên App Store hoặc CH Play; học sinh có thể làm bài trực tiếp qua trình duyệt."
+  },
+  {
+    "keys": [
+      "cấu hình đề thi",
+      "đặt thời gian làm bài",
+      "giới hạn thời gian",
+      "mật khẩu đề",
+      "khóa đề",
+      "đề công khai riêng tư",
+      "cho xem đáp án",
+      "cho làm lại",
+      "đặt thang điểm",
+      "cài đặt bài thi"
+    ],
+    "ans": "Khi xuất bài tập, giáo viên có thể cài tên bài, tên giáo viên, mã lớp, mật khẩu cho tệp HTML, quyền truy cập, thời điểm khóa, thời gian làm bài, thang điểm, thời điểm hiện đáp án và quyền làm lại. Tùy chọn cụ thể phụ thuộc loại bài và cách phát hành."
+  },
+  {
+    "keys": [
+      "đảo đề",
+      "trộn câu hỏi",
+      "chia mã đề",
+      "mã đề mđ",
+      "mã đề bốn phần",
+      "mã đề mđ-xxxx",
+      "bốc mã đề",
+      "có giữ phần thi không"
+    ],
+    "ans": "Tính năng chia mã đề có thể đảo thứ tự câu hỏi và phương án, đồng thời tạo mã đề riêng dạng MĐ-XXXX. Cấu trúc bốn phần vẫn được giữ theo thứ tự: Trắc nghiệm, Đúng/Sai, Trả lời ngắn và Tự luận; việc xáo trộn diễn ra bên trong từng phần."
+  },
+  {
+    "keys": [
+      "in đề ra giấy",
+      "in đề thi",
+      "xuất pdf",
+      "pdf khổ a4",
+      "in đáp án",
+      "in đề trắng",
+      "in lời giải",
+      "in đề cho học sinh",
+      "có xuất word không",
+      "xuất docx"
+    ],
+    "ans": "Quiz Craft hỗ trợ in trực tiếp và lưu thành PDF chuẩn khổ A4 trên trình duyệt. Có thể chọn bản đề trắng cho học sinh hoặc bản kèm đáp án/lời giải cho giáo viên. Tài liệu hiện nêu hỗ trợ PDF và in giấy, chưa nêu tính năng xuất trực tiếp tệp Microsoft Word .docx."
+  },
+  {
+    "keys": [
+      "sổ điểm là gì",
+      "stats html",
+      "quản lý điểm",
+      "xem điểm học sinh",
+      "thống kê bài thi",
+      "bảng điểm lớp",
+      "bảng xếp hạng",
+      "xem lịch sử làm bài",
+      "điểm trung bình"
+    ],
+    "ans": "Sổ điểm chi tiết là khu vực dành cho giáo viên để xem kết quả theo lớp và đề, lọc lượt làm, so sánh kết quả, xem điểm trung bình/cao nhất/thấp nhất, thời gian nộp và lịch sử làm bài. Trang sổ điểm có địa chỉ stats.html trong website Quiz Craft."
+  },
+  {
+    "keys": [
+      "excel danh sách lớp",
+      "nhập danh sách học sinh",
+      "file xlsx",
+      "file xls",
+      "file csv",
+      "kéo thả excel",
+      "quản lý lớp bằng excel",
+      "đưa danh sách lớp lên quiz craft"
+    ],
+    "ans": "Sổ điểm hỗ trợ nhập danh sách lớp từ tệp .xlsx, .xls hoặc .csv. Giáo viên có thể chọn cột dữ liệu, quản lý nhiều lớp, so sánh học sinh và xuất báo cáo. Theo tài liệu dự án, tệp danh sách lớp được lưu trên trình duyệt hoặc Google Drive cá nhân khi kết nối, không tải nguyên tệp Excel thô lên Supabase."
+  },
+  {
+    "keys": [
+      "so sánh học sinh",
+      "so sánh điểm",
+      "bảng ma trận điểm",
+      "ma trận học sinh đề thi",
+      "xuất báo cáo điểm",
+      "xuất excel điểm",
+      "file xls sổ điểm",
+      "lưu sổ điểm lên drive"
+    ],
+    "ans": "Sổ điểm có dạng bảng ma trận học sinh × đề thi, hỗ trợ theo dõi nhiều lượt làm, so sánh học sinh, xem thống kê và xuất báo cáo .xls. Tài liệu mô tả khả năng lưu/sao lưu sổ điểm lên Google Drive cá nhân."
+  },
+  {
+    "keys": [
+      "dữ liệu lưu ở đâu",
+      "quiz craft lưu dữ liệu ở đâu",
+      "đề thi có lưu trên máy chủ không",
+      "supabase lưu gì",
+      "google drive lưu gì",
+      "mất dữ liệu không",
+      "đổi máy có mất đề không",
+      "chuyển máy tính",
+      "đồng bộ dữ liệu"
+    ],
+    "ans": "Dữ liệu được lưu ở nhiều nơi tùy loại: dự án, bản nháp và thiết lập có thể lưu trong bộ nhớ trình duyệt; giáo viên có thể kết nối Google Drive cá nhân để lưu đề và bản sao lưu; dữ liệu phát hành qua Link/QR và kết quả làm bài có thể dùng hạ tầng Supabase. Nếu chưa kết nối Drive, đề trực tuyến có thể được lưu tạm trên Supabase theo chính sách dọn dẹp của dự án."
+  },
+  {
+    "keys": [
+      "indexeddb là gì",
+      "localstorage là gì",
+      "lưu trên trình duyệt",
+      "đóng trình duyệt có mất không",
+      "xóa cache có mất dữ liệu không",
+      "đổi trình duyệt có còn đề không",
+      "bản nháp lưu ở đâu",
+      "tự động lưu"
+    ],
+    "ans": "Quiz Craft dùng bộ nhớ trình duyệt như IndexedDB và localStorage để lưu dự án, bản nháp, thiết lập và một số tiến độ làm bài. Dữ liệu này gắn với trình duyệt và thiết bị hiện tại; nếu xóa dữ liệu trang web hoặc đổi thiết bị, bạn có thể không còn thấy bản lưu cục bộ. Hãy kết nối Google Drive hoặc xuất JSON để có bản lưu riêng."
+  },
+  {
+    "keys": [
+      "google drive quiz craft",
+      "kết nối drive",
+      "đồng bộ từ đám mây",
+      "lưu đề lên drive",
+      "backup quiz craft",
+      "lưu bản sao lưu",
+      "lưu bản đang làm",
+      "sao lưu dữ liệu",
+      "đổi tài khoản drive"
+    ],
+    "ans": "Bạn có thể kết nối Google Drive cá nhân để lưu đề vào thư mục Quiz Craft. Tài liệu mô tả hai bản lưu độc lập: bản đang làm và bản sao lưu cố định. Nếu chưa kết nối Drive, dữ liệu cục bộ vẫn nằm trên trình duyệt hiện tại; bạn nên xuất JSON hoặc kết nối Drive để tránh phụ thuộc một thiết bị."
+  },
+  {
+    "keys": [
+      "dữ liệu supabase bị xóa",
+      "30 ngày là sao",
+      "đề tự xóa sau 30 ngày",
+      "link hết hạn",
+      "không ai dùng đề",
+      "dọn dữ liệu",
+      "gia hạn trượt",
+      "máy chủ xóa dữ liệu",
+      "đề bỏ không"
+    ],
+    "ans": "Theo tài liệu dự án, dữ liệu đề trực tuyến được lưu tạm trên Supabase khi chưa kết nối Google Drive và có cơ chế tự dọn sau 30 ngày liên tục không có tương tác. Mỗi lần có người truy cập, thời hạn có thể được gia hạn theo cơ chế của hệ thống. File đề gốc đã lưu trên Google Drive cá nhân không bị xóa bởi đợt dọn dữ liệu tạm này."
+  },
+  {
+    "keys": [
+      "danh sách lớp có lên server không",
+      "excel học sinh có bị tải lên không",
+      "thông tin học sinh có công khai không",
+      "họ tên lớp ngày sinh",
+      "khóa danh sách học sinh",
+      "khóa tên học sinh",
+      "chống tên giả",
+      "hai học sinh trùng tên",
+      "xác thực học sinh bằng excel"
+    ],
+    "ans": "Quiz Craft có tùy chọn khóa danh sách dự thi bằng tệp Excel. Theo tài liệu, tệp danh sách gốc được giữ trên trình duyệt hoặc Google Drive cá nhân; khi dùng để đối chiếu trong đề, hệ thống sử dụng dữ liệu định danh đã xử lý thay vì tải nguyên tệp Excel thô lên máy chủ. Nếu bật xác thực, học sinh có thể phải nhập đúng họ tên, lớp và ngày sinh theo danh sách."
+  },
+  {
+    "keys": [
+      "đăng ký tài khoản",
+      "tạo tài khoản giáo viên",
+      "đăng nhập quiz craft",
+      "quên mật khẩu",
+      "đổi mật khẩu",
+      "mã otp",
+      "otp email",
+      "xác thực email",
+      "đăng nhập bằng gmail"
+    ],
+    "ans": "Quiz Craft có luồng đăng ký và đăng nhập bằng email cùng mật khẩu; quy trình đăng ký được mô tả có mã OTP 6 chữ số gửi qua email. Có các chức năng quên mật khẩu, đặt lại mật khẩu, đổi tên hiển thị và đăng xuất. Một số trang như xuất bài tập trực tuyến và thống kê yêu cầu tài khoản giáo viên."
+  },
+  {
+    "keys": [
+      "học sinh có cần tài khoản không",
+      "học sinh có cần gmail không",
+      "thi không cần email",
+      "làm bài bằng họ tên",
+      "guest id",
+      "học sinh nhập tên lớp",
+      "không đăng nhập có làm bài được không",
+      "bắt buộc gmail học sinh"
+    ],
+    "ans": "Học sinh không phải lúc nào cũng cần đăng nhập. Nếu giáo viên không bật yêu cầu email, luồng làm bài có thể cho học sinh nhập họ tên và lớp để tham gia. Nếu người tạo đề bật yêu cầu email hoặc xác thực danh sách, học sinh cần làm theo điều kiện của bài thi đó."
+  },
+  {
+    "keys": [
+      "chống gian lận là gì",
+      "quiz craft có chống gian lận không",
+      "chống thoát tab",
+      "rời tab bị sao",
+      "chuyển ứng dụng bị phạt",
+      "chia đôi màn hình",
+      "bốn mức chống gian lận",
+      "cấm thi lần 4",
+      "khóa bài khi rời trang"
+    ],
+    "ans": "Quiz Craft có cơ chế giám sát rời tab hoặc thu nhỏ trình duyệt theo bốn mức khi giáo viên bật: cảnh báo/khóa thao tác 10 giây, 30 giây, 60 giây và mức thứ tư có thể yêu cầu xác thực lại hoặc khóa bài chờ giáo viên mở khóa trên Sổ điểm, tùy cấu hình. Đây chỉ là lớp hỗ trợ giám sát trình duyệt, không thể ngăn mọi hình thức gian lận."
+  },
+  {
+    "keys": [
+      "giáo viên mở khóa cấm thi",
+      "học sinh bị cấm thi",
+      "mở khóa lần vi phạm thứ tư",
+      "bị khóa bài phải làm sao",
+      "cấm thi trên stats",
+      "mở khóa thi tiếp",
+      "học sinh bị khóa phòng thi"
+    ],
+    "ans": "Nếu bài thi bật chế độ khóa cứng ở lần vi phạm thứ tư, giáo viên có thể vào trang Sổ điểm chi tiết (stats.html), tìm mục Cấm thi hoặc cảnh báo của học sinh và chọn Mở khóa thi tiếp theo giao diện. Khả năng này phụ thuộc vào cấu hình chống gian lận được bật cho bài."
+  },
+  {
+    "keys": [
+      "chống khoanh bừa",
+      "chọn đáp án quá nhanh",
+      "dưới 1 giây bị sao",
+      "phạt 5 giây",
+      "giới hạn thời gian từng câu",
+      "cảnh báo mất tập trung",
+      "đèn pin soi đề",
+      "watermark là gì",
+      "chữ chìm định danh"
+    ],
+    "ans": "Ngoài theo dõi rời trang, giáo viên có thể bật giới hạn thời gian từng câu, phạt thao tác chọn đáp án quá nhanh (dưới ngưỡng thiết lập, tài liệu nêu 1,5 giây và phạt 5 giây), cảnh báo mất tập trung, đèn pin soi từng vùng đề và chữ chìm định danh. Các tùy chọn này có thể được bật/tắt riêng theo mục đích bài thi."
+  },
+  {
+    "keys": [
+      "chặn chụp màn hình",
+      "có chống chụp ảnh không",
+      "printscreen có bị chặn không",
+      "quay màn hình",
+      "chụp bằng điện thoại khác",
+      "chống gian lận tuyệt đối",
+      "có thể gian lận không",
+      "bảo đảm không quay cóp"
+    ],
+    "ans": "Quiz Craft không thể bảo đảm chặn tuyệt đối việc chụp hoặc ghi lại màn hình, đặc biệt khi dùng thiết bị khác bên ngoài. Tài liệu mô tả cơ chế chống ảnh chụp ở giai đoạn thử nghiệm và nêu rõ giới hạn của trình duyệt. Với bài kiểm tra quan trọng, nên kết hợp giám sát trực tiếp và chỉ xem các tính năng này là lớp hỗ trợ."
+  },
+  {
+    "keys": [
+      "có an toàn không",
+      "quiz craft có lừa đảo không",
+      "web scam à",
+      "có lấy mật khẩu không",
+      "có theo dõi không",
+      "quyền riêng tư",
+      "dữ liệu cá nhân",
+      "có google analytics không",
+      "có thu thập dữ liệu không"
+    ],
+    "ans": "Tài liệu dự án cho biết trong gói mã nguồn được rà soát không thấy tích hợp công cụ quảng cáo hoặc một số bộ theo dõi phổ biến. Tuy nhiên, điều đó không có nghĩa dịch vụ không xử lý dữ liệu: khi dùng tài khoản, phòng thi, thống kê hoặc thời tiết, một số thông tin cần thiết có thể được xử lý bởi Quiz Craft và nhà cung cấp hạ tầng. Bạn nên đọc điều khoản, dùng mật khẩu riêng và chỉ nhập dữ liệu cần thiết."
+  },
+  {
+    "keys": [
+      "có bao nhiêu ngôn ngữ",
+      "quiz craft hỗ trợ tiếng anh không",
+      "tiếng trung",
+      "tiếng nhật",
+      "tiếng hàn",
+      "đổi ngôn ngữ",
+      "ngôn ngữ giao diện",
+      "dịch giao diện"
+    ],
+    "ans": "Giao diện chính được tài liệu mô tả có năm ngôn ngữ: tiếng Việt, tiếng Anh, tiếng Trung giản thể, tiếng Nhật và tiếng Hàn. Các trang phụ và tài liệu có thể chưa được dịch đầy đủ như giao diện chính."
+  },
+  {
+    "keys": [
+      "có giao diện tối không",
+      "đổi màu giao diện",
+      "chủ đề màu",
+      "theme",
+      "giao diện sáng tối",
+      "tùy chọn nền",
+      "đổi hình nền",
+      "chế độ đồ họa thấp",
+      "máy yếu có dùng được không"
+    ],
+    "ans": "Quiz Craft có nhiều giao diện màu định sẵn, chế độ tự động và tùy chọn nền riêng. Có ba mức chất lượng đồ họa Cao, Trung bình và Thấp để điều chỉnh hiệu ứng theo thiết bị; bạn cũng có thể ẩn thanh công cụ phụ để mở rộng không gian làm việc."
+  },
+  {
+    "keys": [
+      "đồng hồ trong quiz craft",
+      "thời tiết trong quiz craft",
+      "bầu trời động",
+      "mưa sao băng",
+      "cấp quyền vị trí",
+      "quiz craft hỏi vị trí",
+      "vị trí có gửi lên không",
+      "tắt thời tiết tự động"
+    ],
+    "ans": "Giao diện có đồng hồ, hiệu ứng bầu trời và chế độ thời tiết tự động. Khi bật thời tiết và cấp quyền vị trí cho trình duyệt, tọa độ có thể được gửi tới dịch vụ Open-Meteo để lấy thông tin thời tiết. Bạn có thể từ chối quyền vị trí; điều này không đồng nghĩa tài khoản bị khóa."
+  },
+  {
+    "keys": [
+      "có nhạc không",
+      "trình phát nhạc",
+      "nghe nhạc khi soạn đề",
+      "piano trong quiz craft",
+      "mở piano",
+      "tải midi",
+      "phát file midi",
+      "âm thanh giao diện",
+      "tắt tiếng"
+    ],
+    "ans": "Quiz Craft có tiện ích âm thanh, thư viện nhạc và piano tích hợp. Người dùng có thể phát/tạm dừng, chuyển bài, lặp lại, chỉnh tốc độ và âm lượng, hoặc nạp một số tệp âm thanh và MIDI được hỗ trợ. Có thể tắt âm thanh giao diện khi không cần."
+  },
+  {
+    "keys": [
+      "kho đề mẫu",
+      "chia sẻ đề cho giáo viên khác",
+      "đề mẫu cộng đồng",
+      "tải đề của người khác",
+      "đăng đề lên cộng đồng",
+      "chia sẻ qua google drive",
+      "gỡ đề đã chia sẻ",
+      "sao chép đề mẫu"
+    ],
+    "ans": "Kho đề mẫu cộng đồng cho phép giáo viên chia sẻ đề công khai qua Google Drive, phân loại theo môn học và khối lớp 1–12. Người xem có thể tìm kiếm, xem trước và tải bản sao về dự án cá nhân; người đăng có thể gỡ đề của mình."
+  },
+  {
+    "keys": [
+      "tự động tạo hình học",
+      "tự động vẽ hình",
+      "tạo hình từ mô tả",
+      "vẽ hình theo đề bài",
+      "vẽ tam giác tự động",
+      "trợ lý hình học",
+      "hình học 2d 3d",
+      "qcgeo",
+      "q c geo",
+      "vẽ hình trong quiz craft"
+    ],
+    "ans": "Tính năng Tự động tạo hình học giúp dựng hình minh họa từ mô tả tiếng Việt hoặc công thức. Công cụ hỗ trợ hình học phẳng, một số mô hình không gian 3D có thể xoay và đồ thị hàm số. Với các bài hình phức tạp, bạn nên kiểm tra hình hoặc dùng Phòng vẽ Mở rộng để chỉnh sửa thêm."
+  },
+  {
+    "keys": [
+      "hình học phẳng hỗ trợ gì",
+      "vẽ tam giác",
+      "vẽ tứ giác",
+      "vẽ đường tròn",
+      "vẽ tiếp tuyến",
+      "hệ trục oxy",
+      "trục số",
+      "đường kính xoay góc",
+      "hình 2d"
+    ],
+    "ans": "Phần hình học phẳng hỗ trợ một số dạng như tam giác, tứ giác, đường tròn, tiếp tuyến, trục số và hệ tọa độ Oxy. Bạn có thể nhập mô tả để hệ thống dựng hình minh họa; với hình trình bày phức tạp, hãy kiểm tra lại hình trước khi dùng trong đề."
+  },
+  {
+    "keys": [
+      "vẽ đồ thị hàm số",
+      "đồ thị tự động",
+      "vẽ tiệm cận",
+      "đồ thị lượng giác",
+      "sin cos tan cot",
+      "đồ thị logarit",
+      "đồ thị mũ",
+      "đồ thị phân thức",
+      "phóng to đồ thị"
+    ],
+    "ans": "Tính năng vẽ đồ thị hỗ trợ các nhóm hàm như đa thức, phân thức, lượng giác, mũ và logarit theo tài liệu dự án. Một số đồ thị phân thức có thể hiển thị tiệm cận đứng nét đứt; người dùng có thể thu phóng và xem hiệu ứng biến đổi khi thay công thức."
+  },
+  {
+    "keys": [
+      "mô hình 3d",
+      "hình không gian",
+      "vẽ hình chóp",
+      "vẽ lăng trụ",
+      "hình nón 3d",
+      "hình trụ 3d",
+      "tứ diện",
+      "bát diện đều",
+      "xoay khối 3d",
+      "xoay hình 360"
+    ],
+    "ans": "Phần mô hình không gian hỗ trợ một số khối như hình chóp, lăng trụ, tứ diện, hình nón, hình trụ, nón cụt, trụ cụt, chóp cụt và bát diện đều. Người dùng có thể xoay/lật góc nhìn; học sinh cũng có thể xoay khối 3D trong phần làm bài theo thiết kế được mô tả."
+  },
+  {
+    "keys": [
+      "phòng vẽ mở rộng",
+      "studio and lock",
+      "khóa nhiều hình",
+      "vẽ nhiều hình một câu",
+      "xoay lật hình",
+      "thu phóng hình học",
+      "vẽ nháp đường phụ",
+      "dán ảnh geogebra",
+      "hình học quá phức tạp"
+    ],
+    "ans": "Phòng vẽ Mở rộng cho phép mở khung vẽ lớn hơn, thu phóng, xoay/lật góc nhìn và khóa nhiều hình trên cùng một câu hỏi. Với bài hình học không gian quá phức tạp hoặc cần bố cục đặc biệt, bạn có thể dùng ảnh chụp từ GeoGebra rồi dán vào câu hỏi. Tính năng tự dựng hình không bao quát mọi bài hình phức tạp."
+  },
+  {
+    "keys": [
+      "quiz craft có open source không",
+      "mã nguồn có công khai không",
+      "được copy source không",
+      "được sửa code không",
+      "bản quyền quiz craft",
+      "dùng thương mại được không",
+      "sao chép website",
+      "license là gì"
+    ],
+    "ans": "Tài liệu dự án nêu Quiz Craft có bản quyền riêng. Việc công khai một phần mã nguồn hoặc tài liệu không đồng nghĩa cấp phép sao chép, chỉnh sửa, phân phối lại hay sử dụng thương mại. Bạn cần đọc LICENSE và xin chấp thuận bằng văn bản khi muốn sử dụng theo các hình thức đó."
+  },
+  {
+    "keys": [
+      "liên hệ tác giả",
+      "góp ý quiz craft",
+      "báo lỗi",
+      "đề xuất tính năng",
+      "feedback",
+      "hợp tác với tác giả",
+      "ủng hộ nhà phát triển",
+      "gửi ý tưởng"
+    ],
+    "ans": "Bạn có thể gửi góp ý hoặc báo lỗi qua mục Phản hồi (Feedback) trên website Quiz Craft. Thông tin giới thiệu dự án và hình thức ủng hộ tự nguyện được đăng trên website chính thức; hãy truy cập từ đúng địa chỉ https://hovsu2009.github.io/quiz-craft/."
+  },
+  {
+    "keys": [
+      "quiz craft có phù hợp thi quan trọng không",
+      "dùng để thi học kỳ được không",
+      "thi tuyển sinh được không",
+      "kiểm tra 15 phút",
+      "thi thử thpt",
+      "bài tập về nhà",
+      "có nên dùng quiz craft không",
+      "độ tin cậy khi thi"
+    ],
+    "ans": "Quiz Craft có thể hữu ích cho bài luyện tập, bài tập về nhà, kiểm tra thường xuyên và thi thử. Với kỳ thi có tính quyết định cao, nên kết hợp giám sát trực tiếp và có phương án dự phòng, vì đây vẫn là nền tảng web và các lớp chống gian lận không thể thay thế giám thị hay bảo đảm tuyệt đối."
+  },
+  {
+    "keys": [
+      "quiz craft có nhược điểm gì",
+      "hạn chế của quiz craft",
+      "có lỗi không",
+      "tách đề có chính xác tuyệt đối không",
+      "chống gian lận tuyệt đối không",
+      "mạng yếu có làm được không",
+      "máy yếu dùng được không",
+      "lưu trữ có rủi ro không"
+    ],
+    "ans": "Một số giới hạn cần lưu ý: tách Word/PDF có thể nhận nhầm tài liệu định dạng lạ; các chức năng trực tuyến phụ thuộc mạng; chống gian lận trên trình duyệt không thể chặn thiết bị thứ hai; hình học tự động chưa bao quát mọi bài phức tạp; và dữ liệu cục bộ có thể mất nếu người dùng xóa bộ nhớ trình duyệt mà chưa sao lưu. Hãy thử trên một đề nhỏ trước khi triển khai rộng."
+  },
+  {
+    "keys": [
+      "dữ liệu có mất khi web ngừng hoạt động không",
+      "website đóng cửa thì sao",
+      "giữ đề lâu dài",
+      "sao lưu đề an toàn",
+      "drive còn dữ liệu không",
+      "làm sao tránh mất đề",
+      "backup ở đâu"
+    ],
+    "ans": "Để giảm phụ thuộc vào một thiết bị hoặc website, bạn nên kết nối Google Drive cá nhân để lưu đề, dùng chức năng sao lưu và/hoặc xuất JSON giữ một bản riêng. Tệp đề đã lưu trên Drive cá nhân nằm trong tài khoản Drive của bạn; dữ liệu chỉ lưu trong trình duyệt có thể mất nếu xóa bộ nhớ hoặc đổi thiết bị."
+  },
+  {
+    "keys": [
+      "kết quả thi có tự chấm không",
+      "chấm điểm tự động",
+      "câu tự luận chấm thế nào",
+      "ai chấm tự luận",
+      "điểm đúng sai",
+      "chấm trả lời ngắn",
+      "0.5 với 0,5",
+      "1/2 có giống 0.5 không"
+    ],
+    "ans": "Quiz Craft tự chấm các dạng Trắc nghiệm, Đúng/Sai và Trả lời ngắn theo đáp án đã thiết lập. Với Trả lời ngắn, hệ thống chuẩn hóa một số dạng số tương đương như dấu chấm/dấu phẩy thập phân và phân số khi nhận diện được. Câu Tự luận cần giáo viên nhập điểm; tài liệu không cho thấy có mô hình AI nội bộ tự chấm tự luận."
+  },
+  {
+    "keys": [
+      "có xem đáp án sau khi thi không",
+      "hiện lời giải",
+      "xem lại câu sai",
+      "học sinh xem đáp án",
+      "giáo viên bật đáp án",
+      "đáp án sau khi nộp",
+      "giải thích từng câu"
+    ],
+    "ans": "Giáo viên có thể cấu hình thời điểm hiển thị đáp án: sau khi hoàn thành, theo từng câu hoặc không hiển thị. Nếu được bật, học sinh có thể xem đáp án/giải thích và xem lại những câu chưa đúng sau khi nộp bài."
+  },
+  {
+    "keys": [
+      "bao nhiêu lượt làm mỗi đề",
+      "học sinh được làm lại không",
+      "lưu nhiều lần thi",
+      "lịch sử nhiều lượt",
+      "tối đa 10 lượt",
+      "cho phép thi lại",
+      "không cho thi lại"
+    ],
+    "ans": "Quyền làm lại phụ thuộc thiết lập của giáo viên khi xuất bài. Khu vực Sổ điểm ma trận được tài liệu mô tả hỗ trợ theo dõi tối đa 10 lượt cho mỗi đề trong bảng học sinh × đề."
+  },
+  {
+    "keys": [
+      "đặt bài riêng tư",
+      "ai xem được link",
+      "mật khẩu bài tập",
+      "khóa bài theo thời gian",
+      "khóa đề ngay",
+      "đề có mật khẩu không"
+    ],
+    "ans": "Khi xuất bài, giáo viên có thể chọn quyền truy cập công khai hoặc riêng tư, đặt mật khẩu cho tệp HTML tải về, khóa bài ngay hoặc theo thời điểm, và cấu hình thời gian làm bài. Hãy kiểm tra kỹ quyền truy cập trước khi gửi đường dẫn cho học sinh."
+  }
+]
