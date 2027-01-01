@@ -48,7 +48,7 @@ window.QC_CODEC = (function () {
   } catch (_) {}
 
   const readyPromise = (typeof fetch === 'function')
-    ? fetch('qc-VN-name.json')        .then(r => r.ok ? r.json() : null)
+    ? fetch('./scripts/study/qc-VN-name.json').then(r => r.ok ? r : fetch('./qc-VN-name.json'))        .then(r => r.ok ? r.json() : null)
         .then(data => {
           if (data) {
             rebuildIndex(data);
