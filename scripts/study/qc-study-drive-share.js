@@ -24,20 +24,51 @@
   function ensureGoogleIdentityScript() {
     if (window.google?.accounts?.oauth2) return Promise.resolve();
     return new Promise((resolve, reject) => {
-      const existing = document.querySelector(`script[src="${GIS_SCRIPT_URL}"]`);
-      if (existing) {
-        existing.addEventListener('load', () => resolve(), { once: true });
-        existing.addEventListener('error', () => reject(new Error('Không tải được thư viện đăng nhập Google.')), { once: true });
-        return;
+      let attempts = 0;
+      let settled = false;
+      const finish = (error) => {
+        if (settled) return;
+        settled = true;
+        error ? reject(error) : resolve();
+      };
+      const check = () => {
+        if (window.google?.accounts?.oauth2) return finish();
+        if (attempts++ >= 40) return finish(new Error('Không tải được dịch vụ cấp quyền Google Drive. Hãy tải lại trang và thử lại.'));
+        setTimeout(check, 125);
+      };
+      let script = document.querySelector(`script[src="${GIS_SCRIPT_URL}"]`);
+      if (!script) {
+        script = document.createElement('script');
+        script.src = GIS_SCRIPT_URL;
+        script.async = true;
+        script.defer = true;
+        script.onerror = () => finish(new Error('Không tải được thư viện Google Identity Services.'));
+        document.head.appendChild(script);
       }
-      const s = document.createElement('script');
-      s.src = GIS_SCRIPT_URL;
-      s.async = true;
-      s.defer = true;
-      s.onload = () => resolve();
-      s.onerror = () => reject(new Error('Không tải được thư viện đăng nhập Google.'));
-      document.head.appendChild(s);
+      script.addEventListener('error', () => finish(new Error('Không tải được thư viện Google Identity Services.')), { once: true });
+      check();
     });
+  }
+
+  async function copyText(text) {
+    const value = String(text || '');
+    if (!value) return false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(value);
+        return true;
+      }
+    } catch (_) {}
+    const input = document.createElement('textarea');
+    input.value = value;
+    input.setAttribute('readonly', '');
+    input.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(input);
+    input.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch (_) {}
+    input.remove();
+    return copied;
   }
 
   async function requestGoogleDriveToken() {
@@ -94,7 +125,8 @@
       .map(stage => [String(stage.id), stage]));
     const orderedIds = [
       ...teacherStages.map(stage => String(stage?.id ?? '')).filter(Boolean),
-      ...customs.map(stage => String(stage?.id ?? '')).filter(Boolean)
+      ...customs.map(stage => String(stage?.id ?? '')).filter(Boolean),
+      ...projs.map(project => String(project?.id ?? '')).filter(Boolean)
     ].filter((id, index, list) => list.indexOf(id) === index);
 
     const stages = orderedIds.map((id, idx) => {
@@ -159,7 +191,9 @@
     );
 
     if (!uploadRes.ok) {
-      throw new Error('Tải tệp lên Google Drive thất bại (Mã lỗi ' + uploadRes.status + ').');
+      let detail = '';
+      try { detail = (await uploadRes.clone().json())?.error?.message || ''; } catch (_) {}
+      throw new Error('Tải tệp lên Google Drive thất bại (HTTP ' + uploadRes.status + ').' + (detail ? ' ' + detail : ''));
     }
 
     const fileInfo = await uploadRes.json();
@@ -180,17 +214,49 @@
     );
 
     if (!permRes.ok) {
-      throw new Error('Đã tải tệp lên Drive nhưng không mở được quyền chia sẻ công khai.');
+      let detail = '';
+      try { detail = (await permRes.clone().json())?.error?.message || ''; } catch (_) {}
+      throw new Error('Đã tải tệp lên Drive nhưng không mở được quyền chia sẻ công khai (HTTP ' + permRes.status + ').' + (detail ? ' ' + detail : ''));
     }
 
-    const isLocalHost = ['127.0.0.1', 'localhost'].includes(window.location.hostname);
-    const rootBase = (!isLocalHost && window.QUIZ_CRAFT_CONFIG?.publicBaseUrl)
-      ? window.QUIZ_CRAFT_CONFIG.publicBaseUrl
-      : window.location.href;
+    const rootBase = window.QUIZ_CRAFT_CONFIG?.publicBaseUrl || window.location.href;
 
-    const shareUrl = new URL('play-study.html', rootBase);
-    shareUrl.searchParams.set('drive', fileId);
-    return { fileId, shareUrl: shareUrl.toString() };
+    const shareUrl = new URL('study.html', rootBase);
+    let cardCode = '';
+    try {
+      const studyCluster = window.QC_ROUTER?.getStudyCluster?.();
+      if (studyCluster?.url && studyCluster?.key) {
+        const rawProfile = JSON.parse(localStorage.getItem('qc_student_hub_profile_v1') || '{}');
+        const rawAuthor = String(rawProfile.name || window.quizCraftSession?.name || 'Giáo viên Quiz Craft').trim();
+        const authorCode = window.QC_CODEC?.encodeName ? window.QC_CODEC.encodeName(rawAuthor) : rawAuthor;
+        const ownerEmail = String(rawProfile.email || window.quizCraftSession?.email || '').trim();
+        const genCode = 'ST' + Math.random().toString(36).slice(2, 8).toUpperCase();
+        const cardRes = await fetch(studyCluster.url + '/rest/v1/study_cards', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': studyCluster.key,
+            'Authorization': 'Bearer ' + studyCluster.key,
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({
+            code: genCode,
+            title: String(payload.roadmapTitle || 'Bài giảng Quiz Craft').slice(0, 140),
+            author_code: authorCode,
+            drive_id: fileId,
+            owner_email: ownerEmail
+          })
+        });
+        if (cardRes.ok) cardCode = genCode;
+      }
+    } catch (_) {}
+
+    if (cardCode) {
+      shareUrl.searchParams.set('card', cardCode);
+    } else {
+      shareUrl.searchParams.set('drive', fileId);
+    }
+    return { fileId, cardCode, shareUrl: shareUrl.toString() };
   }
   function importStagesFromDriveData(data) {
     const rawStages = Array.isArray(data?.stages) ? data.stages : [];
@@ -275,28 +341,59 @@
 
   async function absorbDriveShareFromUrl() {
     const params = new URLSearchParams(window.location.search);
-    const fileId = (params.get('drive') || '').trim();
-    if (!fileId) return;
+    const cardCode = (params.get('card') || '').trim();
+    let fileId = (params.get('drive') || '').trim();
+    if (!cardCode && !fileId) return;
 
-    // Chỉ xóa tham số Drive đã xử lý, giữ nguyên các tham số khác của trang.
     try {
       const cleanUrl = new URL(window.location.href);
       cleanUrl.searchParams.delete('drive');
+      cleanUrl.searchParams.delete('card');
       window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
     } catch (_) {}
 
     try {
-      notify('⏳ Đang tải lộ trình bài giảng từ Google Drive...', 'info');
+      notify('⏳ Đang tải lộ trình bài giảng...', 'info');
+      let authorDecoded = '';
+      const studyCluster = window.QC_ROUTER?.getStudyCluster?.();
+
+      if (cardCode && studyCluster?.url && studyCluster?.key) {
+        const resCard = await fetch(
+          `${studyCluster.url}/rest/v1/study_cards?code=eq.${encodeURIComponent(cardCode)}&select=title,author_code,drive_id`,
+          { headers: { apikey: studyCluster.key, Authorization: 'Bearer ' + studyCluster.key } }
+        );
+        if (resCard.ok) {
+          const rows = await resCard.json();
+          if (Array.isArray(rows) && rows[0]?.drive_id) {
+            fileId = rows[0].drive_id;
+            authorDecoded = window.QC_CODEC?.decodeName ? window.QC_CODEC.decodeName(rows[0].author_code) : rows[0].author_code;
+            fetch(`${studyCluster.url}/rest/v1/rpc/qc_touch_study_card`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', apikey: studyCluster.key, Authorization: 'Bearer ' + studyCluster.key },
+              body: JSON.stringify({ p_code: cardCode })
+            }).catch(() => {});
+          }
+        }
+      }
+
+      if (!fileId) throw new Error('Không tìm thấy mã bài giảng hoặc bài giảng đã hết hạn lưu trữ.');
+
       const directUrl = `https://${HOST_DRV}/uc?export=download&id=${encodeURIComponent(fileId)}`;
       const proxyUrl = 'https://' + 'corsproxy.io/?' + encodeURIComponent(directUrl);
+      const gasProxyUrl = studyCluster?.gas ? `${studyCluster.gas}?action=getDriveJson&fileId=${encodeURIComponent(fileId)}` : '';
 
       let jsonText = '';
-      for (const target of [directUrl, proxyUrl]) {
+      for (const target of [gasProxyUrl, directUrl, proxyUrl].filter(Boolean)) {
         try {
           const res = await fetch(target);
-          if (res.ok) {
-            const txt = await res.text();
-            if (txt.includes('"stages"')) { jsonText = txt; break; }
+          if (!res.ok) continue;
+          const txt = await res.text();
+          if (target === gasProxyUrl) {
+            const wrapped = JSON.parse(txt);
+            if (wrapped?.ok && wrapped?.data) { jsonText = wrapped.data; break; }
+          } else if (txt.includes('"stages"')) {
+            jsonText = txt;
+            break;
           }
         } catch (_) {}
       }
@@ -308,7 +405,8 @@
       const data = JSON.parse(jsonText);
       const importedCount = importStagesFromDriveData(data);
       if (typeof window.__qcRefreshStudyHub === 'function') window.__qcRefreshStudyHub();
-      notify(`🎉 Đã nhận lộ trình "${data.roadmapTitle || 'Bài giảng'}" (${importedCount} chặng) lên bản đồ!`, 'success');
+      const byAuthor = authorDecoded ? ` của ${authorDecoded}` : '';
+      notify(`🎉 Đã nhận lộ trình "${data.roadmapTitle || 'Bài giảng'}"${byAuthor} (${importedCount} chặng) lên bản đồ!`, 'success');
     } catch (err) {
       notify(err?.message || 'Lỗi khi mở link bài giảng Google Drive.', 'warn');
     }
@@ -376,9 +474,10 @@
 
     copyOutBtn?.addEventListener('click', async () => {
       if (!linkOut.value) return;
-      await navigator.clipboard?.writeText(linkOut.value).catch(() => {});
-      copyOutBtn.textContent = '✅ Đã chép!';
-      setTimeout(() => { copyOutBtn.textContent = '📋 Sao chép'; }, 2200);
+      const copied = await copyText(linkOut.value);
+      if (!copied) return notify('Không thể sao chép tự động. Hãy chọn và sao chép đường link trong ô bên cạnh.', 'warn');
+      copyOutBtn.textContent = 'Đã sao chép';
+      setTimeout(() => { copyOutBtn.textContent = 'Sao chép'; }, 2200);
       notify('Đã sao chép đường link bài giảng!', 'success');
     });
 
@@ -388,9 +487,33 @@
       uploadBtn.textContent = '⏳ Đang kết nối Google Drive...';
       try {
         const currentPkg = collectShareablePackage(title);
-        const token = await requestGoogleDriveToken();
-        uploadBtn.textContent = '⏳ Đang tải bài giảng lên Drive...';
-        const { shareUrl } = await uploadRoadmapAndMakePublic(currentPkg, token);
+        let shareResult = null;
+        try {
+          const token = await requestGoogleDriveToken();
+          uploadBtn.textContent = '⏳ Đang tải bài giảng lên Drive...';
+          shareResult = await uploadRoadmapAndMakePublic(currentPkg, token);
+        } catch (oauthErr) {
+          // Dự phòng tự động qua GAS của acc7 nếu Google OAuth trên máy local / trình duyệt bị chặn
+          const studyCluster = window.QC_ROUTER?.getStudyCluster?.();
+          if (!studyCluster?.gas) throw oauthErr;
+          uploadBtn.textContent = '⏳ Đang lưu qua trạm dự phòng Study...';
+          const gasRes = await fetch(studyCluster.gas, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'saveDriveJson',
+              fileName: 'QuizCraft-Study-' + Date.now() + '.json',
+              data: JSON.stringify(currentPkg)
+            })
+          });
+          const gasData = await gasRes.json();
+          if (!gasData?.ok || !gasData?.fileId) throw new Error(gasData?.error || oauthErr.message);
+
+          const rootBase = window.QUIZ_CRAFT_CONFIG?.publicBaseUrl || window.location.href;
+          const fallbackUrl = new URL('study.html', rootBase);
+          fallbackUrl.searchParams.set('drive', gasData.fileId);
+          shareResult = { fileId: gasData.fileId, shareUrl: fallbackUrl.toString() };
+        }
+        const { shareUrl } = shareResult;
 
         linkOut.value = shareUrl;
         resultBox.hidden = false;
@@ -398,8 +521,8 @@
         uploadBtn.textContent = '🔄 Cập nhật lại link mới';
         uploadBtn.disabled = false;
 
-        await navigator.clipboard?.writeText(shareUrl).catch(() => {});
-        notify('Đã tải lên Google Drive và sao chép link chia sẻ!', 'success');
+        const copied = await copyText(shareUrl);
+        notify(copied ? 'Đã tải lên Google Drive và sao chép link chia sẻ!' : 'Đã tải bài giảng lên Drive. Hãy sao chép link trong ô kết quả để gửi cho người khác.', 'success');
       } catch (err) {
         uploadBtn.disabled = false;
         uploadBtn.textContent = '☁️ Đăng nhập Drive & Tạo link';
@@ -423,30 +546,19 @@
   }
   
   function injectShareDriveButton() {
-    const createBtn = document.getElementById('duoCustomCreateBtn');
+    const createBtn = document.getElementById('stOpenCreatorBtn') || document.getElementById('duoCustomCreateBtn');
     if (createBtn) {
       if (document.getElementById('duoDriveShareBtn')) return;
       const btn = document.createElement('button');
       btn.id = 'duoDriveShareBtn';
       btn.type = 'button';
-      btn.className = 'st-btn';
-      btn.style.cssText = 'background:rgba(15,23,42,.42);color:#fff;border-color:rgba(255,255,255,.38);backdrop-filter:blur(6px);margin-left:8px';
+      btn.className = 'st-btn st-share-drive';
       btn.textContent = '☁️ Chia sẻ bài giảng';
       btn.addEventListener('click', openDriveShareModal);
-      createBtn.insertAdjacentElement('afterend', btn);
+      createBtn.insertAdjacentElement('beforebegin', btn);
       return;
     }
 
-    const topRight = document.querySelector('.st-actions, .st-top-actions, .st-header-right');
-    if (topRight && !document.getElementById('duoDriveShareBtn')) {
-      const btn = document.createElement('button');
-      btn.id = 'duoDriveShareBtn';
-      btn.type = 'button';
-      btn.className = 'st-btn';
-      btn.textContent = '☁️ Chia sẻ bài giảng';
-      btn.addEventListener('click', openDriveShareModal);
-      topRight.prepend(btn);
-    }
   }
 
 })();

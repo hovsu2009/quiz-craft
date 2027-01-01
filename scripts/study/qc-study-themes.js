@@ -1,4 +1,4 @@
-/* Quiz Craft — Bộ 8 Chủ Đề Đa Sắc (Sáng & Tối Tương Phản Cao) */
+/* Quiz Craft — Bộ 10 Chủ Đề Đa Sắc (Sáng & Tối Tương Phản Cao) */
 (function initStudyThemes() {
   const THEME_KEY = 'qc_study_theme_v2';
   const translate = (key, fallback) => typeof window.qcStudyT === 'function' ? window.qcStudyT(key, fallback) : fallback;
@@ -11,7 +11,9 @@
     { id: 'mint', fallback: 'Ngọc bích', mode: 'light' },
     { id: 'ocean', fallback: 'Đại dương', mode: 'light' },
     { id: 'sunset', fallback: 'Hoàng hôn', mode: 'light' },
-    { id: 'cream', fallback: 'Giấy kem', mode: 'light' }
+    { id: 'cream', fallback: 'Giấy kem', mode: 'light' },
+    { id: 'ember', fallback: 'Than lửa', mode: 'dark' },
+    { id: 'lavender', fallback: 'Oải hương', mode: 'light' }
   ].map(theme => ({ ...theme, get name() { return translate('study.theme.' + theme.id, theme.fallback); } }));
 
   const THEME_CSS = `
@@ -159,6 +161,42 @@
       --shadow: 0 14px 34px rgba(38, 33, 24, 0.14), inset 0 1px 0 #ffffff;
     }
 
+    /* 9. THAN LỬA — giao diện tối ấm, tương phản cao */
+    :root[data-theme="ember"] {
+      --bg: #14090b;
+      --bg-glow: radial-gradient(circle at 15% 0%, rgba(244, 63, 94, 0.20), transparent 48%),
+                 radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.14), transparent 46%);
+      --surface: #241216;
+      --card: #331a20;
+      --paper: #201216;
+      --line: #60313b;
+      --ink: #fff1f2;
+      --muted: #d1a5ad;
+      --primary: #fb7185;
+      --primary-dark: #be123c;
+      --primary-ink: #2a0610;
+      --accent: #f59e0b;
+      --shadow: 0 20px 48px rgba(24, 4, 8, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    /* 10. OẢI HƯƠNG — giao diện sáng tím dịu */
+    :root[data-theme="lavender"] {
+      --bg: #e5ddf3;
+      --bg-glow: radial-gradient(circle at 15% 0%, rgba(139, 92, 246, 0.18), transparent 50%),
+                 radial-gradient(circle at 85% 90%, rgba(192, 38, 211, 0.12), transparent 48%);
+      --surface: #fbf8ff;
+      --card: #ede5f7;
+      --paper: #e6daf3;
+      --line: #b7a4ce;
+      --ink: #2b1744;
+      --muted: #5b4773;
+      --primary: #7c3aed;
+      --primary-dark: #6d28d9;
+      --primary-ink: #ffffff;
+      --accent: #c026d3;
+      --shadow: 0 14px 34px rgba(43, 23, 68, 0.14), inset 0 1px 0 #ffffff;
+    }
+
     /* Nút chọn giao diện gọn đẹp dùng chung */
     .qc-theme-select {
       height: 40px;
@@ -185,8 +223,10 @@
   styleTag.textContent = THEME_CSS;
   document.head.appendChild(styleTag);
 
+  let activeTheme = 'dark';
   function getSavedTheme() {
-    const saved = localStorage.getItem(THEME_KEY) || localStorage.getItem('qc_study_theme_v1') || 'dark';
+    let saved = activeTheme;
+    try { saved = localStorage.getItem(THEME_KEY) || localStorage.getItem('qc_study_theme_v1') || activeTheme; } catch (_) {}
     if (saved === 'light') return 'mint';
     return THEMES.some(t => t.id === saved) ? saved : 'dark';
   }
@@ -194,8 +234,9 @@
   function applyStudyTheme(themeId) {
     const normalized = themeId === 'light' ? 'mint' : themeId;
     const valid = THEMES.find(t => t.id === normalized) ? normalized : 'dark';
+    activeTheme = valid;
     document.documentElement.setAttribute('data-theme', valid);
-    localStorage.setItem(THEME_KEY, valid);
+    try { localStorage.setItem(THEME_KEY, valid); } catch (_) {}
     document.querySelectorAll('.qc-theme-select').forEach(sel => {
       if (sel.value !== valid) sel.value = valid;
     });

@@ -38,6 +38,11 @@ window.QUIZ_CRAFT_CONFIG = {
       url: "https://" + "hxcyjzjzkjxkaodrxlvm" + ".supabase.co",
       key: "sb_publishable_Q6T4cyYP1S00zNjbU-5nEQ_kEePXGyC",
       gas: "https://script." + "google.com" + "/macros/s/AKfycbzFm4SX2kMTfUB4OGUETijdzGoiNR_LBQY-3f3mTbHaHbhyLTmVR14vo25_4Q5_qJYu/exec"
+    },
+    acc7: {
+      url: "https://" + "vvgtjfkusvueztrqyuya" + ".supabase.co",
+      key: "sb_publishable_GBLkU8KQRGuu4PoZlBV_Zw_G9IGMQ4J",
+      gas: "https://script." + "google.com" + "/macros/s/AKfycbxrwBfl1-hIyrXZvc2FZX7VXClEy2faYj3HOXfujVzv_e-agr77LLj9T0BvwK6AqoWQzw/exec"
     }
   }
 };
@@ -119,6 +124,7 @@ window.QC_ROUTER = (function() {
       return mainClusters.map(function(k) { return cfg[k]; });
     },
     getCommunityCluster: function() { return cfg.acc6; },
+    getStudyCluster: function() { return cfg.acc7 || cfg.acc6; },
     getGasList: function() {
       var fastList = getFastGateways();
       var legacyList = getLegacyGasList();

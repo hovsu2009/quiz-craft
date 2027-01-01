@@ -5,6 +5,215 @@
 .st-chip { box-shadow: none; }
 .st-btn { box-shadow: none; }
 .st-btn:hover { transform: translateY(-1px); }
+/* Chặn tuyệt đối thanh cuộn ngang toàn trang, giữ nguyên cuộn dọc */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+.st-modal[hidden],
+#stGoogleBtn[hidden],
+#stSignOutBtn[hidden],
+#stGoogleLoginBox[hidden],
+#stGoogleMount[hidden],
+.st-google-mount[hidden],
+.st-google-mount:empty {
+  display: none !important;
+}
+
+.st-modal:not([hidden]) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  overflow-y: auto !important;
+  padding: 28px 16px !important;
+}
+
+.st-modal-card {
+  max-height: none !important;
+  overflow: visible !important;
+  margin: auto !important;
+  flex-shrink: 0 !important;
+}
+
+.st-wrap {
+  width: 100% !important;
+  max-width: 1240px !important;
+  overflow-x: clip;
+}
+
+/* Cho phép Header tự xuống dòng thông minh khi thiếu chiều ngang thay vì tràn màn hình */
+.st-nav {
+  flex-wrap: wrap !important;
+  gap: 10px 14px !important;
+}
+
+.st-actions {
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+/* Nút Google Sign-in tự thiết kế đồng bộ 100% với UI của Quiz Craft */
+.st-google-mount {
+  max-width: none !important;
+  overflow: visible !important;
+  min-height: 36px !important;
+}
+.qc-g-btn-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.qc-g-btn-wrap:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 28%, transparent);
+}
+.qc-g-btn-wrap:hover .qc-g-custom-btn {
+  border-color: var(--primary) !important;
+  background: color-mix(in srgb, var(--primary) 10%, var(--card)) !important;
+}
+.qc-g-custom-btn {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  height: 36px !important;
+  padding: 0 13px !important;
+  border-radius: 10px !important;
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--line)) !important;
+  background: var(--card) !important;
+  color: var(--ink) !important;
+  font-weight: 750 !important;
+  font-size: 12px !important;
+}
+.qc-g-gis-overlay {
+  position: absolute;
+  inset: -4px;
+  z-index: 2;
+  opacity: 0.001;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.st-google-mount:empty { display: none !important; }
+.st-google-mount:not(:has(iframe)):not(:has(button)) {
+  max-width: 175px !important;
+  padding: 5px 10px !important;
+  border-radius: 9px !important;
+  background: color-mix(in srgb, var(--gold) 10%, var(--paper)) !important;
+  border: 1px dashed color-mix(in srgb, var(--gold) 35%, var(--line)) !important;
+  color: var(--muted) !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  display: block !important;
+  line-height: 22px !important;
+}
+
+.st-lang-select { min-height: 36px !important; height: 36px !important; border-radius: 10px !important; max-width: 125px !important; }
+
+/* 2. Thu gọn chiều cao thanh Mục tiêu hôm nay cho tinh tế, đỡ tốn diện tích */
+.st-hero {
+  padding: 13px 20px !important;
+  border-radius: 18px !important;
+  gap: 8px !important;
+}
+.st-hero-copy {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+}
+.st-eyebrow {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+}
+.st-hero-copy > strong {
+  font-size: 15px !important;
+}
+.st-bar-track {
+  height: 8px !important;
+}
+
+/* 3. Căn chỉnh cụm 4 nút trong Banner Lộ trình thành lưới 2x2 vuông vức, cân đối */
+.duo-unit-banner {
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px !important;
+  padding: 20px 22px !important;
+}
+.duo-unit-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(145px, 1fr)) !important;
+  gap: 8px !important;
+  flex: 0 0 auto !important;
+  max-width: none !important;
+}
+.qc-study-tools {
+  display: contents !important;
+}
+.duo-unit-actions .st-btn,
+.qc-study-tools .st-btn {
+  width: 100% !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  font-size: 12.5px !important;
+}
+.duo-unit-actions .st-create-challenge {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #ffffff !important;
+  font-weight: 850 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18) !important;
+}
+.duo-unit-actions .st-create-challenge:hover {
+  background: #f1f5f9 !important;
+  transform: translateY(-1px) !important;
+}
+.duo-unit-actions .st-my-lessons,
+.duo-unit-actions .st-share-drive,
+.qc-study-tools .st-btn {
+  background: rgba(15, 23, 42, 0.34) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  backdrop-filter: blur(8px) !important;
+}
+.duo-unit-actions .st-my-lessons:hover,
+.duo-unit-actions .st-share-drive:hover,
+.qc-study-tools .st-btn:hover {
+  background: rgba(15, 23, 42, 0.54) !important;
+  border-color: #ffffff !important;
+}
+
+/* 4. Nâng cấp nhẹ nút tròn ở chặng đầu tiên cho nổi bật hơn */
+.duo-circle-btn.is-locked {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+  border-color: #334155 !important;
+}
+
+@media (max-width: 1180px) {
+  .st-nav { flex-wrap: wrap !important; }
+  .st-actions { width: 100%; justify-content: flex-start !important; flex-wrap: wrap !important; }
+}
+@media (max-width: 760px) {
+  .duo-unit-banner { flex-direction: column !important; align-items: stretch !important; }
+  .duo-unit-actions { grid-template-columns: 1fr 1fr !important; }
+}
 .duo-play-overlay { overflow-y: auto; overscroll-behavior: contain; }
 .duo-play-shell { min-height: 100dvh; justify-content: flex-start; }
 .duo-play-top { position: sticky; top: 0; z-index: 30; flex: 0 0 auto; padding: max(10px, env(safe-area-inset-top)) 0 8px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); }
@@ -96,8 +305,9 @@ body.qc-duo-overlay-open {
 }
 .duo-play-shell {
   box-sizing: border-box;
-  min-height: 100%;
-  height: auto;
+  min-height: 100dvh;
+  height: auto !important;
+  overflow: visible !important;
   justify-content: flex-start;
 }
 .duo-play-top {
@@ -105,7 +315,10 @@ body.qc-duo-overlay-open {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  padding: max(10px, env(safe-area-inset-top)) 0 8px;
+  padding: max(12px, env(safe-area-inset-top)) 0 8px;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  border-bottom: none !important;
 }
 .duo-prog-track { flex: 1 1 180px; min-width: 100px; }
 .duo-play-top select { max-width: min(160px, 34vw); min-width: 0; }
@@ -172,8 +385,726 @@ body.qc-duo-overlay-open {
   .qc-read-prompt { transition: none; }
 }
 
-/* Flashcard: giữ hai mặt theo đúng hệ 3D, không áp dụng lật ngang lên nội dung. */
-.fc-card { transform-style: preserve-3d; }
-.fc-front { transform: rotateY(0deg); }
-.fc-back { transform: rotateY(180deg); }
-.fc-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+
+
+/* === Study round 3: Nghiêng 3D nhẹ nhàng + Sticker Mèo Đen & Cuộn Len === */
+.fc-scene {
+  --fc-hover-rx: 0deg;
+  --fc-hover-ry: 0deg;
+  position: relative !important;
+  perspective: none !important;
+  overflow: visible !important;
+  transform: perspective(1500px) rotateX(var(--fc-hover-rx)) rotateY(var(--fc-hover-ry)) !important;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: transform;
+}
+
+.fc-scene.is-tilting {
+  transition: transform 0.14s ease-out !important;
+}
+
+/* Khi đang kéo thẻ: khóa nghiêng 3D & tắt drop-shadow nặng để GPU kéo mượt 60fps */
+.fc-scene.is-dragging-card {
+  transform: none !important;
+  transition: none !important;
+}
+.fc-card.fc-exit-left .fc-deco-yarn,
+.fc-card.fc-exit-right .fc-deco-yarn {
+  opacity: 0 !important;
+  transition: opacity 0.12s ease !important;
+}
+
+/* Tem nhãn trạng thái hiện rõ ngay trên thẻ khi kéo trái / phải */
+.fc-drag-stamp {
+  position: absolute;
+  top: 20px;
+  z-index: 20;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 850;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.88);
+  transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+.fc-drag-stamp.is-left {
+  right: 22px;
+  background: rgba(245, 158, 11, 0.22);
+  border: 2px solid #fbbf24;
+  color: #fde68a;
+  transform: rotate(6deg) scale(0.88);
+}
+
+.fc-drag-stamp.is-right {
+  left: 22px;
+  background: rgba(16, 185, 129, 0.22);
+  border: 2px solid #34d399;
+  color: #a7f3d0;
+  transform: rotate(-6deg) scale(0.88);
+}
+
+.fc-card.is-swiping-left .fc-drag-stamp.is-left {
+  opacity: 1;
+  transform: rotate(6deg) scale(1);
+}
+
+.fc-card.is-swiping-right .fc-drag-stamp.is-right {
+  opacity: 1;
+  transform: rotate(-6deg) scale(1);
+}
+
+/* Đặt nhãn trạng thái nằm chính giữa mỗi nửa cột màn hình, to rõ và có màu nền nổi bật */
+.fc-swipe-half {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  padding: 68px 16px 0 !important;
+}
+
+.fc-swipe-half strong {
+  padding: 11px 24px !important;
+  border-radius: 999px !important;
+  font-size: 18px !important;
+  font-weight: 850 !important;
+  letter-spacing: 0.02em !important;
+  backdrop-filter: blur(10px) !important;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.18s ease !important;
+}
+
+.fc-swipe-half.is-left strong {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.88), rgba(234, 88, 12, 0.88)) !important;
+  border: 2px solid #fca5a5 !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 28px rgba(220, 38, 38, 0.45) !important;
+}
+
+.fc-swipe-half.is-right strong {
+  background: linear-gradient(135deg, rgba(5, 150, 105, 0.88), rgba(22, 163, 74, 0.88)) !important;
+  border: 2px solid #6ee7b7 !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 28px rgba(16, 185, 129, 0.45) !important;
+}
+.fc-card.is-dragging .fc-face {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* Đảm bảo không có lớp ánh sáng trắng nào đè lên mặt thẻ */
+.fc-face::after {
+  display: none !important;
+}
+
+/* Cho phép cuộn len bám mép thẻ không bị cắt và không chạm hàng nút dưới */
+.fc-scene {
+  margin-bottom: 14px !important;
+}
+
+.fc-face {
+  overflow: visible !important;
+}
+
+/* Sticker Cuộn Len Vàng: Mặt trước nằm góc dưới PHẢI, lật sang mặt sau nhảy sang góc dưới TRÁI */
+.fc-deco-yarn {
+  --yarn-dir: 1;
+  position: absolute;
+  bottom: -18px;
+  right: -12px;
+  z-index: 15;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+  transform: scaleX(var(--yarn-dir)) rotate(6deg);
+  transition: transform 0.25s ease;
+}
+
+.fc-face.fc-back .fc-deco-yarn {
+  --yarn-dir: -1;
+  right: auto;
+  left: -12px;
+}
+
+.fc-scene:hover .fc-deco-yarn {
+  transform: scaleX(var(--yarn-dir)) rotate(12deg) translateY(-2px);
+}
+
+.fc-deco-yarn.is-honking {
+  animation: qcYarnHonk 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes qcYarnHonk {
+  0%   { transform: scaleX(var(--yarn-dir)) rotate(12deg) scale(1); }
+  25%  { transform: scaleX(var(--yarn-dir)) rotate(2deg) scale(1.24, 0.82); }
+  55%  { transform: scaleX(var(--yarn-dir)) rotate(18deg) scale(0.92, 1.14); }
+  100% { transform: scaleX(var(--yarn-dir)) rotate(12deg) scale(1); }
+}
+
+/* Hiệu ứng nút loa khi đang phát giọng đọc (bấm lần nữa để dừng) */
+.qc-read-prompt.is-speaking {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+/* Thẻ cha chỉ lo di chuyển/vuốt trái-phải ngang hàng, KHÔNG dùng !important trên transform để animation bay hoạt động 100% */
+.fc-card {
+  --fc-swipe-x: 0px;
+  --fc-swipe-y: 0px !important;
+  --fc-swipe-tilt: 0deg;
+  position: relative !important;
+  overflow: visible !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  transform-style: flat !important;
+  transform: translate3d(var(--fc-swipe-x), 0px, 0) rotateZ(var(--fc-swipe-tilt));
+  transition: transform 0.22s ease;
+}
+
+.fc-card.is-flipped,
+.fc-card:hover:not(.is-dragging):not(.fc-exit-left):not(.fc-exit-right),
+.fc-card.is-flipped:hover:not(.is-dragging):not(.fc-exit-left):not(.fc-exit-right) {
+  transform: translate3d(var(--fc-swipe-x), 0px, 0) rotateZ(var(--fc-swipe-tilt));
+}
+
+.fc-card.is-dragging,
+.fc-card.is-dragging:hover,
+.fc-card.is-flipped.is-dragging,  
+.fc-card.is-flipped.is-dragging:hover {
+  transition: none;
+  transform: translate3d(var(--fc-swipe-x), 0px, 0) rotateZ(var(--fc-swipe-tilt));
+}
+
+/* Tự thân từng mặt tự xoay 3D với perspective riêng -> backface-visibility hoạt động 100% */
+.fc-face,
+.fc-face.fc-front,
+.fc-face.fc-back {
+  position: absolute !important;
+  inset: 0 !important;
+  animation: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  backface-visibility: hidden !important;
+  -webkit-backface-visibility: hidden !important;
+  border-radius: 22px !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28) !important;
+  transition: transform 0.62s cubic-bezier(0.28, 1.25, 0.55, 1) !important;
+  will-change: transform;
+}
+
+/* Trạng thái chưa lật: Mặt trước 0° (hiện), Mặt sau -180° (úp ẩn) */
+.fc-face.fc-front {
+  transform: perspective(1400px) rotateY(0deg) !important;
+  z-index: 2;
+}
+.fc-face.fc-back {
+  transform: perspective(1400px) rotateY(-180deg) !important;
+  z-index: 1;
+}
+
+/* Trạng thái đã lật: Mặt trước xoay qua 180° (úp ẩn), Mặt sau xoay về thẳng 0° (hiện) */
+.fc-card.is-flipped .fc-face.fc-front {
+  transform: perspective(1400px) rotateY(180deg) !important;
+  z-index: 1;
+}
+.fc-card.is-flipped .fc-face.fc-back {
+  transform: perspective(1400px) rotateY(0deg) !important;
+  z-index: 2;
+}
+
+.fc-card:not(.is-flipped) .fc-back { pointer-events: none !important; }
+.fc-card.is-flipped .fc-front { pointer-events: none !important; }
+
+/* 1. Animation thanh tiến độ trượt mượt + nháy vàng cam khi tụt nấc do trả lời sai / xem xét lại */
+.duo-prog-fill {
+  position: relative;
+  overflow: hidden;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease !important;
+}
+
+.duo-prog-fill.is-drop {
+  background: linear-gradient(90deg, #f59e0b 0%, #ef4444 100%) !important;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.65);
+}
+
+/* Tia sáng năng lượng chạy nối từ chặng vừa hoàn thành sang chặng kế tiếp */
+.qc-unlock-beam-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 0.4s ease;
+}
+
+.qc-unlock-beam-path {
+  fill: none;
+  stroke: #38bdf8;
+  stroke-width: 5px;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 8px #7dd3fc) drop-shadow(0 0 18px #0ea5e9);
+}
+
+.duo-node-item.is-unlock-pending .duo-circle-btn {
+  filter: brightness(0.65) saturate(0.5);
+  transform: scale(0.95);
+}
+
+.duo-prog-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: qcProgShimmer 2.4s ease-in-out infinite;
+}
+
+@keyframes qcProgShimmer {
+  0%   { transform: translateX(-100%); }
+  60%, 100% { transform: translateX(120%); }
+}
+
+/* 2. Animation thẻ mới trồi lên êm ái & cú vứt thẻ bay vòng cung có quán tính */
+.fc-card {
+  animation: qcFcCardEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes qcFcCardEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.fc-card.fc-exit-left {
+  pointer-events: none !important;
+  transition: none !important;
+  animation: qcFcThrowLeft 0.42s cubic-bezier(0.32, 0, 0.67, 0) forwards !important;
+}
+
+.fc-card.fc-exit-right {
+  pointer-events: none !important;
+  transition: none !important;
+  animation: qcFcThrowRight 0.42s cubic-bezier(0.32, 0, 0.67, 0) forwards !important;
+}
+
+@keyframes qcFcThrowLeft {
+  0% {
+    opacity: 1;
+    transform: translate3d(var(--fc-throw-x, var(--fc-swipe-x, 0px)), 0, 0) rotateZ(var(--fc-swipe-tilt, 0deg));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(calc(var(--fc-throw-x, var(--fc-swipe-x, 0px)) - 135vw), 36px, 0) rotateZ(-24deg);
+  }
+}
+
+@keyframes qcFcThrowRight {
+  0% {
+    opacity: 1;
+    transform: translate3d(var(--fc-throw-x, var(--fc-swipe-x, 0px)), 0, 0) rotateZ(var(--fc-swipe-tilt, 0deg));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(calc(var(--fc-throw-x, var(--fc-swipe-x, 0px)) + 135vw), 36px, 0) rotateZ(24deg);
+  }
+}
+
+/* Huy hiệu trang trí Bootstrap Icons tối giản, phát sáng nhẹ dọc lộ trình */
+.duo-map-scenery {
+  --lm-color: #38bdf8;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.72;
+  animation: qcLandmarkFloat 4.5s ease-in-out infinite;
+  transition: opacity 0.25s ease;
+}
+
+.duo-map-scenery.tone-emerald { --lm-color: #10b981; }
+.duo-map-scenery.tone-sky     { --lm-color: #38bdf8; }
+.duo-map-scenery.tone-amber   { --lm-color: #f59e0b; }
+.duo-map-scenery.tone-violet  { --lm-color: #a78bfa; }
+.duo-map-scenery.tone-teal    { --lm-color: #2dd4bf; }
+.duo-map-scenery.tone-rose    { --lm-color: #fb7185; }
+
+.duo-map-scenery .qc-bs-orb {
+  width: 44px;
+  height: 44px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  color: var(--lm-color);
+  background: color-mix(in srgb, var(--lm-color) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--lm-color) 30%, transparent);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.duo-map-scenery.is-left {
+  right: calc(100% + clamp(32px, 7vw, 105px));
+}
+
+.duo-map-scenery.is-right {
+  left: calc(100% + clamp(32px, 7vw, 105px));
+}
+
+.duo-node-item:hover .duo-map-scenery {
+  opacity: 1;
+  border-color: var(--lm-color);
+}
+
+@keyframes qcLandmarkFloat {
+  0%, 100% { transform: translateY(-50%); }
+  50%      { transform: translateY(calc(-50% - 5px)); }
+}
+
+@media (max-width: 650px) {
+  .duo-map-scenery { padding: 6px; }
+  .duo-map-scenery small { display: none; }
+  .duo-map-scenery.is-left { right: calc(100% + 16px); }
+  .duo-map-scenery.is-right { left: calc(100% + 16px); }
+}
+
+/* Huy hiệu trang trí Bootstrap Icons tối giản, phát sáng nhẹ dọc lộ trình */
+.duo-map-scenery {
+  --lm-color: #38bdf8;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.72;
+  animation: qcLandmarkFloat 4.5s ease-in-out infinite;
+  transition: opacity 0.25s ease;
+}
+
+.duo-map-scenery.tone-emerald { --lm-color: #10b981; }
+.duo-map-scenery.tone-sky     { --lm-color: #38bdf8; }
+.duo-map-scenery.tone-amber   { --lm-color: #f59e0b; }
+.duo-map-scenery.tone-violet  { --lm-color: #a78bfa; }
+.duo-map-scenery.tone-teal    { --lm-color: #2dd4bf; }
+.duo-map-scenery.tone-rose    { --lm-color: #fb7185; }
+
+.duo-map-scenery .qc-bs-orb {
+  width: 44px;
+  height: 44px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  color: var(--lm-color);
+  background: color-mix(in srgb, var(--lm-color) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--lm-color) 30%, transparent);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.duo-map-scenery.is-left {
+  right: calc(100% + clamp(32px, 7vw, 105px));
+}
+
+.duo-map-scenery.is-right {
+  left: calc(100% + clamp(32px, 7vw, 105px));
+}
+
+.duo-node-item:hover .duo-map-scenery {
+  opacity: 1;
+  border-color: var(--lm-color);
+}
+
+@keyframes qcLandmarkFloat {
+  0%, 100% { transform: translateY(-50%); }
+  50%      { transform: translateY(calc(-50% - 5px)); }
+}
+
+@media (max-width: 650px) {
+  .duo-map-scenery { padding: 6px; }
+  .duo-map-scenery small { display: none; }
+  .duo-map-scenery.is-left { right: calc(100% + 16px); }
+  .duo-map-scenery.is-right { left: calc(100% + 16px); }
+}
+
+/* Roadmap nodes: larger star pulse and captions alternate to avoid covering the next stage. */
+.duo-circle-btn.is-active { font-size: 34px; }
+.duo-circle-btn.is-active::before { inset: -15px !important; border-width: 3px; animation: duoPulseRing 2.5s infinite ease-out !important; }
+.duo-circle-btn.is-active::after { content:''; position:absolute; inset:-25px; border:2px solid color-mix(in srgb,var(--primary) 45%,transparent); border-radius:50%; animation: qcStarRipple 3.2s .35s infinite ease-out; pointer-events:none; }
+@keyframes qcStarRipple { 0% { transform:scale(.72); opacity:.65; } 100% { transform:scale(1.24); opacity:0; } }
+.duo-node-caption { top:50% !important; left:calc(100% + 18px) !important; right:auto !important; width:min(250px, 34vw); min-width:190px; max-width:250px; transform:translateY(-50%) translateX(8px) scale(.97) !important; }
+.duo-node-item[data-caption-side="left"] .duo-node-caption { left:auto !important; right:calc(100% + 18px) !important; transform:translateY(-50%) translateX(-8px) scale(.97) !important; }
+.duo-node-item.is-current .duo-node-caption, .duo-node-item:hover .duo-node-caption { transform:translateY(-50%) translateX(0) scale(1) !important; }
+.duo-node-caption::before { top:50% !important; left:-6px !important; transform:translateY(-50%) rotate(45deg) !important; border-right:0 !important; border-bottom:0 !important; }
+.duo-node-item[data-caption-side="left"] .duo-node-caption::before { left:auto !important; right:-6px !important; transform:translateY(-50%) rotate(225deg) !important; }
+.duo-node-item.is-unlock-celebrating .duo-circle-btn { animation: qcStageArrival 1.1s ease-in-out 3; }
+.duo-circle-btn.is-unlock-star {
+  filter: brightness(1.28) saturate(1.3);
+  box-shadow: 0 0 0 10px rgba(56, 189, 248, 0.25), 0 0 42px rgba(125, 211, 252, 0.95), 0 8px 0 #0369a1 !important;
+}
+@keyframes qcStageArrival {
+  0%, 100% { transform: scale(1); filter: brightness(1.05); }
+  50% { transform: scale(1.18); filter: brightness(1.4); }
+}
+.duo-path-energy {
+  stroke-dasharray: 42 var(--qc-energy-length, 800px) !important;
+  stroke-dashoffset: var(--qc-energy-length, 800px);
+  filter: drop-shadow(0 0 8px #bae6fd) drop-shadow(0 0 20px #38bdf8);
+  animation: qcRoadmapEnergyRun 1.6s cubic-bezier(0.25, 0.85, 0.35, 1) forwards !important;
+}
+@keyframes qcRoadmapEnergyRun {
+  0% { stroke-dashoffset: var(--qc-energy-length, 800px); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { stroke-dashoffset: -42px; opacity: 0; }
+}
+
+/* My Lessons: selection, select-all, and destructive confirmation controls. */
+.qc-my-lessons-toolbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--muted); font-size:12px; }
+.qc-my-lessons-toolbar label { display:flex; align-items:center; gap:7px; color:var(--ink); font-weight:800; }
+.qc-my-lessons-toolbar [data-selected-count] { margin-right:auto; }
+.qc-my-lessons-toolbar input, .qc-lesson-select { accent-color:var(--primary); width:17px; height:17px; flex:0 0 auto; }
+.qc-my-lesson-row { display:grid !important; grid-template-columns:20px minmax(0,1fr) auto; }
+.qc-my-lesson-row > div { grid-column:2; grid-row:1; }
+.qc-my-lesson-row > button { grid-column:3; grid-row:1; }
+.qc-lesson-select { grid-column:1; grid-row:1; }
+.qc-delete-lessons, .qc-delete-confirm-btn { color:#fff !important; background:#dc2626 !important; border-color:#b91c1c !important; }
+.qc-delete-lessons:disabled { opacity:.45; cursor:not-allowed; }
+.qc-delete-confirm { z-index:10060; }
+.qc-delete-confirm .st-modal-card { width:min(100%,420px); display:grid; gap:12px; }
+.qc-delete-confirm p { color:var(--muted); line-height:1.55; margin:0; }
+.qc-delete-confirm .st-modal-card > div { display:flex; justify-content:flex-end; gap:9px; }
+@media(max-width:650px) {
+  .duo-map { gap: 112px !important; padding-top: 62px !important; padding-bottom: 90px !important; }
+  .duo-node-caption, .duo-node-item[data-caption-side="left"] .duo-node-caption { left:50% !important; right:auto !important; top:calc(100% + 12px) !important; width:min(230px,78vw); min-width:0; max-width:78vw; transform:translateX(-50%) translateY(5px) scale(.97) !important; }
+  .duo-node-item.is-current .duo-node-caption, .duo-node-item:hover .duo-node-caption { transform:translateX(-50%) translateY(0) scale(1) !important; }
+  .duo-node-caption::before, .duo-node-item[data-caption-side="left"] .duo-node-caption::before { top:-6px !important; left:50% !important; right:auto !important; transform:translateX(-50%) rotate(45deg) !important; }
+  .qc-my-lessons-toolbar { align-items:flex-start; }
+  .qc-my-lesson-row { grid-template-columns:20px minmax(0,1fr); }
+  .qc-my-lesson-row > button { grid-column:2; grid-row:2; width:100%; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .duo-path-energy { animation:none !important; opacity:0 !important; }
+  .duo-circle-btn.is-active::after, .duo-node-item.is-unlock-celebrating .duo-circle-btn { animation:none !important; }
+  .fc-card { transition:none !important; }
+}
+/* ==========================================================================
+   LÀM ĐẸP MODAL "BÀI HỌC CỦA TÔI" & "NHẬP BÀI HỌC JSON"
+   ========================================================================== */
+.qc-my-lessons-card {
+  width: min(100%, 560px) !important;
+  padding: 24px !important;
+  display: grid !important;
+  gap: 16px !important;
+}
+
+.qc-my-lessons-card > header {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+}
+
+.qc-my-lessons-card > header small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.qc-my-lessons-card > header h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.qc-my-lessons-card > header p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.qc-my-lessons-card > header [data-close] {
+  flex: none;
+  min-width: 68px;
+}
+
+.qc-my-lessons-toolbar {
+  padding: 10px 14px !important;
+  border-radius: 14px !important;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.qc-my-lessons-toolbar label {
+  cursor: pointer;
+  user-select: none;
+}
+
+.qc-my-lessons-list {
+  display: grid !important;
+  gap: 10px !important;
+  max-height: 52dvh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.qc-my-lesson-row {
+  display: grid !important;
+  grid-template-columns: 20px minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 14px 16px !important;
+  border-radius: 15px !important;
+  background: var(--paper) !important;
+  border: 1.5px solid var(--line) !important;
+  cursor: pointer !important;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.14s ease !important;
+}
+
+.qc-my-lesson-row:hover {
+  border-color: var(--primary) !important;
+  background: color-mix(in srgb, var(--primary) 7%, var(--paper)) !important;
+}
+
+.qc-my-lesson-row > div {
+  display: grid !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+}
+
+.qc-my-lesson-row > div strong {
+  display: block !important;
+  font-size: 14.5px !important;
+  font-weight: 800 !important;
+  color: var(--ink) !important;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere !important;
+}
+
+.qc-my-lesson-row > div small {
+  display: block !important;
+  font-size: 12px !important;
+  color: var(--muted) !important;
+}
+
+.qc-my-lesson-row > button {
+  min-width: 96px !important;
+  height: 36px !important;
+}
+
+.qc-my-lessons-empty {
+  margin: 0;
+  padding: 24px 16px;
+  border-radius: 14px;
+  border: 1px dashed var(--line);
+  background: var(--paper);
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.qc-import-mode-card {
+  width: min(100%, 480px) !important;
+  padding: 24px !important;
+  display: grid !important;
+  gap: 14px !important;
+}
+
+.qc-import-mode-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.qc-import-mode-head > span {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--primary) 16%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--line));
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  flex: none;
+}
+
+.qc-import-mode-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.qc-import-mode-head p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.qc-import-mode-target {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.qc-import-mode-target strong {
+  color: var(--primary);
+}
+
+.qc-import-mode-options {
+  display: grid;
+  gap: 9px;
+}
+
+.qc-import-mode-options button {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  gap: 3px;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+}
+
+.qc-import-mode-options button:hover {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, var(--paper));
+  transform: translateY(-1px);
+}
+
+.qc-import-mode-options button b {
+  font-size: 14px;
+}
+
+.qc-import-mode-options button small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}

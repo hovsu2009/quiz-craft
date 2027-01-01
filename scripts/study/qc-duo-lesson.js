@@ -10,11 +10,11 @@
   const DuoSound = {
     ctx: null,
     isMuted() {
-      return localStorage.getItem(MUTE_KEY) === '1';
+      try { return localStorage.getItem(MUTE_KEY) === '1'; } catch (_) { return false; }
     },
     toggleMute() {
       const next = !this.isMuted();
-      localStorage.setItem(MUTE_KEY, next ? '1' : '0');
+      try { localStorage.setItem(MUTE_KEY, next ? '1' : '0'); } catch (_) {}
       return next;
     },
     getCtx() {
@@ -143,35 +143,49 @@
         if (found && Array.isArray(found.questions)) source = found.questions;
       } catch (_) {}
     }
+    if (!source) return String(projectId || '').startsWith('demo-') ? getFallbackQuestions().map(q => ({ ...q })) : [];
 
-    if (source) {
-      const parsed = source.map((q, idx) => {
-        if (questionUtils?.normalizeMcqQuestion) {
-          const normalized = questionUtils.normalizeMcqQuestion(q, idx);
-          if (!normalized) return null;
-          return {
-            prompt: normalized.prompt,
-            options: normalized.options,
-            answer: normalized.answer,
-            explain: normalized.explanation
-          };
-        }
+    const parsed = [];
+    source.forEach((q, idx) => {
+      if (!q || typeof q !== 'object') return;
+      const type = String(q.type || q.questionType || q.question_type || '').toLowerCase().replace(/[\s_-]/g, '');
+      const prompt = questionUtils?.getPrompt ? questionUtils.getPrompt(q) : String(q.prompt || q.question || q.text || '').trim();
+      const explain = questionUtils?.toText ? questionUtils.toText(q.explanation ?? q.explain ?? q.note) : String(q.explanation || q.explain || q.note || '');
+      if (!prompt) return;
 
-        const prompt = String(q?.question || q?.text || q?.prompt || q?.title || '').trim();
-        const options = Array.isArray(q?.options)
-          ? q.options.map(o => typeof o === 'object' ? String(o.text || o.label || '') : String(o)).filter(Boolean)
-          : [];
-        const answer = Number(q?.answer ?? q?.correctIndex ?? q?.correct);
-        if (!prompt || options.length < 2 || !Number.isInteger(answer) || answer < 0 || answer >= options.length) return null;
-        return { prompt, options, answer, explain: String(q?.explanation || q?.explain || q?.note || '') };
-      }).filter(Boolean);
-      return parsed;
-    }
+      if (['truefalse', 'tf', 'dungsai'].includes(type) || Array.isArray(q.statements) || Array.isArray(q.assertions)) {
+        const statements = q.statements || q.assertions || q.tfStatements || (Array.isArray(q.options) ? q.options : []);
+        statements.forEach((statement, statementIndex) => {
+          const text = questionUtils?.toText ? questionUtils.toText(statement) : String(statement?.text || statement || '').trim();
+          const raw = statement && typeof statement === 'object' ? (statement.correct ?? statement.isCorrect ?? statement.is_correct ?? statement.answer) : undefined;
+          const correct = questionUtils?.toBoolean ? questionUtils.toBoolean(raw) : (raw === true || String(raw).toLowerCase() === 'true' ? true : raw === false || String(raw).toLowerCase() === 'false' ? false : null);
+          if (!text || correct === null) return;
+          parsed.push({ prompt: prompt + '\n' + text, options: ['Đúng', 'Sai'], answer: correct ? 0 : 1, explain, mode: 'truefalse', sourceIndex: idx, statementIndex });
+        });
+        return;
+      }
 
-    if (String(projectId || '').startsWith('demo-')) {
-      return getFallbackQuestions().map(q => ({ ...q }));
-    }
-    return [];
+      if (['short', 'shortanswer', 'short_answer', 'text', 'fill', 'fillblank'].includes(type)) {
+        const answerText = questionUtils?.toText ? questionUtils.toText(q.answer ?? q.correctAnswer ?? q.sampleAnswer ?? q.sample_answer) : String(q.answer ?? q.correctAnswer ?? '').trim();
+        if (answerText) parsed.push({ prompt, options: [], answerText, explain, mode: 'short', sourceIndex: idx });
+        return;
+      }
+
+      if (['essay', 'subjective', 'longanswer', 'tuluan'].includes(type)) {
+        const answerText = questionUtils?.toText ? questionUtils.toText(q.answer ?? q.modelAnswer ?? q.model_answer ?? q.sampleAnswer) : String(q.answer ?? q.modelAnswer ?? '').trim();
+        if (answerText) parsed.push({ prompt, options: [], answerText, explain, mode: 'essay', sourceIndex: idx });
+        return;
+      }
+
+      const normalized = questionUtils?.normalizeMcqQuestion ? questionUtils.normalizeMcqQuestion(q, idx) : null;
+      if (normalized) parsed.push({ prompt: normalized.prompt, options: normalized.options, answer: normalized.answer, explain: normalized.explanation, mode: 'mcq', sourceIndex: idx });
+      else {
+        const options = Array.isArray(q.options) ? q.options.map(o => typeof o === 'object' ? String(o.text || o.label || '') : String(o)).filter(Boolean) : [];
+        const answer = Number(q.answer ?? q.correctIndex ?? q.correct);
+        if (options.length >= 2 && Number.isInteger(answer) && answer >= 0 && answer < options.length) parsed.push({ prompt, options, answer, explain, mode: 'mcq', sourceIndex: idx });
+      }
+    });
+    return parsed;
   }
 
   window.__qcStartDuoLesson = function (stage) {
@@ -191,8 +205,12 @@
     let firstTryCorrect = 0;
     let comboStreak = 0;
     let seenCount = 1;
+    let prevLessonPct = 0;
+    let justDropped = false;
     let currentQ = queue.shift();
     let selectedOpt = null;
+    let typedAnswer = '';
+    let essayRated = null;
     let checked = false;
     let isCorrectNow = false;
     let showExplain = false;
@@ -234,7 +252,16 @@
 
     const onKeyDown = (e) => {
       if (confirmingLessonExit) return;
-      if (e.key === 'Escape') confirmCloseLesson();
+      if (e.key === 'Escape') { confirmCloseLesson(); return; }
+      // Tránh Enter trên nút Đảo câu / Âm thanh / Thoát kích hoạt thêm nút Kiểm tra.
+      if (e.target?.closest?.('button, a, select, textarea')) return;
+      if (e.key === 'Enter' && (checked || e.target?.tagName === 'INPUT')) {
+        e.preventDefault();
+        const actionBtn = modal.querySelector('#duoMainActionBtn');
+        if (actionBtn && !actionBtn.disabled) actionBtn.click();
+        return;
+      }
+      if (/^(TEXTAREA|SELECT)$/.test(e.target?.tagName || '')) return;
       if (!checked && ['1', '2', '3', '4'].includes(e.key)) {
         const idx = Number(e.key) - 1;
         if (currentQ && currentQ.options[idx] !== undefined) {
@@ -254,6 +281,55 @@
       modal.remove();
     }
 
+    function shuffleArrayInPlace(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function shuffleQuestionOptions(q) {
+      if (!q || q.mode !== 'mcq' || !Array.isArray(q.options) || q.options.length < 2) return q;
+      const entries = q.options.map((text, idx) => ({
+        text,
+        isCorrect: idx === q.answer
+      }));
+      shuffleArrayInPlace(entries);
+      return {
+        ...q,
+        options: entries.map(e => e.text),
+        answer: entries.findIndex(e => e.isCorrect)
+      };
+    }
+
+    function shuffleRemainingQuestions() {
+      if (!currentQ) return;
+      const keepCurrentLocked = checked;
+      const pool = keepCurrentLocked ? [...queue] : [currentQ, ...queue];
+
+      const freshGroup = pool.filter(q => !q._retried).map(shuffleQuestionOptions);
+      const retryGroup = pool.filter(q => q._retried).map(shuffleQuestionOptions);
+
+      shuffleArrayInPlace(freshGroup);
+      shuffleArrayInPlace(retryGroup);
+
+      const combined = [...freshGroup, ...retryGroup];
+      if (keepCurrentLocked) {
+        queue.splice(0, queue.length, ...combined);
+      } else {
+        currentQ = combined.shift() || null;
+        queue.splice(0, queue.length, ...combined);
+        selectedOpt = null;
+        typedAnswer = '';
+        essayRated = null;
+        checked = false;
+        showExplain = false;
+      }
+      DuoSound.playSelect();
+      render();
+    }
+
     function renderSummary() {
       DuoSound.playVictory();
       const score10 = totalCount > 0 ? Number(((firstTryCorrect / totalCount) * 10).toFixed(1)) : 10;
@@ -264,6 +340,9 @@
       const passed = score10 >= minScore;
       const earnedXp = passed ? xpReward : Math.max(10, Math.round(score10 * 5));
 
+      if (passed) {
+        window.__qcLastCompletedStageId = String(stage.id || '');
+      }
       if (typeof window.__qcRecordStudyCompletion === 'function') {
         window.__qcRecordStudyCompletion(stage.id, score10, 10, earnedXp);
       }
@@ -297,32 +376,39 @@
         return;
       }
 
-      const pct = Math.min(100, Math.round((solvedCount / totalCount) * 100));
+      const pct = Math.max(0, Math.min(100, Math.round((solvedCount / totalCount) * 100)));
+      const startPct = prevLessonPct;
+      prevLessonPct = pct;
       const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-      const optionsHtml = currentQ.options.map((opt, idx) => {
-        let cls = 'duo-opt-card';
-        if (checked) {
-          if (idx === currentQ.answer) cls += ' is-correct';
-          else if (idx === selectedOpt) cls += ' is-wrong';
-          else cls += ' is-dim';
-        } else if (idx === selectedOpt) {
-          cls += ' is-selected';
-        }
-
-        return '<button type="button" class="' + cls + '" data-opt-idx="' + idx + '"' + (checked ? ' disabled' : '') + '>' +
-          '<span class="duo-opt-key">' + (letters[idx] || (idx + 1)) + '</span>' +
-          '<span class="duo-opt-text">' + escapeHtml(opt) + '</span>' +
-        '</button>';
-      }).join('');
+      const optionsHtml = currentQ.mode === 'short'
+        ? '<label class="duo-answer-input-wrap"><span>Nhập đáp án ngắn</span><input id="duoTypedAnswer" class="duo-answer-input" type="text" value="' + escapeHtml(typedAnswer) + '" placeholder="Nhập câu trả lời..."' + (checked ? ' disabled' : '') + '></label>'
+        : currentQ.mode === 'essay'
+          ? '<label class="duo-answer-input-wrap"><span>Trình bày câu trả lời</span><textarea id="duoTypedAnswer" class="duo-answer-input duo-answer-textarea" rows="5" placeholder="Viết câu trả lời của bạn..."' + (checked ? ' disabled' : '') + '>' + escapeHtml(typedAnswer) + '</textarea></label>'
+          : currentQ.options.map((opt, idx) => {
+              let cls = 'duo-opt-card';
+              if (checked) {
+                if (idx === currentQ.answer) cls += ' is-correct';
+                else if (idx === selectedOpt) cls += ' is-wrong';
+                else cls += ' is-dim';
+              } else if (idx === selectedOpt) cls += ' is-selected';
+              return '<button type="button" class="' + cls + '" data-opt-idx="' + idx + '"' + (checked ? ' disabled' : '') + '>' +
+                '<span class="duo-opt-key">' + (letters[idx] || (idx + 1)) + '</span><span class="duo-opt-text">' + escapeHtml(opt) + '</span></button>';
+            }).join('');
+      const hasResponse = currentQ.mode === 'short' || currentQ.mode === 'essay' ? Boolean(typedAnswer.trim()) : selectedOpt !== null;
 
       let footerCls = 'duo-inline-footer';
       let feedbackHtml = '<div style="font-size:13px;color:var(--muted)">' + t('study.tip', 'Mẹo: dùng phím 1–4 để chọn đáp án và Enter để kiểm tra.') + '</div>';
-      let btnText = t('study.check', 'KIỂM TRA');
-      let btnCls = 'duo-check-btn' + (selectedOpt !== null ? ' is-ready' : '');
+      let btnText = currentQ.mode === 'essay' ? 'XEM ĐÁP ÁN MẪU' : t('study.check', 'KIỂM TRA');
+      let btnCls = 'duo-check-btn' + (hasResponse ? ' is-ready' : '');
       const hasExplain = Boolean(currentQ.explain && String(currentQ.explain).trim());
 
-      if (checked) {
+      if (checked && currentQ.mode === 'essay') {
+        footerCls += ' is-correct';
+        feedbackHtml = '<div class="duo-fb-row"><div><strong>Đáp án tham khảo</strong><small>' + escapeHtml(currentQ.answerText) + '</small><small>Hãy tự đánh giá bài làm của bạn.</small></div></div>' + (essayRated === null ? '<div class="duo-essay-rating"><button type="button" data-essay-rating="yes" class="st-btn st-btn-primary">Đã nắm</button><button type="button" data-essay-rating="no" class="st-btn">Cần ôn lại</button></div>' : '');
+        btnText = 'TIẾP TỤC';
+        btnCls = 'duo-check-btn is-ready';
+      } else if (checked) {
         if (isCorrectNow) {
           footerCls += ' is-correct';
           feedbackHtml = '<div class="duo-fb-row"><div><strong>' + t('study.correctMessage', 'Chính xác. Tiếp tục phát huy!') + '</strong></div></div>';
@@ -330,7 +416,7 @@
           btnCls = 'duo-check-btn is-correct';
         } else {
           footerCls += ' is-wrong';
-          const rightAns = currentQ.options[currentQ.answer] || '';
+          const rightAns = currentQ.mode === 'short' ? currentQ.answerText : (currentQ.options[currentQ.answer] || '');
           feedbackHtml = '<div class="duo-fb-row"><div><strong>' + escapeHtml(t('study.correctAnswer', 'Đáp án đúng: {answer}', { answer: rightAns })) + '</strong>' +
             '<small>' + t('study.retryQueue', 'Câu này sẽ được đưa xuống cuối để bạn luyện lại.') + '</small></div></div>';
           btnText = t('study.next', 'TIẾP TỤC');
@@ -360,9 +446,10 @@
         '<div class="duo-play-shell">' +
           '<header class="duo-play-top">' +
             '<button type="button" id="duoQuitBtn" class="duo-quit-btn" title="' + t('study.exitTitle', 'Rời bài học') + '">✕</button>' +
-            '<div class="duo-prog-track"><div class="duo-prog-fill" style="width:' + pct + '%"></div></div>' +
+            '<div class="duo-prog-track"><div class="duo-prog-fill' + (justDropped ? ' is-drop' : '') + '" id="duoProgFill" style="width:' + startPct + '%"></div></div>' +
             (window.__qcStudyThemes ? window.__qcStudyThemes.buildSelectHtml() : '') +
-            '<button type="button" id="duoSoundBtn" class="duo-quit-btn" title="Bật / Tắt âm thanh">' + (DuoSound.isMuted() ? '🔇' : '🔊') + '</button>' +
+            '<button type="button" id="duoShuffleBtn" class="st-btn duo-shuffle-btn" title="Đảo câu chưa làm và đáp án (giữ câu sai ở nhóm cuối)">Đảo câu hỏi</button>' +
+            '<button type="button" id="duoSoundBtn" class="duo-quit-btn duo-sound-toggle" title="' + (DuoSound.isMuted() ? 'Bật âm thanh' : 'Tắt âm thanh') + '" aria-label="' + (DuoSound.isMuted() ? 'Bật âm thanh' : 'Tắt âm thanh') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"></path>' + (DuoSound.isMuted() ? '<path d="m17 9 5 6m0-6-5 6"></path>' : '<path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"></path>') + '</svg></button>' +
           '</header>' +
           '<main class="duo-play-body">' +
             '<div class="duo-q-card">' +
@@ -374,18 +461,31 @@
               '<h2 class="duo-q-prompt">' + escapeHtml(currentQ.prompt) + '</h2>' +
             '</div>' +
             '<div class="duo-opt-grid">' + optionsHtml + '</div>' +
+            explainBoxHtml +
             '<div class="' + footerCls + '">' +
               '<div class="duo-footer-left">' + feedbackHtml + '</div>' +
               '<div class="duo-footer-right">' +
                 explainBtnHtml +
-                '<button type="button" id="duoMainActionBtn" class="' + btnCls + '"' + (selectedOpt === null && !checked ? ' disabled' : '') + '>' + btnText + '</button>' +
+                '<button type="button" id="duoMainActionBtn" class="' + btnCls + '"' + (!hasResponse && !checked ? ' disabled' : (currentQ.mode === 'essay' && checked && essayRated === null ? ' disabled' : '')) + '>' + btnText + '</button>' +
               '</div>' +
             '</div>' +
-            explainBoxHtml +
           '</main>' +
         '</div>';
 
+      const duoFillEl = modal.querySelector('#duoProgFill');
+      if (duoFillEl && startPct !== pct) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            duoFillEl.style.width = pct + '%';
+          });
+        });
+      }
+      if (justDropped) {
+        justDropped = false;
+        setTimeout(() => duoFillEl?.classList.remove('is-drop'), 650);
+      }
       modal.querySelector('#duoQuitBtn')?.addEventListener('click', confirmCloseLesson);
+      modal.querySelector('#duoShuffleBtn')?.addEventListener('click', shuffleRemainingQuestions);
       modal.querySelector('#duoSoundBtn')?.addEventListener('click', () => {
         DuoSound.toggleMute();
         if (!DuoSound.isMuted()) DuoSound.playSelect();
@@ -405,13 +505,35 @@
           render();
         });
       });
+      modal.querySelector('#duoTypedAnswer')?.addEventListener('input', (event) => {
+        typedAnswer = event.target.value;
+        const action = modal.querySelector('#duoMainActionBtn');
+        if (action) action.disabled = !typedAnswer.trim();
+      });
+      modal.querySelectorAll('[data-essay-rating]').forEach(button => button.addEventListener('click', () => {
+        essayRated = button.dataset.essayRating === 'yes';
+        isCorrectNow = essayRated;
+        if (essayRated) { solvedCount++; comboStreak++; if (!currentQ._retried) firstTryCorrect++; }
+        else { comboStreak = 0; queue.push({ ...currentQ, _retried: true }); }
+        render();
+      }));
 
       modal.querySelector('#duoMainActionBtn')?.addEventListener('click', () => {
         if (!checked) {
-          if (selectedOpt === null) return;
+          if (currentQ.mode === 'essay') {
+            if (!typedAnswer.trim()) return;
+            checked = true; essayRated = null; showExplain = false; render(); return;
+          }
+          if (currentQ.mode === 'short') {
+            if (!typedAnswer.trim()) return;
+            const norm = value => String(value || '').trim().toLocaleLowerCase('vi-VN').replace(/\s+/g, '').replace(/[()]/g, '').replace(/,/g, '.');
+            isCorrectNow = norm(typedAnswer) === norm(currentQ.answerText);
+          } else {
+            if (selectedOpt === null) return;
+            isCorrectNow = selectedOpt === currentQ.answer;
+          }
           checked = true;
           showExplain = false;
-          isCorrectNow = selectedOpt === currentQ.answer;
           if (isCorrectNow) {
             DuoSound.playCorrect();
             solvedCount++;
@@ -419,14 +541,19 @@
             if (!currentQ._retried) firstTryCorrect++;
           } else {
             DuoSound.playWrong();
+            solvedCount = Math.max(0, solvedCount - 1);
+            justDropped = true;
             comboStreak = 0;
             queue.push({ ...currentQ, _retried: true });
           }
           render();
         } else {
+          if (currentQ.mode === 'essay' && essayRated === null) return;
           checked = false;
           showExplain = false;
           selectedOpt = null;
+          typedAnswer = '';
+          essayRated = null;
           currentQ = queue.shift();
           if (currentQ && !currentQ._retried) seenCount++;
           render(); 
