@@ -546,19 +546,31 @@
   }
   
   function injectShareDriveButton() {
-    const createBtn = document.getElementById('stOpenCreatorBtn') || document.getElementById('duoCustomCreateBtn');
-    if (createBtn) {
-      if (document.getElementById('duoDriveShareBtn')) return;
-      const btn = document.createElement('button');
+    const actionsWrap = document.querySelector('.duo-unit-actions');
+    if (!actionsWrap) return;
+
+    let btn = document.getElementById('duoDriveShareBtn');
+    if (!btn) {
+      btn = document.createElement('button');
       btn.id = 'duoDriveShareBtn';
       btn.type = 'button';
       btn.className = 'st-btn st-share-drive';
       btn.textContent = '☁️ Chia sẻ bài giảng';
       btn.addEventListener('click', openDriveShareModal);
-      createBtn.insertAdjacentElement('beforebegin', btn);
-      return;
     }
 
+    // Luôn giữ nút nằm bên trong lưới 2x2 (.duo-unit-actions), không để bị đẩy lên Header
+    if (btn.parentElement !== actionsWrap) {
+      const myLessonsBtn = document.getElementById('stMyLessonsBtn');
+      const createBtn = document.getElementById('stOpenCreatorBtn') || document.getElementById('duoCustomCreateBtn');
+      if (myLessonsBtn && myLessonsBtn.parentElement === actionsWrap) {
+        myLessonsBtn.insertAdjacentElement('afterend', btn);
+      } else if (createBtn && createBtn.parentElement === actionsWrap) {
+        createBtn.insertAdjacentElement('beforebegin', btn);
+      } else {
+        actionsWrap.appendChild(btn);
+      }
+    }
   }
 
 })();
