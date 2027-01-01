@@ -43,9 +43,18 @@
       const prof = JSON.parse(localStorage.getItem('qc_student_hub_profile_v1') || '{}');
       const auth = JSON.parse(localStorage.getItem('qc_study_auth_session_v1') || '{}');
       const email = String(prof.email || auth.email || '').trim().toLowerCase();
-      if (email !== TEST_VIP_EMAIL) return;
-
       const owned = JSON.parse(localStorage.getItem(ITEMS_KEY) || '[]');
+
+      if (email !== TEST_VIP_EMAIL) {
+        if (Array.isArray(owned) && owned.some(it => it && it.vipTest)) {
+          const clean = owned.filter(it => !it || !it.vipTest);
+          localStorage.setItem(ITEMS_KEY, JSON.stringify(clean));
+          if (!clean.some(it => it.id === localStorage.getItem(EQUIPPED_KEY))) {
+            localStorage.removeItem(EQUIPPED_KEY);
+          }
+        }
+        return;
+      }
       const map = new Map((Array.isArray(owned) ? owned : []).map(it => [it.id, it]));
       if (map.size >= 30) return;
 
@@ -59,7 +68,8 @@
             icon: sp.icon,
             name: sp.name + ' ' + y,
             rarity: 'Độc bản mùa 11/09/' + y,
-            claimedAt: Date.now()
+            claimedAt: Date.now(),
+            vipTest: true
           });
         }
       });
