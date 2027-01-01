@@ -8,6 +8,7 @@
     university: 'Đại học / CĐ'
   };
 
+  const PROVINCE_INDEX_URL = './schools/provinces/index.json';
   const JSON_CANDIDATE_PATHS = [
     ['./schools/north_school.json', './schools/central_school.json', './schools/south_school.json'],
     ['./data/north_school.json', './data/central_school.json', './data/south_school.json'],

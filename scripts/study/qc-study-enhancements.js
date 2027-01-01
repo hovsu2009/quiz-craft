@@ -235,7 +235,6 @@
     addRoadmapScenery();
     addReadPromptButtons();
     addCelebration();
-    playUnlockBeamAnimation();
   });
   observer.observe(document.body, { childList: true, subtree: true });
   installDropGuard();

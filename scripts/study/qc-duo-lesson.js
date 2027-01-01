@@ -200,8 +200,11 @@
     stage.title = String(stage.title || 'Thử thách học tập');
     const totalCount = rawList.length;
     const queue = rawList.map((q, idx) => ({ ...q, _origIdx: idx, _retried: false }));
+    const retryQueue = [];
 
-    let solvedCount = 0;
+    let isRetryPhase = false;
+    let phaseTotal = totalCount;
+    let phaseSolved = 0;
     let firstTryCorrect = 0;
     let comboStreak = 0;
     let seenCount = 1;
@@ -251,7 +254,7 @@
     }
 
     const onKeyDown = (e) => {
-      if (confirmingLessonExit) return;
+      if (e.repeat || confirmingLessonExit) return;
       if (e.key === 'Escape') { confirmCloseLesson(); return; }
       // Tránh Enter trên nút Đảo câu / Âm thanh / Thoát kích hoạt thêm nút Kiểm tra.
       if (e.target?.closest?.('button, a, select, textarea')) return;
@@ -376,7 +379,7 @@
         return;
       }
 
-      const pct = Math.max(0, Math.min(100, Math.round((solvedCount / totalCount) * 100)));
+      const pct = Math.max(0, Math.min(100, Math.round((phaseSolved / Math.max(1, phaseTotal)) * 100)));
       const startPct = prevLessonPct;
       prevLessonPct = pct;
       const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -438,8 +441,8 @@
       const comboBadge = comboStreak >= 2
         ? '<span class="duo-combo-pill">' + t('study.comboCorrect', 'Chuỗi đúng ×{count}', { count: comboStreak }) + '</span>'
         : '';
-      const stepLabel = currentQ._retried
-        ? (escapeHtml(stage.title) + ' · ' + t('study.retryQuestion', 'Ôn lại câu vừa sai'))
+      const stepLabel = isRetryPhase
+        ? (escapeHtml(stage.title) + ' · Ôn lại câu sai (' + Math.min(phaseTotal, seenCount) + '/' + phaseTotal + ')')
         : (escapeHtml(stage.title) + ' · ' + t('study.questionStep', 'Câu {current}/{total}', { current: Math.min(totalCount, seenCount), total: totalCount }));
 
       modal.innerHTML =
@@ -513,8 +516,16 @@
       modal.querySelectorAll('[data-essay-rating]').forEach(button => button.addEventListener('click', () => {
         essayRated = button.dataset.essayRating === 'yes';
         isCorrectNow = essayRated;
-        if (essayRated) { solvedCount++; comboStreak++; if (!currentQ._retried) firstTryCorrect++; }
-        else { comboStreak = 0; queue.push({ ...currentQ, _retried: true }); }
+        if (essayRated) {
+          phaseSolved++;
+          comboStreak++;
+          if (!isRetryPhase) firstTryCorrect++;
+        } else {
+          phaseSolved = Math.max(0, phaseSolved - 1);
+          justDropped = true;
+          comboStreak = 0;
+          retryQueue.push({ ...currentQ, _retried: true });
+        }
         render();
       }));
 
@@ -536,15 +547,15 @@
           showExplain = false;
           if (isCorrectNow) {
             DuoSound.playCorrect();
-            solvedCount++;
+            phaseSolved++;
             comboStreak++;
-            if (!currentQ._retried) firstTryCorrect++;
+            if (!isRetryPhase) firstTryCorrect++;
           } else {
             DuoSound.playWrong();
-            solvedCount = Math.max(0, solvedCount - 1);
+            phaseSolved = Math.max(0, phaseSolved - 1);
             justDropped = true;
             comboStreak = 0;
-            queue.push({ ...currentQ, _retried: true });
+            retryQueue.push({ ...currentQ, _retried: true });
           }
           render();
         } else {
@@ -554,9 +565,23 @@
           selectedOpt = null;
           typedAnswer = '';
           essayRated = null;
-          currentQ = queue.shift();
-          if (currentQ && !currentQ._retried) seenCount++;
-          render(); 
+
+          if (queue.length > 0) {
+            currentQ = queue.shift();
+            seenCount++;
+          } else if (retryQueue.length > 0) {
+            // Chuyển sang Vòng 2: Làm lại đúng số câu sai (VD: 3 câu -> thanh tiến độ tính 100/3)
+            isRetryPhase = true;
+            phaseTotal = retryQueue.length;
+            phaseSolved = 0;
+            prevLessonPct = 0;
+            seenCount = 1;
+            queue.push(...retryQueue.splice(0, retryQueue.length));
+            currentQ = queue.shift();
+          } else {
+            currentQ = null;
+          }
+          render();
         }
       });
     }

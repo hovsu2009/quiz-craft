@@ -8,7 +8,7 @@
   const PATH_CELEBRATION_KEY = 'qc_study_path_celebration_v1';
   const THEME_KEY = 'qc_study_theme_v1';
   const SECRET_SALT = 'QC_HUB_2026_SAFE';
-  const AUTH_SESSION_KEY = 'quiz-craft-auth-session-v1';
+  const AUTH_SESSION_KEY = 'qc_study_auth_session_v1';
   const GUEST_ID_KEY = 'quiz-craft-guest-id-v1';
   const t = (key, fallback, values) => typeof window.qcStudyT === 'function'
     ? window.qcStudyT(key, fallback, values)
@@ -51,6 +51,7 @@
       wrap.className = 'st-toast-wrap';
       document.body.appendChild(wrap);
     }
+    wrap.replaceChildren();
     const toast = document.createElement('div');
     toast.className = 'st-toast ' + (type === 'success' ? 'is-success' : (type === 'warn' ? 'is-warn' : ''));
     toast.textContent = String(message ?? '');
@@ -163,11 +164,28 @@
 
   async function restoreGoogleSession() {
     let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null'); } catch (_) {}
-    if (!saved?.email) return;
-    window.quizCraftSession = saved;
-    profile.email = saved.email;
-    if (!profile.name && saved.name) profile.name = saved.name;
+    try {
+      saved = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || localStorage.getItem('quiz-craft-auth-session-v1') || 'null');
+    } catch (_) {}
+    const email = String(saved?.email || profile.email || '').trim().toLowerCase();
+    if (!email) {
+      delete document.documentElement.dataset.qcAuthed;
+      return;
+    }
+    const session = {
+      uuid: profile.id,
+      email,
+      name: String(saved?.name || profile.name || email.split('@')[0]).trim(),
+      avatar: String(saved?.avatar || ''),
+      role: 'HOCSINH',
+      sessionToken: saved?.sessionToken || 'local-persisted',
+      guestId: saved?.guestId || getStudyGuestId()
+    };
+    try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session)); } catch (_) {}
+    window.quizCraftSession = session;
+    profile.email = email;
+    if (!profile.name && session.name) profile.name = session.name;
+    document.documentElement.dataset.qcAuthed = '1';
     saveProfile();
   }
 
@@ -191,10 +209,12 @@
   const todayStr = () => localDateStr();
   const yesterdayStr = () => localDateStr(new Date(Date.now() - 86400000));
 
+  const NAME_COOLDOWN_MS = 10 * 24 * 60 * 60 * 1000;
+
   function createDefaultProfile() {
     return {
       id: 'HS-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
-      name: '', className: '', school: '', teacherTag: '',
+      name: '', nameChangedAt: 0, className: '', classChangedAt: 0, school: '', teacherTag: '',
       xp: 0, streak: 0, lastStudyDate: '', historyDates: [], completedNodes: {}
     };
   }
@@ -444,45 +464,70 @@
   }
 
   let syncLeaderboardTimer = null;
-  function syncProfileToAcc7() {
+  async function pushProfileNowToAcc7() {
+    if (!profile.email || !String(profile.email).includes('@')) return false;
+    const studyCluster = window.QC_ROUTER?.getStudyCluster?.();
+    if (!studyCluster?.url || !studyCluster?.key) return false;
+    const rawName = (profile.name || '').trim().slice(0, 20);
+    if (!rawName || window.QC_GUARD?.hasProfanity?.(rawName)) return false;
+    await window.QC_CODEC?.ready;
+    const nameCode = window.QC_CODEC?.encodeName ? window.QC_CODEC.encodeName(rawName) : rawName;
+    const schoolCode = window.QC_CODEC?.encodeSchool ? window.QC_CODEC.encodeSchool(profile.school || '') : (profile.school || '');
+    const res = await fetch(studyCluster.url + '/rest/v1/study_leaderboard?on_conflict=email', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': studyCluster.key,
+        'Authorization': 'Bearer ' + studyCluster.key,
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify({
+        user_id: profile.id,
+        email: String(profile.email).trim().toLowerCase(),
+        name_code: nameCode,
+        class_code: (profile.className || '').slice(0, 15),
+        school_code: schoolCode.slice(0, 25),
+        xp: Math.max(0, safeCount(profile.xp)),
+        streak: Math.max(0, safeCount(profile.streak)),
+        updated_at: new Date().toISOString()
+      })
+    });
+    return res.ok;
+  }
+
+  function syncProfileToAcc7(immediate = false) {
     clearTimeout(syncLeaderboardTimer);
-    syncLeaderboardTimer = setTimeout(async () => {
-      try {
-        const studyCluster = window.QC_ROUTER?.getStudyCluster?.();
-        if (!studyCluster?.url || !studyCluster?.key) return;
-        const rawName = (profile.name || '').trim();
-        if (!rawName && !profile.email && (Number(profile.xp) || 0) <= 0) return;
-        const nameCode = window.QC_CODEC?.encodeName ? window.QC_CODEC.encodeName(rawName || 'Học sinh Quiz Craft') : (rawName || 'Học sinh Quiz Craft');
-        const schoolCode = window.QC_CODEC?.encodeSchool ? window.QC_CODEC.encodeSchool(profile.school || '') : (profile.school || '');
-        await fetch(studyCluster.url + '/rest/v1/study_leaderboard', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': studyCluster.key,
-            'Authorization': 'Bearer ' + studyCluster.key,
-            'Prefer': 'resolution=merge-duplicates,return=minimal'
-          },
-          body: JSON.stringify({
-            user_id: profile.id,
-            email: profile.email || '',
-            name_code: nameCode,
-            class_code: (profile.className || '').slice(0, 28),
-            school_code: schoolCode.slice(0, 28),
-            xp: Math.max(0, safeCount(profile.xp)),
-            streak: Math.max(0, safeCount(profile.streak)),
-            updated_at: new Date().toISOString()
-          })
-        });
-      } catch (_) {}
-    }, 900);
+    if (immediate) return pushProfileNowToAcc7().catch(() => false);
+    syncLeaderboardTimer = setTimeout(() => { pushProfileNowToAcc7().catch(() => {}); }, 400);
   }
 
   async function pullGlobalLeaderboardFromAcc7() {
     try {
       const studyCluster = window.QC_ROUTER?.getStudyCluster?.();
       if (!studyCluster?.url || !studyCluster?.key) return;
+      if (profile.email && String(profile.email).includes('@')) {
+        const myRes = await fetch(
+          `${studyCluster.url}/rest/v1/study_leaderboard?email=eq.${encodeURIComponent(String(profile.email).trim().toLowerCase())}&select=name_code,class_code,school_code,xp,streak,name_changed_at,class_changed_at`,
+          { headers: { apikey: studyCluster.key, Authorization: 'Bearer ' + studyCluster.key } }
+        );
+        if (myRes.ok) {
+          const myRows = await myRes.json();
+          if (Array.isArray(myRows) && myRows[0]) {
+            await window.QC_CODEC?.ready;
+            const row = myRows[0];
+            if (row.name_code) profile.name = window.QC_CODEC?.decodeName ? window.QC_CODEC.decodeName(row.name_code) : row.name_code;
+            if (row.class_code) profile.className = row.class_code;
+            if (row.name_changed_at) profile.nameChangedAt = new Date(row.name_changed_at).getTime() || profile.nameChangedAt;
+            if (row.class_changed_at) profile.classChangedAt = new Date(row.class_changed_at).getTime() || profile.classChangedAt;
+            profile.xp = Math.max(safeCount(profile.xp), safeCount(row.xp));
+            profile.streak = Math.max(safeCount(profile.streak), safeCount(row.streak));
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (_) {}
+            renderHeader();
+          }
+        }
+      }
       const res = await fetch(
-        studyCluster.url + '/rest/v1/study_leaderboard?select=user_id,name_code,class_code,school_code,xp,streak&order=xp.desc&limit=100',
+        studyCluster.url + '/rest/v1/study_leaderboard?select=user_id,name_code,class_code,school_code,xp,streak,equipped_icon&order=xp.desc&limit=100',
         { headers: { apikey: studyCluster.key, Authorization: 'Bearer ' + studyCluster.key } }
       );
       if (!res.ok) return;
@@ -496,6 +541,7 @@
           name: window.QC_CODEC?.decodeName ? window.QC_CODEC.decodeName(r.name_code) : String(r.name_code || 'Học sinh'),
           className: String(r.class_code || ''),
           school: window.QC_CODEC?.decodeSchool ? window.QC_CODEC.decodeSchool(r.school_code) : String(r.school_code || ''),
+          equippedIcon: String(r.equipped_icon || ''),
           xp: safeCount(r.xp),
           streak: safeCount(r.streak)
         }));
@@ -646,7 +692,7 @@
           const custom = getConfig(idStr);
           const qCount = Array.isArray(p.questions) ? p.questions.length : (Number(custom.questionCount) || 0);
           const rawTitle = String(custom.title || p.name || p.meta?.title || ('Bài luyện tập ' + (idx + 1)));
-          const strippedTitle = rawTitle.replace(/^(chặng|thử thách)\s*\d+\s*[:.-]?\s*/i, '');
+          const strippedTitle = rawTitle.replace(/^(?:(?:chặng|thử thách)\s*\d+\s*[:.-]?\s*)+/i, '');
           const cleanTitle = 'Thử thách ' + (idx + 1) + ': ' + (strippedTitle || rawTitle);
           const autoMinScore = Math.min(8, Number((5 + idx * 0.5).toFixed(1)));
           const autoXp = 50 + idx * 20;
@@ -697,10 +743,40 @@
       const cls = profile.className ? ' · ' + t('study.class', 'Lớp {className}', { className: profile.className }) : '';
       tag.textContent = hasGoogle ? base + cls + ' · ' + profile.email : base + cls + ' · ID: ' + profile.id;
     }
+    if (hasGoogle) document.documentElement.dataset.qcAuthed = '1';
+    else delete document.documentElement.dataset.qcAuthed;
     const loginMount = document.getElementById('stGoogleLoginMount');
     const logoutBtn = document.getElementById('stGoogleLogoutBtn');
     if (loginMount) loginMount.hidden = hasGoogle;
     if (logoutBtn) logoutBtn.hidden = !hasGoogle;
+
+    const nameField = document.getElementById('stNameInput');
+    if (nameField) {
+      const elapsed = Date.now() - safeCount(profile.nameChangedAt, 0);
+      const isLocked = Boolean(profile.name && profile.nameChangedAt && elapsed < NAME_COOLDOWN_MS);
+      nameField.readOnly = isLocked;
+      nameField.style.opacity = isLocked ? '0.72' : '';
+      if (isLocked) {
+        const daysLeft = Math.max(1, Math.ceil((NAME_COOLDOWN_MS - elapsed) / 86400000));
+        nameField.title = `Bạn có thể đổi tên lại sau ${daysLeft} ngày nữa.`;
+      } else {
+        nameField.title = '';
+      }
+    }
+
+    const classField = document.getElementById('stClassInput');
+    if (classField) {
+      const cElapsed = Date.now() - safeCount(profile.classChangedAt, 0);
+      const isClassLocked = Boolean(profile.className && profile.classChangedAt && cElapsed < NAME_COOLDOWN_MS);
+      classField.readOnly = isClassLocked;
+      classField.style.opacity = isClassLocked ? '0.72' : '';
+      if (isClassLocked) {
+        const cDays = Math.max(1, Math.ceil((NAME_COOLDOWN_MS - cElapsed) / 86400000));
+        classField.title = `Bạn có thể đổi lớp lại sau ${cDays} ngày nữa.`;
+      } else {
+        classField.title = '';
+      }
+    }
 
     const noteBox = document.getElementById('stSyncNoteBox');
     if (noteBox) {
@@ -736,6 +812,15 @@
 
     const weekBox = document.getElementById('stWeekStrip');
     if (weekBox) {
+      const sideSection = weekBox.closest('.st-side-section') || weekBox.parentElement;
+      const badgeEl = Array.from(sideSection?.querySelectorAll('span, small, b, div') || [])
+        .find(el => el.children.length === 0 && el.textContent.trim() === '7D');
+      if (badgeEl && !badgeEl.dataset.calBound) {
+        badgeEl.dataset.calBound = '1';
+        badgeEl.innerHTML = '<button type="button" id="stOpenCalendarBtn" class="qc-cal-open-btn" title="Xem toàn bộ lịch sử ngày học">📅 Xem lịch</button>';
+        badgeEl.querySelector('#stOpenCalendarBtn')?.addEventListener('click', openStudyCalendarModal);
+      }
+
       const days = [];
       for (let i = 6; i >= 0; i--) {
         const day = new Date(Date.now() - i * 86400000);
@@ -745,6 +830,246 @@
       }
       weekBox.innerHTML = days.join('');
     }
+  }
+
+  function openStudyCalendarModal() {
+    document.getElementById('qcStudyCalendarModal')?.remove();
+    const hitSet = new Set(Array.isArray(profile.historyDates) ? profile.historyDates : []);
+    if (profile.lastStudyDate) hitSet.add(profile.lastStudyDate);
+
+    const now = new Date();
+    const MAX_YEAR = now.getFullYear();
+    const MIN_YEAR = MAX_YEAR - 100;
+    let viewYear = MAX_YEAR;
+    let viewMonth = now.getMonth();
+    let viewMode = 'days'; // 'days' -> 'months' -> 'years'
+    let yearRangeStart = Math.max(MIN_YEAR, MAX_YEAR - 11);
+    const todayIso = todayStr();
+
+    const modal = document.createElement('div');
+    modal.id = 'qcStudyCalendarModal';
+    modal.className = 'st-modal';
+    modal.style.zIndex = '10045';
+    modal.innerHTML =
+      '<section class="st-modal-card qc-cal-card" role="dialog" aria-modal="true">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+          '<div><small style="font-size:10.5px;font-weight:800;color:var(--primary);letter-spacing:.08em">NHẬT KÝ CHUYÊN CẦN</small><h2 style="margin:2px 0 0;font-size:18px">📅 Lịch học tập</h2></div>' +
+          '<button type="button" class="st-icon-close" data-cal-close>✕</button>' +
+        '</div>' +
+        '<div class="qc-cal-nav">' +
+          '<button type="button" class="st-btn" style="padding:4px 10px;min-height:30px" data-cal-prev>◀</button>' +
+          '<button type="button" class="qc-cal-zoom-btn" data-cal-zoom title="Bấm để thu phóng Tháng / Năm"></button>' +
+          '<button type="button" class="st-btn" style="padding:4px 10px;min-height:30px" data-cal-next>▶</button>' +
+        '</div>' +
+        '<div class="qc-cal-viewport" style="overflow:hidden"><div id="qcCalBody"></div></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:12.5px">' +
+          '<span>🔥 Chuỗi hiện tại: <b style="color:#fb923c">' + safeCount(profile.streak) + ' ngày</b></span>' +
+          '<span id="qcCalFooterRight"></span>' +
+        '</div>' +
+      '</section>';
+    document.body.appendChild(modal);
+
+    const zoomBtn = modal.querySelector('[data-cal-zoom]');
+    const bodyEl = modal.querySelector('#qcCalBody');
+    const footerEl = modal.querySelector('#qcCalFooterRight');
+
+    function renderCal(animClass = 'qc-cal-zoom') {
+      let navTitle = '';
+      let bodyHtml = '';
+      let footerRight = '';
+
+      if (viewMode === 'days') {
+        const firstDay = new Date(viewYear, viewMonth, 1);
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const startOffset = (firstDay.getDay() + 6) % 7;
+
+        let studiedInMonth = 0;
+        const cells = [];
+        for (let e = 0; e < startOffset; e++) cells.push('<div class="qc-cal-cell is-empty"></div>');
+        for (let d = 1; d <= daysInMonth; d++) {
+          const mm = String(viewMonth + 1).padStart(2, '0');
+          const dd = String(d).padStart(2, '0');
+          const iso = `${viewYear}-${mm}-${dd}`;
+          const isHit = hitSet.has(iso);
+          const isToday = iso === todayIso;
+          if (isHit) studiedInMonth++;
+
+          const isAuthorBday = (mm === '09' && dd === '11');
+          const isWebBday = (mm === '11' && dd === '29');
+          const isSpecial = isAuthorBday || isWebBday;
+          const isEventActiveToday = document.documentElement.getAttribute('data-qc-event') === 'bday-1109'
+            || (now.getMonth() + 1 === 9 && now.getDate() === 11);
+          const canClickAuthorBday = isAuthorBday && isEventActiveToday && viewYear === now.getFullYear();
+
+          let tip = isHit ? 'Đã hoàn thành mục tiêu' : 'Chưa có hoạt động';
+          if (isAuthorBday) tip = (canClickAuthorBday ? '🎂 Hôm nay là sinh nhật tác giả! Nhấn để gửi lời chúc' : '🎂 Sinh nhật tác giả Quiz Craft (@hovsu2009)') + (isHit ? ' · Đã học hôm nay' : '');
+          if (isWebBday) tip = '🎂 Sinh nhật trang web Quiz Craft!' + (isHit ? ' · Đã học hôm nay' : '');
+
+          const cakeBadge = isSpecial ? '<span class="qc-cal-cake" aria-hidden="true">🎂</span>' : '';
+          const bdayAttr = canClickAuthorBday ? ' data-bday="author" style="cursor:pointer"' : '';
+          cells.push(`<div class="qc-cal-cell${isHit ? ' is-studied' : ''}${isToday ? ' is-today' : ''}${isSpecial ? ' is-bday' : ''}"${bdayAttr} title="${tip}"><span>${d}</span>${cakeBadge}</div>`);
+        }
+        while (cells.length < 42) {
+          cells.push('<div class="qc-cal-cell is-empty"></div>');
+        }
+        const dowLabels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(l => `<div class="qc-cal-dow">${l}</div>`).join('');
+        navTitle = `Tháng ${viewMonth + 1} / ${viewYear} ▾`;
+        bodyHtml = `<div class="qc-cal-grid">${dowLabels}${cells.join('')}</div>`;
+        footerRight = `✅ Trong tháng: <b style="color:#34d399">${studiedInMonth} ngày</b>`;
+      } else if (viewMode === 'months') {
+        let studiedInYear = 0;
+        const monthCells = Array.from({ length: 12 }, (_, m) => {
+          const prefix = `${viewYear}-${String(m + 1).padStart(2, '0')}-`;
+          let cnt = 0;
+          hitSet.forEach(iso => { if (iso.startsWith(prefix)) cnt++; });
+          studiedInYear += cnt;
+          const isCur = (viewYear === now.getFullYear() && m === now.getMonth());
+          return `<button type="button" class="qc-cal-pick-cell${cnt > 0 ? ' is-studied' : ''}${isCur ? ' is-today' : ''}" data-pick-month="${m}"><strong>Tháng ${m + 1}</strong><small>${cnt} ngày</small></button>`;
+        }).join('');
+        navTitle = `Năm ${viewYear} ▾`;
+        bodyHtml = `<div class="qc-cal-pick-grid">${monthCells}</div>`;
+        footerRight = `✅ Cả năm ${viewYear}: <b style="color:#34d399">${studiedInYear} ngày</b>`;
+      } else {
+        const endYear = Math.min(MAX_YEAR, yearRangeStart + 11);
+        const yearCells = [];
+        for (let y = yearRangeStart; y <= endYear; y++) {
+          const prefix = `${y}-`;
+          let cnt = 0;
+          hitSet.forEach(iso => { if (iso.startsWith(prefix)) cnt++; });
+          const isCur = y === MAX_YEAR;
+          yearCells.push(`<button type="button" class="qc-cal-pick-cell${cnt > 0 ? ' is-studied' : ''}${isCur ? ' is-today' : ''}" data-pick-year="${y}"><strong>${y}</strong><small>${cnt} ngày</small></button>`);
+        }
+        navTitle = `${yearRangeStart} – ${endYear}`;
+        bodyHtml = `<div class="qc-cal-pick-grid">${yearCells.join('')}</div>`;
+        footerRight = `📅 Tổng cộng: <b style="color:#38bdf8">${hitSet.size} ngày</b>`;
+      }
+
+      const prevBtn = modal.querySelector('[data-cal-prev]');
+      const nextBtn = modal.querySelector('[data-cal-next]');
+      const atMin = (viewMode === 'days' && viewYear <= MIN_YEAR && viewMonth === 0)
+        || (viewMode === 'months' && viewYear <= MIN_YEAR)
+        || (viewMode === 'years' && yearRangeStart <= MIN_YEAR);
+      const atMax = (viewMode === 'days' && viewYear >= MAX_YEAR && viewMonth === 11)
+        || (viewMode === 'months' && viewYear >= MAX_YEAR)
+        || (viewMode === 'years' && yearRangeStart + 11 >= MAX_YEAR);
+      if (prevBtn) { prevBtn.disabled = atMin; prevBtn.style.opacity = atMin ? '0.35' : ''; }
+      if (nextBtn) { nextBtn.disabled = atMax; nextBtn.style.opacity = atMax ? '0.35' : ''; }
+
+      if (zoomBtn) zoomBtn.textContent = navTitle;
+      if (footerEl) footerEl.innerHTML = footerRight;
+      if (bodyEl) {
+        bodyEl.className = '';
+        bodyEl.innerHTML = bodyHtml;
+        void bodyEl.offsetWidth;
+        bodyEl.className = animClass;
+      }
+    }
+
+    function openAuthorBirthdayModal() {
+      document.getElementById('qcAuthorBdayModal')?.remove();
+      const senderName = (profile.name || '').trim() || 'Một bạn học sinh Quiz Craft';
+      const defaultWishTemplate =
+        `🎂 CHÚC MỪNG SINH NHẬT TÁC GIẢ QUIZ CRAFT! 🎉\n\n` +
+        `Nhân dịp sinh nhật ngày 11/09, xin gửi đến tác giả Quiz Craft (@hovsu2009) những lời chúc tốt đẹp nhất!\n\n` +
+        `Chúc bạn bước sang tuổi mới với thật nhiều sức khỏe, niềm vui và thành công. Mong rằng bạn sẽ luôn giữ được ngọn lửa đam mê, tinh thần sáng tạo và không ngừng tạo ra những ý tưởng mới mẻ, thú vị.\n\n` +
+        `Chúc cho Quiz Craft ngày càng phát triển, hoàn thiện và vươn xa hơn nữa, trở thành một nền tảng học tập hữu ích, được đông đảo mọi người biết đến và yêu thích.\n\n` +
+        `Tuổi mới – hành trình mới – những thành tựu mới! 🚀\n\n` +
+        `— Trân trọng gửi lời chúc: ${senderName} 🎁`;
+
+      const bModal = document.createElement('div');
+      bModal.id = 'qcAuthorBdayModal';
+      bModal.className = 'st-modal';
+      bModal.style.zIndex = '10065';
+      bModal.innerHTML =
+        '<div class="st-modal-card" style="width:min(100%, 420px);padding:26px 24px;display:grid;gap:16px;text-align:center">' +
+          '<div style="font-size:48px;line-height:1">🎂</div>' +
+          '<strong style="font-size:18px">Hôm nay là sinh nhật tác giả (11/09)!😽</strong>' +
+          '<p style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.55">' +
+            'Nhấn vào nút bên dưới để mở Gmail (đã điền sẵn lời chúc mẫu để bạn tự do sáng tạo thêm) gửi tới tác giả nhé!' +
+          '</p>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px">' +
+            '<button type="button" id="qcBdayCancelBtn" class="st-btn">Đóng</button>' +
+            '<button type="button" id="qcBdaySendBtn" class="st-btn st-btn-primary">💌 Mở Gmail gửi lời chúc</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(bModal);
+
+      const closeBday = () => bModal.remove();
+      bModal.addEventListener('click', (e) => {
+        if (e.target === bModal || e.target.closest('#qcBdayCancelBtn')) closeBday();
+      });
+
+      bModal.querySelector('#qcBdaySendBtn')?.addEventListener('click', () => {
+        const subject = encodeURIComponent('🎂 Chúc mừng sinh nhật tác giả Quiz Craft (11/09)!');
+        const body = encodeURIComponent(defaultWishTemplate);
+        const mailHost = ['mail', 'google', 'com'].join('.');
+        const gmailComposeUrl = `https://${mailHost}/mail/?view=cm&fs=1&to=hosu2k9%40gmail.com&su=${subject}&body=${body}`;
+        window.open(gmailComposeUrl, '_blank', 'noopener,noreferrer');
+        closeBday();
+        showToast('🎉 Đã mở trang soạn thư Gmail điền sẵn lời chúc!', 'success');
+      });
+    }
+
+    window.__qcOpenAuthorBdayWishModal = openAuthorBirthdayModal;
+
+    modal.addEventListener('click', (ev) => {
+      if (ev.target === modal || ev.target.closest('[data-cal-close]')) { modal.remove(); return; }
+      const bdayCell = ev.target.closest('[data-bday="author"]');
+      if (bdayCell) {
+        openAuthorBirthdayModal();
+        return;
+      }
+      if (ev.target.closest('[data-cal-zoom]')) {
+        if (viewMode === 'days') viewMode = 'months';
+        else if (viewMode === 'months') {
+          yearRangeStart = Math.max(MIN_YEAR, Math.min(MAX_YEAR - 11, viewYear - 5));
+          viewMode = 'years';
+        }
+        renderCal('qc-cal-zoom');
+        return;
+      }
+      const mBtn = ev.target.closest('[data-pick-month]');
+      if (mBtn) {
+        viewMonth = Number(mBtn.dataset.pickMonth);
+        viewMode = 'days';
+        renderCal('qc-cal-zoom');
+        return;
+      }
+      const yBtn = ev.target.closest('[data-pick-year]');
+      if (yBtn) {
+        viewYear = Math.max(MIN_YEAR, Math.min(MAX_YEAR, Number(yBtn.dataset.pickYear)));
+        viewMode = 'months';
+        renderCal('qc-cal-zoom');
+        return;
+      }
+      if (ev.target.closest('[data-cal-prev]')) {
+        if (viewMode === 'days') {
+          if (viewYear <= MIN_YEAR && viewMonth === 0) return;
+          viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        } else if (viewMode === 'months') {
+          if (viewYear <= MIN_YEAR) return;
+          viewYear--;
+        } else {
+          if (yearRangeStart <= MIN_YEAR) return;
+          yearRangeStart = Math.max(MIN_YEAR, yearRangeStart - 12);
+        }
+        renderCal('qc-cal-slide-prev');
+      } else if (ev.target.closest('[data-cal-next]')) {
+        if (viewMode === 'days') {
+          if (viewYear >= MAX_YEAR && viewMonth === 11) return;
+          viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        } else if (viewMode === 'months') {
+          if (viewYear >= MAX_YEAR) return;
+          viewYear++;
+        } else {
+          if (yearRangeStart + 11 >= MAX_YEAR) return;
+          yearRangeStart = Math.min(MAX_YEAR - 11, yearRangeStart + 12);
+        }
+        renderCal('qc-cal-slide-next');
+      }
+    });
+
+    renderCal('qc-cal-zoom');
   }
 
   function playRoadmapUnlockSound() {
@@ -902,11 +1227,13 @@
       const myXp = Number(profile.xp) || 0;
       const myClass = (profile.className || '').trim();
       const mySchool = (profile.school || '').trim();
+      const myEqIcon = window.__qcBdayEvent?.getEquippedItem?.()?.icon || '';
       const myEntry = {
         id: profile.id,
         name: profile.name || 'Bạn (Học sinh)',
         className: myClass || 'Chưa nhập lớp',
         school: mySchool || 'Chưa chọn trường',
+        equippedIcon: myEqIcon,
         xp: myXp,
         streak: profile.streak || 0,
         isMe: true
@@ -922,6 +1249,7 @@
         name: String(p.name || 'Học sinh Quiz Craft'),
         className: String(p.className || 'Chưa nhập lớp'),
         school: String(p.school || 'Chưa chọn trường'),
+        equippedIcon: String(p.equippedIcon || ''),
         xp: Math.max(0, safeCount(p.xp)),
         streak: Math.max(0, safeCount(p.streak)),
         isMe: false
@@ -941,7 +1269,7 @@
           '<div style="display:flex;align-items:center;gap:12px">' +
             '<strong style="min-width:36px;text-align:center;font-size:14.5px;color:' + (i < 3 ? 'var(--gold)' : 'var(--muted)') + '">' + medal + '</strong>' +
             '<div>' +
-              '<strong style="display:block;font-size:14px">' + escapeHtml(p.name) + (p.isMe ? ' <span style="color:var(--primary)">(' + escapeHtml(t('study.you', 'Bạn')) + ')</span>' : '') + '</strong>' +
+              '<strong style="display:block;font-size:14px">' + (p.equippedIcon ? '<span style="margin-right:5px">' + escapeHtml(p.equippedIcon) + '</span>' : '') + escapeHtml(p.name) + (p.isMe ? ' <span style="color:var(--primary)">(' + escapeHtml(t('study.you', 'Bạn')) + ')</span>' : '') + '</strong>' +
               '<small style="color:var(--muted)">' + escapeHtml(subInfo) + '</small>' +
             '</div>' +
           '</div>' +
@@ -972,7 +1300,7 @@
           '<div style="display:flex;align-items:center;gap:12px">' +
             '<div style="padding:6px 12px;border-radius:11px;background:var(--primary);color:var(--primary-ink);font-weight:900;font-size:14px">' + t('study.rank', 'Hạng #{rank}', { rank: myRank }) + '</div>' +
             '<div>' +
-              '<strong style="display:block;font-size:14.5px">' + escapeHtml(myEntry.name) + '</strong>' +
+              '<strong style="display:block;font-size:14.5px">' + (myEntry.equippedIcon ? '<span style="margin-right:5px">' + escapeHtml(myEntry.equippedIcon) + '</span>' : '') + escapeHtml(myEntry.name) + '</strong>' +
               '<small style="color:var(--muted);font-size:12px">' + stickyRankNote + '</small>' +
             '</div>' +
           '</div>' +
@@ -1064,13 +1392,158 @@
     if (classInp) classInp.value = profile.className || '';
     if (schoolInp) schoolInp.value = profile.school || '';
 
-    document.getElementById('stSaveProfileBtn')?.addEventListener('click', () => {
-      profile.name = (nameInp?.value || '').trim();
-      profile.className = (classInp?.value || '').trim();
-      profile.school = (schoolInp?.value || '').trim();
+    function openRequireLoginModal(onLoggedIn) {
+      document.getElementById('qcRequireLoginModal')?.remove();
+      const loginDlg = document.createElement('div');
+      loginDlg.id = 'qcRequireLoginModal';
+      loginDlg.className = 'st-modal';
+      loginDlg.style.zIndex = '10058';
+      loginDlg.innerHTML =
+        '<div class="st-modal-card" style="width:min(100%, 420px);padding:24px;text-align:center;display:grid;gap:14px">' +
+          '<div style="width:48px;height:48px;margin:0 auto;border-radius:14px;background:color-mix(in srgb,var(--primary) 16%,var(--paper));display:grid;place-items:center;font-size:22px">🔐</div>' +
+          '<strong style="font-size:17.5px">Đăng nhập Google để lưu &amp; xếp hạng</strong>' +
+          '<p style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.55">' +
+            'Để chống spam tài khoản ảo trên Bảng xếp hạng, bạn vui lòng đăng nhập bằng Gmail trước khi lưu hồ sơ hiển thị.' +
+          '</p>' +
+          '<div id="qcModalGoogleBtn" style="display:flex;justify-content:center;min-height:42px"></div>' +
+          '<button type="button" id="qcReqLoginClose" class="st-btn" style="margin-top:2px">Đóng</button>' +
+        '</div>';
+      document.body.appendChild(loginDlg);
+
+      const closeDlg = () => loginDlg.remove();
+      loginDlg.addEventListener('click', (ev) => {
+        if (ev.target === loginDlg || ev.target.closest('#qcReqLoginClose')) closeDlg();
+      });
+
+      const clientId = String(window.QUIZ_CRAFT_CONFIG?.googleClientId || '').trim();
+      const mountBox = loginDlg.querySelector('#qcModalGoogleBtn');
+      if (window.google?.accounts?.id && clientId && mountBox) {
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: async (resp) => {
+            await handleGoogleCredential(resp);
+            if (profile.email) {
+              closeDlg();
+              if (typeof onLoggedIn === 'function') onLoggedIn();
+            }
+          },
+          auto_select: false
+        });
+        const isDarkTheme = ['dark', 'cyber', 'nebula', 'matrix', 'ember'].includes(document.documentElement.dataset.theme);
+        window.google.accounts.id.renderButton(mountBox, {
+          type: 'standard', shape: 'pill', theme: isDarkTheme ? 'filled_black' : 'outline',
+          size: 'large', text: 'signin_with', locale: (window.qcStudyLanguage?.code || 'vi_VN').split('_')[0]
+        });
+      } else if (mountBox) {
+        mountBox.textContent = 'Không tải được nút đăng nhập Google. Hãy kiểm tra mạng và thử lại.';
+      }
+    }
+
+    function commitProfileSave(newName, newClass, newSchool, didChangeName, didChangeClass) {
+      profile.name = newName;
+      if (didChangeName) profile.nameChangedAt = Date.now();
+      profile.className = newClass;
+      if (didChangeClass) profile.classChangedAt = Date.now();
+      profile.school = newSchool;
+      if (nameInp) nameInp.value = profile.name;
+      if (classInp) classInp.value = profile.className;
+      if (schoolInp) schoolInp.value = profile.school;
       saveProfile();
       renderMainPane();
-      showToast(t('study.toastProfileSaved', 'Đã lưu thông tin học tập.'), 'success');
+      syncProfileToAcc7(true).then((ok) => {
+        showToast(ok
+          ? 'Đã lưu thông tin và đồng bộ lên Bảng xếp hạng.'
+          : 'Đã lưu trên máy (đang chờ đồng bộ đám mây).', ok ? 'success' : 'info');
+      });
+    }
+
+    document.getElementById('stSaveProfileBtn')?.addEventListener('click', () => {
+      if (!profile.email || !String(profile.email).includes('@')) {
+        openRequireLoginModal(() => {
+          document.getElementById('stSaveProfileBtn')?.click();
+        });
+        return;
+      }
+
+      const rawName = (nameInp?.value || '').trim().replace(/\s+/g, ' ');
+      const rawClass = (classInp?.value || '').trim().replace(/\s+/g, ' ');
+      const rawSchool = (schoolInp?.value || '').trim().replace(/\s+/g, ' ');
+
+      if (!rawName) {
+        nameInp?.focus();
+        return showToast('Họ và tên không được để trống.', 'warn');
+      }
+
+      if (window.QC_GUARD) {
+        const vName = window.QC_GUARD.validateText(rawName, 'Họ và tên', 20);
+        if (!vName.ok) return showToast(vName.error, 'warn');
+        const vClass = window.QC_GUARD.validateText(rawClass, 'Tên lớp', 15);
+        if (!vClass.ok) return showToast(vClass.error, 'warn');
+        const vSchool = window.QC_GUARD.validateText(rawSchool, 'Tên trường', 60);
+        if (!vSchool.ok) return showToast(vSchool.error, 'warn');
+      } else if (rawName.length > 20) {
+        return showToast('Họ và tên tối đa 20 ký tự.', 'warn');
+      }
+
+      const oldName = (profile.name || '').trim();
+      const oldClass = (profile.className || '').trim();
+      const isChangingName = rawName !== oldName;
+      const isChangingClass = Boolean(rawClass) && rawClass !== oldClass;
+
+      if (isChangingName) {
+        const elapsed = Date.now() - safeCount(profile.nameChangedAt, 0);
+        if (oldName && profile.nameChangedAt && elapsed < NAME_COOLDOWN_MS) {
+          const daysLeft = Math.max(1, Math.ceil((NAME_COOLDOWN_MS - elapsed) / 86400000));
+          if (nameInp) nameInp.value = oldName;
+          return showToast(`Bạn chỉ được đổi tên 1 lần mỗi 10 ngày (còn ${daysLeft} ngày nữa).`, 'warn');
+        }
+      }
+
+      if (isChangingClass) {
+        const cElapsed = Date.now() - safeCount(profile.classChangedAt, 0);
+        if (oldClass && profile.classChangedAt && cElapsed < NAME_COOLDOWN_MS) {
+          const daysLeft = Math.max(1, Math.ceil((NAME_COOLDOWN_MS - cElapsed) / 86400000));
+          if (classInp) classInp.value = oldClass;
+          return showToast(`Bạn chỉ được đổi lớp 1 lần mỗi 10 ngày (còn ${daysLeft} ngày nữa).`, 'warn');
+        }
+      }
+
+      if (isChangingName || isChangingClass) {
+        const changedItems = [
+          isChangingName ? `Tên: <b style="color:var(--ink)">"${escapeHtml(rawName)}"</b>` : '',
+          isChangingClass ? `Lớp: <b style="color:var(--ink)">"${escapeHtml(rawClass)}"</b>` : ''
+        ].filter(Boolean).join(' và ');
+
+        const confirmModal = document.createElement('div');
+        confirmModal.className = 'st-modal';
+        confirmModal.style.zIndex = '10055';
+        confirmModal.innerHTML =
+          '<div class="st-modal-card" style="width:min(100%, 430px);padding:22px;display:grid;gap:12px">' +
+            '<strong style="font-size:17px">⚠️ Xác nhận thông tin hiển thị</strong>' +
+            '<p style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.55">' +
+              'Bạn chắc chắn muốn lưu ' + changedItems + '?<br>' +
+              'Để chống spam, sau khi xác nhận bạn sẽ <b style="color:#fbbf24">không thể đổi lại trong 10 ngày</b> tới.' +
+            '</p>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px">' +
+              '<button type="button" id="qcNameCancelBtn" class="st-btn">Hủy</button>' +
+              '<button type="button" id="qcNameConfirmBtn" class="st-btn st-btn-primary">Xác nhận lưu</button>' +
+            '</div>' +
+          '</div>';
+        document.body.appendChild(confirmModal);
+        confirmModal.addEventListener('click', (ev) => {
+          if (ev.target === confirmModal || ev.target.closest('#qcNameCancelBtn')) {
+            confirmModal.remove();
+            return;
+          }
+          if (ev.target.closest('#qcNameConfirmBtn')) {
+            confirmModal.remove();
+            commitProfileSave(rawName, rawClass.slice(0, 15), rawSchool.slice(0, 60), isChangingName, isChangingClass);
+          }
+        });
+        return;
+      }
+
+      commitProfileSave(rawName, rawClass.slice(0, 15), rawSchool.slice(0, 60), false, false);
     });
 
     document.querySelectorAll('[data-st-tab]').forEach(btn => {
@@ -1125,5 +1598,14 @@
     });
     renderHeader();
     renderMainPane();
+
+    const nowCheck = new Date();
+    const isSept11Now = document.documentElement.getAttribute('data-qc-event') === 'bday-1109'
+      || (nowCheck.getMonth() + 1 === 9 && nowCheck.getDate() === 11);
+    const wishOnceKey = 'qc_bday_wish_auto_shown_' + nowCheck.getFullYear();
+    if (isSept11Now && !localStorage.getItem(wishOnceKey)) {
+      localStorage.setItem(wishOnceKey, '1');
+      setTimeout(() => { window.__qcOpenAuthorBdayWishModal?.(); }, 900);
+    }
 });
 })();

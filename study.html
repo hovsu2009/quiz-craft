@@ -23,6 +23,12 @@
   <link rel="icon" href="./icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180">
   <script src="./config.js"></script>
+  <script>
+    try {
+      const s = JSON.parse(localStorage.getItem('qc_study_auth_session_v1') || localStorage.getItem('qc_student_hub_profile_v1') || 'null');
+      if (s && s.email) document.documentElement.dataset.qcAuthed = '1';
+    } catch (_) {}
+  </script>
   <script defer src="./scripts/addon/system/qc-mobile-viewport.js?v=20261227-2"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="./scripts/study/qc-study-i18n.js" defer></script>
@@ -95,6 +101,7 @@
     </div>
   </div>
 
+  <script src="./scripts/study/qc-profanity-guard.js?v=20270101-1" defer></script>
   <script src="./scripts/study/qc-codec.js?v=20270101-1" defer></script>
   <script src="./scripts/study/qc-study-themes.js?v=20261229-5" defer></script>
   <script src="./scripts/study/qc-study-question-utils.js?v=20261228-2" defer></script>
@@ -106,6 +113,8 @@
   <script src="./scripts/study/qc-student-creator.js?v=20261229-5" defer></script>
   <script src="./scripts/study/qc-study-drive-share.js?v=20270101-1" defer></script>
   <script src="./scripts/study/qc-study-enhancements.js?v=20261229-5" defer></script>
+  <script src="./scripts/study/qc-birthday-event.js?v=20270101-1" defer></script>
+  <script src="./scripts/study/qc-relic-themes.js?v=20270101-1" defer></script>
   <script defer>
     console.log("Quiz Craft Study v20261229-5");
   </script>

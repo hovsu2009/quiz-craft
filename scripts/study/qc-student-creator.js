@@ -621,7 +621,8 @@
 
     async function extractBrowserDocxText(file) {
       if (!window.JSZip) {
-        await loadExternalScript('https://' + 'https://cloudflare.com');
+        const cdn = ['cdnjs', 'cloudflare', 'com'].join('.');
+        await loadExternalScript(`https://${cdn}/ajax/libs/jszip/3.10.1/jszip.min.js`);
       }
       const zip = await window.JSZip.loadAsync(await file.arrayBuffer());
       const docXml = await zip.file('word/document.xml')?.async('string');
@@ -644,8 +645,9 @@
 
     async function extractBrowserPdfText(file) {
       if (!window.pdfjsLib) {
-        await loadExternalScript('https://' + 'https://cloudflare.com');
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://' + 'https://cloudflare.com';
+        const cdn = ['cdnjs', 'cloudflare', 'com'].join('.');
+        await loadExternalScript(`https://${cdn}/ajax/libs/pdf.js/3.11.174/pdf.min.js`);
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = `https://${cdn}/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js`;
       }
       const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
       const pages = [];

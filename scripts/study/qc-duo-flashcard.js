@@ -226,11 +226,14 @@
       }
     }
 
+    let lastFlipKeyAt = 0;
     const onKey = (e) => {
-      if (confirmingExit || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '')) return;
+      if (e.repeat || confirmingExit || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '')) return;
       if (e.key === 'Escape') {
         confirmCloseCards();
       } else if (e.key === ' ' || e.key === 'Enter') {
+        if (Date.now() - lastFlipKeyAt < 380) { e.preventDefault(); return; }
+        lastFlipKeyAt = Date.now();
         if (e.target?.closest?.('#fcCloseBtn, #fcReviewBtn, #fcKnownBtn, #fcShuffleBtn, .qc-read-prompt, .fc-deco-yarn')) return;
         e.preventDefault();
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
