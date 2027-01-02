@@ -371,7 +371,7 @@ function qcShowDialog(type,message,defaultValue){
 window.alert=function(message){qcShowDialog('alert',message);};
 window.confirm=function(message){return qcShowDialog('confirm',message);};
 window.prompt=function(message,value){return qcShowDialog('prompt',message,value);};
-</script><script>window.QUIZ_CRAFT_CONFIG=Object.assign({},window.QUIZ_CRAFT_CONFIG||{},{googleClientId:""});</script><script src="https://accounts.google.com/gsi/client" async defer></script><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script><script>
+</script><script src="./scripts/study/qc-codec.js" defer></script><script>window.QUIZ_CRAFT_CONFIG=Object.assign({},window.QUIZ_CRAFT_CONFIG||{},{googleClientId:""});</script><script src="https://accounts.google.com/gsi/client" async defer></script><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script><script>
 (function() {
   const QC_NODES = [
     { url: 'https://' + 'txqwxixrwjjygmqptwdx' + '.supabase.co', key: 'sb_publishable_DnFpnLBXuLgPomrtBlpSVw_s4b0EALw' },
@@ -563,7 +563,7 @@ const QC_GLOBAL_OTP_CD_KEY = 'qc-global-otp-cooldown-until';
         p_teacher_id: String(params.teacherId || ''),
         p_exam_id: String(params.examId || ''),
         p_student_id: String(params.studentId || ''),
-        p_student_name: String(params.studentName || ''),
+        p_student_name: (window.QC_CODEC ? QC_CODEC.encodeName(params.studentName) : String(params.studentName || '')),
         p_class_code: String(params.classCode || ''),
         p_attempt_id: String(params.attemptId || ''),
         p_score: Number(params.score || 0),
@@ -643,7 +643,7 @@ const QC_GLOBAL_OTP_CD_KEY = 'qc-global-otp-cooldown-until';
       const rows = Array.isArray(res.rows) ? res.rows : [];
       const byStudent = {};
       rows.forEach(r => {
-        if (!byStudent[r.id_hs]) byStudent[r.id_hs] = { studentName: r.ten_hoc_sinh, classCode: r.ma_lop, score: Number(r.diem), total: 0, count: 0, highestScore: Number(r.diem), lowestScore: Number(r.diem), fastestTimeSeconds: Number(r.thoi_luong_giay), slowestTimeSeconds: Number(r.thoi_luong_giay), elapsedSeconds: Number(r.thoi_luong_giay), submittedAt: r.thoi_gian_nop, id: r.id_hs };
+        if (!byStudent[r.id_hs]) byStudent[r.id_hs] = { studentName: (window.QC_CODEC ? QC_CODEC.decodeName(r.ten_hoc_sinh) : r.ten_hoc_sinh), classCode: r.ma_lop, score: Number(r.diem), total: 0, count: 0, highestScore: Number(r.diem), lowestScore: Number(r.diem), fastestTimeSeconds: Number(r.thoi_luong_giay), slowestTimeSeconds: Number(r.thoi_luong_giay), elapsedSeconds: Number(r.thoi_luong_giay), submittedAt: r.thoi_gian_nop, id: r.id_hs };
         const item = byStudent[r.id_hs], score = Number(r.diem), duration = Number(r.thoi_luong_giay);
         item.total += score; item.count++;
         item.highestScore = Math.max(item.highestScore, score); item.lowestScore = Math.min(item.lowestScore, score);

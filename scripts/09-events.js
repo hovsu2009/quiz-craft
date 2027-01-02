@@ -767,16 +767,21 @@ function events(){
         ...(payloadObj?.multi?{multi:true}:{})
       };
     }
+    const clusters=window.QUIZ_CRAFT_CONFIG?.clusters||{};
+    const pool=['acc1','acc2','acc3','acc4','acc5'].map((k,i)=>clusters[k]?.url?{idx:i+1,url:clusters[k].url,key:clusters[k].key}:null).filter(Boolean);
+    const hashExam=(s)=>{let h=0,str=String(s||'default');for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0;}return Math.abs(h);};
+    const targetCluster=pool.length?pool[hashExam(examId)%pool.length]:{idx:0,url:sb2.url,key:sb2.key};
     const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
     for(let retry=0;retry<5;retry++){
-      let sid='';for(let k=0;k<5;k++)sid+=chars[Math.floor(Math.random()*chars.length)];
+      let rand5='';for(let k=0;k<5;k++)rand5+=chars[Math.floor(Math.random()*chars.length)];
+      const sid=(targetCluster.idx?String(targetCluster.idx):'')+rand5;
       const ctrl=new AbortController();
       const tm=setTimeout(()=>ctrl.abort(),30000);
       let res;
       try{
-        res=await fetch(sb2.url+'/rest/v1/rpc/qc_upsert_stored_exam',{
+        res=await fetch(targetCluster.url+'/rest/v1/rpc/qc_upsert_stored_exam',{
           method:'POST',
-          headers:{'apikey':sb2.key,'Authorization':'Bearer '+sb2.key,'Content-Type':'application/json'},
+          headers:{'apikey':targetCluster.key,'Authorization':'Bearer '+targetCluster.key,'Content-Type':'application/json'},
           body:JSON.stringify({p_short_id:sid,p_exam_id:examId,p_teacher_id:tid,p_project_key:String(projectKey||''),p_payload:finalPayload}),
           signal:ctrl.signal
         });

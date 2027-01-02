@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quiz-craft-pwa-v59-neko-studyfix';
+const CACHE_NAME = 'quiz-craft-pwa-v60-codec-favicon';
 const ASSETS = [
   './index.html',
   './stats.html',
@@ -7,7 +7,6 @@ const ASSETS = [
   './mobile.css',
   './mobile-static.css',
   './play.html',
-  './play-study.html',
   './about.html',
   './guide.html',
   './terms.html',
@@ -19,8 +18,12 @@ const ASSETS = [
   './scripts.js',
   './config.js',
   './manifest.json',
+  './favicon.ico',
+  './icon-96.png',
   './icon.svg',
   './icon.png',
+  './scripts/study/qc-codec.js',
+  './scripts/study/qc-VN-name.json',
   './scripts/study/qc-study-hub.js',
   './scripts/study/qc-study-drive-share.js',
   './scripts/study/qc-study-roadmap-prompt.js',

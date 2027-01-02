@@ -4,6 +4,8 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/><style>@media(max-width:600px){body{padding:12px;font-size:14px}#st{max-width:100%;overflow-wrap:anywhere;line-height:1.55}}</style>
 <title>Quiz Craft — Đang tải phòng thi...</title>
+<script src="./qc-config.js" onerror="this.remove()"></script>
+<script src="./scripts/01-config.js" onerror="this.remove()"></script>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#03050a;color:#e2e8f0;font:15px/1.6 system-ui,sans-serif;text-align:center;padding:20px}</style>
 </head>
 <body>
@@ -145,8 +147,8 @@
 const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() : '');
     if (!hash) throw new Error('Liên kết bài thi bị trống hoặc thiếu dữ liệu.');
 
-    const SHELL_CACHE_KEY = 'qc_exam_shell_v41';
-    const SHELL_URL = new URL('./exam-shell.html?v=41', location.href).toString();
+    const SHELL_CACHE_KEY = 'qc_exam_shell_v42';
+    const SHELL_URL = new URL('./exam-shell.html?v=42', location.href).toString();
     const shellPromise = (async () => {
       const cached = await idbGet(SHELL_CACHE_KEY);
       if (navigator.onLine) {
@@ -186,13 +188,17 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
       if (navigator.onLine) {
         try {
           st.textContent = '⏳ Đang tải dữ liệu phòng thi mới nhất...';
+          const cPrefix = /^[1-5][A-Za-z0-9]{5}$/.test(shortId) ? Number(shortId[0]) : 0;
+          const cCfg = cPrefix ? window.QUIZ_CRAFT_CONFIG?.clusters?.['acc' + cPrefix] : null;
+          const targetUrl = cCfg?.url || SB2_URL;
+          const targetKey = cCfg?.key || SB2_KEY;
           const ctrl = new AbortController();
           const tm = setTimeout(() => ctrl.abort(), 15000);
-          const res = await fetch(SB2_URL + '/rest/v1/rpc/qc_get_stored_exam', {
+          const res = await fetch(targetUrl + '/rest/v1/rpc/qc_get_stored_exam', {
             method: 'POST',
             headers: {
-              'apikey': SB2_KEY,
-              'Authorization': 'Bearer ' + SB2_KEY,
+              'apikey': targetKey,
+              'Authorization': 'Bearer ' + targetKey,
               'Content-Type': 'application/json'
             },
             body: JSON.stringify({ p_short_id: shortId }),

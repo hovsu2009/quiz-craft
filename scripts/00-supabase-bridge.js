@@ -34,6 +34,11 @@
     deleteProperty(target, prop) { const fresh = readOtpStore(); delete fresh[prop]; writeOtpStore(fresh); return true; }
   });
 
+  const encName = (s) => (window.QC_CODEC ? window.QC_CODEC.encodeName(s) : String(s || ''));
+  const decName = (s) => (window.QC_CODEC ? window.QC_CODEC.decodeName(s) : String(s || ''));
+  const encTitle = (s) => (window.QC_CODEC ? window.QC_CODEC.encodeExamTitle(s) : String(s || ''));
+  const decTitle = (s) => (window.QC_CODEC ? window.QC_CODEC.decodeExamTitle(s) : String(s || ''));
+
   function currentTeacherUuid(params) {
     const token = String(params.sessionToken || window.quizCraftSession?.sessionToken || '');
     return token.replace(/^SB-SESS-/, '') || String(window.quizCraftSession?.uuid || '');
@@ -100,21 +105,29 @@
       if (lockMode === 'LOCKED' && (!lockAt || Number.isNaN(lockAt.getTime()) || lockAt.getTime() <= Date.now())) {
         return { ok: false, error: 'Thời điểm khóa đề không hợp lệ hoặc không còn ở tương lai.' };
       }
+      const accessMode = String(params.accessMode || 'PUBLIC').toUpperCase() === 'PRIVATE' ? 'PRIVATE' : 'PUBLIC';
+      const status = lockMode === 'LOCKED_NOW' ? 'LOCKED' : 'ACTIVE';
+      const cfgStr = window.QC_CODEC?.packCfg
+        ? window.QC_CODEC.packCfg({
+            maxScore: params.maxScore,
+            emailRequired: params.emailRequired,
+            antiCopy: params.antiCopy,
+            antiScreenshot: params.antiScreenshot,
+            accessMode,
+            status
+          })
+        : 'FFFPA';
+
       const res = await sbRpc('qc_register_exam', {
         p_uuid: currentTeacherUuid(params),
         p_id_de: String(params.examId || ''),
         p_id_gv: String(params.teacherId || ''),
-        p_ten_de: String(params.examTitle || ''),
+        p_ten_de: encTitle(params.examTitle || ''),
         p_ma_lop: String(params.classCode || ''),
         p_so_cau: Number(params.questionCount || 0),
-        p_diem_toi_da: Number(params.maxScore || 10),
-        p_email_required: !!params.emailRequired,
-        p_anti_copy: !!params.antiCopy,
-        p_anti_screenshot: !!params.antiScreenshot,
-        p_che_do_truy_cap: String(params.accessMode || 'PUBLIC').toUpperCase() === 'PRIVATE' ? 'PRIVATE' : 'PUBLIC',
+        p_cfg: cfgStr,
         p_khoa_den: lockMode === 'LOCKED' && lockAt ? lockAt.toISOString() : null,
         p_project_key: String(params.projectKey || ''),
-        p_trang_thai: lockMode === 'LOCKED_NOW' ? 'LOCKED' : 'ACTIVE',
         p_update_only: !!(params.updateOnly === true || String(params.updateOnly).toLowerCase() === 'true')
       });
       if (!res || !res.ok) return { ok: false, error: res?.error || 'Không thể đăng ký đề.' };
@@ -141,13 +154,14 @@
       const projectKey = String(params.projectKey || '').trim();
       const found = exams.find(e => (examId && String(e.id_de) === examId) || (projectKey && String(e.project_key) === projectKey));
       if (!found) return { ok: true, found: false };
+      const unpacked = found.cfg && window.QC_CODEC?.unpackCfg ? window.QC_CODEC.unpackCfg(found.cfg) : found;
       return {
         ok: true, found: true,
         examId: String(found.id_de || ''),
         teacherId: String(found.id_gv || ''),
         projectKey: String(found.project_key || projectKey),
-        status: String(found.trang_thai || 'ACTIVE'),
-        accessMode: String(found.che_do_truy_cap || 'PUBLIC'),
+        status: String(unpacked.trang_thai || 'ACTIVE'),
+        accessMode: String(unpacked.che_do_truy_cap || 'PUBLIC'),
         lockedUntil: found.khoa_den || ''
       };
     }
@@ -163,12 +177,17 @@
         p_project_key: pkey
       });
       if (!res || !res.ok) return { ok: false, error: res?.error || 'Không xóa được đề.' };
-      if (SB2_URL.startsWith('https://') && (eid || pkey)) {
-        fetch(SB2_URL + '/rest/v1/rpc/qc_delete_stored_exam', {
-          method: 'POST',
-          headers: { 'apikey': SB2_KEY, 'Authorization': 'Bearer ' + SB2_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ p_teacher_id: tid, p_exam_id: eid, p_project_key: pkey })
-        }).catch(() => {});
+      if (eid || pkey) {
+        ['acc1', 'acc2', 'acc3', 'acc4', 'acc5', 'acc6'].forEach((cname) => {
+          const cl = CLUSTERS[cname];
+          if (cl?.url?.startsWith('https://')) {
+            fetch(cl.url + '/rest/v1/rpc/qc_delete_stored_exam', {
+              method: 'POST',
+              headers: { 'apikey': cl.key, 'Authorization': 'Bearer ' + cl.key, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ p_teacher_id: tid, p_exam_id: eid, p_project_key: pkey })
+            }).catch(() => {});
+          }
+        });
       }
       return { ok: true, deleted: true };
     }
@@ -191,7 +210,7 @@
             guest_id: String(params.guestId),
             last_activity_at: new Date().toISOString()
           };
-          if (params.studentName) guestPayload.ten_hoc_sinh = String(params.studentName);
+          if (params.studentName) guestPayload.ten_hoc_sinh = encName(params.studentName);
           if (params.classCode) guestPayload.ma_lop = String(params.classCode);
           sbFetch('qc_guest_accounts?on_conflict=guest_id', {
             method: 'POST',
@@ -209,7 +228,7 @@
         p_teacher_id: String(params.teacherId || ''),
         p_exam_id: String(params.examId || ''),
         p_student_id: String(params.studentId || ''),
-        p_student_name: String(params.studentName || ''),
+        p_student_name: encName(params.studentName || ''),
         p_class_code: String(params.classCode || ''),
         p_attempt_id: String(params.attemptId || ''),
         p_score: Number(params.score || 0),
@@ -269,7 +288,7 @@
             prefer: 'resolution=merge-duplicates,return=minimal',
             body: JSON.stringify({
               guest_id: String(params.guestId),
-              ten_hoc_sinh: String(params.studentName || ''),
+              ten_hoc_sinh: encName(params.studentName || ''),
               ma_lop: String(params.classCode || ''),
               last_activity_at: new Date().toISOString()
             })
@@ -289,7 +308,7 @@
       const rows = Array.isArray(res.rows) ? res.rows : [];
       const byStudent = {};
       rows.forEach(r => {
-        if (!byStudent[r.id_hs]) byStudent[r.id_hs] = { studentName: r.ten_hoc_sinh, classCode: r.ma_lop, score: Number(r.diem), total: 0, count: 0, highestScore: Number(r.diem), lowestScore: Number(r.diem), fastestTimeSeconds: Number(r.thoi_luong_giay), slowestTimeSeconds: Number(r.thoi_luong_giay), elapsedSeconds: Number(r.thoi_luong_giay), submittedAt: r.thoi_gian_nop, id: r.id_hs };
+        if (!byStudent[r.id_hs]) byStudent[r.id_hs] = { studentName: decName(r.ten_hoc_sinh), classCode: r.ma_lop, score: Number(r.diem), total: 0, count: 0, highestScore: Number(r.diem), lowestScore: Number(r.diem), fastestTimeSeconds: Number(r.thoi_luong_giay), slowestTimeSeconds: Number(r.thoi_luong_giay), elapsedSeconds: Number(r.thoi_luong_giay), submittedAt: r.thoi_gian_nop, id: r.id_hs };
         const item = byStudent[r.id_hs], score = Number(r.diem), duration = Number(r.thoi_luong_giay);
         item.total += score; item.count++;
         item.highestScore = Math.max(item.highestScore, score); item.lowestScore = Math.min(item.lowestScore, score);
@@ -316,7 +335,7 @@
       const byProject = {};
       exams.forEach(e => {
         const key = e.project_key ? 'P:' + e.project_key : 'E:' + e.id_de;
-        if (!byProject[key]) byProject[key] = { groupKey: key, projectKey: e.project_key || '', title: e.ten_de || 'Đề chưa đặt tên', classCode: e.ma_lop || '', examIds: [], examId: e.id_de, createdAt: e.ngay_tao, takenClasses: [] };
+        if (!byProject[key]) byProject[key] = { groupKey: key, projectKey: e.project_key || '', title: decTitle(e.ten_de) || 'Đề chưa đặt tên', classCode: e.ma_lop || '', examIds: [], examId: e.id_de, createdAt: e.ngay_tao, takenClasses: [] };
         byProject[key].examIds.push(e.id_de);
       });
       // Đếm lượt nộp và số học sinh duy nhất theo từng đề/dự án.
@@ -350,7 +369,7 @@
       const data = await sbRpc('qc_teacher_data', { p_uuid: currentTeacherUuid(params), p_id_gv: String(params.teacherId || '') });
       if (!data || !data.ok) return { ok: false, error: data?.error || 'Không tải được thống kê.' };
       const exams = Array.isArray(data.exams) ? data.exams : [];
-      const titleMap = {}; exams.forEach(e => titleMap[e.id_de] = e.ten_de || e.id_de);
+      const titleMap = {}; exams.forEach(e => titleMap[e.id_de] = decTitle(e.ten_de) || e.id_de);
       let raw = Array.isArray(data.history) ? data.history.slice() : [];
       if (examIds.length) raw = raw.filter(r => examIds.includes(r.id_de));
       if (classCodes.length) raw = raw.filter(r => classCodes.includes(r.ma_lop));
@@ -370,7 +389,7 @@
         const k = studentKey + '|' + String(r.id_de||'') + '|' + String(r.ma_lop||'');
         const parsedScore = Number(r.diem), score = Number.isFinite(parsedScore) ? parsedScore : 0;
         const parsedDuration = Number(r.thoi_luong_giay), duration = Number.isFinite(parsedDuration) ? parsedDuration : 0;
-        if (!map[k]) map[k] = { studentId: studentKey, studentName: String(r.ten_hoc_sinh||'').trim() || 'Học sinh chưa có tên', classCode: r.ma_lop||'', examId: r.id_de, examTitle: titleMap[r.id_de] || r.id_de, score, latestScore: score, maxScore: Number(r.diem_toi_da)||10, total: 0, attemptCount: 0, highestScore: score, lowestScore: score, fastestTimeSeconds: duration, slowestTimeSeconds: duration, elapsedSeconds: duration, submittedAt: r.thoi_gian_nop, attemptHistory: [] };
+        if (!map[k]) map[k] = { studentId: studentKey, studentName: decName(r.ten_hoc_sinh) || 'Học sinh chưa có tên', classCode: r.ma_lop||'', examId: r.id_de, examTitle: titleMap[r.id_de] || r.id_de, score, latestScore: score, maxScore: Number(r.diem_toi_da)||10, total: 0, attemptCount: 0, highestScore: score, lowestScore: score, fastestTimeSeconds: duration, slowestTimeSeconds: duration, elapsedSeconds: duration, submittedAt: r.thoi_gian_nop, attemptHistory: [] };
         const item = map[k];
         item.total += score; item.attemptCount++;
         item.maxScore = Math.max(Number(item.maxScore)||10, Number(r.diem_toi_da)||10);
@@ -472,7 +491,7 @@
       const uuid = 'USR-' + Date.now().toString(36).toUpperCase();
       const teacherId = role === 'GIAOVIEN' ? 'GV-' + Math.random().toString(36).slice(2, 10).toUpperCase() : '';
       const reg = await sbFetch('rpc/qc_register_account', {
-        method: 'POST', body: JSON.stringify({ p_uuid: uuid, p_email: email, p_name: name, p_pass: pass, p_role: role, p_id_gv: teacherId })
+        method: 'POST', body: JSON.stringify({ p_uuid: uuid, p_email: email, p_name: encName(name), p_pass: pass, p_role: role, p_id_gv: teacherId })
       });
       if (!reg || !reg.ok) throw new Error(reg?.error || 'Email này đã được đăng ký.');
       delete window.__qcOtpStore[email];
@@ -499,14 +518,14 @@
 
       const res = await sbFetch('rpc/qc_google_login', {
         method: 'POST',
-        body: JSON.stringify({ p_email: email, p_name: name, p_role: role })
+        body: JSON.stringify({ p_email: email, p_name: encName(name), p_role: role })
       });
       if (!res || !res.ok) throw new Error(res?.error || 'Đăng nhập Google thất bại.');
       const u = res.user;
       const session = {
         uuid: u.uuid,
         email: u.gmail,
-        name: u.ten_hien_thi || name,
+        name: decName(u.ten_hien_thi) || name,
         role: u.vai_tro || role,
         teacherId: u.id_gv || '',
         guestId: params.guestId || ''
@@ -520,7 +539,7 @@
       const res = await sbFetch('rpc/qc_login_account', { method: 'POST', body: JSON.stringify({ p_email: email, p_pass: pass }) });
       if (!res || !res.ok) throw new Error(res?.error || 'Email hoặc mật khẩu chưa đúng.');
       const u = res.user;
-      const session = { uuid: u.uuid, email: u.gmail, name: u.ten_hien_thi || u.gmail, role: u.vai_tro || 'GIAOVIEN', teacherId: u.id_gv || '', guestId: params.guestId || '' };
+      const session = { uuid: u.uuid, email: u.gmail, name: decName(u.ten_hien_thi) || u.gmail, role: u.vai_tro || 'GIAOVIEN', teacherId: u.id_gv || '', guestId: params.guestId || '' };
       return { ok: true, sessionToken: 'SB-SESS-' + u.uuid, session };
     }
     if (action === 'session') {
@@ -528,7 +547,7 @@
       const res = await sbFetch('rpc/qc_get_session', { method: 'POST', body: JSON.stringify({ p_uuid: uuid }) });
       if (!res || !res.ok) return { ok: true, authenticated: false };
       const u = res.user;
-      return { ok: true, authenticated: true, session: { uuid: u.uuid, email: u.gmail, name: u.ten_hien_thi || u.gmail, role: u.vai_tro || 'GIAOVIEN', teacherId: u.id_gv || '' } };
+      return { ok: true, authenticated: true, session: { uuid: u.uuid, email: u.gmail, name: decName(u.ten_hien_thi) || u.gmail, role: u.vai_tro || 'GIAOVIEN', teacherId: u.id_gv || '' } };
     }
     if (action === 'logout') { return { ok: true }; }
     if (action === 'updateAccount') {
@@ -545,11 +564,11 @@
         }
       }
       const res = await sbFetch('rpc/qc_update_account', {
-        method: 'POST', body: JSON.stringify({ p_uuid: uuid, p_new_name: newName, p_old_pass: oldPassword, p_new_pass: newPassword })
+        method: 'POST', body: JSON.stringify({ p_uuid: uuid, p_new_name: encName(newName), p_old_pass: oldPassword, p_new_pass: newPassword })
       });
       if (!res || !res.ok) throw new Error(res?.error || 'Không thể cập nhật tài khoản.');
       if (newPassword && email) delete window.__qcOtpStore[email];
-      return { ok: true, name: res.name };
+      return { ok: true, name: decName(res.name) };
     }
     if (action === 'deleteAccountDomino') {
       const uuid = String(params.uuid || '').trim();
@@ -577,12 +596,17 @@
         } catch (_) {}
       }));
 
-      if (tid && CLUSTERS.acc6) {
-        fetch(CLUSTERS.acc6.url + '/rest/v1/rpc/qc_delete_stored_exam', {
-          method: 'POST',
-          headers: { 'apikey': CLUSTERS.acc6.key, 'Authorization': 'Bearer ' + CLUSTERS.acc6.key, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ p_teacher_id: tid, p_exam_id: '', p_project_key: '' })
-        }).catch(() => {});
+      if (tid) {
+        ['acc1', 'acc2', 'acc3', 'acc4', 'acc5', 'acc6'].forEach((cname) => {
+          const cl = CLUSTERS[cname];
+          if (cl?.url?.startsWith('https://')) {
+            fetch(cl.url + '/rest/v1/rpc/qc_delete_stored_exam', {
+              method: 'POST',
+              headers: { 'apikey': cl.key, 'Authorization': 'Bearer ' + cl.key, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ p_teacher_id: tid, p_exam_id: '', p_project_key: '' })
+            }).catch(() => {});
+          }
+        });
       }
 
       bgCleanup.catch(() => {});

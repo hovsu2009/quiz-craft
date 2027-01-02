@@ -163,5 +163,57 @@ window.QC_CODEC = (function () {
     return s;
   }
 
-  return { ready: readyPromise, loadDict: rebuildIndex, formatFullName, encodeName, decodeName, encodeSchool, decodeSchool };
+  const EXAM_TOKENS = [
+    ['ôn tập cuối học kỳ', '^1'], ['ôn tập cuối kì', '^1'], ['ôn tập cuối hk', '^1'],
+    ['đề cương ôn tập', '^2'], ['luyện đề cuối kì', '^3'], ['kết nối tri thức', '^4'],
+    ['lịch sử lớp', '^L'], ['sinh học', '^S'], ['tin học', '^T'],
+    ['toán học', '^M'], ['vật lý', '^P'], ['hóa học', '^C'], ['tiếng anh', '^E']
+  ];
+
+  function encodeExamTitle(title) {
+    let s = String(title || '').normalize('NFC').trim();
+    if (!s || s.startsWith('~')) return s;
+    for (const [phrase, code] of EXAM_TOKENS) {
+      s = s.replace(new RegExp(phrase, 'gi'), code);
+    }
+    return s.replace(/\s+/g, ' ');
+  }
+
+  function decodeExamTitle(stored) {
+    let s = String(stored || '').trim();
+    if (!s) return s;
+    if (s.startsWith('~')) return decodeName(s);
+    for (const [phrase, code] of EXAM_TOKENS) {
+      const pretty = phrase.charAt(0).toUpperCase() + phrase.slice(1);
+      s = s.split(code).join(pretty);
+    }
+    return s;
+  }
+
+  function packCfg(opt = {}) {
+    if (opt.cfg) return String(opt.cfg);
+    const d = Number(opt.maxScore ?? opt.diem_toi_da ?? 10);
+    const tail =
+      (opt.emailRequired || opt.email_required ? 'T' : 'F') +
+      (opt.antiCopy || opt.anti_copy ? 'T' : 'F') +
+      (opt.antiScreenshot || opt.anti_screenshot ? 'T' : 'F') +
+      (String(opt.accessMode || opt.che_do_truy_cap || 'PUBLIC').toUpperCase() === 'PRIVATE' ? 'R' : 'P') +
+      (String(opt.status || opt.trang_thai || 'ACTIVE').toUpperCase() === 'LOCKED' ? 'L' : 'A');
+    return d === 10 ? tail : `${d}|${tail}`;
+  }
+
+  function unpackCfg(cfg) {
+    const s = String(cfg || 'FFFPA');
+    const [scoreStr, tail] = s.includes('|') ? s.split('|') : ['10', s];
+    return {
+      diem_toi_da: Number(scoreStr) || 10,
+      email_required: tail[0] === 'T',
+      anti_copy: tail[1] === 'T',
+      anti_screenshot: tail[2] === 'T',
+      che_do_truy_cap: tail[3] === 'R' ? 'PRIVATE' : 'PUBLIC',
+      trang_thai: tail[4] === 'L' ? 'LOCKED' : 'ACTIVE'
+    };
+  }
+
+  return { ready: readyPromise, loadDict: rebuildIndex, formatFullName, encodeName, decodeName, encodeSchool, decodeSchool, encodeExamTitle, decodeExamTitle, packCfg, unpackCfg };
 })();
