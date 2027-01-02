@@ -731,42 +731,7 @@ function events(){
   const qcUpsertToSb2=async(examId,projectKey,payloadObj)=>{
     const sb2=window.__QC_SB2||{},teacher=currentTeacherSession();
     const tid=String(teacher?.teacherId||TEACHER_CODE);
-    let finalPayload=payloadObj;
-    const isDriveRef=Boolean(payloadObj?.gd&&!Array.isArray(payloadObj?.q));
-    if(!isDriveRef){
-      const token=await qcEnsureDriveToken(true);
-      const driveFileId=await qcUploadExamToDrive(String(projectKey||examId||'default'),payloadObj,true);
-      if(!driveFileId)throw new Error('Không lưu được tệp đề lên Google Drive.');
-      const permUrl=GD_API+'/drive/v3/files/'+encodeURIComponent(driveFileId)+'/permissions';
-      const authHeaders={Authorization:'Bearer '+token};
-      let hasReader=false;
-      const chkPerm=await fetch(permUrl+'?fields=permissions(id,type,role)',{headers:authHeaders});
-      if(chkPerm.ok){
-        const pData=await chkPerm.json();
-        hasReader=Array.isArray(pData.permissions)&&pData.permissions.some(x=>x.type==='anyone'&&x.role==='reader');
-      }
-      if(!hasReader){
-        const addPerm=await fetch(permUrl,{
-          method:'POST',
-          headers:{...authHeaders,'Content-Type':'application/json'},
-          body:JSON.stringify({role:'reader',type:'anyone'})
-        });
-        hasReader=addPerm.ok||addPerm.status===409;
-      }
-      if(!hasReader)throw new Error('Đã lưu lên Drive nhưng chưa bật được quyền đọc công khai cho học sinh.');
-      finalPayload={
-        gd:driveFileId,
-        pk:String(projectKey||''),
-        id:String(payloadObj?.id||examId||''),
-        tid,
-        n:String(payloadObj?.n||payloadObj?.title||''),
-        c:String(payloadObj?.c||''),
-        m:payloadObj?.m||10,
-        d:payloadObj?.d||0,
-        fl:payloadObj?.fl||0,
-        ...(payloadObj?.multi?{multi:true}:{})
-      };
-    }
+    const finalPayload=payloadObj;
     const clusters=window.QUIZ_CRAFT_CONFIG?.clusters||{};
     const pool=['acc1','acc2','acc3','acc4','acc5'].map((k,i)=>clusters[k]?.url?{idx:i+1,url:clusters[k].url,key:clusters[k].key}:null).filter(Boolean);
     const hashExam=(s)=>{let h=0,str=String(s||'default');for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0;}return Math.abs(h);};
@@ -791,8 +756,9 @@ function events(){
       }finally{clearTimeout(tm);}
       if(!res.ok)throw new Error('Lỗi lưu đề lên kho QR ('+res.status+').');
       const data=await res.json();
-      if(data&&data.ok&&data.short_id){
-        return {sid:data.short_id,updated:!!data.updated,qrUrl:'https://hovsu2009.'+'github.io/quiz-craft/play.html?id='+data.short_id};
+      const shortCode=data?.shortId||data?.short_id||'';
+      if(data&&data.ok&&shortCode){
+        return {sid:shortCode,updated:!!data.updated,qrUrl:'https://hovsu2009.'+'github.io/quiz-craft/play.html?id='+shortCode};
       }
       if(!data?.conflict)throw new Error(data?.error||'Không lưu được đề lên kho QR.');
     }
