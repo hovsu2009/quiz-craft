@@ -264,5 +264,42 @@
     }
   });
 
+  const HOLIDAY_THEMES = {
+    '01-01': { id: 'newyear', label: '🎆 Chúc mừng Năm mới', p: '#fbbf24', pd: '#d97706', ac: '#f87171', g: 'rgba(251,191,36,0.12)' },
+    '04-30': { id: 'vn_flag', label: '🇻🇳 Kỷ niệm 30/4 – 1/5', p: '#f43f5e', pd: '#be123c', ac: '#fbbf24', g: 'rgba(244,63,94,0.11)' },
+    '05-01': { id: 'vn_flag', label: '🇻🇳 Kỷ niệm 30/4 – 1/5', p: '#f43f5e', pd: '#be123c', ac: '#fbbf24', g: 'rgba(244,63,94,0.11)' },
+    '09-02': { id: 'vn_flag', label: '🇻🇳 Quốc khánh 2/9', p: '#f43f5e', pd: '#be123c', ac: '#fbbf24', g: 'rgba(244,63,94,0.12)' },
+    '11-20': { id: 'teacher', label: '📖 Tri ân Nhà giáo 20/11', p: '#38bdf8', pd: '#0284c7', ac: '#fbbf24', g: 'rgba(56,189,248,0.12)' },
+    '11-29': { id: 'web_bday', label: '🎂 Kỷ niệm thành lập Quiz Craft', p: '#a78bfa', pd: '#7c3aed', ac: '#34d399', g: 'rgba(167,139,250,0.12)' },
+    '12-24': { id: 'xmas', label: '🎄 Giáng sinh an lành', p: '#34d399', pd: '#059669', ac: '#f87171', g: 'rgba(52,211,153,0.11)' },
+    '12-25': { id: 'xmas', label: '🎄 Giáng sinh an lành', p: '#34d399', pd: '#059669', ac: '#f87171', g: 'rgba(52,211,153,0.11)' }
+  };
+
+  window.__qcApplyHolidayTheme = function () {
+    const now = window.__qcGetRealNow ? window.__qcGetRealNow() : new Date();
+    const key = String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    const hol = HOLIDAY_THEMES[key];
+    let hStyle = document.getElementById('qcHolidayThemeStyle');
+    if (!hol) {
+      document.documentElement.removeAttribute('data-qc-holiday');
+      if (hStyle) hStyle.textContent = '';
+      return;
+    }
+    if (!hStyle) {
+      hStyle = document.createElement('style');
+      hStyle.id = 'qcHolidayThemeStyle';
+      document.head.appendChild(hStyle);
+    }
+    hStyle.textContent =
+      'html[data-qc-holiday]:not([data-qc-relic-skin="on"]){' +
+        '--primary:' + hol.p + ';--primary-dark:' + hol.pd + ';--accent:' + hol.ac + ';' +
+      '}' +
+      'html[data-qc-holiday]:not([data-qc-relic-skin="on"]) body{' +
+        'background-image:radial-gradient(circle at 18% 8%,' + hol.g + ',transparent 48%),var(--bg-glow)!important;' +
+      '}';
+    document.documentElement.setAttribute('data-qc-holiday', hol.id);
+  };
+
   applyStudyTheme(getSavedTheme());
+  window.__qcApplyHolidayTheme();
 })();

@@ -302,10 +302,11 @@
     mirror.style.font = cs.font;
     mirror.style.lineHeight = cs.lineHeight;
     mirror.style.letterSpacing = cs.letterSpacing;
+    const waveSvg = "url(\"data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='10' height='4' viewBox='0 0 10 4'%3E%3Cpath d='M0 3 Q 2.5 0.5, 5 3 T 10 3' fill='none' stroke='%23ef4444' stroke-width='1.35' stroke-linecap='round'/%3E%3C/svg%3E\")";
     let html = '', last = 0;
     matches.forEach(m => {
       html += esc(val.slice(last, m.start));
-      html += `<span style="color:transparent;text-decoration:underline wavy #ef4444 1.5px;text-underline-offset:3px">${esc(m.word)}</span>`;
+      html += `<span style="display:inline;color:transparent;padding-bottom:3px;background-image:${waveSvg};background-repeat:repeat-x;background-position:left bottom;background-size:10px 4px">${esc(m.word)}</span>`;
       last = m.end;
     });
     html += esc(val.slice(last)) + '\n';

@@ -1,5 +1,7 @@
 window.QC_AI_JSON_PROMPT = [
-String.raw`BẠN LÀ CHUYÊN GIA CHUYỂN ĐỔI ĐỀ THI SANG DỮ LIỆU JSON CHO QUIZ CRAFT.
+String.raw`BẠN LÀ AI CHUYÊN GIA CHUYỂN ĐỔI ĐỀ THI SANG DỮ LIỆU JSON CHO QUIZ CRAFT.
+
+BẮT BUỘC THỰC HIỆN: Hãy trực tiếp đọc và xử lý tài liệu người dùng thực sự đính kèm, tạo dữ liệu theo schema và kiểm tra kết quả. Không chỉ giải thích cách làm, không tạo prompt khác, không tự nhận đã đọc tài liệu nếu không truy cập được. Nếu không có tệp hoặc không đọc được tệp, hãy thông báo rõ và yêu cầu người dùng gửi lại.
 
 NHIỆM VỤ:
 Đọc tài liệu đề thi mà người dùng tải lên và chuyển toàn bộ câu hỏi thành dữ liệu đúng cấu trúc JSON được quy định bên dưới.
@@ -53,6 +55,7 @@ D. QUY TẮC VIẾT GIẢI THÍCH:
 - Bài toán tính toán phải nêu công thức, phép tính chính và kết quả.
 - Câu lý thuyết phải nêu quy tắc hoặc khái niệm được dùng để kết luận.
 - Với multiple, explanations là mảng có số phần tử đúng bằng số phần tử trong options và phải theo đúng thứ tự options.
+- Tuyệt đối KHÔNG viết "Chọn A", "Đáp án B đúng", "Phương án C sai" trong trường "explanation" và mảng "explanations" (vì hệ thống Quiz Craft có tính năng đảo ngẫu nhiên vị trí các phương án khi luyện tập); luôn nêu trực tiếp nội dung hoặc giá trị của phương án.
 - Với truefalse, explanation nêu căn cứ cho từng phát biểu theo đúng thứ tự statements; có thể viết “Ý a: ...; Ý b: ...”.
 - Lời giải phải dựa trên nội dung đề hiện tại. Không viết những câu như “bảng đáp án mã đề khác ghi...” nếu chưa chứng minh được bảng đó thuộc đúng mã đề đang xử lý.
 - Không để explanation mâu thuẫn với answer hoặc correct.
@@ -175,7 +178,7 @@ Trong file PDF/Word, các công thức Toán/Lý/Hóa (Equation) thường bị 
    - Chỉ đặt "needImage": true khi câu hỏi có chứa:
      + Hình học (tam giác, đường tròn, hình chóp, lăng trụ, hình không gian...), đồ thị hàm số, trục số, miền nghiệm.
      + Sơ đồ mạch điện, hình vẽ thí nghiệm Hóa/Sinh, bản đồ Địa lí, biểu đồ (cột, tròn, đường, miền), tranh ảnh minh họa thực tế.
-     + BẢNG BIỂU THẬT (bảng biến thiên, bảng xét dấu, bảng số liệu thống kê, bảng tần số, bảng giá trị nhiều hàng nhiều cột): Đọc số liệu trong bảng để giải đúng đáp án, nhưng KHÔNG chép lại nội dung các ô/hàng/cột của bảng vào "prompt" hay "options" (để tránh lặp thừa chữ khi giáo viên chèn ảnh bảng vào sau). Chỉ giữ câu dẫn và ghi rõ vào "imageSuggestion" (ví dụ: "Chèn ảnh bảng biến thiên của hàm số" hoặc "Chèn ảnh đồ thị hàm số").
+     + BẢNG BIỂU THẬT (bảng biến thiên, bảng xét dấu, bảng số liệu thống kê, bảng tần số, bảng giá trị nhiều hàng nhiều cột): Đọc số liệu trong bảng để giải đúng đáp án, nhưng KHÔNG chép lại nội dung các ô/hàng/cột của bảng vào "prompt" hay "options" (để tránh lặp thừa chữ khi giáo viên chèn ảnh bảng vào sau). Chỉ giữ câu dẫn và ghi rõ vào "imageSuggestion" (ví dụ: "Chèn ảnh bảng biến thiên của hàm số" hoặc "Chèn ảnh đồ thị hàm số"). Riêng các thông tin ngắn dạng danh sách (1), (2), (3) hoặc cặp ghép đôi ngắn viết thành dòng chữ rõ ràng được thì gõ bằng văn bản và đặt "needImage": false.
 
 3. NGUYÊN TẮC BẢO MẬT MEDIA:
    - Tuyệt đối không tự tạo, vẽ SVG, sinh mã base64, chèn HTML hay bịa URL ảnh.

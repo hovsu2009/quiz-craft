@@ -115,6 +115,9 @@
       profile.email = session.email;
       if (!profile.name && session.name) profile.name = session.name;
       saveProfile();
+      window.__qcSyncRelicThemes?.();
+      pullGlobalLeaderboardFromAcc7();
+      renderHeader();
       renderMainPane();
       setupGoogleSignIn();
       showToast(t('study.loginSuccess', 'Đăng nhập Google thành công.'), 'success');
@@ -189,13 +192,51 @@
     saveProfile();
   }
 
+  function confirmSignOutModal() {
+    return new Promise((resolve) => {
+      document.getElementById('qcSignOutConfirmModal')?.remove();
+      const dlg = document.createElement('div');
+      dlg.id = 'qcSignOutConfirmModal';
+      dlg.className = 'st-modal';
+      dlg.style.zIndex = '10080';
+      dlg.innerHTML =
+        '<div class="st-modal-card" style="width:min(100%, 400px);padding:24px;text-align:center;display:grid;gap:14px">' +
+          '<div style="width:46px;height:46px;margin:0 auto;border-radius:14px;background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.35);display:grid;place-items:center;font-size:20px">🚪</div>' +
+          '<strong style="font-size:17.5px">Xác nhận đăng xuất?</strong>' +
+          '<p style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.55">' +
+            'Bạn có chắc muốn đăng xuất khỏi tài khoản <b style="color:var(--ink)">' + escapeHtml(profile.email || '') + '</b>? Tiến độ học trên thiết bị này vẫn được giữ nguyên.' +
+          '</p>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px">' +
+            '<button type="button" id="qcLogoutCancelBtn" class="st-btn">Hủy</button>' +
+            '<button type="button" id="qcLogoutConfirmBtn" class="st-btn st-btn-primary" style="background:#e11d48;color:#fff;border:0">Đăng xuất</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(dlg);
+      const finish = (ok) => { dlg.remove(); resolve(ok); };
+      dlg.addEventListener('click', (e) => {
+        if (e.target === dlg || e.target.closest('#qcLogoutCancelBtn')) finish(false);
+        else if (e.target.closest('#qcLogoutConfirmBtn')) finish(true);
+      });
+    });
+  }
+
   async function signOutGoogle() {
+    const confirmed = await confirmSignOutModal();
+    if (!confirmed) return;
     try {
       if (typeof window.__qcSupabaseBridge === 'function') {
         await window.__qcSupabaseBridge({ action: 'logout', email: profile.email, sessionToken: window.quizCraftSession?.sessionToken || '' });
       }
     } catch (_) {}
-    try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {}
+    try {
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      localStorage.removeItem('qc_bday_1109_items_v1');
+      localStorage.removeItem('qc_bday_1109_equipped_v1');
+      document.documentElement.removeAttribute('data-qc-relic-skin');
+      document.documentElement.removeAttribute('data-qc-relic-theme');
+      const skinSt = document.getElementById('qcRelicSkinStyle');
+      if (skinSt) skinSt.textContent = '';
+    } catch (_) {}
     try { window.google?.accounts?.id?.disableAutoSelect?.(); } catch (_) {}
     window.quizCraftSession = null;
     profile.email = '';
@@ -205,9 +246,32 @@
     showToast(t('study.logoutSuccess', 'Đã đăng xuất khỏi tài khoản. Tiến độ trên thiết bị vẫn được giữ nguyên.'), 'success');
   }
 
-  const localDateStr = (date = new Date()) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
-  const todayStr = () => localDateStr();
-  const yesterdayStr = () => localDateStr(new Date(Date.now() - 86400000));
+  let serverOffsetMs = 0;
+  window.__qcGetRealNow = () => new Date(Date.now() + serverOffsetMs);
+
+  (async function syncRealNetworkTime() {
+    try {
+      const pingUrl = window.QC_ROUTER?.getStudyCluster?.()?.url
+        ? (window.QC_ROUTER.getStudyCluster().url + '/rest/v1/')
+        : window.location.href.split('?')[0];
+      const t0 = Date.now();
+      const res = await fetch(pingUrl, { method: 'HEAD', cache: 'no-store' });
+      const dateHeader = res.headers.get('date');
+      if (dateHeader) {
+        const serverMs = new Date(dateHeader).getTime();
+        if (Number.isFinite(serverMs)) {
+          serverOffsetMs = (serverMs + Math.round((Date.now() - t0) / 2)) - Date.now();
+          renderHeader();
+          window.__qcApplyHolidayTheme?.();
+          window.__qcBdayEvent?.remount?.();
+        }
+      }
+    } catch (_) {}
+  })();
+
+  const localDateStr = (date = window.__qcGetRealNow()) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+  const todayStr = () => localDateStr(window.__qcGetRealNow());
+  const yesterdayStr = () => localDateStr(new Date(window.__qcGetRealNow().getTime() - 86400000));
 
   const NAME_COOLDOWN_MS = 10 * 24 * 60 * 60 * 1000;
 
@@ -507,7 +571,7 @@
       if (!studyCluster?.url || !studyCluster?.key) return;
       if (profile.email && String(profile.email).includes('@')) {
         const myRes = await fetch(
-          `${studyCluster.url}/rest/v1/study_leaderboard?email=eq.${encodeURIComponent(String(profile.email).trim().toLowerCase())}&select=name_code,class_code,school_code,xp,streak,name_changed_at,class_changed_at`,
+          `${studyCluster.url}/rest/v1/study_leaderboard?email=eq.${encodeURIComponent(String(profile.email).trim().toLowerCase())}&select=name_code,class_code,school_code,xp,streak,name_changed_at,class_changed_at,equipped_icon`,
           { headers: { apikey: studyCluster.key, Authorization: 'Bearer ' + studyCluster.key } }
         );
         if (myRes.ok) {
@@ -522,6 +586,9 @@
             profile.xp = Math.max(safeCount(profile.xp), safeCount(row.xp));
             profile.streak = Math.max(safeCount(profile.streak), safeCount(row.streak));
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (_) {}
+            if (row.equipped_icon) {
+              window.__qcRestoreRelicByIcon?.(row.equipped_icon);
+            }
             renderHeader();
           }
         }
@@ -837,7 +904,7 @@
     const hitSet = new Set(Array.isArray(profile.historyDates) ? profile.historyDates : []);
     if (profile.lastStudyDate) hitSet.add(profile.lastStudyDate);
 
-    const now = new Date();
+    const now = window.__qcGetRealNow ? window.__qcGetRealNow() : new Date();
     const MAX_YEAR = now.getFullYear();
     const MIN_YEAR = MAX_YEAR - 100;
     let viewYear = MAX_YEAR;
@@ -894,18 +961,31 @@
           const isToday = iso === todayIso;
           if (isHit) studiedInMonth++;
 
+          const HOLIDAY_MAP = {
+            '01-01': { icon: '🎆', name: 'Tết Dương Lịch' },
+            '03-08': { icon: '🌷', name: 'Quốc tế Phụ nữ 8/3' },
+            '04-30': { icon: '🇻🇳', name: 'Giải phóng miền Nam 30/4' },
+            '05-01': { icon: '⭐', name: 'Quốc tế Lao động 1/5' },
+            '09-02': { icon: '🇻🇳', name: 'Quốc khánh 2/9' },
+            '09-11': { icon: '🎂', name: 'Sinh nhật tác giả Quiz Craft (@hovsu2009)' },
+            '10-20': { icon: '💐', name: 'Phụ nữ Việt Nam 20/10' },
+            '11-20': { icon: '📖', name: 'Ngày Nhà giáo Việt Nam 20/11' },
+            '11-29': { icon: '🎂', name: 'Sinh nhật trang web Quiz Craft!' },
+            '12-25': { icon: '🎄', name: 'Lễ Giáng Sinh' }
+          };
+          const holiday = HOLIDAY_MAP[`${mm}-${dd}`];
           const isAuthorBday = (mm === '09' && dd === '11');
-          const isWebBday = (mm === '11' && dd === '29');
-          const isSpecial = isAuthorBday || isWebBday;
+          const isSpecial = Boolean(holiday);
           const isEventActiveToday = document.documentElement.getAttribute('data-qc-event') === 'bday-1109'
             || (now.getMonth() + 1 === 9 && now.getDate() === 11);
           const canClickAuthorBday = isAuthorBday && isEventActiveToday && viewYear === now.getFullYear();
 
           let tip = isHit ? 'Đã hoàn thành mục tiêu' : 'Chưa có hoạt động';
-          if (isAuthorBday) tip = (canClickAuthorBday ? '🎂 Hôm nay là sinh nhật tác giả! Nhấn để gửi lời chúc' : '🎂 Sinh nhật tác giả Quiz Craft (@hovsu2009)') + (isHit ? ' · Đã học hôm nay' : '');
-          if (isWebBday) tip = '🎂 Sinh nhật trang web Quiz Craft!' + (isHit ? ' · Đã học hôm nay' : '');
+          if (holiday) {
+            tip = (canClickAuthorBday ? '🎂 Hôm nay là sinh nhật tác giả! Nhấn để gửi lời chúc' : `${holiday.icon} ${holiday.name}`) + (isHit ? ' · Đã học hôm nay' : '');
+          }
 
-          const cakeBadge = isSpecial ? '<span class="qc-cal-cake" aria-hidden="true">🎂</span>' : '';
+          const cakeBadge = isSpecial ? `<span class="qc-cal-cake" aria-hidden="true">${holiday.icon}</span>` : '';
           const bdayAttr = canClickAuthorBday ? ' data-bday="author" style="cursor:pointer"' : '';
           cells.push(`<div class="qc-cal-cell${isHit ? ' is-studied' : ''}${isToday ? ' is-today' : ''}${isSpecial ? ' is-bday' : ''}"${bdayAttr} title="${tip}"><span>${d}</span>${cakeBadge}</div>`);
         }
@@ -1079,18 +1159,87 @@
       const ctx = new AudioCtx();
       const now = ctx.currentTime;
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      [523.25, 659.25, 783.99].forEach((freq, index) => {
-        const osc = ctx.createOscillator(); const gain = ctx.createGain();
-        osc.type = 'sine'; osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.0001, now + index * 0.16);
-        gain.gain.exponentialRampToValueAtTime(0.055, now + index * 0.16 + 0.035);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.16 + 0.42);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(now + index * 0.16); osc.stop(now + index * 0.16 + 0.44);
+
+      const notes = [
+        { f: 523.25, t: 0.00, d: 0.34, v: 0.065 },
+        { f: 659.25, t: 0.10, d: 0.36, v: 0.070 },
+        { f: 783.99, t: 0.20, d: 0.40, v: 0.075 },
+        { f: 1046.5, t: 0.31, d: 0.68, v: 0.085 }
+      ];
+
+      notes.forEach(({ f, t, d, v }) => {
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(f, now + t);
+
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(f * 2, now + t);
+
+        const subGain = ctx.createGain();
+        subGain.gain.value = 0.22;
+
+        gain.gain.setValueAtTime(0.0001, now + t);
+        gain.gain.exponentialRampToValueAtTime(v, now + t + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + t + d);
+
+        osc1.connect(gain);
+        osc2.connect(subGain);
+        subGain.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(now + t);
+        osc2.start(now + t);
+        osc1.stop(now + t + d + 0.02);
+        osc2.stop(now + t + d + 0.02);
       });
-      setTimeout(() => ctx.close().catch(() => {}), 1200);
+
+      setTimeout(() => ctx.close().catch(() => {}), 1400);
     } catch (_) {}
   }
+
+  function launchRoadmapFireworks() {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    document.getElementById('qcFireworksLayer')?.remove();
+    const layer = document.createElement('div');
+    layer.id = 'qcFireworksLayer';
+    layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:10090;overflow:hidden';
+    document.body.appendChild(layer);
+
+    const colors = ['#fbbf24', '#38bdf8', '#34d399', '#c084fc', '#fb7185', '#fde047'];
+    const bursts = [
+      { x: 24, y: 30, delay: 0 },
+      { x: 76, y: 28, delay: 220 },
+      { x: 50, y: 22, delay: 440 },
+      { x: 32, y: 46, delay: 680 },
+      { x: 68, y: 44, delay: 900 }
+    ];
+
+    bursts.forEach((b) => {
+      setTimeout(() => {
+        if (!layer.isConnected) return;
+        const count = 24;
+        for (let i = 0; i < count; i++) {
+          const dot = document.createElement('span');
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+          const dist = 55 + Math.random() * 75;
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist + 24;
+          const color = colors[(i + Math.floor(Math.random() * colors.length)) % colors.length];
+          dot.className = 'qc-fw-spark';
+          dot.style.cssText =
+            `left:${b.x}vw;top:${b.y}vh;background:${color};box-shadow:0 0 8px ${color};` +
+            `--fw-dx:${dx.toFixed(1)}px;--fw-dy:${dy.toFixed(1)}px;`;
+          layer.appendChild(dot);
+        }
+      }, b.delay);
+    });
+
+    setTimeout(() => layer.remove(), 2800);
+  }
+  window.__qcLaunchFireworks = launchRoadmapFireworks;
 
   function renderMainPane() {
     const pane = document.getElementById('stMainPane');
@@ -1122,16 +1271,27 @@
         if (isCurrent) firstCurrentFound = true;
 
         const shiftX = offsets.at(idx % offsets.length);
-        const stateClass = isDone ? 'is-done' : (unlocked ? 'is-active' : 'is-locked');
-        const iconHtml = isDone ? '✓' : (unlocked ? '★' : '–');
+        const hasAttempt = Boolean(myRecord && Number.isFinite(Number(myRecord.bestScore)));
+        const bestVal = safeCount(myRecord?.bestScore, 0);
+        const isFailAttempt = !isDone && hasAttempt && bestVal < Number(st.minScore || 5);
+        const tierClass = isDone
+          ? (bestVal >= 9.95 ? ' is-tier-perfect' : (bestVal >= 8 ? ' is-tier-great' : ' is-tier-pass'))
+          : (isFailAttempt ? ' is-tier-fail' : '');
+        const stateClass = (isDone ? 'is-done' : (unlocked ? 'is-active' : 'is-locked')) + tierClass;
+        const doneSvg = '<svg class="duo-done-svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+        const starSvg = '<svg class="duo-star-svg" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4l2.85 5.78 6.38.93-4.61 4.5 1.09 6.35L12 16.96l-5.71 3 1.09-6.35-4.61-4.5 6.38-.93L12 2.4z"/></svg>';
+        const lockSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
+        const iconHtml = isDone ? doneSvg : (unlocked ? starSvg : lockSvg);
         const bubbleHtml = isCurrent ? '<div class="duo-start-bubble">' + t('study.start', 'BẮT ĐẦU') + '</div>' : '';
+        const stepPill = '<div class="duo-step-pill ' + stateClass + '">Chặng ' + (idx + 1) + ((isDone || isFailAttempt) ? ' · ' + bestVal + 'đ' : '') + '</div>';
         const btnTag = unlocked
           ? '<button type="button" data-launch-idx="' + idx + '" class="duo-circle-btn ' + stateClass + '" title="' + t('study.nodeOpenTitle', 'Chọn để bắt đầu luyện tập') + '">' + iconHtml + '</button>'
-          : '<div class="duo-circle-btn is-locked" title="' + t('study.nodeLockedTitle', 'Hoàn thành thử thách trước để mở khóa') + '">–</div>';
+          : '<div class="duo-circle-btn is-locked" title="' + t('study.nodeLockedTitle', 'Hoàn thành thử thách trước để mở khóa') + '">' + iconHtml + '</div>';
 
         return '<div class="duo-node-item ' + (isCurrent ? 'is-current' : '') + '" data-duo-idx="' + idx + '" data-caption-side="' + (idx % 2 ? 'left' : 'right') + '" data-theme-idx="' + (idx % 5) + '" style="--shift-x:' + shiftX + 'px">' +
           bubbleHtml +
           btnTag +
+          stepPill +
           '<div class="duo-node-caption">' +
             '<strong>' + escapeHtml(st.title) + '</strong>' +
             '<span>' + (st.questionCount ? st.questionCount + ' câu · ' : '') + '≥ ' + st.minScore + 'đ · +' + st.xpReward + ' XP' + (myRecord ? ' · <b style="color:var(--accent)">' + safeCount(myRecord.bestScore) + 'đ</b>' : '') + '</span>' +
@@ -1140,13 +1300,27 @@
       }).join('');
 
       const doneTotal = stages.filter(s => profile.completedNodes?.[s.id]?.passed).length;
-      pane.innerHTML = '<div class="duo-unit-banner">' +
-          '<div><small>' + t('study.roadmapProgress', 'LỘ TRÌNH HỌC · ĐÃ HOÀN THÀNH {done}/{total} THỬ THÁCH', { done: doneTotal, total: stages.length }) + '</small><strong>' + t('study.roadmapHint', 'Học từng bước, luyện tập thường xuyên để mở khóa chặng tiếp theo.') + '</strong></div>' +
-          '<div class="duo-unit-actions"><button type="button" id="stMyLessonsBtn" class="st-btn st-my-lessons">📚 Bài học của tôi</button><button type="button" id="stOpenCreatorBtn" class="st-btn st-create-challenge">' + t('study.createChallenge', 'Tạo thử thách') + '</button></div>' +
+      const isChapterComplete = stages.length > 0 && doneTotal === stages.length;
+      const crownHtml = isChapterComplete
+        ? '<div class="duo-chapter-crown" id="qcChapterCrown" title="Nhấn để bắn pháo hoa chúc mừng!">' +
+            '<div class="duo-crown-orb">🏆</div>' +
+            '<strong>HOÀN THÀNH TRỌN VẸN CHƯƠNG</strong>' +
+            '<small>Bạn đã chinh phục 100% thử thách (' + doneTotal + '/' + stages.length + ')</small>' +
+          '</div>'
+        : '';
+
+      pane.innerHTML = '<div class="duo-unit-banner is-toolbar-only">' +
+          '<div class="duo-unit-actions">' +
+            '<button type="button" id="stMyLessonsBtn" class="st-btn st-my-lessons">📚 Bài học của tôi</button>' +
+            '<button type="button" id="stStatsBtn" class="st-btn">📊 Xem thống kê</button>' +
+            '<button type="button" id="stResetRoadmapBtn" class="st-btn" title="Đặt lại tiến độ bộ bài học này về Chặng 1">🔄 Bắt đầu lại</button>' +
+            '<button type="button" id="stOpenCreatorBtn" class="st-btn st-create-challenge">' + t('study.createChallenge', 'Tạo thử thách') + '</button>' +
+          '</div>' +
         '</div>' +
         '<div class="duo-map" id="duoMapContainer">' +
           '<svg class="duo-svg-line" id="duoSvgCurve"></svg>' +
           nodesHtml +
+          crownHtml +
         '</div>';
 
       requestAnimationFrame(() => {
@@ -1173,10 +1347,14 @@
           const p1 = pts.at(i), p2 = pts.at(i + 1);
           const midY = (p1.y + p2.y) / 2;
           const segD = 'M ' + p1.x + ' ' + p1.y + ' C ' + p1.x + ' ' + midY + ', ' + p2.x + ' ' + midY + ', ' + p2.x + ' ' + p2.y;
-          if (p1.unlocked && p2.unlocked) {
+          if (i === celebrationIndex && p1.unlocked && p2.unlocked) {
+            pathsHtml += '<path d="' + segD + '" fill="none" stroke="var(--line)" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 8" />' +
+                         '<path class="duo-path-lit is-pending" d="' + segD + '" fill="none" stroke="rgba(16, 185, 129, 0.25)" stroke-width="14" stroke-linecap="round" />' +
+                         '<path class="duo-path-lit is-pending" d="' + segD + '" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" />' +
+                         '<path class="duo-path-energy" data-energy-to="' + (i + 1) + '" d="' + segD + '" fill="none" stroke="#e0f2fe" stroke-width="8" stroke-linecap="round" />';
+          } else if (p1.unlocked && p2.unlocked) {
             pathsHtml += '<path d="' + segD + '" fill="none" stroke="rgba(16, 185, 129, 0.25)" stroke-width="14" stroke-linecap="round" />' +
                          '<path d="' + segD + '" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" />';
-            if (i === celebrationIndex) pathsHtml += '<path class="duo-path-energy" data-energy-to="' + (i + 1) + '" d="' + segD + '" fill="none" stroke="#e0f2fe" stroke-width="8" stroke-linecap="round" />';
           } else {
             pathsHtml += '<path d="' + segD + '" fill="none" stroke="var(--line)" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 8" />';
           }
@@ -1185,27 +1363,124 @@
         const energyPath = svgEl.querySelector('.duo-path-energy');
         if (energyPath) {
           const targetNode = mapEl.querySelector('.duo-node-item[data-duo-idx="' + energyPath.dataset.energyTo + '"]');
-          targetNode?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (targetNode) {
+            targetNode.classList.add('is-awaiting-unlock');
+            targetNode.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
           try {
             const length = energyPath.getTotalLength();
             energyPath.style.setProperty('--qc-energy-length', length + 'px');
-            energyPath.style.strokeDasharray = '42 ' + length;
+            energyPath.style.strokeDasharray = '48 ' + length;
             energyPath.style.strokeDashoffset = String(length);
           } catch (_) {}
-          energyPath.addEventListener('animationend', () => {
-            const nextNode = mapEl.querySelector('.duo-node-item[data-duo-idx="' + energyPath.dataset.energyTo + '"]');
-            if (nextNode) {
-              nextNode.classList.add('is-unlock-celebrating');
-              nextNode.querySelector('.duo-circle-btn')?.classList.add('is-unlock-star');
+          const revealUnlockedNode = () => {
+            svgEl.querySelectorAll('.duo-path-lit.is-pending').forEach(p => p.classList.remove('is-pending'));
+            if (targetNode && targetNode.classList.contains('is-awaiting-unlock')) {
+              targetNode.classList.remove('is-awaiting-unlock');
+              targetNode.classList.add('is-unlock-celebrating');
+              targetNode.querySelector('.duo-circle-btn')?.classList.add('is-unlock-star');
               playRoadmapUnlockSound();
-              setTimeout(() => { nextNode.classList.remove('is-unlock-celebrating'); nextNode.querySelector('.duo-circle-btn')?.classList.remove('is-unlock-star'); }, 3200);
+              setTimeout(() => {
+                targetNode.classList.remove('is-unlock-celebrating');
+                targetNode.querySelector('.duo-circle-btn')?.classList.remove('is-unlock-star');
+              }, 3200);
             }
-          }, { once: true });
+          };
+          energyPath.addEventListener('animationend', revealUnlockedNode, { once: true });
+          setTimeout(revealUnlockedNode, 1450);
         }
-        if (celebrationIndex >= 0) { try { localStorage.removeItem(PATH_CELEBRATION_KEY); } catch (_) {} }
+        if (celebrationIndex >= 0) {
+          try { localStorage.removeItem(PATH_CELEBRATION_KEY); } catch (_) {}
+          if (celebrationIndex === stages.length - 1 && isChapterComplete) {
+            setTimeout(() => {
+              playRoadmapUnlockSound();
+              launchRoadmapFireworks();
+            }, 260);
+          }
+        }
       });
 
+      document.getElementById('qcChapterCrown')?.addEventListener('click', () => {
+        playRoadmapUnlockSound();
+        launchRoadmapFireworks();
+      });
       document.getElementById('stMyLessonsBtn')?.addEventListener('click', () => window.__qcOpenMyLessons?.());
+      document.getElementById('stStatsBtn')?.addEventListener('click', () => {
+        const scores = stages
+          .map(s => Number(profile.completedNodes?.[s.id]?.bestScore))
+          .filter(v => Number.isFinite(v) && v > 0);
+        const avgScore = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : '—';
+        const daySet = new Set(Array.isArray(profile.historyDates) ? profile.historyDates : []);
+        if (profile.lastStudyDate) daySet.add(profile.lastStudyDate);
+        const activeDays = daySet.size;
+        const pct = stages.length ? Math.round((doneTotal / stages.length) * 100) : 0;
+
+        const stageRows = stages.map((st, i) => {
+          const rec = profile.completedNodes?.[st.id];
+          const cleanName = String(st.title || '').replace(/^Thử thách\s*\d+\s*:\s*/i, '');
+          const status = rec?.passed
+            ? `<span style="padding:3px 9px;border-radius:99px;background:rgba(16,185,129,0.14);color:#34d399;font-size:12px;font-weight:800">✓ ${Number(rec.bestScore ?? 10).toFixed(1)}đ</span>`
+            : (rec
+              ? `<span style="padding:3px 9px;border-radius:99px;background:rgba(245,158,11,0.14);color:#fbbf24;font-size:12px;font-weight:800">${Number(rec.bestScore ?? 0).toFixed(1)}đ</span>`
+              : '<span style="font-size:12px;color:var(--muted)">Chưa làm</span>');
+          return '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line);font-size:13px">' +
+            `<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)" title="${escapeHtml(cleanName)}"><b style="color:var(--primary)">#${i + 1}</b> ${escapeHtml(cleanName)}</span>` +
+            `<span style="white-space:nowrap">${status}</span>` +
+          '</div>';
+        }).join('');
+
+        const dlg = document.createElement('div');
+        dlg.className = 'st-modal';
+        dlg.style.zIndex = '10075';
+        dlg.innerHTML =
+          '<div class="st-modal-card" style="width:min(100%, 450px);padding:20px;display:grid;gap:14px">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">' +
+              '<div><small style="font-size:10px;font-weight:800;color:var(--primary);letter-spacing:.08em">TỔNG QUAN</small><h2 style="margin:2px 0 0;font-size:17px">Thống kê lộ trình</h2></div>' +
+              '<button type="button" class="st-icon-close" data-stats-close>✕</button>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center">' +
+              `<div style="padding:10px 6px;border-radius:12px;background:var(--paper);border:1px solid var(--line)"><small style="display:block;color:var(--muted);font-size:11px">Tiến độ</small><strong style="display:block;font-size:15px;margin-top:3px;color:var(--primary)">${pct}%</strong></div>` +
+              `<div style="padding:10px 6px;border-radius:12px;background:var(--paper);border:1px solid var(--line)"><small style="display:block;color:var(--muted);font-size:11px">Điểm TB</small><strong style="display:block;font-size:15px;margin-top:3px;color:#34d399">${avgScore}</strong></div>` +
+              `<div style="padding:10px 6px;border-radius:12px;background:var(--paper);border:1px solid var(--line)"><small style="display:block;color:var(--muted);font-size:11px">Tổng XP</small><strong style="display:block;font-size:15px;margin-top:3px;color:#fbbf24">${safeCount(profile.xp)}</strong></div>` +
+              `<div style="padding:10px 6px;border-radius:12px;background:var(--paper);border:1px solid var(--line)"><small style="display:block;color:var(--muted);font-size:11px">Chuyên cần</small><strong style="display:block;font-size:15px;margin-top:3px;color:#fb923c">${activeDays}d</strong></div>` +
+            '</div>' +
+            '<div class="qc-stats-list" style="display:grid;gap:6px;max-height:34dvh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none">' + stageRows + '</div>' +
+          '</div>';
+        document.body.appendChild(dlg);
+        dlg.addEventListener('click', (e) => {
+          if (e.target === dlg || e.target.closest('[data-stats-close]')) dlg.remove();
+        });
+      });
+      document.getElementById('stResetRoadmapBtn')?.addEventListener('click', () => {
+        if (doneTotal === 0) {
+          showToast('Bạn đang ở ngay Chặng 1 rồi, chưa có tiến độ nào cần đặt lại.', 'warn');
+          return;
+        }
+        const dlg = document.createElement('div');
+        dlg.className = 'st-modal';
+        dlg.style.zIndex = '10080';
+        dlg.innerHTML =
+          '<div class="st-modal-card" style="width:min(100%, 400px);padding:24px;text-align:center;display:grid;gap:14px">' +
+            '<div style="font-size:32px;line-height:1">🔄</div>' +
+            '<strong style="font-size:17.5px">Bắt đầu lại lộ trình từ đầu?</strong>' +
+            '<p style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.55">Trạng thái hoàn thành của các chặng trong bộ bài học này sẽ trở về Chặng 1 để bạn luyện lại (tổng XP và chuỗi Streak của bạn vẫn được giữ nguyên).</p>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px">' +
+              '<button type="button" id="qcResetCancelBtn" class="st-btn">Hủy</button>' +
+              '<button type="button" id="qcResetConfirmBtn" class="st-btn st-btn-primary">Bắt đầu lại</button>' +
+            '</div>' +
+          '</div>';
+        document.body.appendChild(dlg);
+        dlg.addEventListener('click', (e) => {
+          if (e.target === dlg || e.target.closest('#qcResetCancelBtn')) { dlg.remove(); return; }
+          if (e.target.closest('#qcResetConfirmBtn')) {
+            stages.forEach(s => { delete profile.completedNodes[s.id]; });
+            saveProfile();
+            dlg.remove();
+            renderMainPane();
+            showToast('Đã đặt lại lộ trình về Chặng 1!', 'success');
+          }
+        });
+      });
       document.getElementById('stOpenCreatorBtn')?.addEventListener('click', () => {
         if (typeof window.__qcOpenStudentCreator === 'function') {
           window.__qcOpenStudentCreator();
@@ -1465,8 +1740,11 @@
         return;
       }
 
-      const rawName = (nameInp?.value || '').trim().replace(/\s+/g, ' ');
-      const rawClass = (classInp?.value || '').trim().replace(/\s+/g, ' ');
+      const cleanNameRaw = (nameInp?.value || '').trim().replace(/\s+/g, ' ');
+      const rawName = window.QC_CODEC?.formatFullName
+        ? window.QC_CODEC.formatFullName(cleanNameRaw)
+        : cleanNameRaw.split(' ').filter(Boolean).map(w => w.charAt(0).toLocaleUpperCase('vi-VN') + w.slice(1).toLocaleLowerCase('vi-VN')).join(' ');
+      const rawClass = (classInp?.value || '').trim().replace(/\s+/g, ' ').toUpperCase();
       const rawSchool = (schoolInp?.value || '').trim().replace(/\s+/g, ' ');
 
       if (!rawName) {

@@ -648,12 +648,304 @@ input, textarea, .st-inp, .st-textarea, .duo-q-prompt {
   box-shadow: 0 8px 0 #92400e, 0 16px 32px rgba(245, 158, 11, 0.45);
 }
 
-/* Chặng đã hoàn thành mang sắc vàng kim vương miện nổi bật */
-.duo-circle-btn.is-done {
-  background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+/* Phân màu chặng hoàn thành theo mốc điểm: <8đ (Vàng) | 8–9.9đ (Xanh lam) | 10đ (Xanh lục bảo) */
+.duo-circle-btn.is-done,
+.duo-circle-btn.is-done.is-tier-pass {
+  background: linear-gradient(145deg, #fde047 0%, #f59e0b 58%, #d97706 100%);
   color: #451a03;
-  box-shadow: 0 8px 0 #b45309, 0 14px 26px rgba(245, 158, 11, 0.38), inset 0 3px 2px rgba(255, 255, 255, 0.6);
+  overflow: hidden;
+  box-shadow: 0 7px 0 #b45309, 0 14px 28px rgba(245, 158, 11, 0.4), inset 0 3px 2px rgba(255, 255, 255, 0.72);
 }
+.duo-circle-btn.is-done.is-tier-great {
+  background: linear-gradient(145deg, #7dd3fc 0%, #0ea5e9 58%, #0284c7 100%);
+  color: #082f49;
+  box-shadow: 0 7px 0 #0369a1, 0 14px 28px rgba(14, 165, 233, 0.42), inset 0 3px 2px rgba(255, 255, 255, 0.72);
+}
+.duo-circle-btn.is-done.is-tier-perfect {
+  background: linear-gradient(145deg, #6ee7b7 0%, #10b981 58%, #059669 100%);
+  color: #022c22;
+  box-shadow: 0 7px 0 #047857, 0 14px 30px rgba(16, 185, 129, 0.48), inset 0 3px 2px rgba(255, 255, 255, 0.75);
+}
+.duo-circle-btn.is-tier-fail {
+  background: linear-gradient(145deg, #fda4af 0%, #f43f5e 58%, #e11d48 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 7px 0 #9f1239, 0 14px 28px rgba(244, 63, 94, 0.45), inset 0 3px 2px rgba(255, 255, 255, 0.65) !important;
+}
+.duo-step-pill.is-tier-fail {
+  border-color: rgba(244, 63, 94, 0.5);
+  color: #fda4af;
+  background: rgba(244, 63, 94, 0.16);
+}
+
+/* Nhãn số chặng & điểm tối giản dưới mỗi nút để bản đồ có chiều sâu và rõ tiến độ */
+.duo-step-pill {
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+}
+.duo-step-pill.is-done,
+.duo-step-pill.is-done.is-tier-pass {
+  border-color: rgba(251, 191, 36, 0.42);
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.14);
+}
+.duo-step-pill.is-done.is-tier-great {
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+  background: rgba(14, 165, 233, 0.15);
+}
+.duo-step-pill.is-done.is-tier-perfect {
+  border-color: rgba(52, 211, 153, 0.48);
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.duo-step-pill.is-active {
+  border-color: color-mix(in srgb, var(--primary) 50%, var(--line));
+  color: var(--primary);
+}
+.duo-node-item.is-current .duo-step-pill {
+  display: none;
+}
+
+/* Đường kẻ phân tầng ngang cực mảnh tạo cấu trúc lưới kiến trúc cho bản đồ */
+.duo-node-item::before {
+  content: '';
+  position: absolute;
+  top: 37px;
+  left: 50%;
+  transform: translateX(calc(-50% - var(--shift-x)));
+  width: min(520px, 84vw);
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--line) 65%, transparent) 25%, color-mix(in srgb, var(--line) 65%, transparent) 75%, transparent 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Đài Vinh Quang ở đỉnh chương khi đạt 100% */
+.duo-chapter-crown {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 14px 20px;
+  margin-bottom: -10px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(251, 191, 36, 0.16), rgba(16, 185, 129, 0.12));
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  text-align: center;
+  animation: stPopIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.duo-chapter-crown:hover {
+  transform: translateY(-2px);
+  border-color: #fde047;
+}
+.duo-crown-orb {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  background: linear-gradient(145deg, #fde047, #f59e0b);
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.45);
+}
+.duo-chapter-crown strong {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #fde68a;
+}
+.duo-chapter-crown small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* Hạt pháo hoa bắn bung 360 độ */
+.qc-fw-spark {
+  position: fixed;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  animation: qcFireworkBurst 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes qcFireworkBurst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1.15);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fw-dx), var(--fw-dy)) scale(0.2);
+  }
+}
+.duo-circle-btn.is-done::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -90%;
+  width: 55%;
+  height: 140%;
+  background: linear-gradient(105deg, transparent 15%, rgba(255, 255, 255, 0.65) 50%, transparent 85%);
+  transform: skewX(-22deg);
+  animation: duoGoldShine 3.6s infinite ease-in-out;
+  pointer-events: none;
+}
+.duo-done-svg {
+  filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.45));
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.duo-node-item:hover .duo-done-svg {
+  transform: scale(1.16) rotate(-5deg);
+}
+.duo-star-svg {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22));
+  animation: duoStarFloat 2.4s infinite ease-in-out;
+}
+.duo-node-item.is-unlock-celebrating .duo-circle-btn {
+  animation: duoUnlockPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes duoGoldShine {
+  0%, 55% { left: -90%; }
+  100% { left: 155%; }
+}
+@keyframes duoStarFloat {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.1) rotate(6deg); }
+}
+.duo-path-lit {
+  transition: opacity 0.35s ease;
+}
+.duo-path-lit.is-pending {
+  opacity: 0;
+}
+
+/* Tạm giữ chặng mới ở trạng thái mờ cho đến khi tia năng lượng chạm tới */
+.duo-node-item.is-awaiting-unlock .duo-circle-btn {
+  filter: grayscale(1) brightness(0.62);
+  transform: scale(0.92);
+  box-shadow: 0 5px 0 var(--line);
+}
+.duo-node-item.is-awaiting-unlock .duo-start-bubble,
+.duo-node-item.is-awaiting-unlock .duo-node-caption {
+  opacity: 0;
+  transform: translateX(-50%) translateY(8px) scale(0.92);
+}
+.duo-node-item .duo-circle-btn,
+.duo-node-item .duo-start-bubble {
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease, opacity 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* Làm đầy không gian hai bên bản đồ bằng chòm sao & lưới quỹ đạo tối giản */
+.duo-map::before,
+.duo-map::after {
+  content: '';
+  position: absolute;
+  top: 36px;
+  bottom: 36px;
+  width: 110px;
+  pointer-events: none;
+  opacity: 0.42;
+  background-image:
+    radial-gradient(circle at 28% 14%, var(--primary) 2px, transparent 2.5px),
+    radial-gradient(circle at 72% 32%, var(--accent) 1.5px, transparent 2px),
+    radial-gradient(circle at 35% 56%, var(--gold) 2px, transparent 2.5px),
+    radial-gradient(circle at 68% 78%, var(--primary) 1.5px, transparent 2px),
+    linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--primary) 26%, transparent) 50%, transparent 100%);
+  background-size: 100% 240px, 100% 240px, 100% 240px, 100% 240px, 1px 100%;
+  background-repeat: repeat-y, repeat-y, repeat-y, repeat-y, no-repeat;
+  animation: duoConstellationDrift 9s ease-in-out infinite alternate;
+}
+.duo-map::before {
+  left: 24px;
+  background-position: 0 0, 0 0, 0 0, 0 0, 28% 0;
+}
+.duo-map::after {
+  right: 24px;
+  background-position: 0 110px, 0 110px, 0 110px, 0 110px, 72% 0;
+  animation-delay: -4.5s;
+}
+@media (max-width: 640px) {
+  .duo-map::before,
+  .duo-map::after {
+    width: 44px;
+    opacity: 0.25;
+  }
+  .duo-map::before { left: 8px; }
+  .duo-map::after { right: 8px; }
+}
+
+@keyframes duoConstellationDrift {
+  0% { transform: translateY(-6px); opacity: 0.32; }
+  100% { transform: translateY(6px); opacity: 0.52; }
+}
+
+/* Ẩn thanh cuộn (scrollbar) nhưng vẫn lăn chuột / vuốt cảm ứng mượt mà */
+.duo-play-body,
+.st-lb-scroll,
+.st-modal-card,
+.duo-map,
+.st-tabs,
+#qcCollectionBody {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.duo-play-body::-webkit-scrollbar,
+.st-lb-scroll::-webkit-scrollbar,
+.st-modal-card::-webkit-scrollbar,
+.duo-map::-webkit-scrollbar,
+.st-tabs::-webkit-scrollbar,
+#qcCollectionBody::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Thanh công cụ 6 nút chia lưới 3x2 cân đối, không chen chúc */
+.duo-unit-banner.is-toolbar-only {
+  display: block;
+  padding: 14px 16px;
+}
+.duo-unit-banner.is-toolbar-only .duo-unit-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.duo-unit-banner.is-toolbar-only .duo-unit-actions .st-btn {
+  width: 100%;
+  min-height: 42px;
+  height: 42px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 800;
+  justify-content: center;
+}
+@media (max-width: 640px) {
+  .duo-unit-banner.is-toolbar-only .duo-unit-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@keyframes duoUnlockPop {
+  0% { transform: scale(0.72); }
+  55% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
 
 /* === PHÒNG LUYỆN TẬP TOÀN MÀN HÌNH (NÂNG CẤP 3D GAMIFIED) === */
 .duo-play-overlay {

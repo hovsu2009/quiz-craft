@@ -731,9 +731,42 @@ function events(){
   const qcUpsertToSb2=async(examId,projectKey,payloadObj)=>{
     const sb2=window.__QC_SB2||{},teacher=currentTeacherSession();
     const tid=String(teacher?.teacherId||TEACHER_CODE);
-    // Lưu bản đề đầy đủ trong Supabase để học sinh/khách ở tab ẩn danh tải trực tiếp.
-    // Không chờ Drive ở bước phát hành link: tránh phụ thuộc OAuth và giảm thời gian tải.
-    const finalPayload=payloadObj;
+    let finalPayload=payloadObj;
+    const isDriveRef=Boolean(payloadObj?.gd&&!Array.isArray(payloadObj?.q));
+    if(!isDriveRef){
+      const token=await qcEnsureDriveToken(true);
+      const driveFileId=await qcUploadExamToDrive(String(projectKey||examId||'default'),payloadObj,true);
+      if(!driveFileId)throw new Error('Không lưu được tệp đề lên Google Drive.');
+      const permUrl=GD_API+'/drive/v3/files/'+encodeURIComponent(driveFileId)+'/permissions';
+      const authHeaders={Authorization:'Bearer '+token};
+      let hasReader=false;
+      const chkPerm=await fetch(permUrl+'?fields=permissions(id,type,role)',{headers:authHeaders});
+      if(chkPerm.ok){
+        const pData=await chkPerm.json();
+        hasReader=Array.isArray(pData.permissions)&&pData.permissions.some(x=>x.type==='anyone'&&x.role==='reader');
+      }
+      if(!hasReader){
+        const addPerm=await fetch(permUrl,{
+          method:'POST',
+          headers:{...authHeaders,'Content-Type':'application/json'},
+          body:JSON.stringify({role:'reader',type:'anyone'})
+        });
+        hasReader=addPerm.ok||addPerm.status===409;
+      }
+      if(!hasReader)throw new Error('Đã lưu lên Drive nhưng chưa bật được quyền đọc công khai cho học sinh.');
+      finalPayload={
+        gd:driveFileId,
+        pk:String(projectKey||''),
+        id:String(payloadObj?.id||examId||''),
+        tid,
+        n:String(payloadObj?.n||payloadObj?.title||''),
+        c:String(payloadObj?.c||''),
+        m:payloadObj?.m||10,
+        d:payloadObj?.d||0,
+        fl:payloadObj?.fl||0,
+        ...(payloadObj?.multi?{multi:true}:{})
+      };
+    }
     const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
     for(let retry=0;retry<5;retry++){
       let sid='';for(let k=0;k<5;k++)sid+=chars[Math.floor(Math.random()*chars.length)];
@@ -1647,6 +1680,15 @@ const synced=await exportStudentFile(its,item.title,{...settings,...item.setting
     const allFiles=Array.from(e.dataTransfer?.files||[]);
     if(!allFiles.length)return;
     e.preventDefault();
+    const supportedFile=/\.(json|pdf|docx)$/i;
+    const unsupportedFiles=allFiles.filter(file=>!supportedFile.test(file.name));
+    if(unsupportedFiles.length){
+      clearAllDragHighlights();
+      const names=unsupportedFiles.slice(0,3).map(file=>file.name).join(', ');
+      const message='Không hỗ trợ tệp này. Chỉ nhận JSON, PDF hoặc Word (.docx).'+(names?' Tệp không hợp lệ: '+names:'');
+      if(typeof toast==='function')toast(message,'warn');else window.alert(message);
+      return;
+    }
     const target=resolveEditorImageTarget(e.target)||activeDragTarget;
     clearAllDragHighlights();
 

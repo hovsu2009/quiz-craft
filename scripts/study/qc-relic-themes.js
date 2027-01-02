@@ -105,6 +105,7 @@ document.head.appendChild(styleTag);
 styleTag.textContent =
 'html[data-qc-relic-skin="on"]{' +
 '--bg:' + spec.bg + '!important;--surface:' + spec.sf + '!important;--paper:' + spec.pp + '!important;--card:' + spec.cd + '!important;' +
+'--ink:#f8fafc!important;--muted:#cbd5e1!important;' +
 '--line:color-mix(in srgb,' + spec.p + ' 34%,transparent)!important;' +
 '--primary:' + spec.p + '!important;--primary-dark:' + spec.pd + '!important;--primary-ink:' + spec.pi + '!important;--accent:' + spec.ac + '!important;' +
 '}' +
@@ -123,6 +124,37 @@ syncActiveRelicSkin();
 document.addEventListener('click', () => setTimeout(syncActiveRelicSkin, 40));
 window.addEventListener('storage', syncActiveRelicSkin);
 }
+window.__qcRestoreRelicByIcon = function (iconStr) {
+  const icon = String(iconStr || '').trim();
+  if (!icon) return;
+  const specIdx = THEME_SPECS.findIndex(s => s.icon === icon);
+  if (specIdx < 0) return;
+  const sp = THEME_SPECS[specIdx];
+  const y = 2026 + specIdx;
+  const id = 'bday_1109_' + y;
+  try {
+    const owned = JSON.parse(localStorage.getItem(ITEMS_KEY) || '[]');
+    const list = Array.isArray(owned) ? owned : [];
+    if (!list.some(it => it && it.id === id)) {
+      list.push({
+        id: id,
+        year: y,
+        icon: sp.icon,
+        name: sp.name + ' ' + y,
+        rarity: 'Độc bản mùa 11/09/' + y,
+        claimedAt: Date.now()
+      });
+      localStorage.setItem(ITEMS_KEY, JSON.stringify(list));
+    }
+    localStorage.setItem(EQUIPPED_KEY, id);
+  } catch (_) {}
+  syncActiveRelicSkin();
+};
+
+window.__qcSyncRelicThemes = function () {
+  unlockFullForVipTester();
+  syncActiveRelicSkin();
+};
 if (document.readyState === 'loading') {
 document.addEventListener('DOMContentLoaded', boot);
 } else {

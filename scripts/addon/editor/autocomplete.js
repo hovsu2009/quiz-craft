@@ -16,6 +16,7 @@
 
   let activeSubject = 'all';
   let isSubjectLocked = false;
+  let autoDetectEnabled = localStorage.getItem('qc_auto_subject_enabled') === '1';
 
   function classifySubjectText(rawText) {
     const text = String(rawText || '').normalize('NFC').trim();
@@ -64,6 +65,11 @@
 
   function applyAutoSubject(rawText) {
     if (isSubjectLocked) return activeSubject;
+    if (!autoDetectEnabled) {
+      activeSubject = 'all';
+      if (typeof syncSubjectToolbarUI === 'function') syncSubjectToolbarUI();
+      return activeSubject;
+    }
     activeSubject = classifySubjectText(rawText);
     const sel = document.getElementById('qcSubjectSelect');
     if (sel) {
@@ -1225,10 +1231,14 @@
 
   const TARGET_SELECTOR = 'textarea, input[type="text"], #questionText, .option-copy, .tf-st-input, #textAnswer, #explanation, .option-explanation';
 
-  // Các ô cấu hình xuất đề chỉ nhận dữ liệu thông thường, không dùng gợi ý từ khóa môn học.
-  // Loại cả modal thay vì chỉ loại từng ID để những trường mới thêm sau này cũng không bị ảnh hưởng.
+  // Các ô cấu hình xuất đề hoặc hộp thoại tải tệp / nhập JSON không dùng gợi ý từ khóa môn học.
   function isAutocompleteExcluded(target) {
-    return !!(target && target.nodeType === 1 && target.closest && target.closest('#exportModal, #qcNekoChatBox'));
+    if (window.__qcBulkImporting) return true;
+    if (!target || target.nodeType !== 1 || !target.closest) return false;
+    if (target.closest('#exportModal, #qcNekoChatBox, #importModal, #jsonModal, #smartImportModal, [data-no-autocomplete]')) return true;
+    const modal = target.closest('.modal, .st-modal, [role="dialog"]');
+    if (modal && modal.querySelector('input[type="file"]')) return true;
+    return false;
   }
 
   function findMatches(input) {
@@ -1238,6 +1248,12 @@
       return;
     }
     syncFromDOM();
+    const selVal = document.getElementById('qcSubjectSelect')?.value;
+    if (selVal === 'all' || selVal === 'off' || selVal === 'none' || (!isSubjectLocked && !autoDetectEnabled)) {
+      activeInput = null;
+      hideAll();
+      return;
+    }
     const val = input.value || '';
     const caret = Math.max(input.selectionStart ?? val.length, input.selectionEnd ?? val.length);
     if (!isComposing && input.selectionStart !== input.selectionEnd) return hideAll();
@@ -1413,7 +1429,10 @@
     }
   });
   document.addEventListener('input', e => {
-    if (isApplying) return;
+    if (isApplying || !e.isTrusted) {
+      hideAll();
+      return;
+    }
     if (isAutocompleteExcluded(e.target)) {
       activeInput = null;
       hideAll();
@@ -1437,6 +1456,11 @@
   }, true);
 
   document.addEventListener('keydown', e => {
+    const curSel = document.getElementById('qcSubjectSelect')?.value;
+    if (curSel === 'all' || curSel === 'off' || curSel === 'none' || (!isSubjectLocked && !autoDetectEnabled)) {
+      hideAll();
+      return;
+    }
     if ((e.key === 'Tab' || e.code === 'Tab' || e.keyCode === 9) && !e.shiftKey) {
       const inp = e.target;
       if (inp && inp.matches && inp.matches(TARGET_SELECTOR) && !isAutocompleteExcluded(inp)) {
@@ -1517,6 +1541,16 @@
   }, true);
 
   document.addEventListener('focusout', () => setTimeout(hideAll, 150));
+  document.addEventListener('change', e => {
+    if (e.target?.type === 'file') {
+      activeInput = null;
+      hideAll();
+    }
+  }, true);
+  document.addEventListener('drop', () => {
+    activeInput = null;
+    hideAll();
+  }, true);
   function syncSubjectToolbarUI() {
     const sel = document.getElementById('qcSubjectSelect');
     if (!sel) return;
@@ -1531,23 +1565,47 @@
         opt.text = (isSubjectLocked && activeSubject === opt.value) ? (baseNames[opt.value] + ' 🔒') : baseNames[opt.value];
       }
     });
+    let offOpt = sel.querySelector('option[value="all"]');
+    if (!offOpt) {
+      offOpt = document.createElement('option');
+      offOpt.value = 'all';
+      offOpt.text = 'Tắt gợi ý';
+      sel.insertBefore(offOpt, sel.firstChild);
+    }
+    const autoOpt = sel.querySelector('option[value="auto"]');
     if (!isSubjectLocked) {
-      const autoLabels = {
-        all: '🤖 Tự động nhận diện', math: '📐 Toán học (Tự động)', phys: '⚡ Vật lý (Tự động)',
-        chem: '🧪 Hóa học (Tự động)', bio: '🧬 Sinh học (Tự động)'
-      };
-      sel.options[0].text = autoLabels[activeSubject] || '🤖 Tự động nhận diện';
-      sel.value = 'auto';
+      if (!autoDetectEnabled) {
+        if (autoOpt) autoOpt.text = '🤖 Tự động nhận diện';
+        sel.value = 'all';
+      } else {
+        const autoLabels = {
+          all: '🤖 Tự động nhận diện', math: '📐 Toán học (Tự động)', phys: '⚡ Vật lý (Tự động)',
+          chem: '🧪 Hóa học (Tự động)', bio: '🧬 Sinh học (Tự động)'
+        };
+        if (autoOpt) autoOpt.text = autoLabels[activeSubject] || '🤖 Tự động nhận diện';
+        sel.value = 'auto';
+      }
     } else {
+      if (autoOpt) autoOpt.text = '🤖 Tự động nhận diện';
       sel.value = activeSubject;
     }
   }
   document.addEventListener('change', e => {
     if (e.target?.id !== 'qcSubjectSelect') return;
     const val = e.target.value;
-    if (val === 'auto') {
+    if (val === 'all' || val === 'off' || val === 'none' || !val) {
+      autoDetectEnabled = false;
       isSubjectLocked = false;
       activeSubject = 'all';
+      localStorage.setItem('qc_auto_subject_enabled', '0');
+      activeInput = null;
+      hideAll();
+    } else if (val === 'auto') {
+      autoDetectEnabled = true;
+      isSubjectLocked = false;
+      localStorage.setItem('qc_auto_subject_enabled', '1');
+      const qVal = document.getElementById('questionText')?.value || '';
+      activeSubject = classifySubjectText(qVal);
     } else {
       activeSubject = val;
       isSubjectLocked = true;
@@ -1559,15 +1617,23 @@
 
   function syncFromDOM() {
     const sel = document.getElementById('qcSubjectSelect');
-    if (sel && sel.value) {
-      if (sel.value === 'auto') {
-        isSubjectLocked = false;
-      } else if (activeSubject !== sel.value || !isSubjectLocked) {
-        activeSubject = sel.value;
-        isSubjectLocked = true;
-        loadSubjectKeywords(sel.value);
-        syncSubjectToolbarUI();
-      }
+    if (!sel) return;
+    if (!sel.querySelector('option[value="all"]')) {
+      syncSubjectToolbarUI();
+      return;
+    }
+    if (sel.value === 'all') {
+      autoDetectEnabled = false;
+      isSubjectLocked = false;
+      activeSubject = 'all';
+    } else if (sel.value === 'auto') {
+      autoDetectEnabled = true;
+      isSubjectLocked = false;
+    } else if (sel.value && (activeSubject !== sel.value || !isSubjectLocked)) {
+      activeSubject = sel.value;
+      isSubjectLocked = true;
+      loadSubjectKeywords(sel.value);
+      syncSubjectToolbarUI();
     }
   }
 

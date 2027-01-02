@@ -80,9 +80,14 @@ window.QC_CODEC = (function () {
     return w ? w.charAt(0).toLocaleUpperCase('vi-VN') + w.slice(1).toLocaleLowerCase('vi-VN') : '';
   }
 
+  function formatFullName(raw) {
+    return String(raw || '').normalize('NFC').trim().replace(/\s+/g, ' ')
+      .split(' ').filter(Boolean).map(titleCase).join(' ');
+  }
+
   // Mã hóa cả Họ + Đệm + Tên bằng 1 mảng names duy nhất
   function encodeName(rawName) {
-    const clean = String(rawName || '').normalize('NFC').trim().replace(/\s+/g, ' ');
+    const clean = formatFullName(rawName);
     if (!clean || clean.startsWith('~') || nameList.length <= 1) return clean;
 
     const words = clean.toLocaleLowerCase('vi-VN').split(' ').map(w => ALIASES[w] || w);
@@ -158,5 +163,5 @@ window.QC_CODEC = (function () {
     return s;
   }
 
-  return { ready: readyPromise, loadDict: rebuildIndex, encodeName, decodeName, encodeSchool, decodeSchool };
+  return { ready: readyPromise, loadDict: rebuildIndex, formatFullName, encodeName, decodeName, encodeSchool, decodeSchool };
 })();

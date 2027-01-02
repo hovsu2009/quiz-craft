@@ -1,5 +1,5 @@
 /**
- * Quiz Craft Addon: Tự động tối ưu dung lượng ảnh khi đẩy đề lên Supabase (chống timeout >15s)
+ * Quiz Craft Addon: Tối ưu ảnh của payload trước khi chuyển nội dung đề lên Google Drive
  * File: scripts/addon/system/qc-payload-compressor.js
  */
 (function () {
@@ -79,7 +79,7 @@
           init = { ...init, body: JSON.stringify(parsed) };
         }
       } catch (e) {
-        console.warn('[QC Compressor] Bỏ qua nén payload:', e);
+        console.warn('[QC Compressor] Bỏ qua tối ưu ảnh payload:', e);
       }
     }
     return origFetch(input, init);

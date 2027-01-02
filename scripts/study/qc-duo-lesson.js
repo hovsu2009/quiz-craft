@@ -292,8 +292,15 @@
       return arr;
     }
 
+    function hasPositionDependentOption(options) {
+      if (!Array.isArray(options)) return false;
+      const lockPattern = /(?:cả\s*(?:a|b|c|d|hai|ba|bốn|2|3|4)|tất\s*cả\s*(?:các\s*)?(?:ý|đáp\s*án|phương\s*án|câu)\s*trên|các\s*ý\s*trên\s*đều\s*(?:đúng|sai)|đáp\s*án\s*(?:a|b|c|d)\s*và\s*(?:a|b|c|d))/i;
+      return options.some(opt => lockPattern.test(String(opt || '')));
+    }
+
     function shuffleQuestionOptions(q) {
       if (!q || q.mode !== 'mcq' || !Array.isArray(q.options) || q.options.length < 2) return q;
+      if (hasPositionDependentOption(q.options)) return q;
       const entries = q.options.map((text, idx) => ({
         text,
         isCorrect: idx === q.answer
@@ -555,7 +562,8 @@
             phaseSolved = Math.max(0, phaseSolved - 1);
             justDropped = true;
             comboStreak = 0;
-            retryQueue.push({ ...currentQ, _retried: true });
+            const shuffledRetry = shuffleQuestionOptions({ ...currentQ, _retried: true });
+            retryQueue.push(shuffledRetry);
           }
           render();
         } else {

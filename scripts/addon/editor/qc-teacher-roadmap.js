@@ -112,15 +112,33 @@
   }
 
   function injectTeacherButton() {
-    if (document.getElementById('qcOpenTeacherRoadmapBtn')) return;
     const targetBar = document.querySelector('.header-actions, .toolbar, header .actions, .top-actions') || document.body;
-    const btn = document.createElement('button');
-    btn.id = 'qcOpenTeacherRoadmapBtn';
-    btn.type = 'button';
-    btn.textContent = '🧭 Giao lộ trình học';
-    btn.style.cssText = 'height:38px;padding:0 14px;border-radius:11px;border:1px solid rgba(56,189,248,0.45);background:linear-gradient(135deg,rgba(56,189,248,0.18),rgba(16,185,129,0.18));color:inherit;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;margin:6px;';
-    btn.addEventListener('click', openTeacherRoadmapModal);
-    targetBar.appendChild(btn);
+    const buttonStyle = 'height:38px;padding:0 14px;border-radius:11px;border:1px solid rgba(56,189,248,0.45);background:linear-gradient(135deg,rgba(56,189,248,0.18),rgba(16,185,129,0.18));color:inherit;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;margin:6px;';
+
+    // Nút dành cho giáo viên: mở hộp thoại tạo và giao lộ trình.
+    if (!document.getElementById('qcOpenTeacherRoadmapBtn')) {
+      const teacherBtn = document.createElement('button');
+      teacherBtn.id = 'qcOpenTeacherRoadmapBtn';
+      teacherBtn.type = 'button';
+      teacherBtn.textContent = '🧭 Giao lộ trình học';
+      teacherBtn.style.cssText = buttonStyle;
+      teacherBtn.addEventListener('click', openTeacherRoadmapModal);
+      targetBar.appendChild(teacherBtn);
+    }
+
+    // Nút dành cho học sinh: mở trực tiếp trang student/study.html.
+    if (!document.getElementById('qcOpenStudentRoadmapBtn')) {
+      const studentBtn = document.createElement('button');
+      studentBtn.id = 'qcOpenStudentRoadmapBtn';
+      studentBtn.type = 'button';
+      studentBtn.textContent = '📚 Mở lộ trình học tập';
+      studentBtn.title = 'Mở trang lộ trình học tập dành cho học sinh';
+      studentBtn.style.cssText = buttonStyle;
+      studentBtn.addEventListener('click', () => {
+        window.location.href = new URL('./study.html', window.location.href).href;
+      });
+      targetBar.appendChild(studentBtn);
+    }
   }
 
   if (document.readyState === 'loading') {

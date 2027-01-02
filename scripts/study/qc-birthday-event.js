@@ -64,8 +64,10 @@
     { icon: '🏅', name: 'Huy Hiệu Huyền Thoại 30 Năm', tag: 'Độc bản mùa' }
   ];
 
+  const getRealNow = () => (window.__qcGetRealNow ? window.__qcGetRealNow() : new Date());
+
   function getRelicForYear(year) {
-    const y = Number(year) || new Date().getFullYear();
+    const y = Number(year) || getRealNow().getFullYear();
     const base = ANNUAL_RELICS[Math.abs(y - 2026) % ANNUAL_RELICS.length];
     return {
       id: 'bday_1109_' + y,
@@ -78,7 +80,7 @@
   }
 
   function isTodaySept11() {
-    const now = new Date();
+    const now = window.__qcGetRealNow ? window.__qcGetRealNow() : new Date();
     return (now.getMonth() + 1 === 9 && now.getDate() === 11);
   }
 
@@ -352,7 +354,7 @@
 
     if (isTodaySept11()) {
       document.documentElement.setAttribute('data-qc-event', 'bday-1109');
-      const curYear = new Date().getFullYear();
+      const curYear = getRealNow().getFullYear();
 
       if (!document.getElementById('qcBdayBannerStyle')) {
         const st = document.createElement('style');
@@ -440,7 +442,8 @@ window.__qcBdayEvent = {
   openGiftClaimModal,
   openInventoryModal,
   getEquippedItem,
-  grantItem: grantExternalEventItem
+  grantItem: grantExternalEventItem,
+  remount: mountEventUi
 };
 if (document.readyState === 'loading') {
 document.addEventListener('DOMContentLoaded', mountEventUi);

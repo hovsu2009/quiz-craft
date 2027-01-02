@@ -405,24 +405,57 @@ init = { ...init, body: JSON.stringify(parsed) };
       let bodyToSend = init.body;
       // This interceptor handles legacy exam-storage RPC calls only. The new community-share catalog never sends question payloads to this RPC; assignment/QR payload behavior stays unchanged.
       const isCommunityShare = pKey.startsWith('SAMPLE') || pKey.startsWith('SHARE') || Boolean(payload?.isPublicSample || payload?.sharedBy);
-      if (!isCommunityShare && pKey && !pKey.startsWith('BAN:') && payload && typeof window.__qcUploadExamToDrive === 'function') {
+      const isBanRecord = pKey.startsWith('BAN:') || String(parsed?.p_exam_id || '').startsWith('BAN|');
+      const isDriveReference = Boolean(payload?.gd && !Array.isArray(payload?.q));
+      if (!isCommunityShare && !isBanRecord && !isDriveReference && pKey && payload && typeof window.__qcUploadExamToDrive !== 'function') {
+        throw new Error('Không tìm thấy dịch vụ Google Drive. Đề chưa được lưu; vui lòng tải lại trang và kết nối Drive.');
+      }
+      if (!isCommunityShare && !isBanRecord && !isDriveReference && pKey && payload && typeof window.__qcUploadExamToDrive === 'function') {
         updateWorkingButtonPercent(25);
-        const driveFileId = await window.__qcUploadExamToDrive(pKey, payload).catch(() => '');
+        let driveFileId = '';
+        try {
+          driveFileId = await window.__qcUploadExamToDrive(pKey, payload);
+        } catch (driveError) {
+          throw new Error('Không thể lưu đề lên Google Drive. Dữ liệu đề chưa được ghi lên Supabase. ' + (driveError?.message || 'Vui lòng kết nối lại Drive rồi thử lại.'));
+        }
+        if (!driveFileId) {
+          throw new Error('Google Drive chưa sẵn sàng hoặc chưa được kết nối. Đề chưa được lưu; vui lòng kết nối Drive và thử lại.');
+        }
         if (driveFileId) {
           let publicOk = false;
           try {
             const drvState = JSON.parse(localStorage.getItem('qc-gdrive-state-v1') || '{}') || {};
             if (drvState.token) {
-              const permUrl = 'https://' + 'https://googleapis.com' + '/drive/v3/files/' + encodeURIComponent(driveFileId) + '/permissions';
-              const permRes = await origFetch(permUrl, {
-                method: 'POST',
-                headers: { Authorization: 'Bearer ' + drvState.token, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ role: 'reader', type: 'anyone' })
-              });
-              publicOk = Boolean(permRes && permRes.ok);
+              const permUrl = 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(driveFileId) + '/permissions';
+              const authHeaders = { Authorization: 'Bearer ' + drvState.token };
+              const existingPermsRes = await origFetch(permUrl + '?fields=permissions(id,type,role)', { headers: authHeaders });
+              if (existingPermsRes && existingPermsRes.ok) {
+                const existingPerms = await existingPermsRes.json();
+                publicOk = Array.isArray(existingPerms.permissions) && existingPerms.permissions.some(item => item.type === 'anyone' && item.role === 'reader');
+              }
+              if (!publicOk) {
+                const permRes = await origFetch(permUrl, {
+                  method: 'POST',
+                  headers: { ...authHeaders, 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ role: 'reader', type: 'anyone' })
+                });
+                publicOk = Boolean(permRes && permRes.ok);
+                if (!publicOk && permRes?.status === 409) {
+                  const verifyRes = await origFetch(permUrl + '?fields=permissions(id,type,role)', { headers: authHeaders });
+                  if (verifyRes.ok) {
+                    const verifyData = await verifyRes.json();
+                    publicOk = Array.isArray(verifyData.permissions) && verifyData.permissions.some(item => item.type === 'anyone' && item.role === 'reader');
+                  }
+                }
+              }
             }
-          } catch (_) {}
-          // Chỉ rút gọn payload trên Supabase khi Google Drive đã xác nhận mở quyền công khai thành công
+          } catch (permissionError) {
+            throw new Error('Đã tải đề lên Drive nhưng không thể xác nhận quyền truy cập cho học sinh. Đề chưa được đăng ký trên Supabase. ' + (permissionError?.message || ''));
+          }
+          // Chỉ lưu tem tham chiếu trên Supabase sau khi Drive đã xác nhận quyền đọc.
+          if (!publicOk) {
+            throw new Error('Drive đã nhận tệp nhưng không cấp được quyền đọc cho học sinh. Dữ liệu đề chưa được lưu lên Supabase.');
+          }
           if (publicOk) {
             parsed.p_payload = {
               gd: driveFileId,
@@ -441,13 +474,7 @@ init = { ...init, body: JSON.stringify(parsed) };
         }
       }
 
-      // Nếu chưa kết nối Google Drive (fallback lưu trực tiếp trên Supabase) thì mới nén gọn gói tin
-      if (bodyToSend.length > 350000 && parsed?.p_payload && Array.isArray(parsed.p_payload.q)) {
-        for (let i = 0; i < parsed.p_payload.q.length; i++) {
-          parsed.p_payload.q[i] = (await compressOneQuestion(parsed.p_payload.q[i], 300, 0.38, sessionGen)) || parsed.p_payload.q[i];
-        }
-        bodyToSend = JSON.stringify(parsed);
-      }
+      // Không fallback lưu payload đề lên Supabase: chỉ gửi metadata/tham chiếu Drive.
 
 
       let res = null;
