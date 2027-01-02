@@ -735,11 +735,20 @@ function events(){
     const clusters=window.QUIZ_CRAFT_CONFIG?.clusters||{};
     const pool=['acc1','acc2','acc3','acc4','acc5'].map((k,i)=>clusters[k]?.url?{idx:i+1,url:clusters[k].url,key:clusters[k].key}:null).filter(Boolean);
     const hashExam=(s)=>{let h=0,str=String(s||'default');for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0;}return Math.abs(h);};
-    const targetCluster=pool.length?pool[hashExam(examId)%pool.length]:{idx:0,url:sb2.url,key:sb2.key};
+    const targetCluster=pool.length?pool[hashExam(tid||examId)%pool.length]:{idx:0,url:sb2.url,key:sb2.key};
+    const CLUSTER_WORDS={1:'ONE',2:'TWO',3:'THREE',4:'FOUR',5:'FIVE'};
+    const encodeClusterSid=(base5,cIdx)=>{
+      if(!cIdx||!CLUSTER_WORDS[cIdx])return base5;
+      const word=CLUSTER_WORDS[cIdx],chars=base5.split('');
+      let mixed='';
+      const maxLen=Math.max(word.length,chars.length);
+      for(let i=0;i<maxLen;i++){if(i<word.length)mixed+=word[i];if(i<chars.length)mixed+=chars[i];}
+      return mixed+String(cIdx).padStart(2,'0');
+    };
     const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
     for(let retry=0;retry<5;retry++){
       let rand5='';for(let k=0;k<5;k++)rand5+=chars[Math.floor(Math.random()*chars.length)];
-      const sid=(targetCluster.idx?String(targetCluster.idx):'')+rand5;
+      const sid=encodeClusterSid(rand5,targetCluster.idx);
       const ctrl=new AbortController();
       const tm=setTimeout(()=>ctrl.abort(),30000);
       let res;
@@ -756,7 +765,7 @@ function events(){
       }finally{clearTimeout(tm);}
       if(!res.ok)throw new Error('Lỗi lưu đề lên kho QR ('+res.status+').');
       const data=await res.json();
-      const shortCode=data?.shortId||data?.short_id||'';
+      const shortCode=data?.shortId||data?.short_id||sid;
       if(data&&data.ok&&shortCode){
         return {sid:shortCode,updated:!!data.updated,qrUrl:'https://hovsu2009.'+'github.io/quiz-craft/play.html?id='+shortCode};
       }
