@@ -6,6 +6,7 @@
 <title>Quiz Craft — Đang tải phòng thi...</title>
 <script src="./qc-config.js" onerror="this.remove()"></script>
 <script src="./scripts/01-config.js" onerror="this.remove()"></script>
+<script src="./scripts/study/qc-codec.js"></script>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#03050a;color:#e2e8f0;font:15px/1.6 system-ui,sans-serif;text-align:center;padding:20px}</style>
 </head>
 <body>
@@ -188,8 +189,55 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
       if (navigator.onLine) {
         try {
           st.textContent = '⏳ Đang tải dữ liệu phòng thi mới nhất...';
-          const cPrefix = /^[1-5][A-Za-z0-9]{5}$/.test(shortId) ? Number(shortId[0]) : 0;
-          const cCfg = cPrefix ? window.QUIZ_CRAFT_CONFIG?.clusters?.['acc' + cPrefix] : null;
+          const CLUSTER_WORDS = { 1: 'ONE', 2: 'TWO', 3: 'THREE', 4: 'FOUR', 5: 'FIVE' };
+          let cNum = 0, resolvedId = shortId;
+          const tailMatch = shortId.match(/(0[1-5])$/);
+          const tailNum = tailMatch ? Number(tailMatch[1]) : 0;
+          const bodyPart = tailMatch ? shortId.slice(0, -2) : shortId.replace(/\d+$/, '');
+
+          // 1. Ưu tiên kiểm tra lớp Chữ xen kẽ (ONE..FIVE)
+          for (const [nStr, word] of Object.entries(CLUSTER_WORDS)) {
+            let ext = '';
+            for (let i = 0; i < word.length; i++) ext += bodyPart[i * 2] || '';
+            if (ext === word) {
+              cNum = Number(nStr);
+              resolvedId = bodyPart + String(cNum).padStart(2, '0');
+              break;
+            }
+          }
+
+          // 2. Nếu lớp Chữ bị sửa lỗi -> Xác định theo lớp Số (01..05) và tự phục hồi lại Chữ
+          if (!cNum && tailNum >= 1 && tailNum <= 5) {
+            cNum = tailNum;
+            const word = CLUSTER_WORDS[cNum];
+            const chars = bodyPart.split('');
+            for (let i = 0; i < word.length; i++) {
+              if (i * 2 < chars.length) chars[i * 2] = word[i];
+            }
+            resolvedId = chars.join('') + String(cNum).padStart(2, '0');
+          }
+
+          // 3. Tương thích ngược mã cũ 6 ký tự (1xxxxx..5xxxxx)
+          if (!cNum && /^[1-5][A-Za-z0-9]{5}$/.test(shortId)) {
+            cNum = Number(shortId[0]);
+          }
+
+          // Tự sửa lành URL trên thanh địa chỉ nếu có sai lệch chữ hoặc số
+          if (cNum && resolvedId !== shortId) {
+            const u = new URL(location.href);
+            if (u.searchParams.has('id')) {
+              u.searchParams.set('id', resolvedId);
+              history.replaceState(null, '', u.toString());
+            } else if (location.hash.startsWith('#id.')) {
+              history.replaceState(null, '', '#id.' + resolvedId);
+            }
+          }
+
+          // Nếu cả Chữ lẫn Số đều sai (cNum === 0) và không phải mã cũ 6 ký tự -> báo không tồn tại ngay
+          if (!cNum && shortId.length >= 7) {
+            throw new Error('Đề thi không tồn tại hoặc liên kết đã bị thay đổi sai lệch.');
+          }
+          const cCfg = cNum ? window.QUIZ_CRAFT_CONFIG?.clusters?.['acc' + cNum] : null;
           const targetUrl = cCfg?.url || SB2_URL;
           const targetKey = cCfg?.key || SB2_KEY;
           const ctrl = new AbortController();
@@ -201,7 +249,7 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
               'Authorization': 'Bearer ' + targetKey,
               'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ p_short_id: shortId }),
+            body: JSON.stringify({ p_short_id: resolvedId }),
             signal: ctrl.signal
           });
           clearTimeout(tm);
@@ -299,6 +347,11 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
         });
         currentPickedIdx = pickedIdx;
         pkg = rawPkg.exams[pickedIdx] || rawPkg.exams[0];
+      }
+      if (window.QC_CODEC) {
+        await window.QC_CODEC.ready?.();
+        if (pkg?.n) pkg.n = window.QC_CODEC.decodeExamTitle(pkg.n);
+        if (pkg?.tn) pkg.tn = window.QC_CODEC.decodeName(pkg.tn);
       }
       const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const letters = ['A','B','C','D'], tfL = ['a','b','c','d'];

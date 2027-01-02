@@ -17,6 +17,7 @@
   const SB2_KEY = CLUSTERS.acc6.key;
   window.__QC_SB2 = { url: SB2_URL, key: SB2_KEY };
   function getActiveCluster(params) {
+    if (params?.cluster && CLUSTERS[params.cluster]) return CLUSTERS[params.cluster];
     const key = params?.teacherId || params?.email || (typeof teacherId !== 'undefined' ? teacherId : '') || window.quizCraftSession?.teacherId || window.quizCraftSession?.email || 'default';
     return CLUSTERS[MAIN_KEYS[hashClusterKey(key) % 5]] || CLUSTERS.acc1;
   }
@@ -193,7 +194,7 @@
     }
 
     if (action === 'examAccess') {
-      const access = await sbFetch('rpc/qc_begin_exam', {
+      const access = await _sbFetch('rpc/qc_begin_exam', {
         method: 'POST',
         body: JSON.stringify({
           p_teacher_id: String(params.teacherId || ''),
@@ -212,7 +213,7 @@
           };
           if (params.studentName) guestPayload.ten_hoc_sinh = encName(params.studentName);
           if (params.classCode) guestPayload.ma_lop = String(params.classCode);
-          sbFetch('qc_guest_accounts?on_conflict=guest_id', {
+          _sbFetch('qc_guest_accounts?on_conflict=guest_id', {
             method: 'POST',
             prefer: 'resolution=merge-duplicates,return=minimal',
             body: JSON.stringify(guestPayload)
@@ -239,11 +240,11 @@
       };
       let saved;
       try {
-        saved = await sbFetch('rpc/qc_submit_exam', { method: 'POST', body: JSON.stringify(fullSaveBody) });
+        saved = await _sbFetch('rpc/qc_submit_exam', { method: 'POST', body: JSON.stringify(fullSaveBody) });
       } catch (err) {
         if (String(err && err.message || '').includes('PGRST202')) {
           try {
-            saved = await sbFetch('rpc/qc_submit_exam', {
+            saved = await _sbFetch('rpc/qc_submit_exam', {
               method: 'POST',
               body: JSON.stringify({
                 p_teacher_id: fullSaveBody.p_teacher_id,
