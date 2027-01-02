@@ -129,7 +129,9 @@
 
   const boot = () => {
     enhanceMissingAnswerModal();
-    new MutationObserver(enhanceMissingAnswerModal).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver((muts) => {
+      if (muts.some((m) => m.addedNodes.length > 0)) enhanceMissingAnswerModal();
+    }).observe(document.body, { childList: true });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

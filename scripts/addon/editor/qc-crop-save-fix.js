@@ -132,7 +132,12 @@
 
   const boot = () => {
     bindCollapseGuard();
-    new MutationObserver(bindCollapseGuard).observe(document.body, { childList: true, subtree: true });
+    if (document.getElementById('bankCollapseBtn')?.dataset.qcGuardBound === '1') return;
+    const obs = new MutationObserver(() => {
+      bindCollapseGuard();
+      if (document.getElementById('bankCollapseBtn')?.dataset.qcGuardBound === '1') obs.disconnect();
+    });
+    obs.observe(document.body, { childList: true });
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

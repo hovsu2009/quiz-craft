@@ -113,7 +113,6 @@
       }
     }
 
-    requestAnimationFrame(liveMirrorLoop);
   }
 
   // Chặn phím Enter tạo dòng mới khi sửa trên #quizTitle
@@ -126,13 +125,23 @@
     }
   }, true);
 
+  ['input', 'compositionend', 'keyup', 'blur', 'change'].forEach((ev) => {
+    document.addEventListener(ev, (e) => {
+      const t = e.target;
+      if (t?.id === 'exportTitleInput' || t?.id === 'quizTitle' || t?.closest?.('#quizTitle') || t?.id === 'projectSelect') {
+        liveMirrorLoop();
+        requestAnimationFrame(liveMirrorLoop);
+      }
+    }, true);
+  });
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       initBaseTitle();
-      requestAnimationFrame(liveMirrorLoop);
+      liveMirrorLoop();
     });
   } else {
     initBaseTitle();
-    requestAnimationFrame(liveMirrorLoop);
+    liveMirrorLoop();
   }
 })();

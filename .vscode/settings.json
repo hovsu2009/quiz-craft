@@ -1,0 +1,25 @@
+{
+    "liveServer.settings.ignoreFiles": [
+        "**/*.txt",
+        "**/*.py",
+        "**/*.md",
+        "**/*.map",
+        "**/*.ts",
+        "**/*.mp3",
+        "**/faster_text/**",
+        "**/tips/**",
+        "**/schools/**",
+        "**/qc_parser/**",
+        "**/supabase/**",
+        "**/maintenance/**"
+    ],
+    "liveServer.settings.NoBrowser": false,
+    "liveServer.settings.useWebExt": false,
+    "git.autorefresh": false,
+    "files.watcherExclude": {
+        "**/faster_text/**": true,
+        "**/tips/**": true,
+        "**/schools/**": true,
+        "**/qc_parser/**": true
+    }
+}

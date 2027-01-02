@@ -1402,8 +1402,12 @@
 
   function initOfflineObserver() {
     setupOfflineTab();
-    const obs = new MutationObserver(() => setupOfflineTab());
-    obs.observe(document.body, { childList: true, subtree: true });
+    if (document.getElementById('qcOfflineFileInput')) return;
+    const obs = new MutationObserver(() => {
+      setupOfflineTab();
+      if (document.getElementById('qcOfflineFileInput')) obs.disconnect();
+    });
+    obs.observe(document.body, { childList: true });
     document.addEventListener('click', (e) => {
       if (e.target.closest('#autoModeBtn')) setTimeout(setupOfflineTab, 20);
     });

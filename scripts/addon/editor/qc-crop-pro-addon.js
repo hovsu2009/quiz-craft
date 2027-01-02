@@ -973,7 +973,13 @@
 const boot = () => {
 injectProCropButtons();
 const qList = document.getElementById('questionList');
-if (qList) new MutationObserver(injectProCropButtons).observe(qList, { childList: true, subtree: true });
+if (qList) {
+  let t = 0;
+  new MutationObserver(() => {
+    clearTimeout(t);
+    t = setTimeout(injectProCropButtons, 80);
+  }).observe(qList, { childList: true });
+}
 };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();

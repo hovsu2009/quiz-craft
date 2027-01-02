@@ -142,6 +142,7 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
+  if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') return;
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).catch(error => {
     console.warn('[Quiz Craft SW] Precache không hoàn tất:', error);
   }));

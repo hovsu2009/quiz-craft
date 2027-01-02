@@ -123,7 +123,12 @@
 
   const boot = () => {
     injectScaleAndSplitUI();
-    new MutationObserver(injectScaleAndSplitUI).observe(document.body, { childList: true, subtree: true });
+    if (document.getElementById('qcAutoSplitPointsBar')) return;
+    const obs = new MutationObserver(() => {
+      injectScaleAndSplitUI();
+      if (document.getElementById('qcAutoSplitPointsBar')) obs.disconnect();
+    });
+    obs.observe(document.body, { childList: true });
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

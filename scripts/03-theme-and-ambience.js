@@ -258,7 +258,7 @@ function updateSkyClockPill(){
     }
   }else if(bEl)bEl.hidden=true;
 }
-setInterval(updateSkyClockPill,1000);
+setInterval(()=>{if(!document.hidden)updateSkyClockPill();},1000);
 async function syncRealtimeWeather(){
   updateSkyClockPill();
   try{
