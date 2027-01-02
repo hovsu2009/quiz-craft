@@ -371,7 +371,17 @@ function qcShowDialog(type,message,defaultValue){
 window.alert=function(message){qcShowDialog('alert',message);};
 window.confirm=function(message){return qcShowDialog('confirm',message);};
 window.prompt=function(message,value){return qcShowDialog('prompt',message,value);};
-</script><script src="./scripts/study/qc-codec.js" defer></script><script>window.QUIZ_CRAFT_CONFIG=Object.assign({},window.QUIZ_CRAFT_CONFIG||{},{googleClientId:""});</script><script src="https://accounts.google.com/gsi/client" async defer></script><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script><script>
+</script><script src="./scripts/study/qc-codec.js"></script>
+<script>
+window.__qcQuickDecodeTitle = function(s) {
+  if (window.QC_CODEC?.decodeExamTitle) return window.QC_CODEC.decodeExamTitle(s);
+  const map = [['^1','Ôn tập cuối học kỳ'],['^2','Đề cương ôn tập'],['^3','Luyện đề cuối kì'],['^4','Kết nối tri thức'],['^L','Lịch sử lớp'],['^S','Sinh học'],['^T','Tin học'],['^M','Toán học'],['^P','Vật lý'],['^C','Hóa học'],['^E','Tiếng Anh']];
+  let out = String(s || '');
+  for (const [k, v] of map) out = out.split(k).join(v);
+  return out;
+};
+</script>
+<script>window.QUIZ_CRAFT_CONFIG=Object.assign({},window.QUIZ_CRAFT_CONFIG||{},{googleClientId:""});</script><script src="https://accounts.google.com/gsi/client" async defer></script><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script><script>
 (function() {
   const QC_NODES = [
     { url: 'https://' + 'txqwxixrwjjygmqptwdx' + '.supabase.co', key: 'sb_publishable_DnFpnLBXuLgPomrtBlpSVw_s4b0EALw' },
