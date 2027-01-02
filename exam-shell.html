@@ -371,15 +371,95 @@ function qcShowDialog(type,message,defaultValue){
 window.alert=function(message){qcShowDialog('alert',message);};
 window.confirm=function(message){return qcShowDialog('confirm',message);};
 window.prompt=function(message,value){return qcShowDialog('prompt',message,value);};
-</script><script src="./scripts/study/qc-codec.js"></script>
-<script>
-window.__qcQuickDecodeTitle = function(s) {
-  if (window.QC_CODEC?.decodeExamTitle) return window.QC_CODEC.decodeExamTitle(s);
-  const map = [['^1','Ôn tập cuối học kỳ'],['^2','Đề cương ôn tập'],['^3','Luyện đề cuối kì'],['^4','Kết nối tri thức'],['^L','Lịch sử lớp'],['^S','Sinh học'],['^T','Tin học'],['^M','Toán học'],['^P','Vật lý'],['^C','Hóa học'],['^E','Tiếng Anh']];
-  let out = String(s || '');
-  for (const [k, v] of map) out = out.split(k).join(v);
-  return out;
-};
+</script><script>
+window.QC_CODEC = (function() {
+  const B62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const EXAM_TOKENS = [
+    ['đề cương ôn tập', '^2'], ['ôn tập cuối học kỳ', '^1'], ['ôn tập cuối kì', '^1'], ['ôn tập cuối hk', '^1'],
+    ['luyện đề cuối kì', '^3'], ['kết nối tri thức', '^4'],
+    ['lịch sử lớp', '^L'], ['sinh học', '^S'], ['tin học', '^T'],
+    ['toán học', '^M'], ['vật lý', '^P'], ['hóa học', '^C'], ['tiếng anh', '^E']
+  ];
+  let revNames = null, nameMap = null;
+  function toB62(n) {
+    if (n === 0) return '00';
+    let s = '';
+    while (n > 0) { s = B62[n % 62] + s; n = Math.floor(n / 62); }
+    return s.padStart(2, '0');
+  }
+  function fromB62(s) {
+    let n = 0;
+    for (const ch of String(s || '')) {
+      const idx = B62.indexOf(ch);
+      if (idx < 0) return -1;
+      n = n * 62 + idx;
+    }
+    return n;
+  }
+  function initDict() {
+    try {
+      const cached = localStorage.getItem('qc_names_dict_v1');
+      if (cached) {
+        const data = JSON.parse(cached);
+        if (data && Array.isArray(data.names)) {
+          revNames = data.names;
+          nameMap = Object.create(null);
+          revNames.forEach((w, i) => { nameMap[w.toLowerCase()] = toB62(i); });
+        }
+      }
+    } catch {}
+    if (!revNames) {
+      fetch('./scripts/study/qc-VN-name.json').then(r => r.ok ? r.json() : null).then(data => {
+        if (data && Array.isArray(data.names)) {
+          revNames = data.names;
+          nameMap = Object.create(null);
+          revNames.forEach((w, i) => { nameMap[w.toLowerCase()] = toB62(i); });
+          try { localStorage.setItem('qc_names_dict_v1', JSON.stringify(data)); } catch {}
+        }
+      }).catch(() => {});
+    }
+  }
+  initDict();
+
+  function encodeName(fullName) {
+    const clean = String(fullName ?? '').normalize('NFC').trim().replace(/\s+/g, ' ');
+    if (!clean || clean.startsWith('~') || !nameMap) return clean;
+    const words = clean.split(' ');
+    const codes = [];
+    for (const w of words) {
+      const c = nameMap[w.toLowerCase()];
+      if (!c) return clean;
+      codes.push(c);
+    }
+    return '~' + codes.join('');
+  }
+
+  function decodeName(str) {
+    const s = String(str ?? '').trim();
+    if (!s.startsWith('~') || !revNames) return s;
+    const body = s.slice(1);
+    const out = [];
+    for (let i = 0; i < body.length; i += 2) {
+      const code = body.slice(i, i + 2);
+      const idx = fromB62(code);
+      out.push(idx >= 0 && revNames[idx] ? revNames[idx] : code);
+    }
+    return out.join(' ');
+  }
+
+  function decodeExamTitle(stored) {
+    let s = String(stored ?? '').trim();
+    if (!s) return s;
+    if (s.startsWith('~')) return decodeName(s);
+    for (const [phrase, code] of EXAM_TOKENS) {
+      const pretty = phrase.charAt(0).toUpperCase() + phrase.slice(1);
+      s = s.split(code).join(pretty);
+    }
+    return s;
+  }
+
+  return { encodeName, decodeName, decodeExamTitle };
+})();
 </script>
 <script>window.QUIZ_CRAFT_CONFIG=Object.assign({},window.QUIZ_CRAFT_CONFIG||{},{googleClientId:""});</script><script src="https://accounts.google.com/gsi/client" async defer></script><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script><script>
 (function() {

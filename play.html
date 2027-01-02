@@ -6,7 +6,73 @@
 <title>Quiz Craft — Đang tải phòng thi...</title>
 <script src="./qc-config.js" onerror="this.remove()"></script>
 <script src="./scripts/01-config.js" onerror="this.remove()"></script>
-<script src="./scripts/study/qc-codec.js"></script>
+<script>
+window.QC_CODEC = (function() {
+  const B62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const EXAM_TOKENS = [
+    ['đề cương ôn tập', '^2'], ['ôn tập cuối học kỳ', '^1'], ['ôn tập cuối kì', '^1'], ['ôn tập cuối hk', '^1'],
+    ['luyện đề cuối kì', '^3'], ['kết nối tri thức', '^4'],
+    ['lịch sử lớp', '^L'], ['sinh học', '^S'], ['tin học', '^T'],
+    ['toán học', '^M'], ['vật lý', '^P'], ['hóa học', '^C'], ['tiếng anh', '^E']
+  ];
+  let dictReady = null, revNames = null;
+  function loadDict() {
+    if (dictReady) return dictReady;
+    dictReady = (async () => {
+      try {
+        const cached = localStorage.getItem('qc_names_dict_v1');
+        let data = cached ? JSON.parse(cached) : null;
+        if (!data) {
+          const r = await fetch('./scripts/study/qc-VN-name.json').catch(() => fetch('./qc-VN-name.json'));
+          if (r && r.ok) {
+            data = await r.json();
+            try { localStorage.setItem('qc_names_dict_v1', JSON.stringify(data)); } catch {}
+          }
+        }
+        if (data && Array.isArray(data.names)) revNames = data.names;
+      } catch {}
+    })();
+    return dictReady;
+  }
+  loadDict();
+
+  function fromB62(s) {
+    let n = 0;
+    for (const ch of String(s || '')) {
+      const idx = B62.indexOf(ch);
+      if (idx < 0) return -1;
+      n = n * 62 + idx;
+    }
+    return n;
+  }
+
+  function decodeName(str) {
+    const s = String(str ?? '').trim();
+    if (!s.startsWith('~') || !revNames) return s;
+    const body = s.slice(1);
+    const out = [];
+    for (let i = 0; i < body.length; i += 2) {
+      const code = body.slice(i, i + 2);
+      const idx = fromB62(code);
+      out.push(idx >= 0 && revNames[idx] ? revNames[idx] : code);
+    }
+    return out.join(' ');
+  }
+
+  function decodeExamTitle(stored) {
+    let s = String(stored ?? '').trim();
+    if (!s) return s;
+    if (s.startsWith('~')) return decodeName(s);
+    for (const [phrase, code] of EXAM_TOKENS) {
+      const pretty = phrase.charAt(0).toUpperCase() + phrase.slice(1);
+      s = s.split(code).join(pretty);
+    }
+    return s;
+  }
+
+  return { ready: loadDict, decodeName, decodeExamTitle };
+})();
+</script>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#03050a;color:#e2e8f0;font:15px/1.6 system-ui,sans-serif;text-align:center;padding:20px}</style>
 </head>
 <body>
@@ -195,7 +261,6 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
           const tailNum = tailMatch ? Number(tailMatch[1]) : 0;
           const bodyPart = tailMatch ? shortId.slice(0, -2) : shortId.replace(/\d+$/, '');
 
-          // 1. Ưu tiên kiểm tra lớp Chữ xen kẽ (ONE..FIVE)
           for (const [nStr, word] of Object.entries(CLUSTER_WORDS)) {
             let ext = '';
             for (let i = 0; i < word.length; i++) ext += bodyPart[i * 2] || '';
@@ -205,8 +270,6 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
               break;
             }
           }
-
-          // 2. Nếu lớp Chữ bị sửa lỗi -> Xác định theo lớp Số (01..05) và tự phục hồi lại Chữ
           if (!cNum && tailNum >= 1 && tailNum <= 5) {
             cNum = tailNum;
             const word = CLUSTER_WORDS[cNum];
@@ -216,46 +279,37 @@ const hash = location.hash.slice(1) || (urlIdParam ? 'id.' + urlIdParam.trim() :
             }
             resolvedId = chars.join('') + String(cNum).padStart(2, '0');
           }
+          if (!cNum && /^[1-5][A-Za-z0-9]{5}$/.test(shortId)) cNum = Number(shortId[0]);
 
-          // 3. Tương thích ngược mã cũ 6 ký tự (1xxxxx..5xxxxx)
-          if (!cNum && /^[1-5][A-Za-z0-9]{5}$/.test(shortId)) {
-            cNum = Number(shortId[0]);
-          }
-
-          // Tự sửa lành URL trên thanh địa chỉ nếu có sai lệch chữ hoặc số
           if (cNum && resolvedId !== shortId) {
             const u = new URL(location.href);
-            if (u.searchParams.has('id')) {
-              u.searchParams.set('id', resolvedId);
-              history.replaceState(null, '', u.toString());
-            } else if (location.hash.startsWith('#id.')) {
-              history.replaceState(null, '', '#id.' + resolvedId);
-            }
+            if (u.searchParams.has('id')) { u.searchParams.set('id', resolvedId); history.replaceState(null, '', u.toString()); }
           }
 
-          // Nếu cả Chữ lẫn Số đều sai (cNum === 0) và không phải mã cũ 6 ký tự -> báo không tồn tại ngay
-          if (!cNum && shortId.length >= 7) {
-            throw new Error('Đề thi không tồn tại hoặc liên kết đã bị thay đổi sai lệch.');
-          }
-          const cCfg = cNum ? window.QUIZ_CRAFT_CONFIG?.clusters?.['acc' + cNum] : null;
-          const targetUrl = cCfg?.url || SB2_URL;
-          const targetKey = cCfg?.key || SB2_KEY;
+          const allClusters = Object.values(window.QUIZ_CRAFT_CONFIG?.clusters || {});
+          if (!allClusters.length) allClusters.push({ url: SB2_URL, key: SB2_KEY });
           const ctrl = new AbortController();
           const tm = setTimeout(() => ctrl.abort(), 15000);
-          const res = await fetch(targetUrl + '/rest/v1/rpc/qc_get_stored_exam', {
-            method: 'POST',
-            headers: {
-              'apikey': targetKey,
-              'Authorization': 'Bearer ' + targetKey,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ p_short_id: resolvedId }),
-            signal: ctrl.signal
-          });
-          clearTimeout(tm);
 
-          if (res.ok) {
-            let payload = await res.json();
+          const fetchFromNode = async (node) => {
+            if (!node?.url) return null;
+            const r = await fetch(node.url + '/rest/v1/rpc/qc_get_stored_exam', {
+              method: 'POST',
+              headers: { 'apikey': node.key, 'Authorization': 'Bearer ' + node.key, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ p_short_id: resolvedId }),
+              signal: ctrl.signal
+            });
+            if (!r.ok) return null;
+            const data = await r.json();
+            return data ? { payload: data } : null;
+          };
+
+          const results = await Promise.all(allClusters.map((n) => fetchFromNode(n).catch(() => null)));
+          clearTimeout(tm);
+          const hit = results.find((x) => x && x.payload);
+
+          if (hit || results.some((x) => x !== null)) {
+            let payload = hit ? hit.payload : null;
             if (!payload) {
               // Đề đã bị giáo viên xóa trên database -> xóa luôn cache cũ trong máy học sinh
               await idbSet('exam_' + shortId, null);
